@@ -2292,9 +2292,10 @@ TCALLOC (colval,    lu);*/
   }
   // cest_plus_facile (xrow);
 
-  for (q = 0; q < nrows; q++) delete xrow_base[q];
-  delete xrow_base;
-  delete prow_base;
+  for (q = 0; q < nrows; q++) delete[] xrow_base[q];
+  delete[] xrow_base;
+  delete[] prow_base;
+  delete[] nocheight;
 }
 
 //---------------------------------------------------------------------------
@@ -2501,9 +2502,10 @@ TCALLOC (colval,    lu);*/
   }
   // cest_plus_facile (xrow);
 
-  for (q = 0; q < nrows; q++) delete xrow_base[q];
-  delete xrow_base;
-  delete prow_base;
+  for (q = 0; q < nrows; q++) delete[] xrow_base[q];
+  delete[] xrow_base;
+  delete[] prow_base;
+  delete[] nocheight;
 }
 
 //---------------------------------------------------------------------------
@@ -2847,7 +2849,7 @@ void rop_resample_rgbm(TRasterPT<T> rout, const TRasterPT<T> &rin,
 
 static void free_filter(FILTER *filter, int lx) {
   for (--lx; lx >= 0; lx--)
-    if (filter[lx].w_base) delete (filter[lx].w_base);
+    delete[] filter[lx].w_base;
   delete[] filter;
 }
 
@@ -2936,9 +2938,9 @@ void do_resample(TRasterGR8P rout, const TRasterGR8P &rin, const TAffine &aff,
                      nocdiamx, coln, nocdiamy);
 
     // free_nocalc (coln);
-    if (coln) delete (coln);
+    delete[] coln;
     // free_nocalc (rown);
-    if (rown) delete (rown);
+    delete[] rown;
     free_filter(colf, rout->getLy());
     free_filter(rowf, rout->getLx());
     //----NON GESTIAMO ANCORA EXTRA BUFFER
@@ -3121,8 +3123,8 @@ void do_resample(TRasterPT<T> rout, const TRasterPT<T> &rin, const TAffine &aff,
   minmax(negradx_ - rad_x, negrady_ - rad_y, posradx_ + rad_x, posrady_ + rad_y,
          inv_0, negradu_, negradv_, posradu_, posradv_);
 
-  if (coln) delete (coln);
-  if (rown) delete (rown);
+  delete[] coln;
+  delete[] rown;
   free_filter(colf, rout->getLy());
   free_filter(rowf, rout->getLx());
 #endif
