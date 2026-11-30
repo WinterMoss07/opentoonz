@@ -1899,8 +1899,6 @@ void MainWindow::defineActions() {
                        "run_script");
   createMenuFileAction("MI_OpenScriptConsole",
                        QT_TR_NOOP("Open Script Console..."), "", "console");
-  createMenuFileAction(MI_Print, QT_TR_NOOP("&Print Current Frame..."),
-                       "Ctrl+P", "printer");
   createMenuFileAction(MI_Quit, QT_TR_NOOP("&Quit"), "Ctrl+Q", "quit");
 #ifndef NDEBUG
   createMenuFileAction("MI_ReloadStyle", QT_TR_NOOP("Reload qss"), "");

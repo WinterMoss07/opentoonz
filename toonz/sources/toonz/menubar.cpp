@@ -1112,7 +1112,6 @@ QMenuBar *StackedMenuBar::createFullMenuBar() {
   }
   fileMenu->addSeparator();
   addMenuItem(fileMenu, MI_PrintXsheet);
-  addMenuItem(fileMenu, MI_Print);
   addMenuItem(fileMenu, MI_Export);
   fileMenu->addSeparator();
   QMenu *scriptMenu = fileMenu->addMenu(tr("Script"));

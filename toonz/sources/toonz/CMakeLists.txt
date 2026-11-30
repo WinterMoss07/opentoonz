@@ -281,7 +281,6 @@ set(SOURCES
     iocommand.cpp
     levelcommand.cpp
     viewercommand.cpp
-    print.cpp
     subscenecommand.cpp
     svncleanupdialog.cpp
     svncommitdialog.cpp
@@ -431,7 +430,7 @@ if(BUILD_ENV_MSVC)
     endif()
     target_link_libraries(OpenToonz
         Qt5::WinMain Qt5::Core Qt5::Gui Qt5::Network Qt5::OpenGL Qt5::Svg Qt5::Xml
-        Qt5::Script Qt5::Widgets Qt5::PrintSupport Qt5::Multimedia Qt5::UiTools
+        Qt5::Script Qt5::Widgets Qt5::Multimedia Qt5::UiTools
         ${GL_LIB} ${GLUT_LIB}
         ${EXTRA_LIBS} strmiids
         tnzcore tnzbase toonzlib colorfx tnzext image sound toonzqt tnztools tnzstdfx tfarm
@@ -448,7 +447,7 @@ elseif(BUILD_ENV_APPLE)
 
     target_link_libraries(OpenToonz
         Qt5::Core Qt5::Gui Qt5::Network Qt5::OpenGL Qt5::Svg Qt5::Xml
-        Qt5::Script Qt5::Widgets Qt5::PrintSupport Qt5::Multimedia Qt5::UiTools
+        Qt5::Script Qt5::Widgets Qt5::Multimedia Qt5::UiTools
         ${GL_LIB} ${GLUT_LIB}
         ${COCOA_LIB} ${EXTRA_LIBS}
         ${MYPAINT_LIB_LIBRARIES}
@@ -480,7 +479,7 @@ elseif(BUILD_ENV_UNIXLIKE)
 
     target_link_libraries(
         OpenToonz Qt5::Core Qt5::Gui Qt5::Network Qt5::OpenGL Qt5::Svg Qt5::Xml
-        Qt5::Script Qt5::Widgets Qt5::PrintSupport Qt5::Multimedia Qt5::UiTools
+        Qt5::Script Qt5::Widgets Qt5::Multimedia Qt5::UiTools
         ${GL_LIB} ${GLUT_LIB} ${GLU_LIB}
         ${EXTRA_LIBS}
     )

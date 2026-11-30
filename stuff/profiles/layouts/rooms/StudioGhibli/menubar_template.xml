@@ -36,7 +36,6 @@
     <command>MI_Render</command>
     <separator/>
     <command>MI_PrintXsheet</command>
-    <command>MI_Print</command>
     <separator/>
     <command>MI_Preferences</command>
     <command>MI_ShortcutPopup</command>

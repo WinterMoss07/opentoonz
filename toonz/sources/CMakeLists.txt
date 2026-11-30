@@ -289,7 +289,6 @@ find_package(Qt5 REQUIRED
     Xml
     Script
     Widgets
-    PrintSupport
     LinguistTools
     Multimedia
     UiTools

@@ -36,7 +36,6 @@
         </menu>
         <separator/>
         <command>MI_PrintXsheet</command>
-        <command>MI_Print</command>
         <separator/>
         <menu title="Script">
             <command>MI_RunScript</command>
