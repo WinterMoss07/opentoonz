@@ -152,9 +152,10 @@ class MyIfstream  // The input is done without stl; it was crashing in release
 private:
   bool m_isIrixEndian;
   FILE *m_fp;
+  TUINT32 m_size;
 
 public:
-  MyIfstream() : m_isIrixEndian(false) { m_fp = 0; }
+  MyIfstream() : m_isIrixEndian(false), m_size(0) { m_fp = 0; }
   ~MyIfstream() {
     if (m_fp) fclose(m_fp);
   }
@@ -170,6 +171,7 @@ public:
     m_fp = 0;
   }
   TUINT32 tellg() { return (TUINT32)ftell(m_fp); }
+  TUINT32 size() const { return m_size; }
   // void seekg(TUINT32 pos, ios_base::seek_dir type);
   void seekg(TUINT32 pos, int type);
   void read(char *m_buf, int length) {
@@ -182,6 +184,12 @@ public:
 void MyIfstream::open(const TFilePath &filename) {
   try {
     m_fp = fopen(filename, "rb");
+    if (m_fp) {
+      fseek(m_fp, 0, SEEK_END);
+      long end = ftell(m_fp);
+      fseek(m_fp, 0, SEEK_SET);
+      m_size = end < 0 ? 0 : (TUINT32)end;
+    }
   } catch (TException &) {
     throw TImageException(filename, "File not found");
   } catch (...) {
@@ -756,11 +764,6 @@ USHORT ParsedPliImp::readTagHeader() {
   UCHAR ucharTagType, tagLengthId;
   USHORT tagType;
 
-// unused variable
-#if 0
-  TUINT32 tagOffset = m_iChan.tellg();
-#endif
-
   m_iChan >> ucharTagType;
 
   if (ucharTagType == 0xFF) {
@@ -880,47 +883,13 @@ ImageTag *ParsedPliImp::loadFrame(const TFrameId &frameNumber) {
 /*=====================================================================*/
 
 TagElem *ParsedPliImp::readTag() {
-  UCHAR ucharTagType, tagLengthId;
-  USHORT tagType;
-
   TUINT32 tagOffset = m_iChan.tellg();
+  USHORT tagType    = readTagHeader();
 
-  m_iChan >> ucharTagType;
-
-  if (ucharTagType == 0xFF) {
-    m_iChan >> tagType;
-    tagLengthId = tagType >> 14;
-    tagType &= 0x3FFF;
-  } else {
-    tagType     = ucharTagType;
-    tagLengthId = tagType >> 6;
-    tagType &= 0x3F;
-  }
-
-  m_tagLength = 0;
-
-  switch (tagLengthId) {
-  case 0x0:
-    m_tagLength = 0;
-    break;
-  case 0x1: {
-    UCHAR clength;
-    m_iChan >> clength;
-    m_tagLength = clength;
-    break;
-  }
-  case 0x2: {
-    USHORT slength;
-    m_iChan >> slength;
-    m_tagLength = slength;
-    break;
-  }
-  case 0x3:
-    m_iChan >> m_tagLength;
-    break;
-  default:
-    assert(false);
-  }
+  // The length comes from the file: refuse one that goes past its end
+  TUINT32 pos = m_iChan.tellg(), fileSize = m_iChan.size();
+  if (pos > fileSize || m_tagLength > fileSize - pos)
+    throw TException("Corrupted pli file: tag longer than the file");
 
   if (m_bufLength < m_tagLength) {
     m_bufLength = m_tagLength;
@@ -1121,7 +1090,7 @@ PliTag *ParsedPliImp::readPaletteTag() {
 
   plt = new TPixelRGBM32[m_tagLength / 3];
 
-  for (unsigned int i = 0; i < m_tagLength; i += 3, numColors++) {
+  for (unsigned int i = 0; i + 3 <= m_tagLength; i += 3, numColors++) {
     plt[numColors].r = m_buf[i];
     plt[numColors].g = m_buf[i + 1];
     plt[numColors].b = m_buf[i + 2];
@@ -1142,7 +1111,7 @@ PliTag *ParsedPliImp::readPaletteWithAlphaTag() {
 
   plt = new TPixelRGBM32[m_tagLength / 4];
 
-  for (unsigned int i = 0; i < m_tagLength; i += 4, numColors++) {
+  for (unsigned int i = 0; i + 4 <= m_tagLength; i += 4, numColors++) {
     plt[numColors].r = m_buf[i];
     plt[numColors].g = m_buf[i + 1];
     plt[numColors].b = m_buf[i + 2];
