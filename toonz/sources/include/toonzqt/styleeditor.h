@@ -633,45 +633,6 @@ signals:
 };
 
 //*****************************************************************************
-//    CustomStyleChooser  definition
-//*****************************************************************************
-
-class CustomStyleChooserPage final : public StyleChooserPage {
-public:
-  CustomStyleChooserPage(StyleEditor *styleEditor, QWidget *parent = 0)
-      : StyleChooserPage(styleEditor, parent) {
-    static const QString filters(
-        "*.pli *.tif *.png *.tga *.tiff *.sgi *.rgb *.pct *.pic *.exr");
-    static CustomStyleManager theManager(
-        "RasterImagePatternStrokeStyle:", "VectorImagePatternStrokeStyle:",
-        TFilePath("custom styles"), filters, m_chipSize);
-    m_manager = &theManager;
-  }
-
-  void showEvent(QShowEvent *) override {
-    connect(m_manager, SIGNAL(patternAdded()), this, SLOT(patternAdded()));
-    m_manager->loadItems();
-  }
-  void hideEvent(QHideEvent *) override {
-    disconnect(m_manager, SIGNAL(patternAdded()), this, SLOT(patternAdded()));
-  }
-  bool loadIfNeeded() override { return false; }  // serve?
-  /*
-if(!m_loaded) {loadItems(); m_loaded=true;return true;}
-else return false;
-}
-  */
-
-  int getChipCount() const override { return m_manager->countData(); }
-
-  int drawChip(QPainter &p, QRect rect, int index) override;
-  void onSelect(int index) override;
-  bool isSameStyle(const TColorStyleP style, int index) override;
-
-  QString getChipDescription(int index) override;
-};
-
-//*****************************************************************************
 //    VectorBrushStyleChooser  definition
 //*****************************************************************************
 
@@ -762,35 +723,6 @@ public:
 
   TMyPaintBrushStyle &getBrush(int index) {
     return m_mypManager->getBrush(index);
-  }
-  int getChipCount() const override { return m_manager->countData() + 1; }
-
-  int drawChip(QPainter &p, QRect rect, int index) override;
-  void onSelect(int index) override;
-  bool isSameStyle(const TColorStyleP style, int index) override;
-
-  QString getChipDescription(int index) override;
-};
-
-//*****************************************************************************
-//    SpecialStyleChooser  definition
-//*****************************************************************************
-
-class SpecialStyleChooserPage final : public StyleChooserPage {
-public:
-  SpecialStyleChooserPage(StyleEditor *styleEditor, QWidget *parent = 0,
-                          const TFilePath &rootDir = TFilePath())
-      : StyleChooserPage(styleEditor, parent) {
-    static SpecialStyleManager theManager(m_chipSize);
-    m_manager = &theManager;
-  }
-
-  bool loadIfNeeded() override {
-    if (!m_manager->isLoaded()) {
-      m_manager->loadItems();
-      return true;
-    } else
-      return false;
   }
   int getChipCount() const override { return m_manager->countData() + 1; }
 
@@ -893,8 +825,6 @@ class DVAPI StyleEditor final : public QWidget, public SaveLoadQSettings {
 
   PlainColorPage *m_plainColorPage;
   StyleChooserPage *m_textureStylePage;
-  StyleChooserPage *m_specialStylePage;
-  StyleChooserPage *m_customStylePage;
   StyleChooserPage *m_vectorBrushesStylePage;
   StyleChooserPage *m_mypaintBrushesStylePage;
   SettingsPage *m_settingsPage;
@@ -1028,9 +958,6 @@ protected slots:
 
   void onSearchVisible(bool on);
 
-  void onSpecialButtonToggled(bool on);
-  void onCustomButtonToggled(bool on);
-  void onVectorBrushButtonToggled(bool on);
 
   void onSliderAppearanceSelected(QAction *);
   void onPopupMenuAboutToShow();

@@ -2141,47 +2141,6 @@ void StyleChooserPage::setRootPath(const TFilePath &rootPath) {
 }
 
 //*****************************************************************************
-//    CustomStyleChooser  implementation
-//*****************************************************************************
-
-int CustomStyleChooserPage::drawChip(QPainter &p, QRect rect, int index) {
-  assert(0 <= index && index < getChipCount());
-  auto &data = m_manager->getData(index);
-  if (!data.image.isNull()) p.drawImage(rect, data.image);
-  return data.markPinToTop ? PINNEDCHIP : COMMONCHIP;
-}
-
-//-----------------------------------------------------------------------------
-
-void CustomStyleChooserPage::onSelect(int index) {
-  if (index < 0 || index >= getChipCount()) return;
-
-  auto &data = m_manager->getData(index);
-
-  std::string name = data.name.toStdString();
-
-  if (data.isVector) {
-    TVectorImagePatternStrokeStyle cs(name);
-    emit styleSelected(cs);
-  } else {
-    TRasterImagePatternStrokeStyle cs(name);
-    emit styleSelected(cs);
-  }
-}
-
-//-----------------------------------------------------------------------------
-
-bool CustomStyleChooserPage::isSameStyle(const TColorStyleP style, int index) {
-  return style->getBrushIdHash() == m_manager->getData(index).hash;
-}
-
-//-----------------------------------------------------------------------------
-
-QString CustomStyleChooserPage::getChipDescription(int index) {
-  return m_manager->getData(index).desc;
-}
-
-//*****************************************************************************
 //    VectorBrushStyleChooser  implementation
 //*****************************************************************************
 
@@ -2337,57 +2296,6 @@ QString MyPaintBrushStyleChooserPage::getChipDescription(int index) {
     return m_manager->getData(index - 1).desc;
   else
     return QObject::tr("Plain color", "MyPaintBrushStyleChooserPage");
-}
-
-//*****************************************************************************
-//    SpecialStyleChooser  implementation
-//*****************************************************************************
-
-int SpecialStyleChooserPage::drawChip(QPainter &p, QRect rect, int index) {
-  if (index == 0) {
-    static QImage noSpecialStyleImage(":Resources/no_specialstyle.png");
-    p.drawImage(rect, noSpecialStyleImage);
-    return SOLIDCHIP;
-  } else {
-    auto &data = m_manager->getData(index - 1);
-    p.drawImage(rect, data.image);
-    return data.markPinToTop ? PINNEDCHIP : COMMONCHIP;
-  }
-}
-
-//-----------------------------------------------------------------------------
-
-void SpecialStyleChooserPage::onSelect(int index) {
-  assert(0 <= index && index < getChipCount());
-  TColorStyle *cs = 0;
-  // if (m_currentIndex < 0) return;
-  if (index == 0)
-    cs = new TSolidColorStyle(TPixel32::Black);
-  else {
-    auto &data = m_manager->getData(index - 1);
-
-    cs = TColorStyle::create(data.tagId);
-  }
-
-  emit styleSelected(*cs);
-}
-
-//-----------------------------------------------------------------------------
-
-bool SpecialStyleChooserPage::isSameStyle(const TColorStyleP style, int index) {
-  if (index > 0)
-    return style->getBrushIdHash() == m_manager->getData(index - 1).hash;
-  else
-    return style->getBrushIdHash() == TSolidColorStyle::staticBrushIdHash();
-}
-
-//-----------------------------------------------------------------------------
-
-QString SpecialStyleChooserPage::getChipDescription(int index) {
-  if (index > 0)
-    return m_manager->getData(index - 1).desc;
-  else
-    return QObject::tr("Plain color", "SpecialStyleChooserPage");
 }
 
 //=============================================================================
@@ -2893,8 +2801,6 @@ StyleEditor::StyleEditor(PaletteController *paletteController, QWidget *parent)
 
   m_plainColorPage          = new PlainColorPage(0);
   m_textureStylePage        = new TextureStyleChooserPage(this, 0);
-  m_specialStylePage        = new SpecialStyleChooserPage(this, 0);
-  m_customStylePage         = new CustomStyleChooserPage(this, 0);
   m_vectorBrushesStylePage  = new VectorBrushStyleChooserPage(this, 0);
   m_mypaintBrushesStylePage = new MyPaintBrushStyleChooserPage(this, 0);
   m_settingsPage            = new SettingsPage(0);
@@ -2959,12 +2865,6 @@ StyleEditor::StyleEditor(PaletteController *paletteController, QWidget *parent)
                        this, SLOT(onColorParamChanged()));
   ret = ret &&
         connect(m_textureStylePage, SIGNAL(styleSelected(const TColorStyle &)),
-                this, SLOT(selectStyle(const TColorStyle &)));
-  ret = ret &&
-        connect(m_specialStylePage, SIGNAL(styleSelected(const TColorStyle &)),
-                this, SLOT(selectStyle(const TColorStyle &)));
-  ret = ret &&
-        connect(m_customStylePage, SIGNAL(styleSelected(const TColorStyle &)),
                 this, SLOT(selectStyle(const TColorStyle &)));
   ret = ret && connect(m_vectorBrushesStylePage,
                        SIGNAL(styleSelected(const TColorStyle &)), this,
@@ -3241,10 +3141,6 @@ QFrame *StyleEditor::createVectorPage() {
   QFrame *vectorOutsideFrame = new QFrame();
   vectorOutsideFrame->setMinimumWidth(50);
 
-  QPushButton *specialButton     = new QPushButton(tr("Generated"));
-  QPushButton *customButton      = new QPushButton(tr("Trail"));
-  QPushButton *vectorBrushButton = new QPushButton(tr("Vector Brush"));
-
   m_vectorsSearchFrame = new QFrame();
   m_vectorsSearchText  = new QLineEdit();
   m_vectorsSearchClear = new QPushButton(tr("Clear Search"));
@@ -3252,35 +3148,17 @@ QFrame *StyleEditor::createVectorPage() {
   m_vectorsSearchClear->setSizePolicy(QSizePolicy::Minimum,
                                       QSizePolicy::Preferred);
 
-  specialButton->setCheckable(true);
-  customButton->setCheckable(true);
-  vectorBrushButton->setCheckable(true);
-  specialButton->setChecked(true);
-  customButton->setChecked(true);
-  vectorBrushButton->setChecked(true);
-
   /* ------ layout ------ */
   QVBoxLayout *vectorOutsideLayout = new QVBoxLayout();
   vectorOutsideLayout->setContentsMargins(0, 0, 0, 0);
   vectorOutsideLayout->setSpacing(0);
   vectorOutsideLayout->setSizeConstraint(QLayout::SetNoConstraint);
   {
-    QHBoxLayout *vectorButtonLayout = new QHBoxLayout();
-    vectorButtonLayout->setSizeConstraint(QLayout::SetNoConstraint);
-    {
-      vectorButtonLayout->addWidget(specialButton);
-      vectorButtonLayout->addWidget(customButton);
-      vectorButtonLayout->addWidget(vectorBrushButton);
-    }
-    vectorOutsideLayout->addLayout(vectorButtonLayout);
-
     QVBoxLayout *vectorLayout = new QVBoxLayout();
     vectorLayout->setContentsMargins(0, 0, 0, 0);
     vectorLayout->setSpacing(0);
     vectorLayout->setSizeConstraint(QLayout::SetNoConstraint);
     {
-      vectorLayout->addWidget(m_specialStylePage);
-      vectorLayout->addWidget(m_customStylePage);
       vectorLayout->addWidget(m_vectorBrushesStylePage);
     }
     QFrame *vectorFrame = new QFrame();
@@ -3305,12 +3183,6 @@ QFrame *StyleEditor::createVectorPage() {
 
   /* ------ signal-slot connections ------ */
   bool ret = true;
-  ret      = ret && connect(specialButton, SIGNAL(toggled(bool)), this,
-                            SLOT(onSpecialButtonToggled(bool)));
-  ret      = ret && connect(customButton, SIGNAL(toggled(bool)), this,
-                            SLOT(onCustomButtonToggled(bool)));
-  ret      = ret && connect(vectorBrushButton, SIGNAL(toggled(bool)), this,
-                            SLOT(onVectorBrushButtonToggled(bool)));
   ret =
       ret && connect(m_vectorsSearchText, SIGNAL(textChanged(const QString &)),
                      this, SLOT(onVectorsSearch(const QString &)));
@@ -3396,11 +3268,7 @@ void StyleEditor::onTextureClearSearch() {
 
 void StyleEditor::onVectorsSearch(const QString &search) {
   m_vectorsSearchClear->setDisabled(search.isEmpty());
-  m_specialStylePage->applyFilter(search);
-  m_customStylePage->applyFilter(search);
   m_vectorBrushesStylePage->applyFilter(search);
-  m_specialStylePage->computeSize();
-  m_customStylePage->computeSize();
   m_vectorBrushesStylePage->computeSize();
 }
 
@@ -3506,8 +3374,6 @@ void StyleEditor::updateOrientationButton() {
 void StyleEditor::updateStylePages() {
   // Refresh all pages
   m_textureStylePage->update();
-  m_specialStylePage->update();
-  m_customStylePage->update();
   m_vectorBrushesStylePage->update();
   m_mypaintBrushesStylePage->update();
 }
@@ -3989,29 +3855,8 @@ void StyleEditor::onSearchVisible(bool on) {
 
 //-----------------------------------------------------------------------------
 
-void StyleEditor::onSpecialButtonToggled(bool on) {
-  m_specialStylePage->setVisible(on);
-  m_vectorsArea->widget()->resize(m_vectorsArea->widget()->sizeHint());
-  qApp->processEvents();
-}
 
-//-----------------------------------------------------------------------------
 
-void StyleEditor::onCustomButtonToggled(bool on) {
-  m_customStylePage->setVisible(on);
-  m_vectorsArea->widget()->resize(m_vectorsArea->widget()->sizeHint());
-  qApp->processEvents();
-}
-
-//-----------------------------------------------------------------------------
-
-void StyleEditor::onVectorBrushButtonToggled(bool on) {
-  m_vectorBrushesStylePage->setVisible(on);
-  m_vectorsArea->widget()->resize(m_vectorsArea->widget()->sizeHint());
-  qApp->processEvents();
-}
-
-//-----------------------------------------------------------------------------
 
 void StyleEditor::save(QSettings &settings) const {
   settings.setValue("isVertical", m_plainColorPage->getIsVertical());

@@ -208,17 +208,4 @@ public:
   void loadItems() override;
 };
 
-//********************************************************************************
-//    SpecialStyleManager declaration
-//********************************************************************************
-
-class DVAPI SpecialStyleManager final : public BaseStyleManager {
-  Q_OBJECT
-
-public:
-  SpecialStyleManager(QSize chipSize = QSize(25, 25));
-
-  void loadItems() override;
-};
-
 #endif  // STYLEMANAGER_H
