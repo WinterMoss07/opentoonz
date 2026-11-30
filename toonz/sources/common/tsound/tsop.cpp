@@ -144,7 +144,7 @@ int getFilterRadius(FLT_TYPE flt_type) {
 
 double filterValue(FLT_TYPE flt_type, double x) {
   if (!x) return 1.0;
-  double result;
+  double result = 0.0;
   switch (flt_type) {
   case FLT_TRIANGLE:
     if (x < -1.0)
@@ -187,27 +187,24 @@ double filterValue(FLT_TYPE flt_type, double x) {
   }
 
   case FLT_CUBIC_5:
-    if (x < 0.0)
-      x = -x;
-    else if (x < 1.0)
+    if (x < 0.0) x = -x;
+    if (x < 1.0)
       result = 2.5 * x * x * x - 3.5 * x * x + 1;
     else if (x < 2.0)
       result = 0.5 * x * x * x - 2.5 * x * x + 4 * x - 2;
     break;
 
   case FLT_CUBIC_75:
-    if (x < 0.0)
-      x = -x;
-    else if (x < 1.0)
+    if (x < 0.0) x = -x;
+    if (x < 1.0)
       result = 2.75 * x * x * x - 3.75 * x * x + 1;
     else if (x < 2.0)
       result = 0.75 * x * x * x - 3.75 * x * x + 6 * x - 3;
     break;
 
   case FLT_CUBIC_1:
-    if (x < 0.0)
-      x = -x;
-    else if (x < 1.0)
+    if (x < 0.0) x = -x;
+    if (x < 1.0)
       result = 3 * x * x * x - 4 * x * x + 1;
     else if (x < 2.0)
       result = x * x * x - 5 * x * x + 8 * x - 4;
