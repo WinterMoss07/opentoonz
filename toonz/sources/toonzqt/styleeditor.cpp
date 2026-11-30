@@ -2839,7 +2839,7 @@ namespace {
 QScrollArea *makeChooserPage(QWidget *chooser) {
   QScrollArea *scrollArea = new QScrollArea();
   scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-  scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+  scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
   scrollArea->setWidgetResizable(true);
   scrollArea->setWidget(chooser);
   return scrollArea;

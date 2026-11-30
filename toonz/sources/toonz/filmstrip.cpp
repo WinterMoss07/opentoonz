@@ -1930,10 +1930,10 @@ void Filmstrip::setOrientation(bool isVertical) {
   m_isVertical = isVertical;
   if (isVertical) {
     m_frameArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    m_frameArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+    m_frameArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     m_frameArea->verticalScrollBar()->setObjectName("LevelStripScrollBar");
   } else {
-    m_frameArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+    m_frameArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     m_frameArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_frameArea->horizontalScrollBar()->setObjectName("LevelStripScrollBar");
   }

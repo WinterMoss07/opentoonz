@@ -709,7 +709,7 @@ ShortcutPopup::ShortcutPopup()
   m_list = new ShortcutTree(this);
   m_list->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
   m_list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-  m_list->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+  m_list->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 
   m_sViewer            = new ShortcutViewer(this);
   m_removeBtn          = new QPushButton(tr("Remove"), this);

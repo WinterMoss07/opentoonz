@@ -1479,7 +1479,7 @@ DvItemViewer::DvItemViewer(QWidget *parent, bool noContextMenu,
 
   setWidget(m_panel);
   setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-  setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+  setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
   setAcceptDrops(true);
 }
 

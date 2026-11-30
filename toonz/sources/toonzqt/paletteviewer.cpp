@@ -136,7 +136,7 @@ PaletteViewer::PaletteViewer(QWidget *parent, PaletteViewType viewType,
       "PltPageViewerScrollArea");  // for setting border between toolbar in
                                    // stylesheet
   m_pageViewerScrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-  m_pageViewerScrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+  m_pageViewerScrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
   m_pageViewerScrollArea->setWidgetResizable(true);
 
   m_pageViewer =

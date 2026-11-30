@@ -193,7 +193,7 @@ HistoryPane::HistoryPane(QWidget *parent, Qt::WindowFlags flags)
 
   m_frameArea->setObjectName("filmScrollArea");
   m_frameArea->setFrameStyle(QFrame::StyledPanel);
-  m_frameArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+  m_frameArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
   m_frameArea->verticalScrollBar()->setObjectName("LevelStripScrollBar");
 
   m_frameArea->setWidget(m_field);
