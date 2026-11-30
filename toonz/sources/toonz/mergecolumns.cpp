@@ -30,6 +30,7 @@
 #include "tools/toolutils.h"
 #include "timagecache.h"
 #include "tcolorstyles.h"
+#include "tpaletteutil.h"
 
 #include "historytypes.h"
 
@@ -148,6 +149,16 @@ void mergeVectorColumns(const std::vector<MatchlinePair> &matchingLevels,
                         bool groupLevels) {
   if (matchingLevels.empty()) return;
 
+  std::map<TPalette *, std::set<int>> usedStyles;
+  for (const MatchlinePair &pair : matchingLevels) {
+    TVectorImageP vmatch = (TVectorImageP)pair.m_mcell->getImage(false);
+    if (vmatch && vmatch->getPalette())
+      vmatch->getUsedStyles(usedStyles[vmatch->getPalette()]);
+  }
+
+  std::map<TPalette *, std::map<int, int>> styleTables;
+  TPalette *tarPlt = 0;
+
   int i = 0;
   for (i = 0; i < (int)matchingLevels.size(); i++) {
     TVectorImageP vimg =
@@ -156,7 +167,11 @@ void mergeVectorColumns(const std::vector<MatchlinePair> &matchingLevels,
         (TVectorImageP)matchingLevels[i].m_mcell->getImage(false);
     if (!vimg || !vmatch)
       throw TRopException("Cannot merge columns of different image types!");
-    // img->lock();
+
+    TPalette *srcPlt = vmatch->getPalette();
+    if (!tarPlt) tarPlt = vimg->getPalette();
+    if (srcPlt && tarPlt && !styleTables.count(srcPlt))
+      mergePalette(tarPlt, styleTables[srcPlt], srcPlt, usedStyles[srcPlt]);
 
     if (needTobeGrouped(vimg) && groupLevels)
       vimg->group(0, vimg->getStrokeCount());
@@ -167,7 +182,10 @@ void mergeVectorColumns(const std::vector<MatchlinePair> &matchingLevels,
     }
     TAffine aff =
         matchingLevels[i].m_imgAff.inv() * matchingLevels[i].m_matchAff;
-    vimg->mergeImage(vmatch, aff);
+    if (srcPlt && tarPlt)
+      vimg->mergeImage(vmatch, aff, styleTables[srcPlt]);
+    else
+      vimg->mergeImage(vmatch, aff);
     if (ungroup) vmatch->ungroup(0);
   }
 }
