@@ -1164,7 +1164,7 @@ QMenuBar *StackedMenuBar::createFullMenuBar() {
   }
 
   // Menu' SCAN CLEANUP
-  QMenu *scanCleanupMenu = addMenu(tr("Scan && Cleanup"), fullMenuBar);
+  QMenu *scanCleanupMenu = addMenu(tr("Cleanup"), fullMenuBar);
   addMenuItem(scanCleanupMenu, MI_CleanupSettings);
   addMenuItem(scanCleanupMenu, MI_CleanupPreview);
   addMenuItem(scanCleanupMenu, MI_CameraTest);

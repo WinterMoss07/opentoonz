@@ -1952,7 +1952,7 @@ void MainWindow::defineActions() {
   createMenuEditAction(MI_BringToFront, QT_TR_NOOP("&Move to Front"), "",
                        "move_to_front");
 
-  // Menu - Scan & Cleanup
+  // Menu - Cleanup
 
   createMenuScanCleanupAction(MI_CleanupSettings,
                               QT_TR_NOOP("&Cleanup Settings..."), "",

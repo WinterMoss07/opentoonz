@@ -81,7 +81,7 @@
             <command>MI_SendBack</command>
         </menu>
     </menu>
-    <menu title="Scan &amp;&amp; Cleanup">
+    <menu title="Cleanup">
         <command>MI_CleanupSettings</command>
         <command>MI_CleanupPreview</command>
         <command>MI_OpacityCheck</command>

@@ -97,7 +97,7 @@ CommandListTree::CommandListTree(const QString& dropTargetString,
 
   addFolder(ShortcutTree::tr("File"), MenuFileCommandType, menuCommandFolder);
   addFolder(ShortcutTree::tr("Edit"), MenuEditCommandType, menuCommandFolder);
-  addFolder(ShortcutTree::tr("Scan & Cleanup"), MenuScanCleanupCommandType,
+  addFolder(ShortcutTree::tr("Cleanup"), MenuScanCleanupCommandType,
             menuCommandFolder);
   addFolder(ShortcutTree::tr("Level"), MenuLevelCommandType, menuCommandFolder);
   addFolder(ShortcutTree::tr("Xsheet"), MenuXsheetCommandType,
@@ -180,7 +180,7 @@ void CommandListTree::refreshTree() {
 
   addFolder(ShortcutTree::tr("File"), MenuFileCommandType, menuCommandFolder);
   addFolder(ShortcutTree::tr("Edit"), MenuEditCommandType, menuCommandFolder);
-  addFolder(ShortcutTree::tr("Scan & Cleanup"), MenuScanCleanupCommandType,
+  addFolder(ShortcutTree::tr("Cleanup"), MenuScanCleanupCommandType,
             menuCommandFolder);
   addFolder(ShortcutTree::tr("Level"), MenuLevelCommandType, menuCommandFolder);
   addFolder(ShortcutTree::tr("Xsheet"), MenuXsheetCommandType,
