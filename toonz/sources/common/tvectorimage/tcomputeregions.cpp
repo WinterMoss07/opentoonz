@@ -1448,7 +1448,7 @@ static bool isCloseEnoughP2P(double facMin, double facMax, TStroke *s1,
       double len1 = s1->getLength();
       double len2 = s2->getLength();
       autoDistMin =
-          facMax * std::min({2.5, len1 * len1 / (2 * 2), len2 * len2 / (2 * 2),
+          facMin * std::min({2.5, len1 * len1 / (2 * 2), len2 * len2 / (2 * 2),
                              100.0 /*dummyVal*/});
     }
 
@@ -1626,7 +1626,7 @@ static bool isCloseEnoughP2L(double facMin, double facMax, TStroke *s1,
                                     //! stroke)
       {
         double len1 = s1->getLength();
-        autoDistMin = facMax * std::min(2.5, len1 * len1 / (2 * 2));
+        autoDistMin = facMin * std::min(2.5, len1 * len1 / (2 * 2));
       }
 
       autoDistMax =
@@ -1830,7 +1830,7 @@ void getClosingPoints(const TRectD &rect, double fac, const TVectorImageP &vi,
     for (UINT j = i; j < strokeCount; j++) {
       TStroke *s2 = vi->getStroke(j);
 
-      if (!rect.overlaps(s1->getBBox())) continue;
+      if (!rect.overlaps(s2->getBBox())) continue;
       if (s2->getChunkCount() == 1) continue;
 
 #ifdef NEW_REGION_FILL
