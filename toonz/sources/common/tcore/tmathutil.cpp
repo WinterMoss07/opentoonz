@@ -604,7 +604,8 @@ void tLUDecomposition(double *a, int n, int *indx, double &d) {
       for (k = 1; k < i; k++) sum -= a[getEl(i, k, n)] * a[getEl(k, j, n)];
       a[getEl(i, j, n)] = sum;
     }
-    big = 0.0;
+    big  = 0.0;
+    imax = j;
     for (i = j; i <= n; i++) {
       sum = a[getEl(i, j, n)];
       for (k = 1; k < j; k++) sum -= a[getEl(i, k, n)] * a[getEl(k, j, n)];
