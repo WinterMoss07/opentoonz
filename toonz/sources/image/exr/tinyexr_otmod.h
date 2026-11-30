@@ -313,6 +313,12 @@ int LoadEXRImageBufFromFileHandle(float **out_rgba, EXRHeader &exr_header,
     (*out_rgba) = reinterpret_cast<float *>(
         malloc(4 * sizeof(float) * static_cast<size_t>(exr_image.width) *
                static_cast<size_t>(exr_image.height)));
+    if (!*out_rgba) {
+      tinyexr::SetErrorMessage("Out of memory", err);
+      FreeEXRHeader(&exr_header);
+      FreeEXRImage(&exr_image);
+      return TINYEXR_ERROR_INVALID_DATA;
+    }
 
     if (exr_header.tiled) {
       for (int it = 0; it < exr_image.num_tiles; it++) {
@@ -384,6 +390,12 @@ int LoadEXRImageBufFromFileHandle(float **out_rgba, EXRHeader &exr_header,
     (*out_rgba) = reinterpret_cast<float *>(
         malloc(4 * sizeof(float) * static_cast<size_t>(exr_image.width) *
                static_cast<size_t>(exr_image.height)));
+    if (!*out_rgba) {
+      tinyexr::SetErrorMessage("Out of memory", err);
+      FreeEXRHeader(&exr_header);
+      FreeEXRImage(&exr_image);
+      return TINYEXR_ERROR_INVALID_DATA;
+    }
     if (exr_header.tiled) {
       for (int it = 0; it < exr_image.num_tiles; it++) {
         for (int j = 0; j < exr_header.tile_size_y; j++) {

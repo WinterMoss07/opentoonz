@@ -93,20 +93,31 @@ ExrReader::ExrReader()
 
 ExrReader::~ExrReader() {
   if (m_rgbaBuf) free(m_rgbaBuf);
-  if (m_exr_header) FreeEXRHeader(m_exr_header);
+  if (m_exr_header) {
+    FreeEXRHeader(m_exr_header);
+    delete m_exr_header;
+  }
 }
 
 void ExrReader::open(FILE* file) {
   m_fp         = file;
-  m_exr_header = new EXRHeader();
-  const char* err;
+  m_exr_header    = new EXRHeader();
+  const char* err = nullptr;
   {
+    // On failure the header members are already freed
     int ret = LoadEXRHeaderFromFileHandle(*m_exr_header, file, &err);
     if (ret != 0) {
+      delete m_exr_header;
       m_exr_header = nullptr;
-      throw(std::string(err));
+      std::string msg(err ? err : "Cannot read the EXR header");
+      if (err) FreeEXRErrorMessage(err);
+      throw msg;
     }
   }
+  if (m_exr_header->num_channels < 1 ||
+      m_exr_header->data_window.max_x < m_exr_header->data_window.min_x ||
+      m_exr_header->data_window.max_y < m_exr_header->data_window.min_y)
+    throw std::string("Invalid EXR header");
   m_info.m_lx =
       m_exr_header->data_window.max_x - m_exr_header->data_window.min_x + 1;
   m_info.m_ly =
@@ -139,17 +150,16 @@ int ExrReader::skipLines(int lineCount) {
 
 void ExrReader::loadImage() {
   assert(!m_rgbaBuf);
-  const char* err;
-  {
-    int ret =
-        LoadEXRImageBufFromFileHandle(&m_rgbaBuf, *m_exr_header, m_fp, &err);
-    if (ret != 0) {
-      m_exr_header = nullptr;
-      throw(std::string(err));
-    }
-  }
-  // header memory is freed after loading image
+  const char* err = nullptr;
+  // The header members are freed by the load, whether it succeeds or not
+  int ret = LoadEXRImageBufFromFileHandle(&m_rgbaBuf, *m_exr_header, m_fp, &err);
+  delete m_exr_header;
   m_exr_header = nullptr;
+  if (ret != 0) {
+    std::string msg(err ? err : "Cannot read the EXR image");
+    if (err) FreeEXRErrorMessage(err);
+    throw msg;
+  }
 }
 
 void ExrReader::readLine(char* buffer, int x0, int x1, int shrink) {
