@@ -5,7 +5,6 @@ set(MOC_HEADERS
 
 set(HEADERS ${MOC_HEADERS}
     ../include/permissionsmanager.h
-    ../include/tscanner.h
     ../include/tcubicbezier.h
     ../include/tdoublekeyframe.h
     ../include/tdoubleparam.h
@@ -88,7 +87,6 @@ set(SOURCES
 )
 
 set(OBJCSOURCES
-    tscanner/tscanner.cpp
 )
 
 if(BUILD_ENV_APPLE)

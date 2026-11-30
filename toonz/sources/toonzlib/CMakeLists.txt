@@ -67,7 +67,6 @@ set(HEADERS
     ../include/toonz/Naa2TlvConverter.h
     ../include/toonz/autoclose.h
     ../include/toonz/boardsettings.h
-    ../include/toonz/captureparameters.h
     ../include/toonz/childstack.h
     ../include/toonz/cleanupcolorstyles.h
     ../include/toonz/cleanupparameters.h
@@ -162,7 +161,6 @@ set(SOURCES
     autoadjust.cpp
     autoclose.cpp
     autopos.cpp
-    captureparameters.cpp
     childstack.cpp
     cleanupcolorstyles.cpp
     cleanuppalette.cpp

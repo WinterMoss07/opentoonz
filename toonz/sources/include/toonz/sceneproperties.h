@@ -26,12 +26,10 @@ class TPropertyGroup;
 class TPalette;
 class TSceneProperties;
 class CleanupParameters;
-class TScannerParameters;
 class TCamera;
 class TOutputProperties;
 class TStageObjectTree;
 class VectorizerParameters;
-class CaptureParameters;
 
 //=============================================================================
 // TSceneProperties
@@ -76,9 +74,7 @@ private:
   TOutputProperties *m_outputProp, *m_previewProp;
 
   CleanupParameters *m_cleanupParameters;
-  TScannerParameters *m_scanParameters;
   VectorizerParameters *m_vectorizerParameters;
-  CaptureParameters *m_captureParameters;
 
   TPixel32 m_bgColor;
 
@@ -98,7 +94,6 @@ private:
   QList<ColorFilter> m_colorFilters;
 
   bool m_columnColorFilterOnRender;
-  TFilePath m_camCapSaveInPath;
 
 public:
   /*!
@@ -107,7 +102,6 @@ public:
   \li	a new CleanupParameters object that sets to default some basic
 attributes
   as basic transformation, rotation angle, scale factor, x-y offsets etc...;
-  \li a new TScannerParameters object (parameters to manage the scanner);
 \li a new TOutputProperties object for the output and one for the preview ;
 
   Sets internal attributes to default as background color, guides size and
@@ -262,11 +256,6 @@ and height.
     m_columnColorFilterOnRender = on;
   }
 
-
-  /* Set the initial save in path for the camera capture feature */
-  void setCameraCaptureSaveInPath(const TFilePath &fp) {
-    m_camCapSaveInPath = fp;
-  }
 
   //! Substitutes current cameras with those stored in the specified stage tree.
   void cloneCamerasFrom(TStageObjectTree *stageObjects);

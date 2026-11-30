@@ -5,7 +5,6 @@
 // TnzLib includes
 #include "toonz/cleanupparameters.h"
 #include "toonz/tcenterlinevectorizer.h"
-#include "toonz/captureparameters.h"
 #include "toonz/tcamera.h"
 #include "toonz/tstageobjecttree.h"
 #include "toonz/txshleveltypes.h"
@@ -16,7 +15,6 @@
 // TnzBase includes
 #include "toutputproperties.h"
 #include "trasterfx.h"
-#include "tscanner.h"
 
 // TnzCore includes
 #include "tstream.h"
@@ -61,9 +59,7 @@ const QList<TSceneProperties::ColorFilter> getDefaultColorFilters() {
 
 TSceneProperties::TSceneProperties()
     : m_cleanupParameters(new CleanupParameters())
-    , m_scanParameters(new TScannerParameters())
     , m_vectorizerParameters(new VectorizerParameters())
-    , m_captureParameters(new CaptureParameters())
     , m_outputProp(new TOutputProperties())
     , m_previewProp(new TOutputProperties())
     , m_bgColor(255, 255, 255, 0)
@@ -73,8 +69,7 @@ TSceneProperties::TSceneProperties()
     , m_tlvSubsampling(1)
     , m_fieldGuideSize(16)
     , m_fieldGuideAspectRatio(1.77778)
-    , m_columnColorFilterOnRender(false)
-    , m_camCapSaveInPath() {
+    , m_columnColorFilterOnRender(false) {
   // Default color
   m_notesColor.push_back(TPixel32(255, 235, 140));
   m_notesColor.push_back(TPixel32(255, 160, 120));
@@ -94,9 +89,7 @@ TSceneProperties::TSceneProperties()
 
 TSceneProperties::~TSceneProperties() {
   delete m_cleanupParameters;
-  delete m_scanParameters;
   delete m_vectorizerParameters;
-  delete m_captureParameters;
   clearPointerContainer(m_cameras);
   delete m_outputProp;
   delete m_previewProp;
@@ -113,7 +106,6 @@ void TSceneProperties::assign(const TSceneProperties *sprop) {
   *m_previewProp = *sprop->m_previewProp;
 
   m_cleanupParameters->assign(sprop->m_cleanupParameters);
-  m_scanParameters->assign(sprop->m_scanParameters);
 
   assert(sprop->m_vectorizerParameters);
   *m_vectorizerParameters = *sprop->m_vectorizerParameters;
@@ -151,8 +143,6 @@ void TSceneProperties::onInitialize() {
     std::string ext = m_outputProp->getPath().getDottedType();
     m_outputProp->setPath(TFilePath("$scenefolder/") + ext);
   }
-
-  //  m_scanParameters->adaptToCurrentScanner();
 }
 
 //-----------------------------------------------------------------------------
@@ -381,9 +371,6 @@ void TSceneProperties::saveData(TOStream &os) const {
   os.openChild("cleanupParameters");
   m_cleanupParameters->saveData(os);
   os.closeChild();
-  os.openChild("scanParameters");
-  m_scanParameters->saveData(os);
-  os.closeChild();
   os.openChild("vectorizerParameters");
   m_vectorizerParameters->saveData(os);
   os.closeChild();
@@ -392,8 +379,6 @@ void TSceneProperties::saveData(TOStream &os) const {
   os.child("subsampling") << m_fullcolorSubsampling << m_tlvSubsampling;
   os.child("fieldguide") << m_fieldGuideSize << m_fieldGuideAspectRatio;
   if (m_columnColorFilterOnRender) os.child("columnColorFilterOnRender") << 1;
-  if (!m_camCapSaveInPath.isEmpty())
-    os.child("cameraCaputureSaveInPath") << m_camCapSaveInPath;
 
   os.openChild("noteColors");
   for (i = 0; i < m_notesColor.size(); i++) os << m_notesColor.at(i);
@@ -804,13 +789,8 @@ void TSceneProperties::loadData(TIStream &is, bool isLoadingProject) {
       m_cleanupParameters->m_cleanupPalette->loadData(is);
     } else if (tagName == "cleanupParameters") {
       m_cleanupParameters->loadData(is, !isLoadingProject);
-    } else if (tagName == "scanParameters") {
-      // m_scanParameters->adaptToCurrentScanner(); Rallenta tutto!!!
-      m_scanParameters->loadData(is);
     } else if (tagName == "vectorizerParameters") {
       m_vectorizerParameters->loadData(is);
-    } else if (tagName == "captureParameters") {
-      m_captureParameters->loadData(is);
     } else if (tagName == "defaultLevelParameters") {
       // this
       int type;
@@ -825,8 +805,6 @@ void TSceneProperties::loadData(TIStream &is, bool isLoadingProject) {
         i++;
       }
       assert(i == 7);
-    } else if (tagName == "cameraCaputureSaveInPath") {
-      is >> m_camCapSaveInPath;
     } else if (tagName == "cellMarks") {
       int i = 0;
       while (!is.eos()) {
@@ -846,7 +824,8 @@ void TSceneProperties::loadData(TIStream &is, bool isLoadingProject) {
         i++;
       }
     } else {
-      throw TException("unexpected property tag: " + tagName);
+      is.skipCurrentTag();
+      continue;
     }
     is.closeChild();
   }
