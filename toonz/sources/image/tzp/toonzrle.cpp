@@ -60,9 +60,8 @@ dec = tif_toonz1_decode_extra ((UCHAR *)tif->tif_rawcp, &enc,
     break;
 
   case 16: {
-    USHORT* palette;
-    USHORT paletteCount;
-    if (TIFFGetField(tif, TIFFTAG_TOONZPALETTE, &paletteCount, &palette)) {
+    USHORT* palette = toonzTiffPalette(tif);
+    if (palette) {
       tone_bits   = palette[4];
       color_offs  = palette[5];
       color_bits  = palette[6];

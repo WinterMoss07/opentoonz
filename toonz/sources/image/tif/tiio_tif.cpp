@@ -379,10 +379,8 @@ if(stripSize>0)
 }
 */
   if (m_isTzi) {
-    USHORT risCount  = 0;
-    USHORT *risArray = 0;
-
-    if (TIFFGetField(m_tiff, TIFFTAG_TOONZWINDOW, &risCount, &risArray)) {
+    USHORT *risArray = toonzTiffWindow(m_tiff);
+    if (risArray) {
       if (m_info.m_lx == risArray[2] &&
           m_info.m_ly ==
               risArray[3])  // se sono diverse, la lettura tif crasha....

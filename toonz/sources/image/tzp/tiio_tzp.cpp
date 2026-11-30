@@ -24,11 +24,6 @@
 class TzpReader final : public Tiio::Reader {
   TIFF *m_tiff;
   int m_row;
-  bool m_tiled, m_stripped;
-  int m_rowsPerStrip;
-  int m_stripIndex;
-  int m_rowLength;
-  UCHAR *m_stripBuffer;
   int m_x, m_y, m_lx, m_ly;
   bool m_isCmap24;
   std::string m_history;
@@ -56,10 +51,6 @@ public:
 TzpReader::TzpReader()
     : m_tiff(0)
     , m_row(0)
-    , m_rowsPerStrip(0)
-    , m_stripIndex(-1)
-    , m_stripBuffer(0)
-    , m_rowLength(0)
     , m_x(0)
     , m_y(0)
     , m_lx(0)
@@ -73,7 +64,9 @@ TzpReader::TzpReader()
 
 //------------------------------------------------------------
 
-TzpReader::~TzpReader() { delete m_stripBuffer; }
+TzpReader::~TzpReader() {
+  if (m_tiff) TIFFCleanup(m_tiff);
+}
 
 //------------------------------------------------------------
 
@@ -86,7 +79,6 @@ void TzpReader::open(FILE *file) {
   if (!m_tiff) return;
 
   uint32 w = 0, h = 0, bps = 0, spp = 0, rps = 0;
-  uint32 tileWidth = 0, tileLength = 0;
 
   TIFFGetField(m_tiff, TIFFTAG_IMAGEWIDTH, &w);
   TIFFGetField(m_tiff, TIFFTAG_IMAGELENGTH, &h);
@@ -100,12 +92,6 @@ void TzpReader::open(FILE *file) {
   m_info.m_dpix = xdpi;
   m_info.m_dpiy = ydpi;
 
-  TIFFGetField(m_tiff, TIFFTAG_TILEWIDTH, &tileWidth);
-  TIFFGetField(m_tiff, TIFFTAG_TILELENGTH, &tileLength);
-
-  uint32 risCount  = 0;
-  USHORT *risArray = 0;
-
   m_info.m_lx = w;
   m_info.m_ly = h;
   m_x         = 0;
@@ -113,7 +99,11 @@ void TzpReader::open(FILE *file) {
   m_lx        = w;
   m_ly        = h;
 
-  if (TIFFGetField(m_tiff, TIFFTAG_TOONZWINDOW, &risCount, &risArray)) {
+  // The image is placed at x0, y0 in a window of lx * ly pixels: ignore a
+  // window that does not contain it (the lines would be written outside)
+  USHORT *risArray = toonzTiffWindow(m_tiff);
+  if (risArray && risArray[0] + w <= risArray[2] &&
+      risArray[1] + h <= risArray[3]) {
     m_info.m_x0 = m_x = risArray[0];
     m_info.m_y0 = m_y = risArray[1];
     m_info.m_lx       = risArray[2];
@@ -126,24 +116,12 @@ void TzpReader::open(FILE *file) {
   m_info.m_x1 = m_info.m_x0 + w;
   m_info.m_y1 = m_info.m_y0 + h;
 
-  if (TIFFIsTiled(m_tiff)) {
-    m_rowsPerStrip  = tileLength;
-    int tilesPerRow = (w + tileWidth - 1) / tileWidth;
-    m_rowLength     = tileWidth * tilesPerRow;
-    int stripSize   = m_rowsPerStrip * m_rowLength * 4;
-    m_stripBuffer   = new UCHAR[stripSize];
-  } else {
-    m_rowsPerStrip = rps;
-    int stripSize  = rps * w * 4 + 4096;  // TIFFStripSize(m_tiff);
-
-    m_stripBuffer = new UCHAR[stripSize];
-    m_rowLength   = w;
+  USHORT *palette = toonzTiffPalette(m_tiff);
+  if (!palette) {
+    TIFFCleanup(m_tiff);
+    m_tiff = 0;
+    return;
   }
-
-  uint32 paletteCount;
-  USHORT *palette;
-
-  TIFFGetField(m_tiff, TIFFTAG_TOONZPALETTE, &paletteCount, &palette);
 
   m_nColor  = palette[10];
   m_nPencil = palette[11];
@@ -158,10 +136,7 @@ void TzpReader::open(FILE *file) {
   else
     m_isCmap24 = false;
 
-  char *data;
-  uint32 count;
-  TIFFGetField(m_tiff, TIFFTAG_TOONZHISTORY, &count, &data);
-  std::string history(data);
+  m_history = toonzTiffString(m_tiff, TIFFTAG_TOONZHISTORY);
 
   uint16 planarconfig;
   TIFFGetField(m_tiff, TIFFTAG_PLANARCONFIG, &planarconfig);
@@ -185,6 +160,7 @@ void TzpReader::readLine(char *buffer, int x0, int x1, int shrink) {
   TPixelCM32 *pix = (TPixelCM32 *)buffer;
   for (int i = 0; i < m_info.m_lx; i++) pix[i] = TPixelCM32();
   int y = m_row++;
+  if (!m_tiff) return;
 
   const int paintOffset = 0;                 // paint#1 --> 1
   const int inkOffset   = 1 + m_nColor - 1;  // ink#0 --> nColor-1
@@ -193,6 +169,8 @@ void TzpReader::readLine(char *buffer, int x0, int x1, int shrink) {
   if (m_isCmap24) {
     if (m_y <= y && y < m_y + m_ly) {
       std::vector<TUINT32> line(m_lx);
+      if (TIFFScanlineSize(m_tiff) > (tmsize_t)(line.size() * sizeof(TUINT32)))
+        return;
       TIFFReadScanline(m_tiff, (char *)&line[0], y - m_y, 0);
       if (m_isFirstLineRead) {
         m_isFirstLineRead = false;
@@ -210,7 +188,7 @@ void TzpReader::readLine(char *buffer, int x0, int x1, int shrink) {
         int paint     = ((inPix >> 8) & 0xFF);
         int ink       = ((inPix >> 16) & 0xFF);
         if (paint > 0) paint += paintOffset;
-        if (ComboInkIndex[ink] != -1)
+        if (ink < 256 && ComboInkIndex[ink] != -1)
           ink = ComboInkIndex[ink];
         else
           ink += inkOffset;
@@ -220,9 +198,11 @@ void TzpReader::readLine(char *buffer, int x0, int x1, int shrink) {
   } else if (!m_isOldCmap13) {
     if (m_y <= y && y < m_y + m_ly) {
       std::vector<unsigned short> line(m_lx);
+      if (TIFFScanlineSize(m_tiff) >
+          (tmsize_t)(line.size() * sizeof(unsigned short)))
+        return;
       TIFFReadScanline(m_tiff, (char *)&line[0], y - m_y, 0);
       pix += m_x;
-      static std::set<int> table;
 
       /// per le tzp che vengono da Irix
       bool bigEndian =
@@ -239,20 +219,16 @@ void TzpReader::readLine(char *buffer, int x0, int x1, int shrink) {
         if (paint > 0) paint += paintOffset;
         ink += inkOffset;
         pix[i] = TPixelCM32(ink, paint, tone);
-        if (tone < 255) {
-          //           int w = ink;
-        }
-        if (table.find(ink) == table.end()) {
-          table.insert(ink);
-        }
       }
     }
   } else {
     if (m_y <= y && y < m_y + m_ly) {
       std::vector<unsigned short> line(m_lx);
+      if (TIFFScanlineSize(m_tiff) >
+          (tmsize_t)(line.size() * sizeof(unsigned short)))
+        return;
       TIFFReadScanline(m_tiff, (char *)&line[0], y - m_y, 0);
       pix += m_x;
-      static std::set<int> table;
 
       /// per le tzp che vengono da Irix
       bool bigEndian =
@@ -267,17 +243,11 @@ void TzpReader::readLine(char *buffer, int x0, int x1, int shrink) {
         int paint = ((inPix >> 12) & 0xF);
         tone |= tone << 4;
         if (paint > 0) paint += paintOffset;
-        if (ComboInkIndex[ink] != -1)
+        if (ink < 256 && ComboInkIndex[ink] != -1)
           ink = ComboInkIndex[ink];
         else
           ink += inkOffset;
         pix[i] = TPixelCM32(ink, paint, tone);
-        if (tone < 255) {
-          //           int w = ink;
-        }
-        if (table.find(ink) == table.end()) {
-          table.insert(ink);
-        }
       }
     }
   }

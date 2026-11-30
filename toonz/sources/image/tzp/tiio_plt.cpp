@@ -25,11 +25,6 @@ extern "C" {
 class PltReader final : public Tiio::Reader {
   TIFF *m_tiff;
   int m_row;
-  bool m_tiled, m_stripped;
-  int m_rowsPerStrip;
-  int m_stripIndex;
-  int m_rowLength;
-  UCHAR *m_stripBuffer;
   int m_x, m_y, m_lx, m_ly;
   bool m_isCmap24;
   std::string m_history;
@@ -60,10 +55,6 @@ public:
 PltReader::PltReader()
     : m_tiff(0)
     , m_row(0)
-    , m_rowsPerStrip(0)
-    , m_stripIndex(-1)
-    , m_stripBuffer(0)
-    , m_rowLength(0)
     , m_x(0)
     , m_y(0)
     , m_lx(0)
@@ -75,7 +66,9 @@ PltReader::PltReader()
 
 //------------------------------------------------------------
 
-PltReader::~PltReader() { delete m_stripBuffer; }
+PltReader::~PltReader() {
+  if (m_tiff) TIFFCleanup(m_tiff);
+}
 
 //------------------------------------------------------------
 
@@ -129,8 +122,6 @@ bool PaletteRead = false;
 int ComboInkIndex[256];  // a bad patch....
 
 void PltReader::open(FILE *file) {
-  char *data = 0;
-  uint32 count;
   int i;
   for (i = 0; i < 256; i++) ComboInkIndex[i] = -1;
 
@@ -144,7 +135,6 @@ void PltReader::open(FILE *file) {
   if (!m_tiff) return;
 
   uint32 w = 0, h = 0, rps = 0;
-  uint32 tileWidth = 0, tileLength = 0;
   uint16 bps = 0, spp = 0;
 
   TIFFGetField(m_tiff, TIFFTAG_IMAGEWIDTH, &w);
@@ -159,12 +149,6 @@ void PltReader::open(FILE *file) {
   m_info.m_dpix = xdpi;
   m_info.m_dpiy = ydpi;
 
-  TIFFGetField(m_tiff, TIFFTAG_TILEWIDTH, &tileWidth);
-  TIFFGetField(m_tiff, TIFFTAG_TILELENGTH, &tileLength);
-
-  uint32 risCount  = 0;
-  USHORT *risArray = 0;
-
   m_info.m_lx = w;
   m_info.m_ly = h;
   m_x         = 0;
@@ -175,7 +159,11 @@ void PltReader::open(FILE *file) {
   assert(h == 1);
   m_ly = m_info.m_ly = 2;  // per l'infoRow
 
-  if (TIFFGetField(m_tiff, TIFFTAG_TOONZWINDOW, &risCount, &risArray)) {
+  // The image is placed at x0, y0 in a window of lx * ly pixels: ignore a
+  // window that does not contain it (the lines would be written outside)
+  USHORT *risArray = toonzTiffWindow(m_tiff);
+  if (risArray && risArray[0] + w <= risArray[2] &&
+      risArray[1] + h <= risArray[3]) {
     m_info.m_x0 = m_x = risArray[0];
     m_info.m_y0 = m_y = risArray[1];
     m_info.m_lx       = risArray[2];
@@ -188,25 +176,12 @@ void PltReader::open(FILE *file) {
   m_info.m_x1 = m_info.m_x0 + w;
   m_info.m_y1 = m_info.m_y0 + h;
 
-  if (TIFFIsTiled(m_tiff)) {
-    m_rowsPerStrip  = tileLength;
-    int tilesPerRow = (w + tileWidth - 1) / tileWidth;
-    m_rowLength     = tileWidth * tilesPerRow;
-    int stripSize   = m_rowsPerStrip * m_rowLength * 4;
-    m_stripBuffer   = new UCHAR[stripSize];
-  } else {
-    m_rowsPerStrip = rps;
-    int stripSize  = rps * w * 4 + 4096;  // TIFFStripSize(m_tiff);
-
-    m_stripBuffer = new UCHAR[stripSize];
-    m_rowLength   = w;
+  USHORT *palette = toonzTiffPalette(m_tiff);
+  if (!palette) {
+    TIFFCleanup(m_tiff);
+    m_tiff = 0;
+    return;
   }
-
-  uint32 paletteCount;
-  USHORT *palette;
-
-  TIFFGetField(m_tiff, TIFFTAG_TOONZPALETTE, &paletteCount, &palette);
-  assert(paletteCount);
 
   m_pltType = palette[0];
 
@@ -219,8 +194,7 @@ void PltReader::open(FILE *file) {
   }
 
   std::string colorNames;
-  if (TIFFGetField(m_tiff, TIFFTAG_TOONZCOLORNAMES, &count, &data) && data)
-    colorNames = data;
+  colorNames = toonzTiffString(m_tiff, TIFFTAG_TOONZCOLORNAMES);
 
   TREE *names = cdb_decode_all(const_cast<char *>(colorNames.c_str()),
                                Tcm_24_default_info);
@@ -256,25 +230,24 @@ void PltReader::open(FILE *file) {
         comboindex = (i < 128) ? (sisterIndex >> 11) + 128 : sisterIndex >> 4;
         if (i == 128)
           ComboInkIndex[0] = 0;
-        else if (i > 128)
+        else if (i > 128 && i - 128 < 256)
           ComboInkIndex[i - 128] = comboindex;
       } else {
         comboindex = (i < 256) ? (sisterIndex >> 16) + 256 : sisterIndex >> 8;
-        if (i >= 256) ComboInkIndex[i - 256] = comboindex;
+        if (i >= 256 && i - 256 < 256) ComboInkIndex[i - 256] = comboindex;
       }
       std::map<int, std::pair<std::string, std::string>>::iterator it;
       if ((it = m_pltNames.find(comboindex)) == m_pltNames.end() ||
           isDefaultName(it->second.second)) {
         m_pltNames[comboindex] =
             std::pair<std::string, std::string>(pageName, item->name);
-        if (comboindex < m_nColor)
+        if (comboindex >= 0 && comboindex < m_nColor)
           m_infoRow[comboindex].r = m_infoRow[comboindex].g = 255;
       }
     }
   }
 
-  if (TIFFGetField(m_tiff, TIFFTAG_TOONZHISTORY, &count, &data))
-    m_history = data;
+  m_history = toonzTiffString(m_tiff, TIFFTAG_TOONZHISTORY);
 
   uint16 photometric, planarconfig;
 
@@ -301,14 +274,17 @@ void PltReader::readLine(char *buffer, int x0, int x1, int shrink) {
 
   for (i = 0; i < m_info.m_lx; i++) pix[i] = TPixelRGBM32();
   int y = m_row++;
+  if (!m_tiff) return;
 
   if (y == 1) {
-    for (i = 0; i < m_info.m_lx; i++) pix[i] = m_infoRow[i];
+    int n = std::min<int>(m_info.m_lx, m_infoRow.size());
+    for (i = 0; i < n; i++) pix[i] = m_infoRow[i];
     return;
   } else if (y > 1)
     return;
 
   unsigned char line[4096 * 4];
+  if (TIFFScanlineSize(m_tiff) > (tmsize_t)sizeof(line)) return;
 
   TIFFReadScanline(m_tiff, (char *)line, y - m_y, 0);
 
