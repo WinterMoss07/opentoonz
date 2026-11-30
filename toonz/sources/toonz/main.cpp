@@ -136,7 +136,6 @@ static void toonzRunOutOfContMemHandler(unsigned long size) {
 
 // todo.. da mettere in qualche .h
 DV_IMPORT_API void initStdFx();
-DV_IMPORT_API void initColorFx();
 
 //-----------------------------------------------------------------------------
 
@@ -186,7 +185,6 @@ static void initToonzEnv(QHash<QString, QString> &argPathValues) {
   initImageIo();
   initSoundIo();
   initStdFx();
-  initColorFx();
 
   // TPluginManager::instance()->loadStandardPlugins();
 
@@ -618,11 +616,6 @@ int main(int argc, char *argv[]) {
   QTranslator toonzlibTranslator;
   toonzlibTranslator.load("toonzlib", languagePathString);
   qApp->installTranslator(&toonzlibTranslator);
-
-  // Carico la traduzione contenuta in colorfx.qm (se e' presente)
-  QTranslator colorfxTranslator;
-  colorfxTranslator.load("colorfx", languagePathString);
-  qApp->installTranslator(&colorfxTranslator);
 
   // Carico la traduzione contenuta in tools.qm
   QTranslator toolTranslator;

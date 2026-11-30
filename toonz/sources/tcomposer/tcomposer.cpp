@@ -595,7 +595,6 @@ static std::pair<int, int> generateMovie(ToonzScene *scene, const TFilePath &fp,
 // (type initToonzEnvironment (), ParseCommandLine (), etc.)
 
 DV_IMPORT_API void initStdFx();
-DV_IMPORT_API void initColorFx();
 int main(int argc, char *argv[]) {
   TCli::UsageLine usageLine;
   //  setCurrentModule("tcomposer");
@@ -790,7 +789,6 @@ int main(int argc, char *argv[]) {
     Tiio::defineStd();
     initSoundIo();
     initStdFx();
-    initColorFx();
 
     loadShaderInterfaces(ToonzFolder::getLibraryFolder() +
                          TFilePath("shaders"));
