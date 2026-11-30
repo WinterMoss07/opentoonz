@@ -291,13 +291,6 @@ bool exposeLevel(TXshSimpleLevel *sl, int row, int col,
 // scena e' fallito per qualche motivo
 bool saveSceneIfNeeded(QString msg);
 
-//! Create and expose column with comment in \b commentList.
-bool exposeComment(int row, int &col, QList<QString> commentList,
-                   QString fileName);
-
-bool importLipSync(TFilePath levelPath, QList<TFrameId> frameList,
-                   QList<QString> commentList, QString fileName);
-
 // If the scene will be saved in the different folder, check out the scene
 // cast.
 // if the cast contains the level specified with $scenefolder alias,

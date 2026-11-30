@@ -4019,15 +4019,6 @@ void CellArea::createCellMenu(QMenu &menu, bool isCellSelected, TXshCell cell,
                                         m_viewer->getXsheet()))
       menu.addAction(cmdManager->getAction(MI_CanvasSize));
 
-    QMenu *lipSyncMenu = new QMenu(tr("Lip Sync"), this);
-    {
-      if (!soundCellsSelected)
-        lipSyncMenu->addAction(cmdManager->getAction(MI_ImportMagpieFile));
-    }
-    if (lipSyncMenu->actions().isEmpty())
-      delete lipSyncMenu;
-    else
-      menu.addMenu(lipSyncMenu);
 
   } else {
     menu.addAction(cmdManager->getAction(MI_CreateBlankDrawing));

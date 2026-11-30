@@ -1221,10 +1221,6 @@ void FileIconRenderer::run() {
       QImage tnzBat(getIconPath("tasklist_icon"));
       setIcon(rasterFromQImage(tnzBat));
       return;
-    } else if (type == "tls") {
-      QImage tls(":Resources/magpie.svg");
-      setIcon(rasterFromQImage(tls));
-      return;
     } else if (type == "xdts") {
       QImage xdts(getIconPath("xdts_icon"));
       setIcon(rasterFromQImage(xdts));

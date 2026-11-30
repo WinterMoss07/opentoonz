@@ -1127,49 +1127,6 @@ public:
   }
 };
 
-//===========================================================================
-// class ExposeCommentUndo
-//---------------------------------------------------------------------------
-
-class ExposeCommentUndo final : public TUndo {
-  TXshSoundTextColumnP m_soundtextColumn;
-  int m_col;
-  bool m_insertEmptyColumn;
-  QString m_columnName;
-
-public:
-  ExposeCommentUndo(TXshSoundTextColumn *soundtextColumn, int col,
-                    bool insertEmptyColumn, QString columnName)
-      : m_soundtextColumn(soundtextColumn)
-      , m_col(col)
-      , m_insertEmptyColumn(insertEmptyColumn)
-      , m_columnName(columnName) {}
-
-  void undo() const override {
-    TApp *app    = TApp::instance();
-    TXsheet *xsh = app->getCurrentXsheet()->getXsheet();
-    xsh->removeColumn(m_col);
-    if (!m_insertEmptyColumn) xsh->insertColumn(m_col);
-    app->getCurrentXsheet()->notifyXsheetChanged();
-  }
-
-  void redo() const override {
-    TApp *app    = TApp::instance();
-    TXsheet *xsh = app->getCurrentXsheet()->getXsheet();
-    if (m_insertEmptyColumn) xsh->insertColumn(m_col);
-    xsh->insertColumn(m_col, m_soundtextColumn.getPointer());
-
-    // Setto il nome di dafult della colonna al nome del file magpie.
-    TStageObject *obj = xsh->getStageObject(TStageObjectId::ColumnId(m_col));
-    std::string str   = m_columnName.toStdString();
-    obj->setName(str);
-
-    app->getCurrentXsheet()->notifyXsheetChanged();
-  }
-
-  int getSize() const override { return sizeof *this; }
-};
-
 //=============================================================================
 
 // This class is intended to serve as inhibitor for Previewer and SwatchViewer's
@@ -2733,73 +2690,6 @@ bool IoCmd::exposeLevel(TXshSimpleLevel *sl, int row, int col,
   undo->setFids(fids);
   TUndoManager::manager()->add(undo);
   app->getCurrentXsheet()->notifyXsheetChanged();
-  return true;
-}
-
-//===========================================================================
-// exposeComment
-//---------------------------------------------------------------------------
-
-bool IoCmd::exposeComment(int row, int &col, QList<QString> commentList,
-                          QString fileName) {
-  TApp *app                         = TApp::instance();
-  TXsheet *xsh                      = app->getCurrentXsheet()->getXsheet();
-  TXshSoundTextColumn *textSoundCol = new TXshSoundTextColumn();
-  textSoundCol->setXsheet(xsh);
-  textSoundCol->createSoundTextLevel(row, commentList);
-  bool columnInserted = beforeCellsInsert(xsh, row, col, commentList.size(),
-                                          TXshColumn::eSoundTextType);
-  xsh->insertColumn(col, textSoundCol);
-
-  // Setto il nome di dafult della colonna al nome del file magpie.
-  TStageObject *obj = xsh->getStageObject(TStageObjectId::ColumnId(col));
-  std::string str   = fileName.toStdString();
-  obj->setName(str);
-
-  TUndoManager::manager()->add(
-      new ExposeCommentUndo(textSoundCol, col, columnInserted, fileName));
-
-  return true;
-}
-
-//===========================================================================
-// importLipSync
-//---------------------------------------------------------------------------
-
-bool IoCmd::importLipSync(TFilePath levelPath, QList<TFrameId> frameList,
-                          QList<QString> commentList, QString fileName) {
-  TApp *app = TApp::instance();
-  int col   = app->getCurrentColumn()->getColumnIndex();
-  int row   = app->getCurrentFrame()->getFrameIndex();
-
-  IoCmd::LoadResourceArguments args;
-  IoCmd::LoadResourceArguments::ScopedBlock sb;
-
-  // Create text column
-  IoCmd::exposeComment(row, col, commentList, fileName);
-
-  // Load Level
-  args.resourceDatas.push_back(levelPath);
-  args.expose = false;
-
-  if (!IoCmd::loadResources(args, false, &sb)) {
-    DVGui::error(QObject::tr("It is not possible to load the level %1")
-                     .arg(toQString(levelPath)));
-    return false;
-  }
-
-  // Expose Level in xsheet
-  assert(args.loadedLevels.size() == 1);
-  TXshLevel *loadedLevel = args.loadedLevels.at(0);
-
-  std::vector<TFrameId> fids;
-  for (int i = 0; i < frameList.size(); i++) fids.push_back(frameList.at(i));
-
-  if (!IoCmd::exposeLevel(loadedLevel->getSimpleLevel(), row, col, fids)) {
-    DVGui::error(QObject::tr("It is not possible to load the level %1")
-                     .arg(toQString(levelPath)));
-    return false;
-  }
   return true;
 }
 

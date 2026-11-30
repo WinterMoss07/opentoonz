@@ -10,7 +10,6 @@
 #include "tapp.h"
 #include "filebrowsermodel.h"
 #include "formatsettingspopups.h"
-#include "magpiefileimportpopup.h"
 #include "columnselection.h"
 #include "convertpopup.h"
 #include "matchline.h"
@@ -2219,46 +2218,6 @@ void ReplaceParentDirectoryPopup::initFolder() {
 }
 
 //=============================================================================
-// ImportMagpieFilePopup
-
-ImportMagpieFilePopup::ImportMagpieFilePopup()
-    : FileBrowserPopup(tr("Import Toonz Lip Sync File")) {
-  setOkText(tr("Load"));
-  addFilterType("tls");
-}
-
-bool ImportMagpieFilePopup::execute() {
-  if (m_selectedPaths.empty()) return false;
-
-  const TFilePath &fp = *m_selectedPaths.begin();
-
-  if (!TSystem::doesExistFileOrLevel(fp)) {
-    DVGui::error(tr("%1 does not exist.").arg(toQString(fp)));
-    return false;
-  }
-
-  static MagpieFileImportPopup *magpieFileImportPopup =
-      new MagpieFileImportPopup();
-  magpieFileImportPopup->setFilePath(fp);
-  magpieFileImportPopup->show();
-
-  return true;
-}
-
-void ImportMagpieFilePopup::initFolder() {
-  auto project      = TProjectManager::instance()->getCurrentProject();
-  ToonzScene *scene = TApp::instance()->getCurrentScene()->getScene();
-  TFilePath fp;
-  if (scene) fp = scene->decodeFilePath(project->getFolder(TProject::Drawings));
-  setFolder(fp);
-}
-
-void ImportMagpieFilePopup::showEvent(QShowEvent *e) {
-  m_nameField->clear();
-  FileBrowserPopup::showEvent(e);
-}
-
-//=============================================================================
 // BrowserPopup
 
 BrowserPopup::BrowserPopup() : FileBrowserPopup("") {
@@ -2383,8 +2342,6 @@ OpenPopupCommandHandler<SavePaletteAsPopup> savePalettePopupCommand(
     MI_SavePaletteAs);
 OpenPopupCommandHandler<LoadColorModelPopup> loadColorModelPopupCommand(
     MI_LoadColorModel);
-OpenPopupCommandHandler<ImportMagpieFilePopup> importMagpieFilePopupCommand(
-    MI_ImportMagpieFile);
 
 // Note: MI_ReplaceLevel and MI_ReplaceParentDirectory uses the original
 // handler in order to obtain the selection information before making the

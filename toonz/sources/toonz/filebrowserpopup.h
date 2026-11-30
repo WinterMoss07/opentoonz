@@ -402,20 +402,6 @@ protected slots:
 
 //-----------------------------------------------------------------------------
 
-class ImportMagpieFilePopup final : public FileBrowserPopup {
-  Q_OBJECT
-
-public:
-  ImportMagpieFilePopup();
-
-  bool execute() override;
-  void initFolder() override;
-
-protected:
-  void showEvent(QShowEvent *) override;
-};
-
-//-----------------------------------------------------------------------------
 /*! replace the parent folder path of the levels in the selected cells
  */
 

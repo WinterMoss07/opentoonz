@@ -55,7 +55,6 @@ set(MOC_HEADERS
     linesfadepopup.h
     loadfolderpopup.h
     locatorpopup.h
-    magpiefileimportpopup.h
     mainwindow.h
     matchline.h
     menubar.h
@@ -244,7 +243,6 @@ set(SOURCES
     layerheaderpanel.cpp
     levelcreatepopup.cpp
     levelsettingspopup.cpp
-    magpiefileimportpopup.cpp
     outputsettingspopup.cpp
     overwritepopup.cpp
     pltgizmopopup.cpp

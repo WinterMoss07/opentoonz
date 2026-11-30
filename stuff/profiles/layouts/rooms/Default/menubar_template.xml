@@ -23,7 +23,6 @@
         </menu>
         <separator/>
         <menu title="Import">
-            <command>MI_ImportMagpieFile</command>
             <command>MI_ImportOCA</command>
         </menu>
         <menu title="Export">
