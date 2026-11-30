@@ -350,7 +350,7 @@ void OCAData::build(ToonzScene *scene, TXsheet *xsheet, QString name,
   m_bgAlpha  = bgc.m / double(TPixel::maxChannelValue);
 
   // Build all columns from current xsheet
-  m_layers.empty();
+  m_layers = QJsonArray();
   for (int col = 0; col < xsheet->getColumnCount(); col++) {
     if (xsheet->isColumnEmpty(col)) continue;
     TXshCellColumn *column = xsheet->getColumn(col)->getCellColumn();
