@@ -15,10 +15,8 @@ set(SOURCES
     ttcpipserver.cpp
 )
 
-add_library(tfarm SHARED ${HEADERS} ${SOURCES})
-add_definitions(
-    -DTFARM_EXPORTS
-)
+add_library(tfarm STATIC ${HEADERS} ${SOURCES})
+target_compile_definitions(tfarm PUBLIC TFARM_STATIC)
 
 if(BUILD_ENV_APPLE)
     set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-install_name,@executable_path/libtfarm.dylib")

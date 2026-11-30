@@ -12,7 +12,7 @@
 
 #include "texception.h"
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(TFARM_STATIC)
 #ifdef TFARM_EXPORTS
 #define TFARMAPI __declspec(dllexport)
 #else
