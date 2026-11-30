@@ -116,7 +116,6 @@ set(HEADERS
     ../include/toonz/toonzfolders.h
     ../include/toonz/toonzimageutils.h
     ../include/toonz/toonzscene.h
-    ../include/toonz/tpinnedrangeset.h
     ../include/toonz/tproject.h
     ../include/toonz/trasterimageutils.h
     ../include/toonz/tstageobject.h
@@ -231,7 +230,6 @@ set(SOURCES
     toonzimageutils.cpp
     toonzscene.cpp
     toutlinevectorizer.cpp
-    tpinnedrangeset.cpp
     tproject.cpp
     trasterimageutils.cpp
     trastercentroid.cpp

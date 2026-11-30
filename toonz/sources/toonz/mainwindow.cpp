@@ -2813,8 +2813,6 @@ void MainWindow::defineActions() {
                           QT_TR_NOOP("Break sharp angles"), "");
   createToolOptionsAction("A_ToolOption_FrameRange", QT_TR_NOOP("Frame range"),
                           "F6");
-  createToolOptionsAction("A_ToolOption_IK", QT_TR_NOOP("Inverse Kinematics"),
-                          "");
   createToolOptionsAction("A_ToolOption_Invert", QT_TR_NOOP("Invert"), "");
   createToolOptionsAction("A_ToolOption_Manual", QT_TR_NOOP("Manual"), "");
   createToolOptionsAction("A_ToolOption_OnionSkin", QT_TR_NOOP("Onion skin"),

@@ -86,7 +86,6 @@ enum class PredefinedRect {
   ONION_AREA,       //! area where mouse events will alter onion
   ONION_FIXED_DOT_AREA,
   ONION_DOT_AREA,
-  PINNED_CENTER_KEY,   //! displays a small blue number
   RENAME_COLUMN,       //! where column rename control appears after clicking
   EYE_AREA,            //! clickable area larger than the eye, containing it
   EYE,                 //! the eye itself

@@ -10,22 +10,13 @@
 		<file>icons/dark/tools/20x20/geometric.svg</file>
 		<file>icons/dark/tools/20x20/fill.svg</file>
 		<file>icons/dark/tools/20x20/controlpointeditor.svg</file>
-		<file>icons/dark/tools/20x20/cutter.svg</file>
-		<file>icons/dark/tools/20x20/hook.svg</file>
-		<file>icons/dark/tools/20x20/iron.svg</file>
-		<file>icons/dark/tools/20x20/magnet.svg</file>
 		<file>icons/dark/tools/20x20/stylepicker.svg</file>
 		<file>icons/dark/tools/20x20/rgbpicker.svg</file>
 		<file>icons/dark/tools/20x20/rgbpicker_over.svg</file>
 		<file>icons/dark/tools/20x20/rgbpicker_on.svg</file>
-		<file>icons/dark/tools/20x20/pinch.svg</file>
-		<file>icons/dark/tools/20x20/bender.svg</file>
-		<file>icons/dark/tools/20x20/pump.svg</file>
 		<file>icons/dark/tools/20x20/ruler.svg</file>
 		<file>icons/dark/tools/20x20/selection.svg</file>
-		<file>icons/dark/tools/20x20/skeleton.svg</file>
 		<file>icons/dark/tools/20x20/type.svg</file>
-		<file>icons/dark/tools/20x20/tracker.svg</file>
 		<file>icons/dark/tools/20x20/radar.svg</file>
 		<file>icons/dark/tools/20x20/tape.svg</file>
 		<file>icons/dark/tools/20x20/hand.svg</file>
@@ -110,7 +101,6 @@
 		<file>icons/dark/actions/16x16/cleanup.svg</file>
 		<file>icons/dark/actions/16x16/cleanup_add.svg</file>
 		<file>icons/dark/actions/16x16/autocenter.svg</file>
-		<file>icons/dark/actions/16x16/camera_capture.svg</file>
 		<file>icons/dark/actions/16x16/subcamera.svg</file>
 		<file>icons/dark/actions/16x16/centerline.svg</file>
 		<file>icons/dark/actions/16x16/set_cropbox.svg</file>
@@ -501,9 +491,6 @@
 
 		<!-- Devices -->
 		<file>icons/dark/actions/16x16/printer.svg</file>
-		<file>icons/dark/actions/16x16/scanner.svg</file>
-		<file>icons/dark/actions/16x16/scanner_settings.svg</file>
-		<file>icons/dark/actions/16x16/scanner_define.svg</file>
 
 		<!-- Misc -->
 		<file>icons/dark/actions/16x16/minus.svg</file>
@@ -605,7 +592,6 @@
 		<file>Resources/arrow_up.png</file>
 		<file>Resources/arrow_up_over.png</file>
 		<file>Resources/backg.png</file>
-		<file>Resources/bender.png</file>
 		<file>Resources/brush.png</file>
 		<file>Resources/camera.svg</file>
 		<file>Resources/camera_small.svg</file>
@@ -613,15 +599,11 @@
 		<file>Resources/center.png</file>
 		<file>Resources/clapboard.png</file>
 		<file>Resources/curve.svg</file>
-		<file>Resources/cutter.png</file>
 		<file>Resources/eraser.png</file>
-		<file>Resources/farm_tasks.svg</file>
 		<file>Resources/fill.png</file>
-		<file>Resources/iron.png</file>
 		<file>Resources/iconplay.png</file>
 		<file>Resources/iconpause.png</file>
 		<file>Resources/key.svg</file>
-		<file>Resources/magnet.png</file>
 		<file>Resources/motionpath.svg</file>
 		<file>Resources/motionpath_delete.svg</file>
 		<file>Resources/motionpath_rot.svg</file>
@@ -636,12 +618,6 @@
 		<file>Resources/pegging_topright_arrow.png</file>
 		<file>Resources/pen.png</file>
 		<file>Resources/picker.png</file>
-		<file>Resources/pinch.png</file>
-		<file>Resources/pinch_angle.png</file>
-		<file>Resources/pinch_curve.png</file>
-		<file>Resources/pinch_point.png</file>
-		<file>Resources/pinch_wave.png</file>
-		<file>Resources/pump.png</file>
 		<file>Resources/resizeColumnNode.svg</file>
 		<file>Resources/rot.png</file>
 		<file>Resources/rot_bottom_left.png</file>

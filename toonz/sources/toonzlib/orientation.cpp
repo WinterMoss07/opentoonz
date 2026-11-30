@@ -12,7 +12,6 @@ const int KEY_ICON_WIDTH      = 11;
 const int KEY_ICON_HEIGHT     = 13;
 const int EASE_TRIANGLE_SIZE  = 4;
 const int PLAY_MARKER_SIZE    = 10;
-const int PINNED_SIZE         = 11;
 const int NAV_TAG_WIDTH       = 7;
 const int NAV_TAG_HEIGHT      = 13;
 const int FRAME_MARKER_SIZE   = 4;
@@ -403,9 +402,6 @@ TopToBottomOrientation::TopToBottomOrientation() {
   addRect(PredefinedRect::ONION_DOT_AREA,
           QRect(ONION_X + ONION_DOT_SIZE + 1, ONION_Y, ONION_DOT_SIZE + 1,
                 CELL_HEIGHT));
-  addRect(PredefinedRect::PINNED_CENTER_KEY,
-          QRect((FRAME_HEADER_WIDTH - PINNED_SIZE) / 2,
-                (CELL_HEIGHT - PINNED_SIZE) / 2, PINNED_SIZE, PINNED_SIZE));
   addRect(
       PredefinedRect::PREVIEW_FRAME_AREA,
       QRect(PLAY_RANGE_X, 0, (FRAME_HEADER_WIDTH - PLAY_RANGE_X), CELL_HEIGHT));
@@ -1222,10 +1218,6 @@ LeftToRightOrientation::LeftToRightOrientation() {
   addRect(PredefinedRect::ONION_DOT_AREA,
           QRect(ONION_X, ONION_Y + ONION_DOT_SIZE + 1, CELL_WIDTH,
                 ONION_DOT_SIZE + 1));
-  addRect(
-      PredefinedRect::PINNED_CENTER_KEY,
-      QRect((CELL_WIDTH - PINNED_SIZE) / 2,
-            (FRAME_HEADER_HEIGHT - PINNED_SIZE) / 2, PINNED_SIZE, PINNED_SIZE));
   addRect(
       PredefinedRect::PREVIEW_FRAME_AREA,
       QRect(0, PLAY_RANGE_Y, CELL_WIDTH, (FRAME_HEADER_HEIGHT - PLAY_RANGE_Y)));

@@ -36,7 +36,6 @@
 
 //    Forward declarations
 
-class TPinnedRangeSet;
 class TStroke;
 class TStageObjectParams;
 class TStageObjectSpline;
@@ -109,7 +108,6 @@ The default value is XY.
     //! angle is
     //!< the sum of the user angle plus the angle formed by
     //!< the tangent at the curve in the actual point
-    IK = 3,  //!< The object is translated according to inverse kinematics
     PATH_UPPK = 5,  //!< PATH + UPPK (Update Pos Path Keyframe, when the spline
                     //! is changed; see TStageObjectSpline)
     PATH_AIM_UPPK = 6,  //!< PATH_AIM + UPPK
@@ -194,9 +192,6 @@ the tree or
 
   //! Locks the object.
   void lock(bool on) { m_locked = on; }
-
-  // used by Inverse Kinematics
-  TPinnedRangeSet *getPinnedRangeSet() const { return m_pinnedRangeSet; }
 
   //! Sets the object's parent.
   void setParent(const TStageObjectId &parentId);
@@ -518,13 +513,6 @@ private:
   TPointD m_center;
   TPointD m_offset;
 
-  // ----For Inverse Kinematics interpolation
-  TPinnedRangeSet *m_pinnedRangeSet;
-
-  TAffine computeIkRootOffset(int t);
-  int m_ikflag;
-  // ----
-
   double m_noScaleZ;
 
   std::string m_name;
@@ -546,7 +534,6 @@ private:
   TPointD getHandlePos(std::string handle, int row) const;
   TAffine computeLocalPlacement(double frame);
   TStageObject *findRoot(double frame) const;
-  TStageObject *getPinnedDescendant(int frame);
 
 private:
   // Lazy data-related functions
@@ -592,7 +579,6 @@ public:
   TStageObjectSpline *m_spline;
   TStageObject::Status m_status;
   std::string m_handle, m_parentHandle;
-  TPinnedRangeSet *m_pinnedRangeSet;
   TDoubleParamP m_x, m_y, m_z, m_so, m_rot, m_scalex, m_scaley, m_scale,
       m_posPath, m_shearx, m_sheary;
   double m_noScaleZ;

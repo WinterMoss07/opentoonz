@@ -12,7 +12,6 @@
 #include "toonz/stage.h"
 #include "toonz/tcamera.h"
 #include "toonz/doubleparamcmd.h"
-#include "toonz/tpinnedrangeset.h"
 
 // TnzCore includes
 #include "tstream.h"
@@ -98,12 +97,11 @@ TStageObjectParams::TStageObjectParams(TStageObjectParams *data)
     , m_center(data->m_center)
     , m_offset(data->m_offset)
     , m_name(data->m_name)
-    , m_isOpened(data->m_isOpened)
-    , m_pinnedRangeSet(data->m_pinnedRangeSet->clone()) {}
+    , m_isOpened(data->m_isOpened) {}
 
 //---------------------------------------------------------------------------
 
-TStageObjectParams::~TStageObjectParams() { delete m_pinnedRangeSet; }
+TStageObjectParams::~TStageObjectParams() {}
 
 //---------------------------------------------------------------------------
 
@@ -375,8 +373,6 @@ TStageObject::TStageObject(TStageObjectTree *tree, TStageObjectId id)
     , m_camera(0)
     , m_locked(false)
     , m_noScaleZ(0)
-    , m_pinnedRangeSet(0)
-    , m_ikflag(0)
     , m_groupSelector(-1) {
   // NOTA: per le unita' di misura controlla anche tooloptions.cpp
   m_x->setName("W_X");
@@ -435,8 +431,6 @@ TStageObject::TStageObject(TStageObjectTree *tree, TStageObjectId id)
   m_tree->setGrammar(m_posPath);
 
   if (id.isCamera()) m_camera = new TCamera();
-
-  m_pinnedRangeSet = new TPinnedRangeSet();
 }
 
 //-----------------------------------------------------------------------------
@@ -460,7 +454,6 @@ TStageObject::~TStageObject() {
   if (m_posPath) m_posPath->removeObserver(this);
 
   delete m_camera;
-  delete m_pinnedRangeSet;
 }
 
 //-----------------------------------------------------------------------------
@@ -1190,63 +1183,6 @@ TStageObject *TStageObject::findRoot(double frame) const {
 
 //-----------------------------------------------------------------------------
 
-TStageObject *TStageObject::getPinnedDescendant(int frame) {
-  if (getPinnedRangeSet()->isPinned(frame)) return this;
-  for (list<TStageObject *>::iterator it = m_children.begin();
-       it != m_children.end(); ++it) {
-    TStageObject *child = *it;
-    if (child->getPinnedRangeSet()->isPinned(frame)) return child;
-    TStageObject *pinned = child->getPinnedDescendant(frame);
-    if (pinned) return pinned;
-  }
-  return 0;
-}
-
-//-----------------------------------------------------------------------------
-
-TAffine TStageObject::computeIkRootOffset(int t) {
-  if (m_ikflag > 0) return TAffine();
-
-  // get normal movement (which will be left-multiplied to the IK-part)
-  setStatus(XY);
-  invalidate();
-  TAffine basePlacement = getPlacement(t);
-  setStatus(IK);
-  invalidate();
-
-  TStageObject *foot = getPinnedDescendant(t);
-  if (foot == 0) {
-    foot = this;
-    setStatus(XY);
-  }
-
-  m_ikflag++;
-  invalidate();
-
-  TAffine placement                   = foot->getPlacement(t).inv();
-  int t0                              = 0;
-  const TPinnedRangeSet::Range *range = foot->getPinnedRangeSet()->getRange(t);
-  if (range) t0 = range->first;
-  while (t0 > 0) {
-    TStageObject *oldFoot = getPinnedDescendant(t0 - 1);
-    if (oldFoot == 0) break;  // oldFoot = this;
-    assert(oldFoot != foot);
-    TAffine changeFootAff =
-        oldFoot->getPlacement(t0).inv() * foot->getPlacement(t0);
-    placement = changeFootAff * placement;
-    foot      = oldFoot;
-    range     = oldFoot->getPinnedRangeSet()->getRange(t0 - 1);
-    t0        = 0;
-    if (range) t0 = range->first;
-  }
-  m_ikflag--;
-  invalidate();
-
-  placement = foot->getPinnedRangeSet()->getPlacement() * placement;
-
-  return basePlacement * placement;
-}
-
 //-----------------------------------------------------------------------------
 /*
 inline double getPosPathAtCP(const TStroke* path, int cpIndex)
@@ -1293,9 +1229,6 @@ TAffine TStageObject::computeLocalPlacement(double frame) {
       if (m_spline->getStroke()->getLength() > 1e-5)
         ang +=
             rad2degree(atan(m_spline->getStroke()->getSpeedAtLength(posPath)));
-      break;
-    case IK:
-      return computeIkRootOffset(frame);
       break;
     }
 
@@ -1511,8 +1444,6 @@ void TStageObject::saveData(TOStream &os) {
     os.closeChild();
   }
 
-  m_pinnedRangeSet->saveData(os);
-
   os.child("center") << m_center.x << m_center.y << -m_offset.x << -m_offset.y;
   os.child("status") << (int)m_status;
   if (m_noScaleZ != 0) os.child("noScaleZ") << m_noScaleZ;
@@ -1617,8 +1548,6 @@ void TStageObject::loadData(TIStream &is) {
       int v = 0;
       is >> v;
       m_isOpened = (bool)v;
-    } else if (tagName == "pinnedStatus") {
-      m_pinnedRangeSet->loadData(is);
     } else if (tagName == "status") {
       int v = 0;
       is >> v;
@@ -1739,7 +1668,6 @@ TStageObjectParams *TStageObject::getParams() const {
 
   data->m_handle       = m_handle;
   data->m_parentHandle = m_parentHandle;
-  if (m_pinnedRangeSet) data->m_pinnedRangeSet = m_pinnedRangeSet->clone();
 
   return data;
 }
@@ -1798,7 +1726,6 @@ void TStageObject::assignParams(const TStageObjectParams *src,
   m_parentHandle = src->m_parentHandle;
 
   m_cycleEnabled = src->m_cycleEnabled;
-  if (m_pinnedRangeSet) *m_pinnedRangeSet = *src->m_pinnedRangeSet;
   updateKeyframes();
   if (m_spline && isUppkEnabled()) m_spline->addParam(m_posPath.getPointer());
   invalidate();

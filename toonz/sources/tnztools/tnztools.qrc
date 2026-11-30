@@ -1,18 +1,14 @@
 <RCC>
 	<qresource prefix="/" >
 		<file>Resources/brush.png</file>
-		<file>Resources/bender.png</file>
-		<file>Resources/cutter.png</file>
 		<file>Resources/eraser.png</file>
 		<file>Resources/edit_FX.png</file>
 		<file>Resources/fill.png</file>
 		<file>Resources/move.png</file>
 		<file>Resources/pump.png</file>	
-		<file>Resources/magnet.png</file>
 		<file>Resources/level_select.png</file>
 		<file>Resources/flip_h.png</file>
 		<file>Resources/flip_v.png</file>
-		<file>Resources/iron.png</file>
 		<file>Resources/pan.png</file>
 		<file>Resources/rot.png</file>
 		<file>Resources/rot_top_left.png</file>
@@ -27,8 +23,6 @@
 		<file>Resources/tape.png</file>
 		<file>Resources/type_in.png</file>
 		<file>Resources/type_out.png</file>
-		<file>Resources/pinch_wave.png</file>
-		<file>Resources/pinch_angle.png</file>
 		<file>Resources/pinch_curve.png</file>
 		<file>Resources/selection_add.png</file>
 		<file>Resources/selection_convert.png</file>
@@ -92,7 +86,6 @@
 		<file>Resources/brush_triangle_down.png</file>
 		<file>Resources/brush_triangle_left.png</file>
 		<file>Resources/brush_triangle_right.png</file>
-		<file>Resources/tracker.png</file>
 		<file>Resources/ex_prev.png</file>
 		<file>Resources/ex_prev_left.png</file>
 		<file>Resources/ex_next.png</file>
