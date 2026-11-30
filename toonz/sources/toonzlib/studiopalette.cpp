@@ -67,46 +67,6 @@ TPalette *loadTplPalette(const TFilePath &fp) {
 
 //-------------------------------------------------------------------
 
-TPalette *loadToonz46Palette(const TFilePath &fp) {
-  TImageP pltImg;
-  TImageReader::load(fp, pltImg);
-  if (!pltImg) return 0;
-  TRasterImageP pltRasImg(pltImg);
-  if (!pltRasImg) return 0;
-  TRaster32P rasPlt = pltRasImg->getRaster();
-  if (!rasPlt) return 0;
-  TPalette *palette = new TPalette();
-  const int offset  = 0;  // FirstUserStyle-1;
-  assert(rasPlt->getLy() == 2);
-  rasPlt->lock();
-  TPixel32 *pixelRow = rasPlt->pixels(0);
-  int x;
-  for (x = 1; x < rasPlt->getLx(); ++x) {
-    TPixel32 color = pixelRow[x];
-    int styleId    = offset + x;
-    if (styleId < palette->getStyleCount())
-      palette->setStyle(styleId, color);
-    else {
-      int j = palette->addStyle(color);
-      assert(j == styleId);
-    }
-  }
-
-  // aggiungo solo i colori usati (salvo il BG)
-
-  pixelRow             = rasPlt->pixels(1);
-  TPalette::Page *page = palette->getPage(0);
-  for (x = 1; x < rasPlt->getLx(); ++x) {
-    if (pixelRow[x].r == 255)
-      page->addStyle(offset +
-                     x);  // palette->addStyleToPage(offset+x, L"colors");
-  }
-  rasPlt->unlock();
-  return palette;
-}
-
-//-------------------------------------------------------------------
-
 std::wstring readPaletteGlobalName(TFilePath path) {
   try {
     TIStream is(path);
@@ -465,9 +425,7 @@ TFilePath StudioPalette::importPalette(const TFilePath &dstFolder,
   TPaletteP palette;
   std::string ext = srcPath.getType();
   try {
-    if (ext == "plt")
-      palette = loadToonz46Palette(srcPath);
-    else if (ext == "pli")
+    if (ext == "pli")
       palette = loadPliPalette(srcPath);
     else if (ext == "tpl")
       palette = loadTplPalette(srcPath);

@@ -346,7 +346,7 @@ int ToonzScene::loadFrameCount(const TFilePath &fp) {
     std::string tagName = "";
     if (!is.matchTag(tagName)) throw TException("Bad file format");
 
-    if (tagName == "tab" || tagName == "tnz") {
+    if (tagName == "tnz") {
       int frameCount;
       if (is.getTagParam("framecount", frameCount))
         return frameCount;
@@ -421,7 +421,7 @@ void ToonzScene::loadTnzFile(const TFilePath &fp) {
     std::string tagName = "";
     if (!is.matchTag(tagName)) throw TException("Bad file format");
 
-    if (tagName == "tab" || tagName == "tnz") {
+    if (tagName == "tnz") {
       std::string rootTagName = tagName;
       std::string v           = is.getTagAttribute("version");
       VersionNumber versionNumber(0, 0);
@@ -941,7 +941,6 @@ TXsheet *ToonzScene::getTopXsheet() const {
 
 struct LevelType {
   int m_ltype;
-  bool m_oldLevelFlag;
   bool m_vectorNotPli;
   std::string m_ext;
 };
@@ -951,7 +950,6 @@ struct LevelType {
 static LevelType getLevelType(const TFilePath &fp) {
   LevelType ret;
   ret.m_ltype        = UNKNOWN_XSHLEVEL;
-  ret.m_oldLevelFlag = false;
   ret.m_vectorNotPli = false;
   ret.m_ext          = fp.getType();
   std::string format = ret.m_ext;
@@ -962,14 +960,8 @@ static LevelType getLevelType(const TFilePath &fp) {
   case TFileType::RASTER_IMAGE:
   case TFileType::RASTER_LEVEL:
   case TFileType::CMAPPED_LEVEL:
-    if (format == "tzp" || format == "tzu") {
-      ret.m_ltype        = TZP_XSHLEVEL;
-      ret.m_oldLevelFlag = true;
-      ret.m_ext          = "tlv";
-    } else if (format == "tzl" || format == "tlv")
+    if (format == "tlv")
       ret.m_ltype = TZP_XSHLEVEL;
-    else if (format == "tzi")
-      ret.m_ltype = TZI_XSHLEVEL;
     else
       ret.m_ltype = OVL_XSHLEVEL;
     break;
@@ -1036,7 +1028,7 @@ TFilePath ToonzScene::getImportedLevelPath(const TFilePath path) const {
 
 //-----------------------------------------------------------------------------
 
-/* tzp,tzu->tlv, svg->pli */
+/* svg->pli */
 bool ToonzScene::convertLevelIfNeeded(TFilePath &levelPath) {
   LevelType ltype = getLevelType(levelPath);
   TFilePath fp    = levelPath;
@@ -1054,47 +1046,6 @@ bool ToonzScene::convertLevelIfNeeded(TFilePath &levelPath) {
       if (!img) continue;
       lw->getFrameWriter(it->first)->save(img);
     }
-  } else if (ltype.m_oldLevelFlag) {
-    TLevelP outLevel;
-    // livello Toonz 4.6
-    levelPath = TFilePath(levelPath.getParentDir().getWideString() + L"\\" +
-                          levelPath.getWideName() + L".tlv");
-    if (TSystem::doesExistFileOrLevel(levelPath))
-      TSystem::removeFileOrLevel(levelPath);
-    TFilePath pltPath = TFilePath(levelPath.getParentDir().getWideString() +
-                                  L"\\" + levelPath.getWideName() + L".tpl");
-    if (TSystem::doesExistFileOrLevel(pltPath))
-      TSystem::removeFileOrLevel(pltPath);
-
-    TLevelWriterP lw(levelPath);
-    lw->setIconSize(Preferences::instance()->getIconSize());
-    TPaletteP palette =
-        ToonzImageUtils::loadTzPalette(fp.withType("plt").withNoFrame());
-    TLevelReaderP lr(fp);
-    if (!lr) return false;
-    TLevelP inLevel = lr->loadInfo();
-    if (!inLevel || inLevel->getFrameCount() == 0) return false;
-    outLevel->setPalette(palette.getPointer());
-    try {
-      for (TLevel::Iterator it = inLevel->begin(); it != inLevel->end(); ++it) {
-        TToonzImageP img = lr->getFrameReader(it->first)->load();
-        if (!img) continue;
-        img->setPalette(palette.getPointer());
-        lw->getFrameWriter(it->first)->save(img);
-      }
-    } catch (TException &e) {
-      // devo buttare il tlv che stavo salvando!
-      QString msg = QString::fromStdWString(e.getMessage());
-      if (msg == QString("Old 4.1 Palette")) {
-        lw = TLevelWriterP();
-        if (TSystem::doesExistFileOrLevel(levelPath))
-          TSystem::removeFileOrLevel(levelPath);
-        throw e;
-      }
-    }
-    lw = TLevelWriterP();  // bisogna liberare prima lw di outLevel,
-    // altrimenti la paletta che lw vuole scrivere e' gia' stata
-    // loutLeveliberata.
   }
   return true;
 }
@@ -1149,16 +1100,13 @@ TXshLevel *ToonzScene::loadLevel(const TFilePath &actualPath,
     xl->setPath(codeFilePath(levelPath), true);
 
     try {
-      if (fIds.size() != 0 && !ltype.m_oldLevelFlag)
+      if (fIds.size() != 0)
         xl->load(fIds);
       else
         xl->load();
     } catch (const std::string &msg) {
       throw TException(msg);
     }
-
-    if (ltype.m_oldLevelFlag)
-      xl->setDirtyFlag(true);  // Not set on old level formats?
 
     LevelProperties *lp = xl->getProperties();
     assert(lp);

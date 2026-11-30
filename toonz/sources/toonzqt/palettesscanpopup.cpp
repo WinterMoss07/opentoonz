@@ -165,7 +165,7 @@ bool PalettesScanPopup::step() {
     else {
       setLabel(fp);
       std::string ext = fp.getType();
-      if (ext == "plt" || ext == "tpl" || ext == "pli") onPlt(fp);
+      if (ext == "tpl" || ext == "pli") onPlt(fp);
     }
   }
   return true;

@@ -434,7 +434,7 @@ QIcon SVNTimeline::createIcon(const QString &fileName) {
   QPixmap filePixmap(fileName);
 
   if (filePixmap.isNull()) {
-    if (type == "tnz" || type == "tab")
+    if (type == "tnz")
       filePixmap = rasterToQPixmap(
           IconGenerator::generateSceneFileIcon(path, iconSize, 0));
     else if (type == "pli")
@@ -442,10 +442,6 @@ QIcon SVNTimeline::createIcon(const QString &fileName) {
           IconGenerator::generateVectorFileIcon(path, iconSize, 1));
     else if (type == "tpl")
       filePixmap = QPixmap(":Resources/paletteicon.svg");
-    else if (type == "tzp")
-      filePixmap = QPixmap(":Resources/tzpicon.png");
-    else if (type == "tzu")
-      filePixmap = QPixmap(":Resources/tzuicon.png");
     else if (TFileType::getInfo(path) == TFileType::AUDIO_LEVEL)
       filePixmap = QPixmap(svgToPixmap(":Resources/audio.svg",
                                        QSize(iconSize.lx, iconSize.ly),

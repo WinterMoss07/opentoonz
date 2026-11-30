@@ -93,17 +93,6 @@ void TImageReader::close() {
 /*!
   Opens for reading using \b fopen().
 */
-void TImageReader::getTzpPaletteColorNames(
-    std::map<int, std::pair<std::string, std::string>> &pltColorNames) {
-  if (!m_file) open();
-
-  if (!m_file) return;
-
-  assert(m_reader);
-  m_reader->getTzpPaletteColorNames(pltColorNames);
-}
-
-//-----------------------------------------------------------
 
 void TImageReader::open() {
   assert(m_file == NULL);
@@ -127,10 +116,8 @@ void TImageReader::open() {
         else
           throw TImageException(m_path, "Image format not supported");
       }
-    } catch (TException &e) {
+    } catch (TException &) {
       close();  // close() chiude il file e setta m_file a NULL.
-      QString msg = QString::fromStdWString(e.getMessage());
-      if (msg == QString("Old 4.1 Palette")) throw e;
     } catch (std::string str) {
       if (str == "Tiff file closed") m_file = NULL;
     }
@@ -365,45 +352,7 @@ TImageP TImageReader::load0() {
     TDimension imageDimension =
         TDimension((x1 - x0) / m_shrink + 1, (y1 - y0) / m_shrink + 1);
 
-    if (m_path.getType() == "tzp" || m_path.getType() == "tzu") {
-      // Colormap case
-
-      TRasterCM32P ras(imageDimension);
-      readRaster(ras, m_reader, x0, y0, x1, y1, info.m_lx, info.m_ly, m_shrink);
-
-      // Build the savebox
-      TRect saveBox(info.m_x0, info.m_y0, info.m_x1, info.m_y1);
-      if (!m_region.isEmpty()) {
-        // Intersect with the loading rect
-        if (m_region.overlaps(saveBox)) {
-          saveBox *= m_region;
-
-          int sbx0 = saveBox.x0 - m_region.x0;
-          int sby0 = saveBox.y0 - m_region.y0;
-          int sbx1 = sbx0 + saveBox.getLx() - 1;
-          int sby1 = sby0 + saveBox.getLy() - 1;
-          assert(sbx0 >= 0);
-          assert(sby0 >= 0);
-          assert(sbx1 >= 0);
-          assert(sby1 >= 0);
-
-          saveBox = TRect(sbx0, sby0, sbx1, sby1);
-        } else
-          saveBox = TRect(0, 0, 1, 1);
-      }
-
-      if (m_shrink > 1) {
-        saveBox.x0 = saveBox.x0 / m_shrink;
-        saveBox.y0 = saveBox.y0 / m_shrink;
-        saveBox.x1 = saveBox.x1 / m_shrink;
-        saveBox.y1 = saveBox.y1 / m_shrink;
-      }
-
-      TToonzImageP ti(ras, ras->getBounds() * saveBox);
-      ti->setDpi(info.m_dpix, info.m_dpiy);
-
-      return ti;
-    } else if (info.m_bitsPerSample >= 8) {
+    if (info.m_bitsPerSample >= 8) {
       // Common byte-based rasters (see below, we have black-and-white bit-based
       // images too)
 

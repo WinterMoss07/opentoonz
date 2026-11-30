@@ -587,7 +587,7 @@ bool isResource(const QString &path) {
   TFileType::Type type = TFileType::getInfo(fp);
 
   return (TFileType::isViewable(type) || type & TFileType::MESH_IMAGE ||
-          type == TFileType::AUDIO_LEVEL || type == TFileType::TABSCENE ||
+          type == TFileType::AUDIO_LEVEL ||
           type == TFileType::TOONZSCENE || fp.getType() == "tpl");
 }
 

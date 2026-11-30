@@ -367,10 +367,7 @@ LoadImagesPopup::LoadImagesPopup(FlipBook *flip)
                       << "tga"
                       << "tif"
                       << "tiff"
-                      << "bmp"
-                      << "sgi"
-                      << "rgb"
-                      << "nol";
+                      << "bmp";
 
 #ifdef _WIN32
   m_appendFilterTypes << "avi";
@@ -1791,8 +1788,7 @@ void FlipBook::dragEnterEvent(QDragEnterEvent *e) {
   for (const QUrl &url : mimeData->urls()) {
     TFilePath fp(url.toLocalFile().toStdWString());
     std::string type = fp.getType();
-    if (type == "tzp" || type == "tzu" || type == "tnz" || type == "scr" ||
-        type == "mesh")
+    if (type == "tnz" || type == "scr" || type == "mesh")
       return;
   }
   if (mimeData->hasFormat(CastItems::getMimeFormat())) {

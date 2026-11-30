@@ -451,7 +451,6 @@
 #define MI_OpenCustomPanels "MI_OpenCustomPanels"
 #define MI_CustomPanelEditor "MI_CustomPanelEditor"
 
-#define MI_ConvertTZPInFolder "MI_ConvertTZPInFolder"
 
 // Navigation tags
 #define MI_ToggleTaggedFrame "MI_ToggleTaggedFrame"

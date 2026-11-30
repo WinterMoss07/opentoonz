@@ -365,7 +365,7 @@ int getLevelType(const TFilePath &actualPath) {
   if (type == TFileType::RASTER_IMAGE || type == TFileType::RASTER_LEVEL ||
       type == TFileType::CMAPPED_LEVEL) {
     std::string ext = actualPath.getType();
-    if (ext == "tzp" || ext == "tzu" || ext == "tzl" || ext == "tlv")
+    if (ext == "tlv")
       return TZP_XSHLEVEL;
     else
       return OVL_XSHLEVEL;
@@ -924,24 +924,15 @@ TXshLevel *loadLevel(ToonzScene *scene,
   // it
   TXshLevel *xl     = getLevelByPath(scene, actualPath);
   bool isFirstTime  = !xl;
-  std::wstring name = actualPath.getWideName();
 
   if (isFirstTime && expose &&
       Preferences::instance()->isAutoRemoveUnusedLevelsEnabled()) {
     removeSameNamedUnusedLevel(scene, actualPath, levelName);
   }
 
-  IoCmd::ConvertingPopup *convertingPopup = new IoCmd::ConvertingPopup(
-      TApp::instance()->getMainWindow(),
-      QString::fromStdWString(name) +
-          QString::fromStdString(actualPath.getDottedType()));
-
-  convertingPopup->hide();  // Should be unnecessary
-
   if (!xl) {
     try {
       std::string format = actualPath.getType();
-      if (format == "tzp" || format == "tzu") convertingPopup->show();
 
       // SVGs are treated as PLI. Ignore the fIds lists
       if (format != "svg" && fIds.size() != 0 && doesFileActuallyExist)
@@ -963,17 +954,8 @@ TXshLevel *loadLevel(ToonzScene *scene,
         levelSet->insertLevel(sl);
         VersionControlManager::instance()->setFrameRange(levelSet, true);
       }
-
-      if (convertingPopup->isVisible()) convertingPopup->hide();
     } catch (TException &e) {
-      if (convertingPopup->isVisible()) convertingPopup->hide();
-
-      QString msg = QString::fromStdWString(e.getMessage());
-      if (msg == QString("Old 4.1 Palette"))
-        error("It is not possible to load the level " + toQString(actualPath) +
-              " because its version is not supported.");
-      else
-        error(QString::fromStdWString(e.getMessage()));
+      error(QString::fromStdWString(e.getMessage()));
 
       return 0;
     }

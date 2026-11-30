@@ -14,7 +14,6 @@
 #include "tiio.h"
 #include "tpixel.h"
 #include "tsystem.h"
-#include "../tzp/toonztags.h"
 #include "tconvert.h"
 #include "tpixelutils.h"
 #include "traster.h"
@@ -48,11 +47,10 @@ class TifReader final : public Tiio::Reader {
   double m_xdpi, m_ydpi;
   Tiio::RowOrder m_rowOrder;
   bool is16bitEnabled;
-  bool m_isTzi;
   TRasterGR8P m_tmpRas;
 
 public:
-  TifReader(bool isTzi);
+  TifReader();
   ~TifReader();
 
   void open(FILE *file) override;
@@ -70,7 +68,7 @@ public:
 
 //------------------------------------------------------------
 
-TifReader::TifReader(bool isTzi)
+TifReader::TifReader()
     : m_tiff(0)
     , m_row(0)
     , m_rowsPerStrip(0)
@@ -81,7 +79,6 @@ TifReader::TifReader(bool isTzi)
     , m_ydpi(0)
     , m_rowOrder(Tiio::TOP2BOTTOM)
     , is16bitEnabled(true)
-    , m_isTzi(isTzi)
     , m_tmpRas(0) {
   TIFFSetWarningHandler(0);
 }
@@ -378,35 +375,9 @@ if(stripSize>0)
  }
 }
 */
-  if (m_isTzi) {
-    USHORT *risArray = toonzTiffWindow(m_tiff);
-    if (risArray) {
-      if (m_info.m_lx == risArray[2] &&
-          m_info.m_ly ==
-              risArray[3])  // se sono diverse, la lettura tif crasha....
-      {
-        // m_info.m_lx = risArray[2];
-        // m_info.m_ly = risArray[3];
-        m_info.m_x0 = risArray[0];
-        m_info.m_y0 = risArray[1];
-      }
-      //      USHORT extraMask = risArray[4];
-      // bool isEduFile = risArray[TOONZWINDOW_COUNT - 1] & 1;
-    } else {
-      m_info.m_x0 = 0;
-      m_info.m_y0 = 0;
-    }
-    if (swapxy) {
-      std::swap(m_info.m_x0, m_info.m_y0);
-      std::swap(m_info.m_lx, m_info.m_ly);
-    }
-    m_info.m_x1 = m_info.m_x0 + w;
-    m_info.m_y1 = m_info.m_y0 + h;
-  } else {
-    m_info.m_x0 = m_info.m_y0 = 0;
-    m_info.m_x1               = m_info.m_x0 + m_info.m_lx - 1;
-    m_info.m_y1               = m_info.m_y0 + m_info.m_ly - 1;
-  }
+  m_info.m_x0 = m_info.m_y0 = 0;
+  m_info.m_x1               = m_info.m_x0 + m_info.m_lx - 1;
+  m_info.m_y1               = m_info.m_y0 + m_info.m_ly - 1;
 }
 
 //------------------------------------------------------------
@@ -1086,17 +1057,7 @@ Tiio::Reader *Tiio::makeTifReader() {
   TIFFSetErrorHandler(MyErrorHandler);
   TIFFSetWarningHandler(MyWarningHandler);
 #endif
-  return new TifReader(false);
-}
-
-//------------------------------------------------------------
-
-Tiio::Reader *Tiio::makeTziReader() {
-#ifdef _DEBUG
-  TIFFSetErrorHandler(MyErrorHandler);
-  TIFFSetWarningHandler(MyWarningHandler);
-#endif
-  return new TifReader(true);
+  return new TifReader();
 }
 
 //------------------------------------------------------------

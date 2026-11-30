@@ -168,10 +168,6 @@ Region dimension doesn't consider shrink
 */
   TRect getRegion() const { return m_region; }
 
-  void getTzpPaletteColorNames(
-      std::map<int, std::pair<std::string, std::string>>
-          &pltColorNames);  // colorindex(<256: paint), pagename, colorname
-
   void setColorSpaceGamma(const double colorSpaceGamma) {
     m_colorSpaceGamma = colorSpaceGamma;
   }

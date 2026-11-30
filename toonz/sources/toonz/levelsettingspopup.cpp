@@ -1190,8 +1190,7 @@ void LevelSettingsPopup::onScanPathChanged() {
   TFilePath newScanPath(text.toStdWString());
 
   // limit the available formats for now
-  if (newScanPath.getType() != "tif" && newScanPath.getType() != "tiff" &&
-      newScanPath.getType() != "tzi") {
+  if (newScanPath.getType() != "tif" && newScanPath.getType() != "tiff") {
     m_scanPathFld->setPath(toQString(sl->getScannedPath()));
     return;
   }

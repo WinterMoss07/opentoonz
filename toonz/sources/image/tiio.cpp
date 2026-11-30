@@ -25,8 +25,6 @@
  * Probably some one get luck to fix this. */
 #ifndef FREEBSD
 #include "./tif/tiio_tif.h"
-#include "./tzp/tiio_tzp.h"
-#include "./tzp/tiio_plt.h"
 #endif
 #include "./psd/tiio_psd.h"
 #include "./avi/tiio_avi.h"
@@ -59,36 +57,9 @@ void initImageIo(bool lightVersion) {
     TLevelWriter::define("svg", TLevelWriterSvg::create, false);
     Tiio::defineWriterProperties("svg", new Tiio::SvgWriterProperties());
 
-    TLevelWriter::define("tzl", TLevelWriterTzl::create, false);
-    TLevelReader::define("tzl", TLevelReaderTzl::create);
-    TFileType::declare("tzl", TFileType::RASTER_LEVEL);
-
     TLevelWriter::define("tlv", TLevelWriterTzl::create, false);
     TLevelReader::define("tlv", TLevelReaderTzl::create);
     TFileType::declare("tlv", TFileType::CMAPPED_LEVEL);
-
-/* Can't build this on FreeBSD: libtiff requires internal API access.
- * Probably some one get luck to fix this. */
-#ifndef FREEBSD
-    Tiio::defineReaderMaker("tzp", Tiio::makeTzpReader);
-    Tiio::defineWriterMaker("tzp", Tiio::makeTzpWriter, false);
-    TFileType::declare("tzp", TFileType::CMAPPED_IMAGE);
-
-    Tiio::defineReaderMaker("tzu", Tiio::makeTzpReader);
-    Tiio::defineWriterMaker("tzu", Tiio::makeTzpWriter, false);
-    TFileType::declare("tzu", TFileType::CMAPPED_IMAGE);
-
-    Tiio::defineReaderMaker("tzi", Tiio::makeTziReader);
-    TFileType::declare("tzi", TFileType::RASTER_IMAGE);
-
-    Tiio::defineReaderMaker("plt", Tiio::makePltReader);
-    Tiio::defineWriterMaker("plt", Tiio::makePltWriter, false);
-    TFileType::declare("plt", TFileType::RASTER_IMAGE);
-#endif
-
-    Tiio::defineReaderMaker("nol", Tiio::makePngReader);
-    Tiio::defineWriterMaker("nol", Tiio::makePngWriter, true);
-    TFileType::declare("nol", TFileType::RASTER_IMAGE);
 
     TLevelWriter::define("psd", TLevelWriterPsd::create, false);
     TLevelReader::define("psd", TLevelReaderPsd::create);
@@ -196,23 +167,5 @@ void initImageIo(bool lightVersion) {
         TFileType::declare("3gp", TFileType::RASTER_LEVEL);
       }
     }
-    /*
-#if (defined(_WIN32) && !defined(x64))
-
-TLevelWriter::define("pct", TLevelWriterPicPct::create, true);
-TLevelReader::define("pct", TLevelReaderPicPct::create);
-TFileType::declare("pct", TFileType::RASTER_LEVEL);
-Tiio::defineWriterProperties("pct", new Tiio::PctWriterProperties());
-TLevelWriter::define("pic", TLevelWriterPicPct::create, true);
-TLevelReader::define("pic", TLevelReaderPicPct::create);
-TFileType::declare("pic", TFileType::RASTER_LEVEL);
-
-TLevelWriter::define("pict", TLevelWriterPicPct::create, true);
-TLevelReader::define("pict", TLevelReaderPicPct::create);
-TFileType::declare("pict", TFileType::RASTER_LEVEL);
-Tiio::defineWriterProperties("pict", new Tiio::PctWriterProperties());
-
-#endif    // _WIN32 && 32-bit
-*/
   }
 }

@@ -954,7 +954,7 @@ std::string FileIconRenderer::getId(const TFilePath &path,
                                     const TFrameId &fid) {
   std::string type(path.getType());
 
-  if (type == "tab" || type == "tnz" ||
+  if (type == "tnz" ||
       type == "mesh" ||  // meshes are not currently viewable
       TFileType::isViewable(TFileType::getInfo(path))) {
     std::string fidNumber;
@@ -967,12 +967,8 @@ std::string FileIconRenderer::getId(const TFilePath &path,
   // per type.
   else if (type == "tpl")
     return "$:tpl";
-  else if (type == "tzp")
-    return "$:tzp";
   else if (type == "svg")
     return "$:svg";
-  else if (type == "tzu")
-    return "$:tzu";
   else if (TFileType::getInfo(path) == TFileType::AUDIO_LEVEL)
     return "$:audio";
   else if (type == "scr")
@@ -1188,17 +1184,9 @@ void FileIconRenderer::run() {
       QImage palette(":Resources/paletteicon.svg");
       setIcon(rasterFromQImage(palette));
       return;
-    } else if (type == "tzp") {
-      QImage palette(":Resources/tzpicon.png");
-      setIcon(rasterFromQImage(palette));
-      return;
     } else if (type == "svg") {
       QImage svg(getIconPath("svg_icon"));
       setIcon(rasterFromQImage(svg));
-      return;
-    } else if (type == "tzu") {
-      QImage palette(":Resources/tzuicon.png");
-      setIcon(rasterFromQImage(palette));
       return;
     } else if (TFileType::getInfo(m_path) == TFileType::AUDIO_LEVEL) {
       QImage loudspeaker(getIconPath("audio_icon"));

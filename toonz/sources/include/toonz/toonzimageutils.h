@@ -92,8 +92,6 @@ DVAPI TToonzImageP vectorToToonzImage(
     const std::vector<TRasterFxRenderDataP> *fxs = 0,
     bool transformThickness                      = false);
 
-DVAPI TPalette *loadTzPalette(const TFilePath &pltFile);
-
 DVAPI void getUsedStyles(std::set<int> &styles, const TToonzImageP &ti);
 DVAPI void scrambleStyles(const TToonzImageP &ti,
                           std::map<int, int> styleTable);

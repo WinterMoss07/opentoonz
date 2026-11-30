@@ -574,11 +574,8 @@ void FileBrowser::refreshCurrentFolderItems() {
         continue;
       }
 #endif
-      // skip the plt file (Palette file for TOONZ 4.6 and earlier)
-      if (it.getType() == "plt") continue;
-
       // filter the file
-      else if (m_filter.isEmpty()) {
+      if (m_filter.isEmpty()) {
         if (it.getType() != "tnz" && it.getType() != "scr" &&
             it.getType() != "tnzbat" && it.getType() != "mpath" &&
             it.getType() != "curve" && it.getType() != "tpl" &&
@@ -730,11 +727,8 @@ void FileBrowser::setUnregisteredFolder(const TFilePath &fp) {
         continue;
       }
 #endif
-      // skip the plt file (Palette file for TOONZ 4.6 and earlier)
-      if (it.getType() == "plt") continue;
-
       // filtering
-      else if (m_filter.isEmpty()) {
+      if (m_filter.isEmpty()) {
         if (it.getType() != "tnz" && it.getType() != "scr" &&
             it.getType() != "tnzbat" && it.getType() != "mpath" &&
             it.getType() != "curve" && it.getType() != "tpl" &&
@@ -930,9 +924,7 @@ QVariant FileBrowser::getItemData(int index, DataType dataType,
     if (item.m_frameCount == -1) readFrameCount(item);
     return item.m_frameCount;
   } else if (dataType == PlayAvailable) {
-    std::string type = item.m_path.getType();
-    if (item.m_frameCount > 1 && type != "tzp" && type != "tzu") return true;
-    return false;
+    return item.m_frameCount > 1;
   } else if (dataType == VersionControlStatus) {
     return getItemVersionControlStatus(item);
   } else
@@ -979,9 +971,8 @@ void FileBrowser::renameItem(int index, const QString &newName) {
     m_items[index].m_path = newFp;
 
     // I have also renamed the palette, I must update it.
-    if (newFp.getType() == "tlv" || newFp.getType() == "tzp" ||
-        newFp.getType() == "tzu") {
-      const char *type = (newFp.getType() == "tlv") ? "tpl" : "plt";
+    if (newFp.getType() == "tlv") {
+      const char *type = "tpl";
       int paletteIndex = findIndexWithPath(fp.withNoFrame().withType(type));
       if (paletteIndex >= 0) {
         TFilePath palettePath = newFp.withNoFrame().withType(type);
@@ -1062,10 +1053,6 @@ bool FileBrowser::renameFile(TFilePath &fp, QString newName) {
 //-----------------------------------------------------------------------------
 
 QMenu *FileBrowser::getContextMenu(QWidget *parent, int index) {
-  auto isOldLevelType = [](const TFilePath &path) -> bool {
-    return path.getType() == "tzp" || path.getType() == "tzu";
-  };
-
   FileSelection *fs =
       dynamic_cast<FileSelection *>(m_itemViewer->getPanel()->getSelection());
   if (!fs) return nullptr;
@@ -1149,7 +1136,7 @@ QMenu *FileBrowser::getContextMenu(QWidget *parent, int index) {
   menu->addAction(cm->getAction(MI_SelectAll));
   menu->addAction(cm->getAction(MI_FileInfo));
   if (!clickedFile.isEmpty() &&
-      (clickedFile.getType() == "tnz" || clickedFile.getType() == "tab")) {
+      clickedFile.getType() == "tnz") {
     menu->addSeparator();
     menu->addAction(cm->getAction(MI_AddToBatchRenderList));
     menu->addAction(cm->getAction(MI_AddToBatchCleanupList));
@@ -1163,16 +1150,11 @@ QMenu *FileBrowser::getContextMenu(QWidget *parent, int index) {
   if (i == (int)files.size()) {
     std::string type = files[0].getType();
     int j;
-    for (j = 0; j < (int)files.size(); ++j)
-      if (isOldLevelType(files[j])) break;
-    if (j == (int)files.size()) menu->addAction(cm->getAction(MI_ViewFile));
+    menu->addAction(cm->getAction(MI_ViewFile));
 
     for (j = 0; j < (int)files.size(); ++j) {
       if ((files[0].getType() == "pli" && files[j].getType() != "pli") ||
           (files[0].getType() != "pli" && files[j].getType() == "pli"))
-        break;
-      else if ((isOldLevelType(files[0]) && !isOldLevelType(files[j])) ||
-               (!isOldLevelType(files[0]) && isOldLevelType(files[j])))
         break;
     }
     if (j == (int)files.size()) {

@@ -263,7 +263,7 @@ bool SceneLevel::save() {
         }
 
         if (actualFp.getType() == "tif" || actualFp.getType() == "tiff" ||
-            actualFp.getType() == "tga" || actualFp.getType() == "tzi") {
+            actualFp.getType() == "tga") {
           TFilePath clnin = oldActualPath.withNoFrame().withType("cln");
           if (TSystem::doesExistFileOrLevel(clnin))
             TSystem::copyFile(actualFp.withNoFrame().withType("cln"), clnin);

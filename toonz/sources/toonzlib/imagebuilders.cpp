@@ -65,10 +65,7 @@ bool ImageLoader::getInfo(TImageInfo &info, int imFlags, void *extData) {
     //       Ignoring subsampling too...
 
     return ImageBuilder::setImageInfo(info, fr.getPointer());
-  } catch (TException &e) {
-    QString msg = QString::fromStdWString(e.getMessage());
-    if (msg == QString("Old 4.1 Palette")) throw;
-
+  } catch (TException &) {
     return false;
   }
 }

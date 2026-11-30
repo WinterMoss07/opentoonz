@@ -954,10 +954,8 @@ void TXshSimpleLevel::loadData(TIStream& is) {
     std::string ext = m_path.getType();
     if (ext == "pli" || ext == "svg")
       type = PLI_XSHLEVEL;
-    else if (ext == "tlv" || ext == "tzu" || ext == "tzp" || ext == "tzl")
+    else if (ext == "tlv")
       type = TZP_XSHLEVEL;
-    else if (ext == "tzi")
-      type = TZI_XSHLEVEL;
     else if (ext == "mesh")
       type = MESH_XSHLEVEL;
     else if (ext == "tzm")
@@ -2120,14 +2118,6 @@ void TXshSimpleLevel::copyFiles(const TFilePath& dst, const TFilePath& src) {
     if (TFileStatus(srcPltPath).doesExist())
       TSystem::copyFile(
           dst.getParentDir() + TFilePath(dst.getWideName() + L".tpl"),
-          srcPltPath, true);
-  }
-  if (dst.getType() == "tzp" || dst.getType() == "tzu") {
-    TFilePath srcPltPath =
-        src.getParentDir() + TFilePath(src.getWideName() + L".plt");
-    if (TFileStatus(srcPltPath).doesExist())
-      TSystem::copyFile(
-          dst.getParentDir() + TFilePath(dst.getWideName() + L".plt"),
           srcPltPath, true);
   }
 

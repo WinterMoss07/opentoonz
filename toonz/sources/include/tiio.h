@@ -69,11 +69,6 @@ public:
 
   virtual void enable16BitRead(bool) {}
 
-  virtual void getTzpPaletteColorNames(
-      std::map<int, std::pair<std::string, std::string>> &pltColorNames) const {
-    assert(false);
-  }
-
   // gamma value to be used for converting linear-based image file to nonlinear
   // raster. Currently only used in EXR images.
   virtual void setColorSpaceGamma(const double) {}

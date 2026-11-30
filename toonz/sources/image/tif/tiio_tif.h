@@ -63,8 +63,6 @@ public:
 Tiio::Reader *makeTifReader();
 Tiio::Writer *makeTifWriter();
 
-Tiio::Reader *makeTziReader();
-
 }  // namespace
 
 #endif  // TTIO_TIF_INCLUDED

@@ -980,11 +980,10 @@ bool TSystem::renameImageSequence(const TFilePathSet &files,
 void TSystem::renameFileOrLevel_throw(const TFilePath &dst,
                                       const TFilePath &src,
                                       bool renamePalette) {
-  if (renamePalette && ((src.getType() == "tlv") || (src.getType() == "tzp") ||
-                        (src.getType() == "tzu"))) {
+  if (renamePalette && src.getType() == "tlv") {
     // Special case: since renames cannot be 'grouped' in the UI, palettes are
     // automatically renamed here if required
-    const char *type = (src.getType() == "tlv") ? "tpl" : "plt";
+    const char *type = "tpl";
 
     TFilePath srcpltname(src.withNoFrame().withType(type));
     TFilePath dstpltname(dst.withNoFrame().withType(type));

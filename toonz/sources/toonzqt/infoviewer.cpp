@@ -259,7 +259,7 @@ InfoViewerImp::~InfoViewerImp() {
 QString InfoViewerImp::getTypeString() {
   QString ext = QString::fromStdString(m_path.getType());
 
-  if (ext == "tlv" || ext == "tzp" || ext == "tzu")
+  if (ext == "tlv")
     return "Toonz Cmapped Raster Level";
   else if (ext == "pli" || ext == "svg")
     return "Toonz Vector Level";
@@ -267,10 +267,6 @@ QString InfoViewerImp::getTypeString() {
     return "Movie File";
   else if (ext == "tnz")
     return "Toonz Scene";
-  else if (ext == "tab")
-    return "Tab Scene";
-  else if (ext == "plt")
-    return "Toonz Palette";
   else if (ext == "wav" || ext == "aiff" || ext == "aif" || ext == "raw" ||
            ext == "mp3" || ext == "ogg" || ext == "flac")
     return "Audio File";
@@ -278,8 +274,6 @@ QString InfoViewerImp::getTypeString() {
     return "Toonz Mesh Level";
   else if (ext == "tzm")
     return "Toonz Meta Level";
-  else if (ext == "pic")
-    return "Pic File";
   else if (Tiio::makeReader(ext.toStdString()))
     return (m_fids.size() == 1) ? "Single Raster Image" : "Raster Image Level";
   else if (ext == "psd")
@@ -568,10 +562,7 @@ bool InfoViewerImp::setItem(const TLevelP &level, TPalette *palette,
 
     setGeneralFileInfo(m_path);
 
-    if (ext == "plt") {
-      assert(!m_level && !m_palette);
-      loadPalette(m_path);
-    } else if (ext == "tnz")
+    if (ext == "tnz")
       setToonzSceneInfo();
   } else if (TFileType::getInfo(m_path) == TFileType::AUDIO_LEVEL) {
     setSoundInfo();

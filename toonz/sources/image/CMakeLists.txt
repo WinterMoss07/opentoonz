@@ -50,16 +50,9 @@ set(SOURCES
 if(NOT BUILD_TARGET_BSD)
     set(HEADERS ${HEADERS}
         tif/tiio_tif.h
-        tzp/tiio_plt.h
-        tzp/tiio_tzp.h
-        tzp/toonztags.h
     )
     set(SOURCES ${SOURCES}
         tif/tiio_tif.cpp
-        tzp/tiio_plt.cpp
-        tzp/tiio_tzp.cpp
-        tzp/toonzrle.cpp
-        tzp/avl.c
     )
 endif()
 

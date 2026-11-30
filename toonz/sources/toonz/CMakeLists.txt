@@ -123,7 +123,6 @@ set(MOC_HEADERS
     custompanelmanager.h
     toolpresetcommandmanager.h
     custompaneleditorpopup.h
-    convertfolderpopup.h
 )
 
 set(MOC_HEADERS
@@ -348,7 +347,6 @@ set(SOURCES
     custompanelmanager.cpp
     toolpresetcommandmanager.cpp
     custompaneleditorpopup.cpp
-    convertfolderpopup.cpp
 )
 
 set(SOURCES

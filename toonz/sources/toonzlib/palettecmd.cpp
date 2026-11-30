@@ -853,9 +853,6 @@ int loadRefImage(TPaletteHandle *paletteHandle,
           if (img->getPalette() == 0) {
             if (level->getPalette() != 0)
               img->setPalette(level->getPalette());
-            else if ((fp.getType() == "tzp" || fp.getType() == "tzu"))
-              img->setPalette(ToonzImageUtils::loadTzPalette(
-                  fp.withType("plt").withNoFrame()));
           }
           imgs.push_back(img);
         }
