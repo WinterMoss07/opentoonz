@@ -2,9 +2,6 @@
 
 #include "tparamuiconcept.h"
 
-#include <QVector>
-#include <QPair>
-
 namespace {
 // convert sRGB color space to power space
 template <typename T = double>
@@ -23,31 +20,6 @@ const T &clamp(const T &v, const T &lo, const T &hi) {
   assert(!(hi < lo));
   return (v < lo) ? lo : (hi < v) ? hi : v;
 }
-
-void blurByRotate(cv::Mat &mat) {
-  double angle = 45.0;
-
-  int size   = std::ceil(std::sqrt(mat.cols * mat.cols + mat.rows * mat.rows));
-  int width  = ((size - mat.cols) % 2 == 0) ? size : size + 1;
-  int height = ((size - mat.rows) % 2 == 0) ? size : size + 1;
-
-  cv::Point2f center((mat.cols - 1) / 2.0, (mat.rows - 1) / 2.0);
-
-  cv::Mat rot = cv::getRotationMatrix2D(center, angle, 1.0);
-  rot.at<double>(0, 2) += (width - mat.cols) / 2.0;
-  rot.at<double>(1, 2) += (height - mat.rows) / 2.0;
-
-  cv::Mat tmp;
-  cv::warpAffine(mat, tmp, rot, cv::Size(width, height));
-
-  center = cv::Point2f((width - 1) / 2.0, (height - 1) / 2.0);
-  rot    = cv::getRotationMatrix2D(center, -angle, 1.0);
-  rot.at<double>(0, 2) += (mat.cols - width) / 2.0;
-  rot.at<double>(1, 2) += (mat.rows - height) / 2.0;
-
-  cv::warpAffine(tmp, mat, rot, mat.size());
-}
-
 }  // namespace
 
 //--------------------------------------------
@@ -113,16 +85,16 @@ double Iwa_BloomFx::getSizePixelAmount(const double val, const TAffine affine) {
 //------------------------------------------------
 
 template <typename RASTER, typename PIXEL>
-void Iwa_BloomFx::setSourceTileToMat(const RASTER ras, cv::Mat &imgMat,
+void Iwa_BloomFx::setSourceTileToMat(const RASTER ras, BloomImage &imgMat,
                                      const double gamma) {
   double maxi = static_cast<double>(PIXEL::maxChannelValue);  // 255or65535or1.0
   for (int j = 0; j < ras->getLy(); j++) {
     const PIXEL *pix = ras->pixels(j);
-    cv::Vec3f *mat_p = imgMat.ptr<cv::Vec3f>(j);
-    for (int i = 0; i < ras->getLx(); i++, pix++, mat_p++) {
+    float *mat_p = imgMat.row(j);
+    for (int i = 0; i < ras->getLx(); i++, pix++, mat_p += 3) {
       double pix_a = static_cast<double>(pix->m) / maxi;
       if (pix_a <= 0.0) {
-        *mat_p = cv::Vec3f(0, 0, 0);
+        mat_p[0] = mat_p[1] = mat_p[2] = 0.f;
         continue;
       }
       double bgra[3];
@@ -139,35 +111,35 @@ void Iwa_BloomFx::setSourceTileToMat(const RASTER ras, cv::Mat &imgMat,
           bgra[c] = to_linear_color_space(bgra[c] / pix_a, 1.0, gamma) * pix_a;
         }
       }
-      *mat_p = cv::Vec3f(bgra[0], bgra[1], bgra[2]);
+      for (int c = 0; c < 3; c++) mat_p[c] = (float)bgra[c];
     }
   }
 }
 //------------------------------------------------
 template <typename RASTER, typename PIXEL>
 void Iwa_BloomFx::setMatToOutput(const RASTER ras, const RASTER srcRas,
-                                 cv::Mat &imgMat, const double gamma,
+                                 const BloomImage &imgMat, const double gamma,
                                  const double gain, const AlphaMode alphaMode,
                                  const int margin) {
   double maxi = static_cast<double>(PIXEL::maxChannelValue);  // 255or65535
   for (int j = 0; j < ras->getLy(); j++) {
-    cv::Vec3f const *mat_p = imgMat.ptr<cv::Vec3f>(j);
+    const float *mat_p = imgMat.row(j + margin) + margin * 3;
     PIXEL *pix             = ras->pixels(j);
     PIXEL *srcPix          = srcRas->pixels(j + margin) + margin;
 
-    for (int i = 0; i < ras->getLx(); i++, pix++, srcPix++, mat_p++) {
+    for (int i = 0; i < ras->getLx(); i++, pix++, srcPix++, mat_p += 3) {
       double nonlinear_b, nonlinear_g, nonlinear_r;
       if (areAlmostEqual(gamma, 1.)) {
-        nonlinear_b = (double)(*mat_p)[0] * gain;
-        nonlinear_g = (double)(*mat_p)[1] * gain;
-        nonlinear_r = (double)(*mat_p)[2] * gain;
+        nonlinear_b = (double)mat_p[0] * gain;
+        nonlinear_g = (double)mat_p[1] * gain;
+        nonlinear_r = (double)mat_p[2] * gain;
       } else {
         nonlinear_b =
-            to_nonlinear_color_space((double)(*mat_p)[0] * gain, 1.0, gamma);
+            to_nonlinear_color_space((double)mat_p[0] * gain, 1.0, gamma);
         nonlinear_g =
-            to_nonlinear_color_space((double)(*mat_p)[1] * gain, 1.0, gamma);
+            to_nonlinear_color_space((double)mat_p[1] * gain, 1.0, gamma);
         nonlinear_r =
-            to_nonlinear_color_space((double)(*mat_p)[2] * gain, 1.0, gamma);
+            to_nonlinear_color_space((double)mat_p[2] * gain, 1.0, gamma);
       }
 
       nonlinear_b = clamp(nonlinear_b, 0.0, 1.0);
@@ -194,25 +166,25 @@ void Iwa_BloomFx::setMatToOutput(const RASTER ras, const RASTER srcRas,
 
 template <>
 void Iwa_BloomFx::setMatToOutput<TRasterFP, TPixelF>(
-    const TRasterFP ras, const TRasterFP srcRas, cv::Mat &imgMat,
+    const TRasterFP ras, const TRasterFP srcRas, const BloomImage &imgMat,
     const double gamma, const double gain, const AlphaMode alphaMode,
     const int margin) {
   for (int j = 0; j < ras->getLy(); j++) {
-    cv::Vec3f const *mat_p = imgMat.ptr<cv::Vec3f>(j);
+    const float *mat_p = imgMat.row(j + margin) + margin * 3;
     TPixelF *pix           = ras->pixels(j);
     TPixelF *srcPix        = srcRas->pixels(j + margin) + margin;
 
-    for (int i = 0; i < ras->getLx(); i++, pix++, srcPix++, mat_p++) {
+    for (int i = 0; i < ras->getLx(); i++, pix++, srcPix++, mat_p += 3) {
       if (areAlmostEqual(gamma, 1.)) {
-        pix->b = (*mat_p)[0] * (float)gain;
-        pix->g = (*mat_p)[1] * (float)gain;
-        pix->r = (*mat_p)[2] * (float)gain;
+        pix->b = mat_p[0] * (float)gain;
+        pix->g = mat_p[1] * (float)gain;
+        pix->r = mat_p[2] * (float)gain;
       } else {
-        pix->b = to_nonlinear_color_space((*mat_p)[0] * (float)gain, 1.f,
+        pix->b = to_nonlinear_color_space(mat_p[0] * (float)gain, 1.f,
                                           (float)gamma);
-        pix->g = to_nonlinear_color_space((*mat_p)[1] * (float)gain, 1.f,
+        pix->g = to_nonlinear_color_space(mat_p[1] * (float)gain, 1.f,
                                           (float)gamma);
-        pix->r = to_nonlinear_color_space((*mat_p)[2] * (float)gain, 1.f,
+        pix->r = to_nonlinear_color_space(mat_p[2] * (float)gain, 1.f,
                                           (float)gamma);
       }
 
@@ -231,14 +203,13 @@ void Iwa_BloomFx::setMatToOutput<TRasterFP, TPixelF>(
 
 //------------------------------------------------
 
-double Iwa_BloomFx::computeAutoGain(cv::Mat &imgMat) {
+double Iwa_BloomFx::computeAutoGain(const BloomImage &imgMat, const int margin,
+                                    const int lx, const int ly) {
   double maxChanelValue = 0.0;
-  for (int j = 0; j < imgMat.size().height; j++) {
-    cv::Vec3f const *mat_p = imgMat.ptr<cv::Vec3f>(j);
-    for (int i = 0; i < imgMat.size().width; i++, mat_p++) {
-      for (int c = 0; c < 3; c++)
-        maxChanelValue = std::max(maxChanelValue, (double)(*mat_p)[c]);
-    }
+  for (int j = 0; j < ly; j++) {
+    const float *mat_p = imgMat.row(j + margin) + margin * 3;
+    for (int i = 0; i < lx * 3; i++)
+      maxChanelValue = std::max(maxChanelValue, (double)mat_p[i]);
   }
 
   if (maxChanelValue == 0.0) return 1.0;
@@ -285,8 +256,8 @@ void Iwa_BloomFx::doCompute(TTile &tile, double frame,
   m_source->allocateAndCompute(sourceTile, _rect.getP00(), dimSrc,
                                tile.getRaster(), frame, settings);
 
-  // set the source image to cvMat, converting to linear color space
-  cv::Mat imgMat(cv::Size(dimSrc.lx, dimSrc.ly), CV_32FC3);
+  // set the source image to the bloom buffer, converting to linear color space
+  BloomImage imgMat(dimSrc.lx, dimSrc.ly);
   TRaster32P ras32 = tile.getRaster();
   TRaster64P ras64 = tile.getRaster();
   TRasterFP rasF   = tile.getRaster();
@@ -300,85 +271,13 @@ void Iwa_BloomFx::doCompute(TTile &tile, double frame,
     setSourceTileToMat<TRasterFP, TPixelF>(sourceTile.getRaster(), imgMat,
                                            gamma);
 
-  // compute size and intensity ratios of resampled layers
-  // resample size is reduced from the specified size, taking into account
-  // that the gaussian blur (x 2) and the blur by rotation resampling (x sqrt2)
-  double blurScale    = 1.0 + (double)blurRadius;
-  double no_blur_size = size / (blurScale * 1.5);
-  // find the minimum "power of 2" value which is the same as or larger than the
-  // filter size
-  int level         = 1;
-  double power_of_2 = 1.0;
-  while (1) {
-    if (power_of_2 >= no_blur_size) break;
-    level++;
-    power_of_2 *= 2;
-  }
-  // store the size of resampled layers
-  QVector<cv::Size> sizes;
-  double tmp_filterSize = no_blur_size;
-  double width          = static_cast<double>(imgMat.size().width);
-  double height         = static_cast<double>(imgMat.size().height);
-  for (int lvl = 0; lvl < level - 1; lvl++) {
-    int tmp_w = static_cast<int>(std::ceil(width / tmp_filterSize));
-    int tmp_h = static_cast<int>(std::ceil(height / tmp_filterSize));
-    sizes.push_front(cv::Size(tmp_w, tmp_h));
-    tmp_filterSize *= 0.5;
-  }
-  sizes.push_front(imgMat.size());
-
-  // the filter is based on the nearest power-of-2 sized one with an adjustment
-  // reducing the sizes and increasing the intensity with this ratio
-  double ratio = power_of_2 / no_blur_size;
-  // base filter sizes will be 1, 2, 4, ... 2^(level-1)
-  // intensity of the filter with sizes > 2
-  double intensity_all = power_of_2 / (power_of_2 * 2.0 - 1.0);
-  // intensity of the filter with size 1, so that the amount of the filter at
-  // the center point is always 1.0
-  double intensity_front = 1.0 - (1.0 - intensity_all) * ratio;
-
-  std::vector<cv::Mat> dst(level);
-  cv::Size const ksize(1 + blurRadius * 2, 1 + blurRadius * 2);
-  // standard deviation
   double sdRatio = (getFxVersion() == 1) ? 0.0 : 0.3;
-
-  cv::Mat tmp;
-  int i;
-  // for each level of filter (from larger to smaller)
-  for (i = 0; i < level;) {
-    // scaling down the size
-    if (i) {
-      cv::resize(imgMat, tmp, sizes[i], 0.0, 0.0, cv::INTER_AREA);
-      imgMat = tmp;
-    }
-    // gaussian blur
-    if (blurRadius == 0)
-      dst[i] = imgMat;
-    else
-      cv::GaussianBlur(imgMat, dst[i], ksize, (double)blurRadius * sdRatio);
-    ++i;
-  }
-  // for each level of filter (from smaller to larger)
-  for (--i; i > 0; --i) {
-    // scaling up the size
-    cv::resize(dst[i], tmp, dst[i - 1].size());
-    // blur by rotational resampling in order to reduce box-shaped artifact
-    blurByRotate(tmp);
-    // add to the upper resampled image
-    if (i > 1)
-      dst[i - 1] += tmp;
-    else
-      imgMat = dst[0] * intensity_front + tmp * intensity_all;
-  }
-
-  // get the subimage without margin
-  cv::Rect roi(cv::Point(margin, margin),
-               cv::Size(tile.getRaster()->getLx(), tile.getRaster()->getLy()));
-  imgMat = imgMat(roi);
+  igs::bloom_blur::bloom(imgMat, size, blurRadius, sdRatio);
 
   if (autoGain) {
     gain = to_linear_color_space(gainAdjust, 1.0, adjustGamma) *
-           computeAutoGain(imgMat);
+           computeAutoGain(imgMat, margin, tile.getRaster()->getLx(),
+                           tile.getRaster()->getLy());
   }
 
   // set the result to the tile, converting to rgb channel values

@@ -20,6 +20,7 @@ set(HEADERS
     igs_density.h
     igs_fog.h
     igs_gaussian_blur.h
+    igs_bloom_blur.h
     igs_hls_add.h
     igs_hls_adjust.h
     igs_hls_noise.h
@@ -90,9 +91,7 @@ set(HEADERS
     naru_graph.h
 )
 
-if(OpenCV_FOUND)
-    list(APPEND HEADERS iwa_bloomfx.h)
-endif()
+list(APPEND HEADERS iwa_bloomfx.h)
 
 set(SOURCES
     adjustlevelsfx.cpp
@@ -170,6 +169,7 @@ set(SOURCES
     igs_density.cpp
     igs_fog.cpp
     igs_gaussian_blur.cpp
+    igs_bloom_blur.cpp
     igs_hls_add.cpp
     igs_hls_adjust.cpp
     igs_hls_noise.cpp
@@ -286,9 +286,7 @@ set(SOURCES
     naru_maxflow.cpp
 )
 
-if(OpenCV_FOUND)
-    list(APPEND SOURCES iwa_bloomfx.cpp)
-endif()
+list(APPEND SOURCES iwa_bloomfx.cpp)
 
 set(OBJCSOURCES
 )
@@ -326,7 +324,3 @@ include_directories(
 _find_toonz_library(TNZLIBS "tnzcore;tnzbase;toonzlib")
 
 target_link_libraries(tnzstdfx Qt5::Core Qt5::Gui Qt5::OpenGL ${GL_LIB} ${GLEW_LIB} ${TNZLIBS} ${PTHREAD_LIBRARY})
-
-if(OpenCV_FOUND)
-    target_link_libraries(tnzstdfx ${OpenCV_LIBS})
-endif()

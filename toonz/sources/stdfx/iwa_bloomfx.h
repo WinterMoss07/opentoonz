@@ -15,10 +15,12 @@ value
 
 #include "stdfx.h"
 #include "tfxparam.h"
-#include <opencv2/opencv.hpp>
+#include "igs_bloom_blur.h"
 
 class Iwa_BloomFx : public TStandardRasterFx {
   FX_PLUGIN_DECLARATION(Iwa_BloomFx)
+
+  typedef igs::bloom_blur::image BloomImage;
 
   enum AlphaMode { NoAlpha = 0, Light, LightAndSource };
 
@@ -38,15 +40,17 @@ protected:
 
   double getSizePixelAmount(const double val, const TAffine affine);
   template <typename RASTER, typename PIXEL>
-  void setSourceTileToMat(const RASTER ras, cv::Mat &imgMat,
+  void setSourceTileToMat(const RASTER ras, BloomImage &imgMat,
                           const double gamma);
 
   template <typename RASTER, typename PIXEL>
-  void setMatToOutput(const RASTER ras, const RASTER srcRas, cv::Mat &imgMat,
+  void setMatToOutput(const RASTER ras, const RASTER srcRas,
+                      const BloomImage &imgMat,
                       const double gamma, const double gain,
                       const AlphaMode alphaMode, const int margin);
 
-  double computeAutoGain(cv::Mat &imgMat);
+  double computeAutoGain(const BloomImage &imgMat, const int margin,
+                         const int lx, const int ly);
 
 public:
   Iwa_BloomFx();
