@@ -1938,6 +1938,21 @@ void Filmstrip::setOrientation(bool isVertical) {
     m_frameArea->horizontalScrollBar()->setObjectName("LevelStripScrollBar");
   }
   m_frames->setOrientation(m_isVertical);
+
+  // The strip cannot be made smaller than its thumbnails (room is kept for
+  // the scrollbar, which only shows when needed)
+  int border = 2 * m_frameArea->frameWidth();
+  if (m_isVertical)
+    m_frameArea->setMinimumSize(
+        m_frames->width() +
+            m_frameArea->verticalScrollBar()->sizeHint().width() + border,
+        0);
+  else
+    m_frameArea->setMinimumSize(
+        0, m_frames->getOneFrameHeight() +
+               m_frameArea->horizontalScrollBar()->sizeHint().height() +
+               border);
+
   dynamic_cast<TPanel *>(parentWidget())
       ->setFixWidthMode(m_isVertical ? TPanel::sizeable : TPanel::variable);
 }
