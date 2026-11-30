@@ -87,6 +87,8 @@
 #include <float.h>
 #endif
 #include <QtPlatformHeaders/QWindowsWindowFunctions>
+#include <QRegularExpression>
+#include <windows.h>
 #endif
 
 using namespace DVGui;
@@ -230,6 +232,60 @@ project->setUseScenePath(TProject::Extras, false);
   if (cacheDir.isEmpty()) cacheDir = TEnv::getStuffDir() + "cache";
   TImageCache::instance()->setRootDir(cacheDir);
 }
+
+//-----------------------------------------------------------------------------
+
+#ifdef _WIN32
+// Gives the Windows title bars the colors of the theme: dark mode on
+// Windows 10, the exact background and text colors on Windows 11.
+class TitleBarColorFilter final : public QObject {
+  typedef HRESULT(WINAPI *SetAttributeFn)(HWND, DWORD, LPCVOID, DWORD);
+  SetAttributeFn m_setAttribute = nullptr;
+  BOOL m_dark                   = FALSE;
+  COLORREF m_caption = 0, m_text = 0;
+
+public:
+  // Reads "QWidget { background-color: ...; color: ...; }" of the stylesheet
+  TitleBarColorFilter(const QString &styleSheet, QObject *parent)
+      : QObject(parent) {
+    QRegularExpressionMatch m =
+        QRegularExpression("QWidget\\s*\\{([^}]*)\\}").match(styleSheet);
+    QColor bg = QColor(QRegularExpression("background-color:\\s*([^;]+);")
+                           .match(m.captured(1))
+                           .captured(1)
+                           .trimmed());
+    QColor fg = QColor(QRegularExpression("(?:^|[;\\s])color:\\s*([^;]+);")
+                           .match(m.captured(1))
+                           .captured(1)
+                           .trimmed());
+    if (!bg.isValid()) return;
+    if (!fg.isValid()) fg = bg.lightness() < 128 ? Qt::white : Qt::black;
+    m_dark    = bg.lightness() < 128;
+    m_caption = RGB(bg.red(), bg.green(), bg.blue());
+    m_text    = RGB(fg.red(), fg.green(), fg.blue());
+    if (HMODULE dwm = LoadLibraryW(L"dwmapi.dll"))
+      m_setAttribute =
+          (SetAttributeFn)GetProcAddress(dwm, "DwmSetWindowAttribute");
+  }
+
+  bool eventFilter(QObject *obj, QEvent *e) override {
+    if (m_setAttribute && e->type() == QEvent::Show) {
+      QWidget *w = qobject_cast<QWidget *>(obj);
+      if (w && w->isWindow() && !w->property("titleBarColored").toBool()) {
+        w->setProperty("titleBarColored", true);
+        HWND hwnd = (HWND)w->winId();
+        // 20: immersive dark mode, 19 before Windows 10 20H1
+        if (FAILED(m_setAttribute(hwnd, 20, &m_dark, sizeof(m_dark))))
+          m_setAttribute(hwnd, 19, &m_dark, sizeof(m_dark));
+        // 35, 36: caption and text colors (Windows 11)
+        m_setAttribute(hwnd, 35, &m_caption, sizeof(m_caption));
+        m_setAttribute(hwnd, 36, &m_text, sizeof(m_text));
+      }
+    }
+    return false;
+  }
+};
+#endif
 
 //-----------------------------------------------------------------------------
 
@@ -706,6 +762,9 @@ int main(int argc, char *argv[]) {
   // Carico lo styleSheet
   QString currentStyle = Preferences::instance()->getCurrentStyleSheet();
   a.setStyleSheet(currentStyle);
+#ifdef _WIN32
+  a.installEventFilter(new TitleBarColorFilter(currentStyle, &a));
+#endif
 
   // Parse inital stylesheet in ThemeManager
   themeManager.parseCustomPropertiesFromStylesheet(currentStyle);
