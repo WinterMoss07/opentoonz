@@ -1953,8 +1953,28 @@ void Filmstrip::setOrientation(bool isVertical) {
                m_frameArea->horizontalScrollBar()->sizeHint().height() +
                border);
 
-  dynamic_cast<TPanel *>(parentWidget())
-      ->setFixWidthMode(m_isVertical ? TPanel::sizeable : TPanel::variable);
+  TPanel *panel = dynamic_cast<TPanel *>(parentWidget());
+  if (!panel) return;
+  panel->setFixWidthMode(m_isVertical ? TPanel::sizeable : TPanel::variable);
+  // The dock layout only reads the explicit minimum size of the panels.
+  // The panel layout holds the title bar (item 0) and this strip.
+  QMargins margins;
+  int titleHeight = 0;
+  if (QLayout *panelLayout = panel->layout()) {
+    margins = panelLayout->contentsMargins();
+    if (panelLayout->count() > 0 && panelLayout->itemAt(0)->widget() != this)
+      titleHeight = panelLayout->itemAt(0)->minimumSize().height();
+  }
+  if (m_isVertical)
+    panel->setMinimumSize(
+        m_frameArea->minimumWidth() + margins.left() + margins.right(), 0);
+  else
+    panel->setMinimumSize(
+        0, m_frameArea->minimumHeight() +
+               (m_chooseLevelCombo->isHidden()
+                    ? 0
+                    : m_chooseLevelCombo->sizeHint().height()) +
+               titleHeight + margins.top() + margins.bottom());
 }
 
 // SaveLoadQSettings
