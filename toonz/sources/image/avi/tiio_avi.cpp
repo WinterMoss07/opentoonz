@@ -962,7 +962,7 @@ TImageP TLevelReaderAvi::load(int frameIndex) {
     TRasterPT<TPixelRGBM32> ret;
     ret.create(width, height);
     ret->lock();
-    memcpy(ret->getRawData(), m_decompressedBuffer, width * height * 4);
+    memcpy(ret->getRawData(), m_decompressedBuffer, (size_t)width * height * 4);
     ret->unlock();
     return TRasterImageP(ret);
   }

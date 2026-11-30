@@ -780,7 +780,7 @@ public:
     }
 
     // Normal RGBA or RGB mode: std::vector used instead of manual allocation
-    std::vector<unsigned char> row(m_info.m_lx * (m_matte ? 4 : 3));
+    std::vector<unsigned char> row((size_t)m_info.m_lx * (m_matte ? 4 : 3));
     TPixel32 *pix = (TPixel32 *)buffer;
     int k         = 0;
 
@@ -851,7 +851,7 @@ public:
     }
 
     // Using std::vector instead of manual allocation
-    std::vector<unsigned short> row(m_info.m_lx * (m_matte ? 4 : 3));
+    std::vector<unsigned short> row((size_t)m_info.m_lx * (m_matte ? 4 : 3));
     TPixel64 *pix = (TPixel64 *)buffer;
     int k         = 0;
 

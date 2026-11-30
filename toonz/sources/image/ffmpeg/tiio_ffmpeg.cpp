@@ -645,7 +645,7 @@ TRasterImageP Ffmpeg::getImage(int frameIndex) {
       ret.create(lx, ly);
 
       ret->lock();
-      memcpy(ret->getRawData(), qi.constBits(), lx * ly * 4);
+      memcpy(ret->getRawData(), qi.constBits(), (size_t)lx * ly * 4);
       ret->unlock();
 
       ret->yMirror();

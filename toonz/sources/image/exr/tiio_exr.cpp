@@ -173,7 +173,7 @@ void ExrReader::readLine(char* buffer, int x0, int x1, int shrink) {
   if (!m_rgbaBuf) loadImage();
 
   TPixel32* pix = (TPixel32*)buffer;
-  float* v      = m_rgbaBuf + m_row * m_info.m_lx * 4;
+  float* v      = m_rgbaBuf + (size_t)m_row * m_info.m_lx * 4;
 
   pix += x0;
   v += x0 * 4;
@@ -205,7 +205,7 @@ void ExrReader::readLine(short* buffer, int x0, int x1, int shrink) {
   if (!m_rgbaBuf) loadImage();
 
   TPixel64* pix = (TPixel64*)buffer;
-  float* v      = m_rgbaBuf + m_row * m_info.m_lx * 4;
+  float* v      = m_rgbaBuf + (size_t)m_row * m_info.m_lx * 4;
 
   pix += x0;
   v += x0 * 4;
@@ -237,7 +237,7 @@ void ExrReader::readLine(float* buffer, int x0, int x1, int shrink) {
   if (!m_rgbaBuf) loadImage();
 
   TPixelF* pix = (TPixelF*)buffer;
-  float* v     = m_rgbaBuf + m_row * m_info.m_lx * 4;
+  float* v     = m_rgbaBuf + (size_t)m_row * m_info.m_lx * 4;
 
   pix += x0;
   v += x0 * 4;
@@ -396,7 +396,7 @@ void ExrWriter::open(FILE* file, const TImageInfo& info) {
   m_image.num_channels = (m_bpp == 128) ? 4 : 3;
 
   for (int c = 0; c < m_image.num_channels; c++)
-    m_imageBuf[c].resize(m_info.m_lx * m_info.m_ly);
+    m_imageBuf[c].resize((size_t)m_info.m_lx * m_info.m_ly);
 
   m_image.width  = m_info.m_lx;
   m_image.height = m_info.m_ly;
@@ -445,11 +445,11 @@ void ExrWriter::writeLine(char* buffer) {
   TPixel32* pix    = (TPixel32*)buffer;
   TPixel32* endPix = pix + m_info.m_lx;
 
-  float* r_p = &m_imageBuf[0][m_row * m_info.m_lx];
-  float* g_p = &m_imageBuf[1][m_row * m_info.m_lx];
-  float* b_p = &m_imageBuf[2][m_row * m_info.m_lx];
+  float* r_p = &m_imageBuf[0][(size_t)m_row * m_info.m_lx];
+  float* g_p = &m_imageBuf[1][(size_t)m_row * m_info.m_lx];
+  float* b_p = &m_imageBuf[2][(size_t)m_row * m_info.m_lx];
   float* a_p;
-  if (m_bpp == 128) a_p = &m_imageBuf[3][m_row * m_info.m_lx];
+  if (m_bpp == 128) a_p = &m_imageBuf[3][(size_t)m_row * m_info.m_lx];
   while (pix < endPix) {
     *r_p++ = uctof(pix->r);
     *g_p++ = uctof(pix->g);
@@ -464,11 +464,11 @@ void ExrWriter::writeLine(short* buffer) {
   TPixel64* pix    = (TPixel64*)buffer;
   TPixel64* endPix = pix + m_info.m_lx;
 
-  float* r_p = &m_imageBuf[0][m_row * m_info.m_lx];
-  float* g_p = &m_imageBuf[1][m_row * m_info.m_lx];
-  float* b_p = &m_imageBuf[2][m_row * m_info.m_lx];
+  float* r_p = &m_imageBuf[0][(size_t)m_row * m_info.m_lx];
+  float* g_p = &m_imageBuf[1][(size_t)m_row * m_info.m_lx];
+  float* b_p = &m_imageBuf[2][(size_t)m_row * m_info.m_lx];
   float* a_p;
-  if (m_bpp == 128) a_p = &m_imageBuf[3][m_row * m_info.m_lx];
+  if (m_bpp == 128) a_p = &m_imageBuf[3][(size_t)m_row * m_info.m_lx];
   while (pix < endPix) {
     *r_p++ = ustof(pix->r);
     *g_p++ = ustof(pix->g);
@@ -483,11 +483,11 @@ void ExrWriter::writeLine(float* buffer) {
   TPixelF* pix    = (TPixelF*)buffer;
   TPixelF* endPix = pix + m_info.m_lx;
 
-  float* r_p = &m_imageBuf[0][m_row * m_info.m_lx];
-  float* g_p = &m_imageBuf[1][m_row * m_info.m_lx];
-  float* b_p = &m_imageBuf[2][m_row * m_info.m_lx];
+  float* r_p = &m_imageBuf[0][(size_t)m_row * m_info.m_lx];
+  float* g_p = &m_imageBuf[1][(size_t)m_row * m_info.m_lx];
+  float* b_p = &m_imageBuf[2][(size_t)m_row * m_info.m_lx];
   float* a_p;
-  if (m_bpp == 128) a_p = &m_imageBuf[3][m_row * m_info.m_lx];
+  if (m_bpp == 128) a_p = &m_imageBuf[3][(size_t)m_row * m_info.m_lx];
   while (pix < endPix) {
     // raster is already linearized (see  MovieRenderer::Imp::postProcessImage()
     // in movierenderer.cpp)
