@@ -2600,28 +2600,21 @@ void TVectorImage::Imp::rearrangeMultiGroup() {
 
 //-------------------------------------------------------------------
 
+TGroupId TVectorImage::Imp::regionGroupId(const TRegion *r) const {
+  int index = -1;
+  for (UINT i = 0; i < r->getEdgeCount(); i++) {
+    int edgeIndex = r->getEdge(i)->m_index;
+    if (edgeIndex >= 0 && (index < 0 || edgeIndex < index)) index = edgeIndex;
+  }
+  return index < 0 ? TGroupId() : m_strokes[index]->m_groupId;
+}
+
 int TVectorImage::Imp::areDifferentGroup(UINT index1, bool isRegion1,
                                          UINT index2, bool isRegion2) const {
-  TGroupId group1, group2;
-
-  if (isRegion1) {
-    TRegion *r = m_regions[index1];
-    for (UINT i = 0; i < r->getEdgeCount(); i++)
-      if (r->getEdge(i)->m_index >= 0) {
-        group1 = m_strokes[r->getEdge(i)->m_index]->m_groupId;
-        break;
-      }
-  } else
-    group1 = m_strokes[index1]->m_groupId;
-  if (isRegion2) {
-    TRegion *r = m_regions[index2];
-    for (UINT i = 0; i < r->getEdgeCount(); i++)
-      if (r->getEdge(i)->m_index >= 0) {
-        group2 = m_strokes[r->getEdge(i)->m_index]->m_groupId;
-        break;
-      }
-  } else
-    group2 = m_strokes[index2]->m_groupId;
+  TGroupId group1 = isRegion1 ? regionGroupId(m_regions[index1])
+                              : m_strokes[index1]->m_groupId;
+  TGroupId group2 = isRegion2 ? regionGroupId(m_regions[index2])
+                              : m_strokes[index2]->m_groupId;
 
   if (!group1 && !group2) return 0;
 

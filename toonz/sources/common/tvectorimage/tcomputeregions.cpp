@@ -1329,7 +1329,7 @@ static bool addAutocloseIntersection(IntersectionData &intData,
                                      vector<VIStroke *> &s, int ii, int jj,
                                      double w0, double w1, int strokeSize,
                                      bool isVectorized) {
-  assert(s[ii]->m_groupId == s[jj]->m_groupId);
+  assert(s[ii]->m_groupId.sameRegionLayer(s[jj]->m_groupId));
 
   Intersection *rp = intData.m_intList.last();
 
@@ -1394,7 +1394,7 @@ static bool addAutocloseIntersection(IntersectionData &intData,
         return true;
       }
     }
-  assert(s[ii]->m_groupId == s[jj]->m_groupId);
+  assert(s[ii]->m_groupId.sameRegionLayer(s[jj]->m_groupId));
 
   s.push_back(new VIStroke(new TStroke(v), s[ii]->m_groupId));
   addIntersection(intData, s, s.size() - 1, ii, DoublePair(0.0, w0), strokeSize,
@@ -2160,7 +2160,7 @@ void addIntersection(IntersectionData &intData, const vector<VIStroke *> &s,
   Intersection *p;
   TPointD point;
 
-  assert(ii < 0 || jj < 0 || s[ii]->m_groupId == s[jj]->m_groupId);
+  assert(ii < 0 || jj < 0 || s[ii]->m_groupId.sameRegionLayer(s[jj]->m_groupId));
 
   // UINT iw;
   // iw = ((UINT)(intersection.first*0x3fffffff));
@@ -2233,7 +2233,8 @@ void TVectorImage::Imp::findIntersections() {
     roundStroke(s1);
 
     for (it = it_b; it != it_e; ++it) {
-      if (!it->second || it->second->m_groupId != strokeArray[i]->m_groupId)
+      if (!it->second ||
+          !it->second->m_groupId.sameRegionLayer(strokeArray[i]->m_groupId))
         continue;
 
       TStroke *s2 = it->second->m_s;
@@ -2261,7 +2262,8 @@ void TVectorImage::Imp::findIntersections() {
       if (strokeArray[j]->m_isPoint ||
           !(strokeArray[i]->m_isNewForFill || strokeArray[j]->m_isNewForFill))
         continue;
-      if (strokeArray[i]->m_groupId != strokeArray[j]->m_groupId) continue;
+      if (!strokeArray[i]->m_groupId.sameRegionLayer(strokeArray[j]->m_groupId))
+        continue;
 
       vector<DoublePair> parIntersections;
       if (s1->getBBox().overlaps(s2->getBBox())) {
@@ -2298,7 +2300,8 @@ void TVectorImage::Imp::findIntersections() {
     TStroke *s1 = strokeArray[i]->m_s;
     if (strokeArray[i]->m_isPoint) continue;
     for (j = i; j < strokeSize; j++) {
-      if (strokeArray[i]->m_groupId != strokeArray[j]->m_groupId) continue;
+      if (!strokeArray[i]->m_groupId.sameRegionLayer(strokeArray[j]->m_groupId))
+        continue;
 
       TStroke *s2 = strokeArray[j]->m_s;
       if (strokeArray[j]->m_isPoint) continue;
@@ -2345,7 +2348,8 @@ void TVectorImage::Imp::findIntersections() {
     for (j = i + 1; j < (int)strokeArray.size();
          ++j)  // intersezione segmento-segmento
     {
-      if (strokeArray[i]->m_groupId != strokeArray[j]->m_groupId) continue;
+      if (!strokeArray[i]->m_groupId.sameRegionLayer(strokeArray[j]->m_groupId))
+        continue;
 
       TStroke *s2 = strokeArray[j]->m_s;
       vector<DoublePair> parIntersections;
@@ -2356,7 +2360,8 @@ void TVectorImage::Imp::findIntersections() {
     for (j = 0; j < strokeSize; ++j)  // intersezione segmento-curva
     {
       if (strokeArray[j]->m_isPoint) continue;
-      if (strokeArray[i]->m_groupId != strokeArray[j]->m_groupId) continue;
+      if (!strokeArray[i]->m_groupId.sameRegionLayer(strokeArray[j]->m_groupId))
+        continue;
 
       TStroke *s2 = strokeArray[j]->m_s;
       vector<DoublePair> parIntersections;
@@ -2964,7 +2969,7 @@ inline TGroupId getGroupId(TRegion *r, const std::vector<VIStroke *> &strokes) {
       return strokes[r->getEdge(i)->m_index]->m_groupId;
   return TGroupId();
 }
-}
+}  // namespace
 
 //------------------------------------------------------------
 
@@ -2983,7 +2988,9 @@ TRegion *TVectorImage::findRegion(const TRegion &region) const {
 void TVectorImage::Imp::addRegion(TRegion *region) {
   for (std::vector<TRegion *>::iterator it = m_regions.begin();
        it != m_regions.end(); ++it) {
-    if (getGroupId(region, m_strokes) != getGroupId(*it, m_strokes)) continue;
+    if (!getGroupId(region, m_strokes)
+             .sameRegionLayer(getGroupId(*it, m_strokes)))
+      continue;
 
     if (region->contains(**it)) {
       // region->addSubregion(*it);

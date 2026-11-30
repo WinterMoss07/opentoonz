@@ -57,6 +57,11 @@ public:
   int isParentOf(const TGroupId &id) const {
     return getCommonParentDepth(id) == getDepth();
   }
+
+  bool sameRegionLayer(const TGroupId &id) const {
+    return *this == id || (!m_id.empty() && !id.m_id.empty() && m_id[0] < 0 &&
+                           id.m_id[0] < 0);
+  }
 };
 
 class VIStroke {
@@ -189,6 +194,7 @@ public:
   TStroke *removeEndpoints(int strokeIndex, double *offset);
   void restoreEndpoints(int index, TStroke *oldStroke, double offset);
 
+  TGroupId regionGroupId(const TRegion *r) const;
   int areDifferentGroup(UINT index1, bool isRegion1, UINT index2,
                         bool isRegion2) const;
   void rearrangeMultiGroup();
