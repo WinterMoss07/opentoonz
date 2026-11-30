@@ -1590,11 +1590,7 @@ void alignBoundariesDirection(TVectorImageP vi) {
   }
 }
 void removeFillColors(TRegion *r) {
-  UINT i, edgeCount = r->getEdgeCount();
-  for (i = 0; i < edgeCount; ++i) {
-    r->getEdge(i)->setStyle(0);
-  }
-  // Build the color for its sub-regions
+  r->setStyle(0);
   int j, rCount = r->getSubregionCount();
   for (j = 0; j < rCount; ++j) removeFillColors(r->getSubregion(j));
 }

@@ -47,6 +47,7 @@ public:
   mutable bool m_isValidBBox;
 
   std::vector<TEdge *> m_edge;
+  std::vector<TEdge *> m_mergedEdges;
   std::vector<TRegion *> m_includedRegionArray;
 
 public:
@@ -1149,9 +1150,10 @@ void TRegion::addEdge(TEdge *e, bool minimizeEdges) {
   if (minimizeEdges &&
       e->m_s->getMaxThickness() > 0.0 &&  // outline strokes ignore this
       !m_imp->m_edge.empty() && m_imp->m_edge.back()->m_index == e->m_index &&
-      areAlmostEqual(m_imp->m_edge.back()->m_w1, e->m_w0, 1e-5))
+      areAlmostEqual(m_imp->m_edge.back()->m_w1, e->m_w0, 1e-5)) {
     m_imp->m_edge.back()->m_w1 = e->m_w1;
-  else
+    m_imp->m_mergedEdges.push_back(e);
+  } else
     m_imp->m_edge.push_back(e);
   m_imp->m_isValidBBox = false;
   // if (e->m_s->isSelfLoop())
@@ -1261,18 +1263,8 @@ void TRegion::print() {
 //-----------------------------------------------------------------------------
 
 void TRegion::setStyle(int colorStyle) {
-  for (UINT i = 0; i < getEdgeCount(); i++) getEdge(i)->setStyle(colorStyle);
-
-  /*
-if (!colorStyle || (colorStyle && colorStyle->isFillStyle())  )
-{
-for (UINT i=0; i<getEdgeCount(); i++)
-getEdge(i)->setColorStyle(colorStyle);
-
-delete m_imp->m_prop;
-m_imp->m_prop = 0;
-}
-*/
+  for (TEdge *e : m_imp->m_edge) e->setStyle(colorStyle);
+  for (TEdge *e : m_imp->m_mergedEdges) e->setStyle(colorStyle);
 }
 
 //-----------------------------------------------------------------------------
@@ -1304,17 +1296,13 @@ void TRegion::invalidateProp() {
 
 int TRegion::getStyle() const {
   int ret = 0;
-  UINT i = 0, j, n = getEdgeCount();
-  for (; i < n; i++) {
-    int styleId = getEdge(i)->getStyle();
-    if (styleId != 0 && ret == 0) {
-      // assert(styleId<100);
-      ret = styleId;
-      if (i > 0)
-        for (j = 0; j < i; j++) getEdge(i)->setStyle(ret);
-    } else if (styleId != ret)
-      getEdge(i)->setStyle(ret);
-  }
+  for (TEdge *e : m_imp->m_edge)
+    if (e->getStyle() != 0) {
+      ret = e->getStyle();
+      break;
+    }
+  for (TEdge *e : m_imp->m_edge) e->setStyle(ret);
+  for (TEdge *e : m_imp->m_mergedEdges) e->setStyle(ret);
   return ret;
 }
 

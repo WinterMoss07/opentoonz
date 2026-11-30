@@ -2481,8 +2481,7 @@ static TRegion *findRegion(VIList<Intersection> &intList, Intersection *p1,
         currStyle = p2->m_edge.m_styleId;
       else if (p2->m_edge.m_styleId != currStyle) {
         currStyle = p2->m_edge.m_styleId;
-        for (UINT i                = 0; i < r->getEdgeCount(); i++)
-          r->getEdge(i)->m_styleId = currStyle;
+        r->setStyle(currStyle);
       }
     } else
       p2->m_edge.m_styleId = currStyle;

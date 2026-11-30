@@ -240,28 +240,7 @@ public:
 #endif
 };
 
-//-----------------------------------------------------------------------------
-/* Moved to tregion.cpp
-inline int TRegion::getStyle() const
-{
-int ret = 0;
-  UINT i=0, j, n=getEdgeCount();
-  for (; i<n; i++)
-  {
-          int styleId = getEdge(i)->getStyle();
-      if(styleId != 0 && ret==0)
-                          {
-                                //assert(styleId<100);
-                                ret =  styleId;
-                                if (i>0) for (j=0;j<i;j++)
-getEdge(i)->setStyle(ret);
-                                }
-                        else if (styleId!=ret)
-                          getEdge(i)->setStyle(ret);
-  }
-  return ret;
-}
-*/
+
 
 class DVAPI TRegionFeatureFormula {
 public:
