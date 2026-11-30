@@ -156,9 +156,11 @@ bool TPSDReader::doImageResources() {
     fread(type, 1, 4, m_file);
     id      = read2Bytes(m_file);
     namelen = fgetc(m_file);
+    if (namelen == EOF) return false;
     fread(name, 1, NEXT2(1 + namelen) - 1, m_file);
     name[namelen] = 0;
     size          = read4Bytes(m_file);
+    if (size < 0 || feof(m_file)) return false;
     if (id == 1005)  // ResolutionInfo
     {
       psdByte savepos = ftell(m_file);
@@ -288,7 +290,8 @@ bool TPSDReader::readLayerInfo(int i) {
     // layer name
     li->nameno = (char *)malloc(16);
     snprintf(li->nameno, 16, "layer%d", i + 1);
-    namelen  = fgetc(m_file);
+    namelen = fgetc(m_file);
+    if (namelen == EOF) namelen = 0;
     li->name = (char *)mymalloc(NEXT4(namelen + 1));
     fread(li->name, 1, NEXT4(namelen + 1) - 1, m_file);
     li->name[namelen] = 0;
