@@ -695,9 +695,7 @@ QSize ParamsPage::getPreferredSize() {
 
 ParamsPageSet::ParamsPageSet(QWidget *parent, Qt::WindowFlags flags)
     : QWidget(parent, flags)
-    , m_preferredSize(0, 0)
-    , m_helpFilePath("")
-    , m_helpCommand("") {
+    , m_preferredSize(0, 0) {
   // TabBar
   m_tabBar = new TabBar(this);
   // This widget is used to set the background color of the tabBar
@@ -885,15 +883,6 @@ void ParamsPageSet::createControls(const TFxP &fx, int index) {
       if (!is.matchTag(tagName) || tagName != "fxlayout")
         throw TException("expected <fxlayout>");
 
-      m_helpFilePath = is.getTagAttribute("help_file");
-      if (m_helpFilePath != "") {
-        connect(m_helpButton, SIGNAL(pressed()), this, SLOT(openHelpFile()));
-        m_helpButton->show();
-        /*-- pdfファイルのページ指定など、引数が必要な場合の追加fragmentを取得
-         * --*/
-        m_helpCommand = is.getTagAttribute("help_command");
-      }
-
       while (!is.matchEndTag()) createPage(is, fx, index);
     } catch (TException const &) {
     }
@@ -974,35 +963,6 @@ void ParamsPageSet::recomputePreferredSize() {
 }
 
 //-----------------------------------------------------------------------------
-
-/* TODO: Webサイト内のヘルプに対応すべきか検討 2016.02.01 shun_iwasawa */
-void ParamsPageSet::openHelpFile() {
-  if (m_helpFilePath == "") return;
-
-  // if (m_helpCommand != "")
-  //	commandString += m_helpCommand + " ";
-
-  // Get UI language as set in "Preferences"
-  QString currentLanguage = Preferences::instance()->getCurrentLanguage();
-  std::string helpDocLang = currentLanguage.toStdString();
-
-  // Assume associated language subdir exists
-  TFilePath helpFp = TEnv::getStuffDir() + "doc" + helpDocLang + m_helpFilePath;
-
-  // Verify subdir exists; if not, default to standard doc dir
-  if (!TFileStatus(helpFp).doesExist()) {
-    helpFp = TEnv::getStuffDir() + "doc" + m_helpFilePath;
-  }
-
-  // commandString +=
-  // QString::fromStdWString(helpFp.getWideString()).toStdString();
-  // QString command = QString::fromStdString(m_helpFilePath);
-  // system(commandString.c_str());
-  // QProcess process;
-  // process.start(command);
-  QDesktopServices::openUrl(
-      QUrl::fromLocalFile(QString::fromStdWString(helpFp.getWideString())));
-}
 
 void ParamsPageSet::openHelpUrl() {
   QDesktopServices::openUrl(QUrl(QString(m_helpUrl.c_str())));

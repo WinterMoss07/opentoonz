@@ -1,4 +1,4 @@
-<fxlayout help_file="OverlayIno.pdf">
+<fxlayout>
   <page name="Overlay Ino">
     <control>opacity</control>
     <control>clipping_mask</control>

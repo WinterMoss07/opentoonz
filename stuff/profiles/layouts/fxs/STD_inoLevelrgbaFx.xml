@@ -1,4 +1,4 @@
-<fxlayout help_file="LevelRGBAIno.pdf">
+<fxlayout>
   <page name="Level RGBA Ino">
     <separator label="Red"/>
       <control decimals="4">red_in</control>

@@ -1,4 +1,4 @@
-<fxlayout help_file="MultiplyIno.pdf">
+<fxlayout>
   <page name="Multiply Ino">
     <control>opacity</control>
     <control>clipping_mask</control>

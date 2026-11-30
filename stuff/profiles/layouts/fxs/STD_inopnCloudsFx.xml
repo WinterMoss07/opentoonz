@@ -1,4 +1,4 @@
-<fxlayout help_file="PNCloudsIno.pdf">
+<fxlayout>
   <page name="PN Clouds Ino">
     <control>size</control>
     <control>z</control>

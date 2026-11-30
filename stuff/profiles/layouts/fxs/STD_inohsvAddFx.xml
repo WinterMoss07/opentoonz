@@ -1,4 +1,4 @@
-<fxlayout help_file="HSVAddIno.pdf">
+<fxlayout>
   <page name="HSV Add Ino">
     <control>from_rgba</control>
     <control>offset</control>

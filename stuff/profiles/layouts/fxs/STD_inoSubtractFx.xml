@@ -1,4 +1,4 @@
-<fxlayout help_file="SubtractIno.pdf">
+<fxlayout>
   <page name="Subtract Ino">
     <control>opacity</control>
     <control>clipping_mask</control>

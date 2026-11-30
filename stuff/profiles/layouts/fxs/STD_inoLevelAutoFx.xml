@@ -1,4 +1,4 @@
-<fxlayout help_file="LevelAutoIno.pdf">
+<fxlayout>
   <page name="Level Auto Ino">
     <control>in_min_shift</control>
     <control>in_max_shift</control>

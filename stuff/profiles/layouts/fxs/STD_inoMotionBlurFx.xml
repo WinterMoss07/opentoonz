@@ -1,4 +1,4 @@
-<fxlayout help_file="MotionBlurIno.pdf">
+<fxlayout>
   <page name="Motion Blur Ino">
     <control>depend_move</control>
     <control>x1</control>

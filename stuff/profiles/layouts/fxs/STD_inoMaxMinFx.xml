@@ -1,4 +1,4 @@
-<fxlayout help_file="MaxMinIno.pdf">
+<fxlayout>
   <page name="Max Min Ino">
     <control>max_min_select</control>
     <control>radius</control>

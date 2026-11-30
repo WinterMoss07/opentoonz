@@ -1,4 +1,4 @@
-<fxlayout help_file="PinLightIno.pdf">
+<fxlayout>
   <page name="Pin Light Ino">
     <control>opacity</control>
     <control>clipping_mask</control>

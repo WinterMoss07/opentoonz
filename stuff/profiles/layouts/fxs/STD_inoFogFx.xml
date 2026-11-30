@@ -1,4 +1,4 @@
-<fxlayout help_file="FogIno.pdf">
+<fxlayout>
   <page name="Fog Ino">
     <control>radius</control>
     <control>curve</control>

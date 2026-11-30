@@ -1,4 +1,4 @@
-<fxlayout help_file="MotionWindIno.pdf">
+<fxlayout>
   <page name="Motion Wind Ino">
     <control>direction</control>
     <control>dark</control>

@@ -1,4 +1,4 @@
-<fxlayout help_file="RadialBlurIno.pdf">
+<fxlayout>
   <page name="Radial Blur Ino">
     <control>center</control>
     <control>radius</control>

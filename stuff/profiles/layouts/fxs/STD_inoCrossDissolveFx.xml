@@ -1,4 +1,4 @@
-<fxlayout help_file="CrossDissolveIno.pdf">
+<fxlayout>
   <page name="Cross Dissolve Ino">
     <control>opacity</control>
     <control>clipping_mask</control>

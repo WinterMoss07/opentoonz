@@ -1,4 +1,4 @@
-<fxlayout help_command="iexplore" help_file="BokehIwa.html">
+<fxlayout>
 	<page name="Glare Iwa">
 		<control>renderMode</control>
 		<control>irisMode</control>

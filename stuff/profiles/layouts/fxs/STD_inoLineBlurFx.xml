@@ -1,4 +1,4 @@
-<fxlayout help_file="LineBlurIno.pdf">
+<fxlayout>
   <page name="Line Blur Ino">
     <control>action_mode</control>
     <separator label="Blur"/>

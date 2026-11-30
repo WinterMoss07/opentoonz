@@ -1,4 +1,4 @@
-<fxlayout help_file="SpectrumIwa.html">
+<fxlayout>
 	<page name="Spectrum Iwa">
  	<vbox>
 		<control>intensity</control>

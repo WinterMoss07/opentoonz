@@ -1,4 +1,4 @@
-<fxlayout help_file="SpinBlurIno.pdf">
+<fxlayout>
   <page name="Spin Blur Ino">
     <control>center</control>
     <control>radius</control>

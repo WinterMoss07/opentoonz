@@ -1,4 +1,4 @@
-<fxlayout help_file="HLSAddIno.pdf">
+<fxlayout>
   <page name="HLS Add Ino">
     <control>from_rgba</control>
     <control>offset</control>

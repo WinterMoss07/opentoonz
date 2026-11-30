@@ -147,10 +147,6 @@ class DVAPI ParamsPageSet final : public QWidget {
   QMap<ParamsPage *, int> m_pageFxIndexTable;
 
   QSize m_preferredSize;
-  /*-- ヘルプのファイルパス（もしあれば）---*/
-  std::string m_helpFilePath;
-  /*-- pdfファイルのページ指定など、引数が必要な場合の追加引数 --*/
-  std::string m_helpCommand;
   /*-- ヘルプボタンで開くURL --*/
   std::string m_helpUrl;
   QPushButton *m_helpButton;
@@ -185,7 +181,6 @@ protected:
 
 protected slots:
   void setPage(int);
-  void openHelpFile();
   void openHelpUrl();
   void recomputePreferredSize();
 };

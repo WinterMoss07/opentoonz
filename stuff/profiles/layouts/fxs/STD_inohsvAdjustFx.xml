@@ -1,4 +1,4 @@
-<fxlayout help_file="HSVAdjustIno.pdf">
+<fxlayout>
   <page name="HSV Adjust Ino">
     <separator label="Pivot"/>
     <control>pivot_hue</control>

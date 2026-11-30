@@ -1,4 +1,4 @@
-<fxlayout help_file="HLSNoiseIno.pdf">
+<fxlayout>
   <page name="HLS Noise Ino">
     <control>hue</control>
     <control>lightness</control>

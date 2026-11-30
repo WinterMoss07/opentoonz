@@ -1,4 +1,4 @@
-<fxlayout help_file="PerspectiveDistortIwa.html">
+<fxlayout>
   <page name="Perspective Distort Iwa">
 	<control>vanishingPoint</control>
 	<control>anchorPoint</control>

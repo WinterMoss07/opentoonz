@@ -1,4 +1,4 @@
-<fxlayout help_file="ChannelSelectorIno.pdf">
+<fxlayout>
   <page name="Channel Selector Ino">
     <separator label=""/>
       <control>red_source</control>

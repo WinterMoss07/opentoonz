@@ -1,4 +1,4 @@
-<fxlayout help_file="ColorDodgeIno.pdf">
+<fxlayout>
   <page name="Color Dodge Ino">
     <control>opacity</control>
     <control>clipping_mask</control>

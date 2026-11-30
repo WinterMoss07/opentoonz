@@ -1,4 +1,4 @@
-<fxlayout help_file="HardLight.pdf">
+<fxlayout>
   <page name="Hard Light Ino">
     <control>opacity</control>
     <control>clipping_mask</control>

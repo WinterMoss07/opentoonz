@@ -1,4 +1,4 @@
-<fxlayout help_file="PNPerspectiveIwa.html">
+<fxlayout>
   <page name="PN Perspective Iwa">
     <control>renderMode</control>
     <control>noiseType</control>

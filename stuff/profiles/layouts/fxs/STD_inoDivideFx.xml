@@ -1,4 +1,4 @@
-<fxlayout help_file="DivideIno.pdf">
+<fxlayout>
   <page name="Divide Ino">
     <control>opacity</control>
     <control>clipping_mask</control>

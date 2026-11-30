@@ -1,4 +1,4 @@
-<fxlayout help_file="LinearBurnIno.pdf">
+<fxlayout>
   <page name="Linear Burn Ino">
     <control>opacity</control>
     <control>clipping_mask</control>

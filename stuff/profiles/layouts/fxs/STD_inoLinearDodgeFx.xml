@@ -1,4 +1,4 @@
-<fxlayout help_file="LinearDodgeIno.pdf">
+<fxlayout>
   <page name="Linear Dodge Ino">
     <control>opacity</control>
     <control>clipping_mask</control>

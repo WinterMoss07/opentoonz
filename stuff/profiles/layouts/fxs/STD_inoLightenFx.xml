@@ -1,4 +1,4 @@
-<fxlayout help_file="LightenIno.pdf">
+<fxlayout>
   <page name="Lighten Ino">
     <control>opacity</control>
     <control>clipping_mask</control>

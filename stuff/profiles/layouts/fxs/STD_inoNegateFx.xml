@@ -1,4 +1,4 @@
-<fxlayout help_file="NegateIno.pdf">
+<fxlayout>
   <page name="Negate Ino">
     <control>red</control>
     <control>green</control>

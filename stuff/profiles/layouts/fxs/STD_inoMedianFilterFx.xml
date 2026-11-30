@@ -1,4 +1,4 @@
-<fxlayout help_file="MedianFilterIno.pdf">
+<fxlayout>
   <page name="Median Filter Ino">
     <control>radius</control>
     <control>channel</control>
