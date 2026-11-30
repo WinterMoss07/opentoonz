@@ -126,6 +126,13 @@ DVAPI double tdet(double *LUa, int n, double d);
 DVAPI int rootFinding(const std::vector<double> &poly,
                       std::vector<double> &sol);
 
+/*!
+  Finds the real roots of \b poly (coefficients in increasing order) lying in
+  [\b lo, \b hi], in increasing order, double roots included.
+ */
+DVAPI int rootsInRange(const std::vector<double> &poly, double lo, double hi,
+                       std::vector<double> &sol);
+
 //-----------------------------------------------------------------------------
 
 /*!

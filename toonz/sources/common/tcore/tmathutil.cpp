@@ -4,6 +4,8 @@
 #include "tmathutil.h"
 #include "tconvert.h"
 #include <iterator>
+#include <algorithm>
+#include <cmath>
 
 using TConsts::epsilon;
 
@@ -693,6 +695,75 @@ if( isAlmostZero(tdet(a, n, d)) )
 throw TMathException("Singular matrix in routine tLUDecomposition\n");
 */
   tbackSubstitution(a, n, &indx[0], res);
+}
+
+//-----------------------------------------------------------------------------
+
+namespace {
+
+double evalPoly(const std::vector<double> &p, double x) {
+  double v = 0.0;
+  for (int i = (int)p.size() - 1; i >= 0; --i) v = v * x + p[i];
+  return v;
+}
+
+void addRoot(std::vector<double> &sol, double x) {
+  if (sol.empty() || x - sol.back() > 1e-9) sol.push_back(x);
+}
+
+void rootsInRangeRec(const std::vector<double> &p, double lo, double hi,
+                     double tol, std::vector<double> &sol) {
+  if (p.size() < 2) return;
+  if (p.size() == 2) {
+    double x = -p[0] / p[1];
+    if (x >= lo && x <= hi) addRoot(sol, x);
+    return;
+  }
+
+  std::vector<double> dp(p.size() - 1);
+  for (int i = 1; i < (int)p.size(); ++i) dp[i - 1] = i * p[i];
+
+  std::vector<double> xs(1, lo);
+  rootsInRangeRec(dp, lo, hi, tol, xs);
+  if (hi > xs.back()) xs.push_back(hi);
+
+  for (int i = 0; i + 1 < (int)xs.size(); ++i) {
+    double x0 = xs[i], x1 = xs[i + 1];
+    double v0 = evalPoly(p, x0), v1 = evalPoly(p, x1);
+    if (std::abs(v0) <= tol) {
+      addRoot(sol, x0);
+      continue;
+    }
+    if (std::abs(v1) <= tol || (v0 < 0) == (v1 < 0)) continue;
+    for (int it = 0; it < 200 && x1 - x0 > 1e-15; ++it) {
+      double xm = 0.5 * (x0 + x1), vm = evalPoly(p, xm);
+      if ((vm < 0) == (v0 < 0))
+        x0 = xm, v0 = vm;
+      else
+        x1 = xm;
+    }
+    addRoot(sol, 0.5 * (x0 + x1));
+  }
+  if (std::abs(evalPoly(p, xs.back())) <= tol) addRoot(sol, xs.back());
+}
+
+}  // namespace
+
+int rootsInRange(const std::vector<double> &in_poly, double lo, double hi,
+                 std::vector<double> &sol) {
+  sol.clear();
+  std::vector<double> p(in_poly);
+  double maxCoeff = 0.0;
+  for (double c : p) maxCoeff = std::max(maxCoeff, std::abs(c));
+  if (maxCoeff == 0.0) return -1;
+  while (!p.empty() && std::abs(p.back()) <= maxCoeff * 1e-12) p.pop_back();
+  if (p.empty()) return -1;
+  double scale = 1.0 / p.back();
+  for (double &c : p) c *= scale;
+  double tol = 1e-10;
+  for (double c : p) tol = std::max(tol, std::abs(c) * 1e-10);
+  rootsInRangeRec(p, lo, hi, tol, sol);
+  return sol.size();
 }
 
 //-----------------------------------------------------------------------------

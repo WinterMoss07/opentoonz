@@ -242,7 +242,7 @@ int intersect(const TQuadratic &c0, const TQuadratic &c1,
   t.push_back(2 * A * a2 * b2);
   t.push_back(A * a2 * a2);
 
-  rootFinding(t, solutions);
+  rootsInRange(t, -1e-6, 1.0 + 1e-6, solutions);
   //  solutions.push_back(0.0); //per convenzione; un valore vale l'altro....
 
   for (i = 0; i < (int)solutions.size(); i++) {

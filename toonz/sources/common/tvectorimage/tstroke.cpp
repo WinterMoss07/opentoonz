@@ -2712,10 +2712,8 @@ int intersect(const TStroke *s1, const TStroke *s2,
       (s1->isSelfLoop() || s1->getPoint(0.0) == s1->getPoint(1.0))) {
     int i;
     for (i = 0; i < (int)intersections.size(); i++) {
-      assert(!(areAlmostEqual(intersections[i].first, 1.0, 1e-1) &&
-               areAlmostEqual(intersections[i].second, 0.0, 1e-1)));
-      if (areAlmostEqual(intersections[i].first, 0.0, 1e-1) &&
-          areAlmostEqual(intersections[i].second, 1.0, 1e-1))
+      if (areAlmostEqual(intersections[i].first, 0.0, 1e-6) &&
+          areAlmostEqual(intersections[i].second, 1.0, 1e-6))
         break;
     }
     if (i == (int)intersections.size()) {
@@ -2780,7 +2778,7 @@ int intersect(const TStroke &stroke, const TPointD &center, double radius,
     coeff[0] = sq(pol[c].x) + sq(pol[c].y) - sq(radius);
 
     vector<double> sol;
-    rootFinding(coeff, sol);
+    rootsInRange(coeff, 0.0, 1.0, sol);
 
     sol.erase(
         remove_if(sol.begin(), sol.end(), greaterThanOneAndLesserThanZero),
