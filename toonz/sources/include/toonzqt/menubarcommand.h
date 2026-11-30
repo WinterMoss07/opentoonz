@@ -66,7 +66,6 @@ enum CommandType {
   BrushSizeCommandType,
   ZoomCommandType,
   MiscCommandType,
-  StopMotionCommandType,
   CellMarkCommandType,
   MenuCommandType,
   VisualizationButtonCommandType,

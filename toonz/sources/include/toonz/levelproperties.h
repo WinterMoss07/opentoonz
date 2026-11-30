@@ -50,11 +50,10 @@ public:
 
   bool m_whiteTransp,  //!< <TT>[default: false]</TT> Whether white should be
                        //!  visualized as transparent.
-      m_premultiply,  //!< <TT>[default: false]</TT> Whether level images should
+      m_premultiply;  //!< <TT>[default: false]</TT> Whether level images should
                       //! be
       //!  premultiplied by Toonz for alpha compositing (because they
       //!  are not).
-      m_isStopMotionLevel;
 
   double m_colorSpaceGamma;  // gamma value to be used for converting
                              // linear-based image file to nonlinear raster.
@@ -163,19 +162,6 @@ public:
     return m_creator;
   }
 
-  /*! \details  A level is forbidden if it has been created with a
-          incompatible application version (e.g. it was created with
-          Student and loaded with Toonz).                                     */
-
-  void setIsForbidden(
-      bool forbidden)  //!  Sets whether it is forbidden to edit a level.
-  {
-    m_forbidden = forbidden;
-  }
-  bool isForbidden() const {
-    return m_forbidden;
-  }  //!< Returns whether the level is forbidden for editing.
-
   /*! \param    doPremultiply  Whether Toonz must perform premultiplication - ie
           image pixels are \a not already premultiplied.
 
@@ -229,13 +215,6 @@ ie
   }
   bool whiteTransp() const { return m_options.m_whiteTransp; }
 
-  void setIsStopMotion(bool isStopMotion)  // Is this level used for Stop Motion
-
-  {
-    m_options.m_isStopMotionLevel = isStopMotion;
-  }
-  bool isStopMotionLevel() const { return m_options.m_isStopMotionLevel; }
-
   // gamma value to be used for converting linear-based image file (EXR) to
   // nonlinear raster.
   void setColorSpaceGamma(double gamma) { m_options.m_colorSpaceGamma = gamma; }
@@ -250,7 +229,7 @@ private:
 
   int m_bpp;
 
-  bool m_loadAtOnce, m_dirtyFlag, m_forbidden, m_hasAlpha;
+  bool m_loadAtOnce, m_dirtyFlag, m_hasAlpha;
 
   LevelOptions m_options;
 };

@@ -64,21 +64,6 @@ int idBaseCode = 1;
 
 //-----------------------------------------------------------------------------
 
-struct CompatibilityStruct {
-  int writeMask, neededMask, forbiddenMask;
-};
-
-CompatibilityStruct compatibility = {
-    0x00F1,  // Mask written. NOTE: Student main must be 0x00F2
-             // NOTE: The 0x00F0 range is currently unused
-    0x0000,  // Mandatory mask: Loaded levels MUST have all these bits set
-             // NOTE: If != 0 old levels (without a mask) cannot be loaded
-             // NOTE: This mask is currently not used.
-    0x000E   // Forbidden mask:Loaded levels MUST NOT have any of these bits set
-};
-
-//-----------------------------------------------------------------------------
-
 inline std::string rasterized(const std::string& id) {
   return id + "_rasterized";
 }
@@ -87,30 +72,8 @@ inline std::string filled(const std::string& id) { return id + "_filled"; }
 //-----------------------------------------------------------------------------
 
 QString getCreatorString() {
-  QString creator = QString::fromStdString(TEnv::getApplicationName()) + " " +
-                    QString::fromStdString(TEnv::getApplicationVersion()) +
-                    " CM(" + QString::number(compatibility.writeMask, 16) + ")";
-  return creator;
-}
-
-//-----------------------------------------------------------------------------
-
-bool checkCreatorString(const QString& creator) {
-  int mask = 0;
-  if (!creator.isEmpty()) {
-    QRegularExpression rx(R"(CM\([0-9A-Fa-f]*\))");
-    QRegularExpressionMatch match = rx.match(creator);
-    if (match.hasMatch()) {
-      QString v = match.captured(0);
-      if (v.length() > 4) {
-        v       = v.mid(3, v.length() - 4);
-        bool ok = true;
-        mask    = v.toInt(&ok, 16);
-      }
-    }
-  }
-  return (mask & compatibility.neededMask) == compatibility.neededMask &&
-         (mask & compatibility.forbiddenMask) == 0;
+  return QString::fromStdString(TEnv::getApplicationName()) + " " +
+         QString::fromStdString(TEnv::getApplicationVersion());
 }
 
 //-----------------------------------------------------------------------------
@@ -809,7 +772,6 @@ void TXshSimpleLevel::loadData(TIStream& is) {
         int doPremultiply      = 0;
         int whiteTransp        = 0;
         int antialiasSoftness  = 0;
-        int isStopMotionLevel  = 0;
         double colorSpaceGamma = LevelOptions::DefaultColorSpaceGamma;
         LevelProperties::DpiPolicy dpiPolicy = LevelProperties::DP_ImageDpi;
 
@@ -825,8 +787,6 @@ void TXshSimpleLevel::loadData(TIStream& is) {
         if (is.getTagParam("premultiply", v)) doPremultiply = std::stoi(v);
         if (is.getTagParam("antialias", v)) antialiasSoftness = std::stoi(v);
         if (is.getTagParam("whiteTransp", v)) whiteTransp = std::stoi(v);
-        if (is.getTagParam("isStopMotionLevel", v))
-          isStopMotionLevel = std::stoi(v);
         if (is.getTagParam("colorSpaceGamma", v))
           colorSpaceGamma = std::stod(v);
 
@@ -836,10 +796,7 @@ void TXshSimpleLevel::loadData(TIStream& is) {
         m_properties->setDoPremultiply(doPremultiply);
         m_properties->setDoAntialias(antialiasSoftness);
         m_properties->setWhiteTransp(whiteTransp);
-        m_properties->setIsStopMotion(isStopMotionLevel);
         m_properties->setColorSpaceGamma(colorSpaceGamma);
-
-        if (isStopMotionLevel == 1) setIsReadOnly(true);
       } else {
         throw TException("unexpected tag " + tagName);
       }
@@ -987,16 +944,13 @@ void TXshSimpleLevel::load() {
       TLevelReaderP lr(path);
       assert(lr);
       TLevelP level = lr->loadInfo();
-      if (!checkCreatorString(creator = lr->getCreator())) {
-        getProperties()->setIsForbidden(true);
-      } else {
-        for (TLevel::Iterator it = level->begin(); it != level->end(); ++it) {
-          TFrameId fid = it->first;
-          if (!loadingLevelRange.match(fid)) continue;
-          setFrameStatus(
-              fid, (getFrameStatus(fid) & ~ScannedCleanuppedMask) | Scanned);
-          setFrame(fid, TImageP());
-        }
+      creator       = lr->getCreator();
+      for (TLevel::Iterator it = level->begin(); it != level->end(); ++it) {
+        TFrameId fid = it->first;
+        if (!loadingLevelRange.match(fid)) continue;
+        setFrameStatus(
+            fid, (getFrameStatus(fid) & ~ScannedCleanuppedMask) | Scanned);
+        setFrame(fid, TImageP());
       }
     }
 
@@ -1010,15 +964,12 @@ void TXshSimpleLevel::load() {
       } else {
         setPalette(level->getPalette());
       }
-      if (!checkCreatorString(creator = lr->getCreator())) {
-        getProperties()->setIsForbidden(true);
-      } else {
-        for (TLevel::Iterator it = level->begin(); it != level->end(); ++it) {
-          TFrameId fid = it->first;
-          if (!loadingLevelRange.match(fid)) continue;
-          setFrameStatus(fid, getFrameStatus(fid) | Cleanupped);
-          setFrame(fid, TImageP());
-        }
+      creator = lr->getCreator();
+      for (TLevel::Iterator it = level->begin(); it != level->end(); ++it) {
+        TFrameId fid = it->first;
+        if (!loadingLevelRange.match(fid)) continue;
+        setFrameStatus(fid, getFrameStatus(fid) | Cleanupped);
+        setFrame(fid, TImageP());
       }
       setContentHistory(
           lr->getContentHistory() ? lr->getContentHistory()->clone() : nullptr);
@@ -1069,14 +1020,11 @@ void TXshSimpleLevel::load() {
       setPalette(level->getPalette());
     }
 
-    if (!checkCreatorString(creator = lr->getCreator())) {
-      getProperties()->setIsForbidden(true);
-    } else {
-      for (TLevel::Iterator it = level->begin(); it != level->end(); ++it) {
-        m_renumberTable[it->first] = it->first;
-        if (!loadingLevelRange.match(it->first)) continue;
-        setFrame(it->first, TImageP());
-      }
+    creator = lr->getCreator();
+    for (TLevel::Iterator it = level->begin(); it != level->end(); ++it) {
+      m_renumberTable[it->first] = it->first;
+      if (!loadingLevelRange.match(it->first)) continue;
+      setFrame(it->first, TImageP());
     }
 
     setContentHistory(lr->getContentHistory() ? lr->getContentHistory()->clone()
@@ -1158,37 +1106,34 @@ void TXshSimpleLevel::load(const std::vector<TFrameId>& fIds) {
   TLevelReaderP lr(path);
   assert(lr);
 
-  if (!checkCreatorString(creator = lr->getCreator())) {
-    getProperties()->setIsForbidden(true);
+  creator = lr->getCreator();
+  if (!fIds.empty()) {
+    for (const auto& fid : fIds) {
+      m_renumberTable[fid] = fid;
+      if (!loadingLevelRange.match(fid)) continue;
+      setFrame(fid, TImageP());
+    }
+    const TImageInfo* info = lr->getImageInfo(fIds[0]);
+    if (info) {
+      set16BitChannelLevel(info->m_bitsPerSample == 16);
+      setFloatChannelLevel(info->m_bitsPerSample == 32);
+    }
   } else {
-    if (!fIds.empty()) {
-      for (const auto& fid : fIds) {
-        m_renumberTable[fid] = fid;
-        if (!loadingLevelRange.match(fid)) continue;
-        setFrame(fid, TImageP());
-      }
-      const TImageInfo* info = lr->getImageInfo(fIds[0]);
-      if (info) {
-        set16BitChannelLevel(info->m_bitsPerSample == 16);
-        setFloatChannelLevel(info->m_bitsPerSample == 32);
-      }
-    } else {
-      TLevelP level = lr->loadInfo();
-      for (TLevel::Iterator it = level->begin(); it != level->end(); ++it) {
-        m_renumberTable[it->first] = it->first;
-        if (!loadingLevelRange.match(it->first)) continue;
-        setFrame(it->first, TImageP());
-      }
-      const TImageInfo* info = lr->getImageInfo(level->begin()->first);
-      if (info) {
-        set16BitChannelLevel(info->m_bitsPerSample == 16);
-        setFloatChannelLevel(info->m_bitsPerSample == 32);
-      }
+    TLevelP level = lr->loadInfo();
+    for (TLevel::Iterator it = level->begin(); it != level->end(); ++it) {
+      m_renumberTable[it->first] = it->first;
+      if (!loadingLevelRange.match(it->first)) continue;
+      setFrame(it->first, TImageP());
     }
+    const TImageInfo* info = lr->getImageInfo(level->begin()->first);
+    if (info) {
+      set16BitChannelLevel(info->m_bitsPerSample == 16);
+      setFloatChannelLevel(info->m_bitsPerSample == 32);
+    }
+  }
 
-    if ((getType() & FULLCOLOR_TYPE) && !is16BitChannelLevel()) {
-      setPalette(FullColorPalette::instance()->getPalette(getScene()));
-    }
+  if ((getType() & FULLCOLOR_TYPE) && !is16BitChannelLevel()) {
+    setPalette(FullColorPalette::instance()->getPalette(getScene()));
   }
 
   setContentHistory(lr->getContentHistory() ? lr->getContentHistory()->clone()
@@ -1250,9 +1195,6 @@ void TXshSimpleLevel::saveData(TOStream& os) {
     attr["premultiply"] = std::to_string(getProperties()->doPremultiply());
   } else if (getProperties()->whiteTransp()) {
     attr["whiteTransp"] = std::to_string(getProperties()->whiteTransp());
-  } else if (getProperties()->isStopMotionLevel()) {
-    attr["isStopMotionLevel"] =
-        std::to_string(getProperties()->isStopMotionLevel());
   }
   if (!areAlmostEqual(getProperties()->colorSpaceGamma(),
                       LevelOptions::DefaultColorSpaceGamma)) {
@@ -1343,8 +1285,7 @@ void TXshSimpleLevel::save(const TFilePath& fp, const TFilePath& oldFp,
         "The level cannot be saved: failed to access the target folder.");
 
   if (Preferences::instance()->isBackupEnabled() && dOldPath == dDstPath &&
-      TSystem::doesExistFileOrLevel(dDstPath) &&
-      !getProperties()->isStopMotionLevel()) {
+      TSystem::doesExistFileOrLevel(dDstPath)) {
     saveBackup(dDstPath);
   }
 
@@ -2057,7 +1998,6 @@ TRectD TXshSimpleLevel::getBBox(const TFrameId& fid) const {
 
 bool TXshSimpleLevel::isFrameReadOnly(TFrameId fid) {
   if (getType() == OVL_XSHLEVEL || getType() == TZI_XSHLEVEL) {
-    if (getProperties()->isStopMotionLevel()) return true;
     TFilePath fullPath = getScene()->decodeFilePath(m_path);
     if (fullPath.isUneditable()) return true;
     TFilePath path =

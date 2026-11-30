@@ -37,7 +37,6 @@ class QGestureEvent;
 class QTouchEvent;
 class QOpenGLFramebufferObject;
 class LutCalibrator;
-class StopMotion;
 class QElapsedTimer;
 
 namespace ImageUtils {

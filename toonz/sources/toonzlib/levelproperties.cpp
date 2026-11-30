@@ -18,7 +18,6 @@ LevelOptions::LevelOptions()
     , m_dpiPolicy(DP_ImageDpi)
     , m_whiteTransp(false)
     , m_premultiply(false)
-    , m_isStopMotionLevel(false)
     , m_colorSpaceGamma(DefaultColorSpaceGamma) {}
 
 //-----------------------------------------------------------------------------
@@ -28,7 +27,6 @@ bool LevelOptions::operator==(const LevelOptions &other) const {
           m_whiteTransp == other.m_whiteTransp &&
           m_dpiPolicy == other.m_dpiPolicy &&
           m_antialias == other.m_antialias &&
-          m_isStopMotionLevel == other.m_isStopMotionLevel &&
           (m_dpiPolicy == LevelOptions::DP_ImageDpi || m_dpi == other.m_dpi)) &&
          areAlmostEqual(m_colorSpaceGamma, other.m_colorSpaceGamma);
 }
@@ -44,7 +42,6 @@ LevelProperties::LevelProperties()
     , m_bpp(32)
     , m_loadAtOnce(false)
     , m_dirtyFlag(true)
-    , m_forbidden(false)
     , m_hasAlpha(false) {}
 
 //-----------------------------------------------------------------------------

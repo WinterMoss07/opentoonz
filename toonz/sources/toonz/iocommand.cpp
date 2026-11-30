@@ -960,14 +960,6 @@ TXshLevel *loadLevel(ToonzScene *scene,
       return 0;
     }
 
-    if (xl->getSimpleLevel() &&
-        xl->getSimpleLevel()->getProperties()->isForbidden()) {
-      error("It is not possible to load the level " + toQString(actualPath) +
-            " because its version is not supported.");
-      scene->getLevelSet()->removeLevel(xl);
-      return 0;
-    }
-
     if (castFolder != TFilePath())
       scene->getLevelSet()->moveLevelToFolder(castFolder, xl);
 
@@ -2020,22 +2012,6 @@ bool IoCmd::loadScene(const TFilePath &path, bool updateRecentFile,
         QString::fromStdString(scene->getProject()->getName().getName()));
   QApplication::restoreOverrideCursor();
 
-  int forbiddenLevelCount = 0;
-  for (int i = 0; i < scene->getLevelSet()->getLevelCount(); i++) {
-    TXshLevel *xl = scene->getLevelSet()->getLevel(i);
-    if (xl && xl->getSimpleLevel() &&
-        xl->getSimpleLevel()->getProperties()->isForbidden())
-      forbiddenLevelCount++;
-  }
-  if (forbiddenLevelCount > 0) {
-    QString msg;
-    msg = QObject::tr(
-              "There were problems loading the scene %1.\nSome levels have not "
-              "been loaded because their version is not supported")
-              .arg(QString::fromStdWString(scenePath.getWideString()));
-    DVGui::warning(msg);
-  }
-
   bool exist = TSystem::doesExistFileOrLevel(
       scene->decodeFilePath(scene->getScenePath()));
   QAction *act = CommandManager::instance()->getAction(MI_RevertScene);
@@ -2067,31 +2043,6 @@ bool IoCmd::loadScene(const TFilePath &path, bool updateRecentFile,
         app->getCurrentScene()->setDirtyFlag(true);
         app->getCurrentXsheet()->notifyXsheetChanged();
       }
-    }
-  }
-
-  // Check if the scene saved with the previous version AND the premultiply
-  // option is set to PNG level setting
-  if (scene->getVersionNumber() <
-      VersionNumber(71, 1)) {  // V1.4 = 71.0 , V1.5 = 71.1
-    QStringList modifiedPNGLevelNames;
-    std::vector<TXshLevel *> levels;
-    scene->getLevelSet()->listLevels(levels);
-    for (auto level : levels) {
-      if (!level || !level->getSimpleLevel()) continue;
-      TFilePath path = level->getPath();
-      if (path.isEmpty() || path.getType() != "png") continue;
-      if (level->getSimpleLevel()->getProperties()->doPremultiply()) {
-        level->getSimpleLevel()->getProperties()->setDoPremultiply(false);
-        modifiedPNGLevelNames.append(QString::fromStdWString(level->getName()));
-      }
-    }
-    if (!modifiedPNGLevelNames.isEmpty()) {
-      DVGui::info(QObject::tr("The Premultiply options in the following levels "
-                              "are disabled, since PNG files are premultiplied "
-                              "on loading in the current version: %1")
-                      .arg(modifiedPNGLevelNames.join(", ")));
-      app->getCurrentScene()->setDirtyFlag(true);
     }
   }
 
