@@ -481,6 +481,10 @@ void ImageViewer::resizeGL(int w, int h) {
   w *= getDevPixRatio();
   h *= getDevPixRatio();
   glViewport(0, 0, w, h);
+  // the framebuffer is recreated at each resize: clear it so that its
+  // uninitialized content is never shown before the next paint
+  glClearColor(0.0, 0.0, 0.0, 0.0);
+  glClear(GL_COLOR_BUFFER_BIT);
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   double nearPlane   = 100;
