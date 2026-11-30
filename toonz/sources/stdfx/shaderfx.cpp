@@ -101,7 +101,7 @@ struct RectF {
     return TRectD(m_val[0], m_val[1], m_val[2], m_val[3]);
   }
   bool operator==(const RectF &rect) const {
-    return (memcmp(m_val, rect.m_val, sizeof(this)) == 0);
+    return (memcmp(m_val, rect.m_val, sizeof(m_val)) == 0);
   }
 };
 
