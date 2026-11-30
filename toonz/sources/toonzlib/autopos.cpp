@@ -394,10 +394,14 @@ static int Stack_size       = 0;
 #define PUSH_ONTO_STACK(RET, X, Y, I, J, BIT, PTR)                             \
   {                                                                            \
     if (Stack_size >= Stack_alloc_size) {                                      \
+      STACK_INFO *grown = (STACK_INFO *)realloc(                               \
+          Stack, (Stack_alloc_size + 65500) * sizeof(STACK_INFO));             \
+      if (!grown) {                                                            \
+        DESTROY_STACK                                                          \
+        return;                                                                \
+      }                                                                        \
+      Stack = grown;                                                           \
       Stack_alloc_size += 65500;                                               \
-      Stack =                                                                  \
-          (STACK_INFO *)realloc(Stack, Stack_alloc_size * sizeof(STACK_INFO)); \
-      if (!Stack) return;                                                      \
     }                                                                          \
     Stack[Stack_size].ret = (RET);                                             \
     Stack[Stack_size].x   = (X);                                               \

@@ -1817,10 +1817,6 @@ int avl_porting_problems(void) {
 
 #define CDB_TCALLOC(ptr, elem)                                                 \
   { (ptr) = (void *)calloc((elem), sizeof(*(ptr))); }
-#define CDB_TMALLOC(ptr, elem)                                                 \
-  { (ptr) = (void *)malloc((elem) * sizeof(*(ptr))); }
-#define CDB_TREALLOC(ptr, elem)                                                \
-  { (ptr) = (void *)realloc((ptr), (elem) * sizeof(*(ptr))); }
 
 #define GET_STRING_FIELD(P, FIELD) (P ? (P->FIELD ? P->FIELD : "") : "")
 

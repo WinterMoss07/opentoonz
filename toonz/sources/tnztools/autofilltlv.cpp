@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <new>
 #include "toonz/toonzimageutils.h"
 #include "tw/tw.h"
 #include "toonz/fill.h"
@@ -478,9 +479,11 @@ static void scan_fabri_regions(TRasterCM32P ras,
           /* CREO UNA NUOVA REGIONE */
           if (firstfree < 0) {
             if (rlst->n >= rlst->size) {
+              struct s_fabri_region *grown = (struct s_fabri_region *)realloc(
+                  rlst->array, (rlst->size + 50) * sizeof(struct s_fabri_region));
+              if (!grown) throw std::bad_alloc();
+              rlst->array = grown;
               rlst->size += 50;
-              rlst->array = (struct s_fabri_region *)realloc(
-                  rlst->array, rlst->size * sizeof(struct s_fabri_region));
               for (tmp = rlst->size - 1; tmp >= rlst->size - 50; tmp--)
                 rlst->array[tmp].vicini = NULL;
             }
