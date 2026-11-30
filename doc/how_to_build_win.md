@@ -27,11 +27,6 @@ This software can be built using Visual Studio 2019 and Qt 5.x
 - http://www.boost.org/users/history/version_1_73_0.html
 - Download boost_1_73_0.zip from the above link. Extract all contents to the - '$opentoonz/thirdparty/boost' directory.
 
-### OpenCV
-- v4.1.0 and later
-- https://opencv.org/
-- On configuring with CMake or in the environmental variables, specify `OpenCV_DIR` to the `build` folder in the install folder of OpenCV (like `C:/opencv/build`).
-
 ## Acquiring the Source Code
 - Note: You can also perform these next commands with Github for Desktop client.
 - Clone the base repository.
@@ -142,7 +137,6 @@ To run the program with Canon DSLR camera support, you will need to copy the .dl
   - `$opentoonz/thirdparty/glew/glew-1.9.0/bin/64bit/glew32.dll`
   - `$opentoonzthirdparty/libmypaint/dist/64/*.dll`
   - `turbojpeg.dll` from libjpeg-turbo package
-  - `opencv_world***.dll` from OpenCV package
 
 4. Copy the `srv` folder from the previous OpenToonz installation to the same folder as `OpenToonz.exe`
   - If there is no `srv` folder, OpenToonz can still be used.  However, various file formats such as `mov` cannot be used.

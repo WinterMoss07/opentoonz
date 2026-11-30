@@ -316,17 +316,6 @@ if(BUILD_ENV_MSVC)
 endif()
 
 
-if(PLATFORM EQUAL 64)
-    if(BUILD_ENV_UNIXLIKE)
-        find_package(OpenCV REQUIRED)
-    else() # Windows and MacOS case
-        find_package(OpenCV 4.1 REQUIRED)
-    endif()
-    #include_directories(
-    #    ${SDKROOT}/libjpeg-turbo64/include
-    #)
-endif()
-
 get_target_property(QtCore_location Qt5::Core LOCATION)
 get_target_property(QtWidget_location Qt5::Widgets LOCATION)
 message(STATUS "Qt Core Location:" ${QtCore_location})

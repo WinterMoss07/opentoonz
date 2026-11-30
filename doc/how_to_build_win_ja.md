@@ -36,11 +36,6 @@ Visual Studio 2019 (2015以降) と Qt 5.15 でビルドできることを確認
 - そこで、公式には6.0から導入されるWinTab APIへの切り替え機能をcherry-pickしたカスタマイズ版の5.15.2を頒布しています。
 - MSVC2019-x64向けのビルド済みパッケージは [こちら](https://github.com/shun-iwasawa/qt5/releases/tag/v5.15.2_wintab) から入手できます。さらにCMakeで`WITH_WINTAB`オプションを有効にすることで、WinTabAPIへの切り替えが可能になります。
 
-### OpenCV
-- v4.1.0 以降
-- https://opencv.org/
-- CMake上、または環境変数で`OpenCV_DIR` の値をOpenCVのインストールフォルダ内の`build`フォルダの場所に設定します。（例： `C:/opencv/build`）
-
 ### boost
 - http://www.boost.org/users/history/version_1_73_0.html
 - 上記の URL から boost_1_73_0.zip をダウンロードして解凍し、 boost_1_61_0 を `$opentoonz/thirdparty/boost` にコピーします
@@ -88,7 +83,7 @@ CMake上で、`WITH_CANON` オプションをONにします。
   - `$opentoonz/thirdparty/glut/3.7.6/lib/glut64.dll`
   - `$opentoonz/thirdparty/glew/glew-1.9.0/bin/64bit/glew32.dll`
   - `$opentoonzthirdparty/libmypaint/dist/64/*.dll`
-  - OpenCV、libjpeg-turboの.dllファイル
+  - libjpeg-turboの.dllファイル
 4. バイナリ版の OpenToonz のインストール先にある `srv` フォルダを `OpenToonz.exe` と同じフォルダにコピーします
   - `srv` が無くても OpenToonz は動作しますが、 mov 形式などに対応できません
   - `srv` 内のファイルの生成方法は後述します

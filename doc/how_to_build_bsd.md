@@ -14,11 +14,10 @@ Building OpenToonz from source requires the following dependencies:
 - FreeType
 - LibMyPaint (1.3 or newer)
 - Jpeg-Turbo (1.4 or newer)
-- OpenCV 3.2 or newer
 
 ## OpenBSD example
 ```
-# pkg_add git cmake pkgconf boost qt5 lz4 usb lzo2 png jpeg glew freeglut freetype json-c mypaint opencv
+# pkg_add git cmake pkgconf boost qt5 lz4 usb lzo2 png jpeg glew freeglut freetype json-c mypaint
 ```
 For programs such as SuperLU or Jpeg-Turbo, you might need to compile from source.
 

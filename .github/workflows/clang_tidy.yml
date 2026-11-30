@@ -24,29 +24,25 @@ jobs:
       BOOST_TOOLSET: "14.3"
       BOOST_VERSION: "1.87.0"
       BOOST_ROOT: C:\local\boost_1_87_0
-      OPENCV_VERSION: "4.13.0"
-      OpenCV_DIR: C:\tools\opencv\build
       SCCACHE_GHA_ENABLED: "true"
     steps:
       - uses: actions/checkout@v6
         with:
           lfs: false
 
-      - name: Cache OpenCV and Boost
+      - name: Cache Boost
         id: cache-deps
         uses: actions/cache@v5
         with:
           path: |
-            C:\tools\opencv
             ${{ env.BOOST_ROOT }}
-          key: ${{ runner.os }}-opencv-boost-${{ env.OPENCV_VERSION }}-boost-${{ env.BOOST_VERSION }}
+          key: ${{ runner.os }}-boost-${{ env.BOOST_VERSION }}
           restore-keys: |
-            ${{ runner.os }}-opencv-boost-${{ env.OPENCV_VERSION }}-boost-
+            ${{ runner.os }}-boost-
 
-      - name: Install OpenCV and Boost if cache is missing
+      - name: Install Boost if cache is missing
         if: steps.cache-deps.outputs.cache-hit != 'true'
         run: |
-          choco install opencv --version=${{ env.OPENCV_VERSION }} -y
           choco install boost-msvc-${{ env.BOOST_TOOLSET }} --version=${{ env.BOOST_VERSION }} -y
         shell: cmd
 
@@ -81,7 +77,7 @@ jobs:
           mkdir build
           cd build
           set EXTRA=-DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
-          cmake ..\sources -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl %EXTRA% -DQT_PATH="%QT_PATH%" -DBOOST_ROOT="%BOOST_ROOT%" -DOpenCV_DIR="%OpenCV_DIR%" -DWITH_WINTAB=Y -DWITH_TRANSLATION=OFF || exit /b 1
+          cmake ..\sources -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl %EXTRA% -DQT_PATH="%QT_PATH%" -DBOOST_ROOT="%BOOST_ROOT%" -DWITH_WINTAB=Y -DWITH_TRANSLATION=OFF || exit /b 1
         shell: cmd
 
       - name: Build

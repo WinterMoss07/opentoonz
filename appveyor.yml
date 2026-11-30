@@ -2,8 +2,6 @@ version: 1.8.0.{build}
 
 environment:
   QT_PATH: "%APPVEYOR_BUILD_FOLDER%\\thirdparty\\qt\\5.15.2_wintab\\msvc2019_64"
-  OPENCV_VERSION: "4.13.0"
-  OPENCV_DLL: "C:\\Tools\\opencv\\build\\x64\\vc16\\bin\\opencv_world4130.dll"
   BOOST_ROOT: "C:\\Libraries\\boost_1_89_0"
   MSVC_VERSION: "Visual Studio 17 2022"
 
@@ -23,14 +21,7 @@ configuration: Release
 platform: x64
 clone_depth: 1
 
-cache:
-  - C:\Tools\opencv
-
 install:
-  # Install OpenCV if not cached
-  - cmd: >-
-      if exist "%OPENCV_DLL%" (echo OpenCV cached, skipping install) else (choco install opencv --version=%OPENCV_VERSION% --no-progress --yes --force || exit /b 1 & echo Installed OpenCV)
-
   # Download and extract custom Qt 5.15.2 with WinTab support
   - cmd: >-
       mkdir thirdparty\qt
@@ -87,7 +78,7 @@ install:
 
       mkdir %PLATFORM% && cd %PLATFORM%
 
-      cmake ..\sources -G "%MSVC_VERSION%" -T v142 -Ax64 -DQT_PATH="%QT_PATH%" -DBOOST_ROOT="%BOOST_ROOT%" -DOpenCV_DIR="C:\Tools\opencv\build" -DWITH_WINTAB=ON || exit /b 1
+      cmake ..\sources -G "%MSVC_VERSION%" -T v142 -Ax64 -DQT_PATH="%QT_PATH%" -DBOOST_ROOT="%BOOST_ROOT%" -DWITH_WINTAB=ON || exit /b 1
 
       echo CMake configuration completed
 
@@ -110,8 +101,6 @@ after_build:
       copy /Y ..\..\thirdparty\glut\3.7.6\lib\glut64.dll %CONFIGURATION% || exit /b 1
 
       copy /Y ..\..\thirdparty\glew\glew-1.9.0\bin\64bit\glew32.dll %CONFIGURATION% || exit /b 1
-
-      copy /Y "%OPENCV_DLL%" %CONFIGURATION% || exit /b 1
 
       xcopy /Y /E ..\..\thirdparty\libmypaint\dist\64\*.dll %CONFIGURATION% || exit /b 1
 

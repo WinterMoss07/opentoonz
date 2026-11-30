@@ -28,11 +28,6 @@ Visual Studio 2019构建的工程文件可以使用2022版本打开。
 (已测试可行的最高版本是1.73.0)
 - 下载 [boost_1_73_0.zip](http://www.boost.org/users/history/version_1_73_0.html) 后解压到 '$opentoonz/thirdparty/boost' 文件夹。
 
-### OpenCV
-- 4.1.0 以上版本
-- https://opencv.org/
-- 指定Cmake的环境变量 `OpenCV_DIR` 为OpenCV安装目录内的 `build` 文件夹（例如： `C:/opencv/build`）。
-
 ## 获取源码
 - 使用VS或者git命令行从github上克隆仓库到本地。
 - `$opentoonz` 代表仓库的根目录。
@@ -138,7 +133,6 @@ Visual Studio 2019构建的工程文件可以使用2022版本打开。
   - `$opentoonz/thirdparty/glew/glew-1.9.0/bin/64bit/glew32.dll`
   - `$opentoonzthirdparty/libmypaint/dist/64/*.dll`
   - libjpeg-turbo的 `turbojpeg.dll` 
-  - OpenCV的 `opencv_world***.dll`
 
 4. 从之前安装的OpenToonz的安装目录中复制 `srv` 文件夹到与 `OpenToonz.exe` 相同目录下
   - 如果没有 `srv` 文件夹， OpenToonz 也可以正常使用，但是会缺少一些媒体文件格式的支持，比如`mov`格式。
