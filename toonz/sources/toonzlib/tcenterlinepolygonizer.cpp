@@ -125,27 +125,11 @@ public:
 
 template <>
 inline unsigned char PixelEvaluator<TPixel32>::getBlackOrWhite(int x, int y) {
-  // return ras->pixels(y)[x].r + 2 * ras->pixels(y)[x].g + ras->pixels(y)[x].b
-  // <
-  //   threshold * (ras->pixels(y)[x].m / 255.0);
-  // NOTE: Green is considered twice brighter than red or blue channel.
-
-  // Using Value of HSV color model
-  return std::max(m_ras->pixels(y)[x].r,
-                  std::max(m_ras->pixels(y)[x].g, m_ras->pixels(y)[x].b)) <
-         m_threshold * (m_ras->pixels(y)[x].m / 255.0);
-
-  // Using Lightness of HSV color model
-  // return (max(ras->pixels(y)[x].r, max(ras->pixels(y)[x].g,
-  // ras->pixels(y)[x].b)) +
-  //       min(ras->pixels(y)[x].r, min(ras->pixels(y)[x].g,
-  //       ras->pixels(y)[x].b))) / 2.0 <
-  //  threshold * (ras->pixels(y)[x].m / 255.0);
-
-  // Using (relative) Luminance
-  // return 0.2126 * ras->pixels(y)[x].r + 0.7152 * ras->pixels(y)[x].g + 0.0722
-  // * ras->pixels(y)[x].b <
-  //  threshold * (ras->pixels(y)[x].m / 255.0);
+  const TPixel32 &pix = m_ras->pixels(y)[x];
+  int maxC  = std::max(pix.r, std::max(pix.g, pix.b));
+  int minC  = std::min(pix.r, std::min(pix.g, pix.b));
+  int value = std::min(maxC, pix.m - (maxC - minC));
+  return value < m_threshold * (pix.m / 255.0);
 }
 
 template <>
