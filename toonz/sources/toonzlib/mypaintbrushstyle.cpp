@@ -1,7 +1,6 @@
 
 #include <streambuf>
 
-#include <QStandardPaths>
 
 #include "tfilepath_io.h"
 #include "timage_io.h"
@@ -164,12 +163,9 @@ std::string TMyPaintBrushStyle::getBrushType() { return "myb"; }
 
 TFilePathSet TMyPaintBrushStyle::getBrushesDirs() {
   TFilePathSet paths;
+  // Only the library of the stuff folder: not the brushes of a MyPaint
+  // installation (which include MyPaint's brush history)
   paths.push_back(m_libraryDir + "mypaint brushes");
-  QStringList genericLocations =
-      QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation);
-  for (QStringList::iterator i = genericLocations.begin();
-       i != genericLocations.end(); ++i)
-    paths.push_back(TFilePath(*i) + "mypaint" + "brushes");
   return paths;
 }
 
