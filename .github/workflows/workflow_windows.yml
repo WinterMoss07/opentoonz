@@ -180,7 +180,6 @@ jobs:
           REM Create portablestuff directory and copy stuff folder
           mkdir Opentoonz\portablestuff
           xcopy /Y /E /I ..\..\stuff .\Opentoonz\portablestuff
-          mkdir Opentoonz\portablestuff\projects
           mkdir Opentoonz\portablestuff\plugins
         shell: cmd
 
