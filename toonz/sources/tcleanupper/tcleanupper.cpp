@@ -525,8 +525,7 @@ int main(int argc, char *argv[]) {
     fatalError(string("Directory \"") + ::to_string(fproot) +
                "\" not found or not readable");
 
-  TFilePath lRootDir    = TEnv::getStuffDir() + "toonzfarm";
-  TFilePath logFilePath = lRootDir + "tcleanup.log";
+  TFilePath logFilePath = ToonzFolder::getProfileFolder() + "tcleanup.log";
   TUserLogAppend m_userLog(logFilePath);
 
   TFilePathSet fps = ToonzFolder::getProjectsFolders();

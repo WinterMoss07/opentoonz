@@ -734,8 +734,7 @@ int main(int argc, char *argv[]) {
     fatalError(string("Directory \"") + ::to_string(fp) +
                "\" not found or not readable");
 
-  TFilePath lRootDir    = fp + "toonzfarm";
-  TFilePath logFilePath = lRootDir + "tcomposer.log";
+  TFilePath logFilePath = ToonzFolder::getProfileFolder() + "tcomposer.log";
   m_userLog             = new TUserLogAppend(logFilePath);
   string msg;
 
