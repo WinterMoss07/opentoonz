@@ -2210,11 +2210,11 @@ TStroke *buildStroke(NSVGpath *path, float *xform, float width, int lineCap,
   if (points.empty()) return 0;
 
   if (path->closed || autoclose) {
-    // Compare front and back points. We'll adjust to compare to 2 decimal
-    // places only due to precision difference between absolute and relative
-    // calculations
-    if (((int)(points.back().x * 100) != (int)(points.front().x * 100)) ||
-        (int)(points.back().y * 100) != (int)(points.front().y * 100)) {
+    TPointD gap = TPointD(points.back()) - TPointD(points.front());
+    if (norm2(gap) < 1e-4) {
+      points.back().x = points.front().x;
+      points.back().y = points.front().y;
+    } else {
       if (autoclose) {
         points.push_back(points.back());
         points.push_back(points.back());
@@ -2223,8 +2223,6 @@ TStroke *buildStroke(NSVGpath *path, float *xform, float width, int lineCap,
       points.push_back(0.5 * (points.back() + points.front()));
       points.push_back(points.front());
       if (autoclose) points.push_back(points.front());
-    } else {
-      int gasp = 0;
     }
   }
   TStroke *s = new TStroke(points);
