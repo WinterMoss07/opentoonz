@@ -355,7 +355,11 @@ public:
   list_base(list_base &&other)
       : m_vector(std::move(other.m_vector))
       , m_size(other.m_size)
-      , m_clearedHead(other.m_clearedHead) {}
+      , m_clearedHead(other.m_clearedHead) {
+    other.m_vector.clear();
+    other.m_size        = 0;
+    other.m_clearedHead = _neg;
+  }
 
   list_base &operator=(list_base &&other) {
     swap(*this, std::forward<list_base>(other));
@@ -740,7 +744,9 @@ capacity is not exceeded.
   list(list &&other)
       : list_base<T>(std::forward<list_base<T>>(other))
       , m_begin(other.m_begin)
-      , m_rbegin(other.m_rbegin) {}
+      , m_rbegin(other.m_rbegin) {
+    other.m_begin = other.m_rbegin = _neg;
+  }
 
   list &operator=(list &&other) {
     swap(*this, std::forward<list>(other));
