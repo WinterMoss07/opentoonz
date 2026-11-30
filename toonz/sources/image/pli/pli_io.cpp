@@ -884,7 +884,9 @@ ImageTag *ParsedPliImp::loadFrame(const TFrameId &frameNumber) {
 
 TagElem *ParsedPliImp::readTag() {
   TUINT32 tagOffset = m_iChan.tellg();
-  USHORT tagType    = readTagHeader();
+  if (tagOffset >= m_iChan.size())
+    throw TException("Corrupted pli file: tag past the end of the file");
+  USHORT tagType = readTagHeader();
 
   // The length comes from the file: refuse one that goes past its end
   TUINT32 pos = m_iChan.tellg(), fileSize = m_iChan.size();
@@ -1617,6 +1619,7 @@ PliTag *ParsedPliImp::readImageTag() {
   USHORT frame;
   TUINT32 bufOffs = 0;
 
+  if (m_tagLength < 2) throw TException("Corrupted pli file: image tag");
   if (m_isIrixEndian)
     frame = m_buf[bufOffs + 1] | (m_buf[bufOffs] << 8);
   else
@@ -1624,29 +1627,29 @@ PliTag *ParsedPliImp::readImageTag() {
 
   bufOffs += 2;
 
-  int headerLength = 2;
-
   QByteArray suffix;
   if (m_majorVersionNumber >= 150) {
+    if (m_tagLength < 6) throw TException("Corrupted pli file: image tag");
     TUINT32 suffixLength;
     readTUINT32Data(suffixLength, bufOffs);
-    headerLength += 4;
+    if (suffixLength > m_tagLength - bufOffs)
+      throw TException("Corrupted pli file: image tag");
     if (suffixLength > 0) {
       suffix = QByteArray((char *)m_buf.get() + bufOffs, suffixLength);
       bufOffs += suffixLength;
-      headerLength += suffixLength;
     }
   } else {
     char letter = 0;
-    if (m_majorVersionNumber > 6 ||
-        (m_majorVersionNumber == 6 && m_minorVersionNumber >= 6)) {
+    if ((m_majorVersionNumber > 6 ||
+         (m_majorVersionNumber == 6 && m_minorVersionNumber >= 6)) &&
+        bufOffs < m_tagLength) {
       letter = (char)m_buf[bufOffs++];
-      ++headerLength;
       if (letter > 0) suffix = QByteArray(&letter, 1);
     }
   }
 
-  TUINT32 numObjects = (m_tagLength - headerLength) / m_currDynamicTypeBytesNum;
+  TUINT32 numObjects =
+      (m_tagLength - bufOffs) / m_currDynamicTypeBytesNum;
   std::unique_ptr<PliObjectTag *[]> object(new PliObjectTag *[numObjects]);
 
   std::unique_ptr<TUINT32[]> tagOffs(new TUINT32[numObjects]);
