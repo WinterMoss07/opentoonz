@@ -622,12 +622,6 @@ void PreferencesPopup::onUnitChanged() {
 
 //-----------------------------------------------------------------------------
 
-void PreferencesPopup::beforeRoomChoiceChanged() {
-  TApp::instance()->writeSettings();
-}
-
-//-----------------------------------------------------------------------------
-
 void PreferencesPopup::onColorCalibrationChanged() {
   LutManager::instance()->update();
   TApp::instance()->getCurrentScene()->notifyPreferenceChanged(
@@ -1185,7 +1179,6 @@ QString PreferencesPopup::getUIString(PreferencesItemId id) {
       //{ oldCameraUnits,                         tr("") },
       {linearUnits, tr("Unit:")},
       {cameraUnits, tr("Camera Unit:")},
-      {CurrentRoomChoice, tr("Rooms*:")},
       {functionEditorToggle, tr("Function Editor*:")},
       {moveCurrentFrameByClickCellArea,
        tr("Move Current Frame by Clicking on Xsheet / Numerical Columns Cell "
@@ -1726,9 +1719,6 @@ QWidget* PreferencesPopup::createInterfacePage() {
     styleSheetItemList.push_back(ComboBoxItem(name, name));
   }
 
-  QList<ComboBoxItem> roomItemList;
-  for (const QString& roomName : m_pref->getRoomMap())
-    roomItemList.push_back(ComboBoxItem(roomName, roomName));
 
   QList<ComboBoxItem> languageItemList;
   for (const QString& name : m_pref->getLanguageList())
@@ -1758,7 +1748,6 @@ QWidget* PreferencesPopup::createInterfacePage() {
   insertUI(CurrentStyleSheetName, lay, styleSheetItemList);
   int row = lay->rowCount();
   lay->addWidget(additionalStyleSheetBtn, row - 1, 2, Qt::AlignRight);
-  insertUI(CurrentRoomChoice, lay, roomItemList);
   insertUI(interfaceFont, lay);  // creates QFontComboBox
   insertUI(interfaceFontStyle, lay, buildFontStyleList());
   qobject_cast<QComboBox*>(m_controlIdMap.key(interfaceFontStyle))
@@ -1796,8 +1785,6 @@ QWidget* PreferencesPopup::createInterfacePage() {
   m_onEditedFuncMap.insert(linearUnits, &PreferencesPopup::onUnitChanged);
   m_preEditedFuncMap.insert(cameraUnits, &PreferencesPopup::beforeUnitChanged);
   m_onEditedFuncMap.insert(cameraUnits, &PreferencesPopup::onUnitChanged);
-  m_preEditedFuncMap.insert(CurrentRoomChoice,
-                            &PreferencesPopup::beforeRoomChoiceChanged);
   m_onEditedFuncMap.insert(colorCalibrationEnabled,
                            &PreferencesPopup::onColorCalibrationChanged);
 

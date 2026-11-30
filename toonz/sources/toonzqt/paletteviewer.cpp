@@ -47,22 +47,6 @@
 TEnv::IntVar ShowNewStyleButton("ShowNewStyleButton", 1);
 using namespace PaletteViewerGUI;
 
-namespace {
-
-bool isStudioGhibliLayout() {
-  // To prevent interruption to users of long established layout, we will handle
-  // that if the current room choice is [StudioGhibli], make sure the toolbar is
-  // set to display [ABOVE] styles like before by default.
-  //
-  // All other choices has the reverse behaviour. This will affect both
-  // currently docked and newly opened floating panels.
-
-  QString currentRoomChoice = Preferences::instance()->getCurrentRoomChoice();
-  return currentRoomChoice.contains("StudioGhibli", Qt::CaseInsensitive);
-}
-
-}  // namespace
-
 //=============================================================================
 /*! \class PaletteViewer
 \brief The PaletteViewer class provides an object to view and
@@ -202,9 +186,6 @@ PaletteViewer::PaletteViewer(QWidget *parent, PaletteViewType viewType,
   changeWindowTitle();
 
   setAcceptDrops(true);
-
-  // set Toolbar on top by default for Studio Ghibli Layout
-  if (m_toolbarOnTop != isStudioGhibliLayout()) toggleToolbarOnTop();
 }
 
 //-----------------------------------------------------------------------------
