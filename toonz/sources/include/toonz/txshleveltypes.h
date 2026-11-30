@@ -28,8 +28,7 @@ enum TXshLevelType {
   ZERARYFX_XSHLEVEL = 1 << 7,
   PLT_XSHLEVEL      = 2 << 7,
   SND_XSHLEVEL      = 3 << 7,
-  SND_TXT_XSHLEVEL  = 4 << 7,
-  MESH_XSHLEVEL     = 5 << 7
+  SND_TXT_XSHLEVEL  = 4 << 7
 };
 
 #endif

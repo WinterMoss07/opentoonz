@@ -29,7 +29,6 @@ class TXshSoundTextColumn;
 class TXshCellColumn;
 class TXshPaletteColumn;
 class TXshZeraryFxColumn;
-class TXshMeshColumn;
 class TXsheet;
 class TXshCell;
 class TFx;
@@ -111,8 +110,7 @@ Constructs a TXshColumn with default value.
     eSoundType,
     eSoundTextType,
     eZeraryFxType,
-    ePaletteType,
-    eMeshType
+    ePaletteType
   };
 
   virtual ColumnType getColumnType() const = 0;
@@ -132,7 +130,6 @@ Constructs a TXshColumn with default value.
   virtual TXshCellColumn *getCellColumn() { return 0; }
   virtual TXshPaletteColumn *getPaletteColumn() { return 0; }
   virtual TXshZeraryFxColumn *getZeraryFxColumn() { return 0; }
-  virtual TXshMeshColumn *getMeshColumn() { return 0; }
 
   virtual int getMaxFrame() const = 0;
 

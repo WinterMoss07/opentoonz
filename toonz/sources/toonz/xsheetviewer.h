@@ -111,10 +111,6 @@ const QColor ColorSelection(190, 210, 240, 170);
 const QColor SoundTextColumnColor(200, 200, 200);
 const QColor SoundTextColumnBorderColor(140, 140, 140);
 
-const QColor MeshColumnColor(200, 130, 255);
-const QColor MeshColumnBorderColor(105, 70, 135);
-const QColor SelectedMeshColumnColor(216, 180, 245);
-
 const QColor MetaColumnColor(200, 130, 255);
 const QColor MetaColumnBorderColor(105, 70, 135);
 const QColor SelectedMetaColumnColor(216, 180, 245);
@@ -372,16 +368,6 @@ class XsheetViewer final : public QFrame, public SaveLoadQSettings {
   Q_PROPERTY(
       QColor SelectedPaletteColumnColor READ getSelectedPaletteColumnColor WRITE
           setSelectedPaletteColumnColor)
-  // Mesh column
-  QColor m_meshColumnColor;
-  QColor m_meshColumnBorderColor;
-  QColor m_selectedMeshColumnColor;
-  Q_PROPERTY(
-      QColor MeshColumnColor READ getMeshColumnColor WRITE setMeshColumnColor)
-  Q_PROPERTY(QColor MeshColumnBorderColor READ getMeshColumnBorderColor WRITE
-                 setMeshColumnBorderColor)
-  Q_PROPERTY(QColor SelectedMeshColumnColor READ getSelectedMeshColumnColor
-                 WRITE setSelectedMeshColumnColor)
   // Table color
   QColor m_tableColor;
   Q_PROPERTY(QColor TableColor READ getTableColor WRITE setTableColor)
@@ -1034,19 +1020,6 @@ public:
   }
   QColor getSelectedPaletteColumnColor() const {
     return m_selectedPaletteColumnColor;
-  }
-  // Mesh column
-  void setMeshColumnColor(const QColor &color) { m_meshColumnColor = color; }
-  void setMeshColumnBorderColor(const QColor &color) {
-    m_meshColumnBorderColor = color;
-  }
-  void setSelectedMeshColumnColor(const QColor &color) {
-    m_selectedMeshColumnColor = color;
-  }
-  QColor getMeshColumnColor() const { return m_meshColumnColor; }
-  QColor getMeshColumnBorderColor() const { return m_meshColumnBorderColor; }
-  QColor getSelectedMeshColumnColor() const {
-    return m_selectedMeshColumnColor;
   }
   // Table node
   void setTableColor(const QColor &color) { m_tableColor = color; }

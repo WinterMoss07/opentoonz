@@ -679,8 +679,6 @@ SelectedLevelType LevelSettingsPopup::getType(TXshLevelP level_p) {
     else
       return NonLinearRaster;
   }
-  case MESH_XSHLEVEL:
-    return Mesh;
   case PLI_XSHLEVEL:
     return ToonzVector;
   case PLT_XSHLEVEL:
@@ -721,9 +719,6 @@ LevelSettingsValues LevelSettingsPopup::getValues(TXshLevelP level) {
   case NonLinearRaster:
   case LinearRaster:
     values.typeStr = tr("Raster level");
-    break;
-  case Mesh:
-    values.typeStr = tr("Mesh level");
     break;
   case ToonzVector:
     values.typeStr = tr("Toonz Vector level");

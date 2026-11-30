@@ -67,6 +67,7 @@
 #include "tpalette.h"
 #include "tropcm.h"
 #include "tgl.h"
+#include "tgldisplaylistsmanager.h"
 #include "tofflinegl.h"
 #include "tstopwatch.h"
 #include "trop.h"

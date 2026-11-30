@@ -14,7 +14,6 @@
 #include "toonz/fullcolorpalette.h"
 #include "toonz/preferences.h"
 #include "toonz/stage.h"
-#include "toonz/textureutils.h"
 #include "toonz/mypaintbrushstyle.h"
 #include "toonz/levelset.h"
 #include "toonz/tcamera.h"
@@ -26,7 +25,6 @@
 #include "trasterimage.h"
 #include "tvectorimage.h"
 #include "tmetaimage.h"
-#include "tmeshimage.h"
 #include "timagecache.h"
 #include "tofflinegl.h"
 #include "tvectorgl.h"
@@ -341,8 +339,6 @@ void TXshSimpleLevel::onPaletteChanged() {
       std::string id = filled(getImageId(fid));
       ImageManager::instance()->invalidate(id);
     }
-
-    texture_utils::invalidateTexture(this, fid);
   }
 }
 
@@ -548,13 +544,7 @@ TImageP TXshSimpleLevel::getFrame(const TFrameId& fid, UCHAR imFlags,
   const std::string& imgId = getImageId(fid);
 
   ImageLoader::BuildExtData extData(this, fid, subsampling);
-  TImageP img = ImageManager::instance()->getImage(imgId, imFlags, &extData);
-
-  if (imFlags & ImageManager::toBeModified) {
-    texture_utils::invalidateTexture(this, fid);
-  }
-
-  return img;
+  return ImageManager::instance()->getImage(imgId, imFlags, &extData);
 }
 
 //-----------------------------------------------------------------------------
@@ -658,13 +648,7 @@ TImageP TXshSimpleLevel::getFullsampledFrame(const TFrameId& fid,
   std::string imageId = getImageId(fid);
 
   ImageLoader::BuildExtData extData(this, fid, 1);
-  TImageP img = ImageManager::instance()->getImage(imageId, imFlags, &extData);
-
-  if (imFlags & ImageManager::toBeModified) {
-    texture_utils::invalidateTexture(this, fid);
-  }
-
-  return img;
+  return ImageManager::instance()->getImage(imageId, imFlags, &extData);
 }
 
 //-----------------------------------------------------------------------------
@@ -819,8 +803,6 @@ void TXshSimpleLevel::eraseFrame(const TFrameId& fid) {
   if (m_type == OVL_XSHLEVEL || m_type == TZI_XSHLEVEL) {
     im->unbind(filled(getImageId(fid)));
   }
-
-  texture_utils::invalidateTexture(this, fid);
 }
 
 //-----------------------------------------------------------------------------
@@ -845,8 +827,6 @@ void TXshSimpleLevel::clearFrames() {
     if (m_type == OVL_XSHLEVEL || m_type == TZI_XSHLEVEL) {
       im->unbind(filled(getImageId(fid)));
     }
-
-    texture_utils::invalidateTexture(this, fid);
   }
 
   m_frames.clear();
@@ -956,8 +936,6 @@ void TXshSimpleLevel::loadData(TIStream& is) {
       type = PLI_XSHLEVEL;
     else if (ext == "tlv")
       type = TZP_XSHLEVEL;
-    else if (ext == "mesh")
-      type = MESH_XSHLEVEL;
     else if (ext == "tzm")
       type = META_XSHLEVEL;
     else
@@ -1549,7 +1527,7 @@ void TXshSimpleLevel::saveSimpleLevel(const TFilePath& decodedFp,
         const TImageInfo* imageInfo =
             m_frames.empty() ? lr->getImageInfo()
                              : lr->getImageInfo(*(m_frames.begin()));
-        if (getType() != MESH_XSHLEVEL && imageInfo) {
+        if (imageInfo) {
           oldRes.lx = imageInfo->m_lx;
           oldRes.ly = imageInfo->m_ly;
           lr        = TLevelReaderP();
@@ -1942,10 +1920,6 @@ TImageP TXshSimpleLevel::createEmptyFrame() {
     result = new TMetaImage();
     break;
 
-  case MESH_XSHLEVEL:
-    assert(false);
-    break;
-
   default: {
     TPointD dpi    = getProperties()->getImageDpi();
     TDimension res = getProperties()->getImageRes();
@@ -2240,15 +2214,11 @@ TRectD TXshSimpleLevel::getBBox(const TFrameId& fid) const {
   double dpiX = Stage::inch, dpiY = dpiX;
 
   switch (getType()) {
-  case PLI_XSHLEVEL:
-  case MESH_XSHLEVEL: {
+  case PLI_XSHLEVEL: {
     TImageP img = getFrame(fid, false);
     if (!img) return TRectD();
 
     bbox = img->getBBox();
-
-    if (TMeshImageP mi = img) mi->getDpi(dpiX, dpiY);
-
     break;
   }
 
@@ -2276,8 +2246,7 @@ TRectD TXshSimpleLevel::getBBox(const TFrameId& fid) const {
 //-----------------------------------------------------------------------------
 
 bool TXshSimpleLevel::isFrameReadOnly(TFrameId fid) {
-  if (getType() == OVL_XSHLEVEL || getType() == TZI_XSHLEVEL ||
-      getType() == MESH_XSHLEVEL) {
+  if (getType() == OVL_XSHLEVEL || getType() == TZI_XSHLEVEL) {
     if (getProperties()->isStopMotionLevel()) return true;
     TFilePath fullPath = getScene()->decodeFilePath(m_path);
     if (fullPath.isUneditable()) return true;

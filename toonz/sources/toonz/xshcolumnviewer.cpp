@@ -45,7 +45,6 @@
 #include "toonz/preferences.h"
 #include "toonz/childstack.h"
 #include "toonz/txshlevelcolumn.h"
-#include "toonz/txshmeshcolumn.h"
 #include "toonz/tfxhandle.h"
 #include "toonz/tcamera.h"
 #include "toonz/tcolumnhandle.h"
@@ -823,7 +822,7 @@ void ColumnArea::DrawHeader::levelColors(QColor &columnColor,
   enum { Normal, Reference, Control } usage = Reference;
   if (column) {
     if (column->isControl()) usage = Control;
-    if (column->isRendered() || column->getMeshColumn()) usage = Normal;
+    if (column->isRendered()) usage = Normal;
   }
 
   if (reservedLevel) {
@@ -1277,13 +1276,11 @@ void ColumnArea::DrawHeader::drawThumbnail(QPixmap &iconPixmap) const {
   p.setPen(m_viewer->getTextColor());
 
   TXshLevelColumn *levelColumn = column->getLevelColumn();
-  TXshMeshColumn *meshColumn   = column->getMeshColumn();
   TXshZeraryFxColumn *zColumn  = dynamic_cast<TXshZeraryFxColumn *>(column);
 
   if (Preferences::instance()->getColumnIconLoadingPolicy() ==
           Preferences::LoadOnDemand &&
       ((levelColumn && !levelColumn->isIconVisible()) ||
-       (meshColumn && !meshColumn->isIconVisible()) ||
        (zColumn && !zColumn->isIconVisible())) &&
       col >= 0) {
     // display nothing
@@ -1294,8 +1291,6 @@ void ColumnArea::DrawHeader::drawThumbnail(QPixmap &iconPixmap) const {
     // notify that the column icon is already shown
     if (levelColumn)
       levelColumn->setIconVisible(true);
-    else if (meshColumn)
-      meshColumn->setIconVisible(true);
     else if (zColumn)
       zColumn->setIconVisible(true);
   }
@@ -1820,9 +1815,7 @@ QPixmap ColumnArea::getColumnIcon(int columnIndex) {
       onDemand = m_viewer->getCurrentColumn() != columnIndex;
       if (!onDemand) {
         TXshLevelColumn *levelColumn = column->getLevelColumn();
-        TXshMeshColumn *meshColumn   = column->getMeshColumn();
         if ((levelColumn && !levelColumn->isIconVisible()) ||
-            (meshColumn && !meshColumn->isIconVisible()) ||
             (zColumn && !zColumn->isIconVisible()))
           return QPixmap();
       }
@@ -2552,7 +2545,6 @@ void ColumnArea::mousePressEvent(QMouseEvent *event) {
         if (column) {
           // toggle columnIcon visibility with alt+click
           TXshLevelColumn *levelColumn = column->getLevelColumn();
-          TXshMeshColumn *meshColumn   = column->getMeshColumn();
           TXshZeraryFxColumn *zColumn =
               dynamic_cast<TXshZeraryFxColumn *>(column);
           if (Preferences::instance()->getColumnIconLoadingPolicy() ==
@@ -2560,8 +2552,6 @@ void ColumnArea::mousePressEvent(QMouseEvent *event) {
               (event->modifiers() & Qt::AltModifier)) {
             if (levelColumn)
               levelColumn->setIconVisible(!levelColumn->isIconVisible());
-            else if (meshColumn)
-              meshColumn->setIconVisible(!meshColumn->isIconVisible());
             else if (zColumn)
               zColumn->setIconVisible(!zColumn->isIconVisible());
           }

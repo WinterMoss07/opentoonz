@@ -6,9 +6,6 @@
 // TnzCore includes
 #include "tundo.h"
 
-// TnzExt includes
-#include "ext/plasticskeletondeformation.h"
-
 // TnzLib includes
 #include "toonz/txsheet.h"
 #include "toonz/tstageobjectid.h"

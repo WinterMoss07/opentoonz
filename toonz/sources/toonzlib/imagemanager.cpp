@@ -4,7 +4,6 @@
 #include "timagecache.h"
 #include "trasterimage.h"
 #include "ttoonzimage.h"
-#include "tmeshimage.h"
 #include "timage_io.h"
 
 // Qt includes (mutexing classes)
@@ -131,8 +130,6 @@ bool ImageBuilder::setImageInfo(TImageInfo &info, TImage *img) {
     info.m_y0     = savebox.y0;
     info.m_x1     = savebox.x1;
     info.m_y1     = savebox.y1;
-  } else if (TMeshImageP mi = TMeshImageP(img)) {
-    mi->getDpi(info.m_dpix, info.m_dpiy);
   }
 
   info.m_valid = true;

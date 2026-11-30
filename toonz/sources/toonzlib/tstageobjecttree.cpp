@@ -641,10 +641,6 @@ void TStageObjectTree::createGrammar(TXsheet *xsh) {
     int c, cCount = TStageObject::T_ChannelCount;
     for (c = 0; c != cCount; ++c)
       obj->getParam((TStageObject::Channel)c)->setGrammar(m_imp->m_grammar);
-
-    if (const PlasticSkeletonDeformationP &sd =
-            obj->getPlasticSkeletonDeformation())
-      sd->setGrammar(m_imp->m_grammar);
   }
 }
 

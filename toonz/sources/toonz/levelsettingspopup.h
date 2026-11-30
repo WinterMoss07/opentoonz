@@ -33,7 +33,6 @@ enum SelectedLevelType {
   None            = 0x0,
   ToonzRaster     = 0x1,
   NonLinearRaster = 0x2,
-  Mesh            = 0x4,
   ToonzVector     = 0x8,
   Palette         = 0x10,
   SubXsheet       = 0x20,
@@ -46,8 +45,8 @@ enum SelectedLevelType {
   NoSelection     = 0x4000,
 
   Raster      = NonLinearRaster | LinearRaster,
-  SimpleLevel = ToonzRaster | Raster | Mesh | ToonzVector,
-  HasDPILevel = ToonzRaster | Raster | Mesh,
+  SimpleLevel = ToonzRaster | Raster | ToonzVector,
+  HasDPILevel = ToonzRaster | Raster,
   AllTypes    = SimpleLevel | Palette | SubXsheet | Sound
 };
 

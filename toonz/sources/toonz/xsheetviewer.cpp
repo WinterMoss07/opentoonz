@@ -115,11 +115,6 @@ void XsheetViewer::getCellTypeAndColors(int &ltype, QColor &cellColor,
                                : getSoundTextColumnColor();
       sideColor = getSoundTextColumnBorderColor();
       break;
-    case MESH_XSHLEVEL:
-      cellColor =
-          (isSelected) ? getSelectedMeshColumnColor() : getMeshColumnColor();
-      sideColor = getMeshColumnBorderColor();
-      break;
     case META_XSHLEVEL:
       cellColor =
           (isSelected) ? getSelectedMetaColumnColor() : getMetaColumnColor();

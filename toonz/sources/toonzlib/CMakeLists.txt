@@ -94,7 +94,6 @@ set(HEADERS
     ../include/toonz/observer.h
     ../include/toonz/onionskinmask.h
     ../include/toonz/palettecmd.h
-    ../include/toonz/plasticdeformerfx.h
     ../include/toonz/rasterbrush.h
     ../include/toonz/rasterstrokegenerator.h
     ../include/toonz/scenefx.h
@@ -115,7 +114,6 @@ set(HEADERS
     ../include/toonz/tcolumnfx.h
     ../include/toonz/tcolumnfxset.h
     ../include/toonz/tdistort.h
-    ../include/toonz/textureutils.h
     ../include/toonz/tlog.h
     ../include/toonz/toonzfolders.h
     ../include/toonz/toonzimageutils.h
@@ -139,7 +137,6 @@ set(HEADERS
     ../include/toonz/txsheetexpr.h
     ../include/toonz/txshlevelcolumn.h
     ../include/toonz/txshleveltypes.h
-    ../include/toonz/txshmeshcolumn.h
     ../include/toonz/txshnoteset.h
     ../include/toonz/txshpalettecolumn.h
     ../include/toonz/txshpalettelevel.h
@@ -294,9 +291,6 @@ set(SOURCES
     studiopalettecmd.cpp
     tstageobjectcmd.cpp
     tbinarizer.cpp
-    plasticdeformerfx.cpp
-    txshmeshcolumn.cpp
-    textureutils.cpp
     boardsettings.cpp
     filepathproperties.cpp
     navigationtags.cpp
@@ -319,7 +313,7 @@ endif()
 
 if(BUILD_ENV_APPLE)
     set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-install_name,@executable_path/libtoonzlib.dylib")
-    add_dependencies(toonzlib tnzcore tnzbase tnzext)
+    add_dependencies(toonzlib tnzcore tnzbase)
 endif()
 
 add_definitions(
@@ -343,19 +337,18 @@ if(BUILD_ENV_MSVC)
     target_link_libraries(toonzlib
         Qt5::Core Qt5::Gui Qt5::OpenGL Qt5::Script Qt5::Multimedia
         ${GLUT_LIB} ${GL_LIB} ${MYPAINT_LIB_LDFLAGS} ${GLEW_LIB} vfw32.lib
-        tnzcore tnzbase tnzext
+        tnzcore tnzbase
     )
 elseif(BUILD_ENV_APPLE)
     set(EXTRA_LIBS
         "$<TARGET_FILE:tnzcore>"
 	    "$<TARGET_FILE:tnzbase>"
-	    "$<TARGET_FILE:tnzext>"
         ${MYPAINT_LIB_LDFLAGS}
     )
 
     target_link_libraries(toonzlib Qt5::Core Qt5::Gui Qt5::OpenGL Qt5::Script Qt5::Multimedia ${GLUT_LIB} ${GL_LIB} ${GLEW_LIB} ${EXTRA_LIBS})
 elseif(BUILD_ENV_UNIXLIKE)
-    _find_toonz_library(EXTRA_LIBS "tnzcore;tnzbase;tnzext")
+    _find_toonz_library(EXTRA_LIBS "tnzcore;tnzbase")
 
     if(BUILD_TARGET_WIN)
         set(EXTRA_LIBS ${EXTRA_LIBS} -lvfw32)

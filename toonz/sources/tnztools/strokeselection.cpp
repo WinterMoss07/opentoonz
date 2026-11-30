@@ -907,19 +907,8 @@ bool StrokeSelection::isEditable() {
 
   if (!filmstrip) {
     int colIndex = app->getCurrentTool()->getTool()->getColumnIndex();
-    int rowIndex = frame->getFrame();
     if (app->getCurrentTool()->getTool()->isColumnLocked(colIndex))
       return false;
-
-    TXsheet *xsh      = app->getCurrentXsheet()->getXsheet();
-    TStageObject *obj = xsh->getStageObject(TStageObjectId::ColumnId(colIndex));
-    // Test for Mesh-deformed levels
-    const TStageObjectId &parentId = obj->getParent();
-    if (parentId.isColumn() && obj->getParentHandle()[0] != 'H') {
-      TXshSimpleLevel *parentSl =
-          xsh->getCell(rowIndex, parentId.getIndex()).getSimpleLevel();
-      if (parentSl && parentSl->getType() == MESH_XSHLEVEL) return false;
-    }
   }
 
   return true;

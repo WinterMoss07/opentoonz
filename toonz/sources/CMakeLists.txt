@@ -90,13 +90,10 @@ option_defaults_init(
 # customize...
 if(BUILD_ENV_MSVC)
     set(_init_SYSTEM_LZO                     OFF)
-    set(_init_SYSTEM_SUPERLU                 OFF)
 elseif(BUILD_ENV_APPLE)
     set(_init_SYSTEM_LZO                     OFF)
-    set(_init_SYSTEM_SUPERLU                 OFF)
 elseif(BUILD_ENV_UNIXLIKE)
     set(_init_SYSTEM_LZO                     ON)
-    set(_init_SYSTEM_SUPERLU                 ON)
 endif()
 
 
@@ -104,7 +101,6 @@ endif()
 # Build Options
 
 option(WITH_SYSTEM_LZO "Use the system LZO library instead of 'thirdparty'" ${_init_SYSTEM_LZO})
-option(WITH_SYSTEM_SUPERLU "Use the system SuperLU library instead of 'thirdparty'" ${_init_SYSTEM_SUPERLU})
 option(WITH_TRANSLATION "Generate translation projects as well" ON)
 option(WITH_WINTAB "(Windows only) Build with customized Qt with WinTab support. https://github.com/shun-iwasawa/qt5/releases/tag/v5.15.2_wintab" OFF)
 
@@ -376,8 +372,6 @@ if(BUILD_ENV_MSVC)
       )
     set(GLEW_LIB ${SDKROOT}/glew/glew-1.9.0/lib/glew${PLATFORM}.lib)
     set(LZ4_LIB ${SDKROOT}/Lz4/Lz4_131/lz4_${PLATFORM}.lib)
-    set(SUPERLU_LIB ${SDKROOT}/superlu/SuperLU_${MSVC_LIB_VERSION}_${PLATFORM}.lib)
-    set(OPENBLAS_LIB ${SDKROOT}/openblas/libopenblas_${PLATFORM}.lib)
 
     set(MYPAINT_LIB_INCLUDE_DIRS ${SDKROOT}/libmypaint/dist/${PLATFORM}/include/libmypaint)
     set(MYPAINT_LIB_LDFLAGS ${SDKROOT}/libmypaint/dist/${PLATFORM}/libmypaint.lib)
@@ -394,11 +388,6 @@ elseif(BUILD_ENV_APPLE)
     message("******* libpng:" ${PNG_LIBRARY})
     set(PNG_LIB ${PNG_LIBRARY})
     find_package(GLEW)
-
-    find_package(SuperLU REQUIRED)
-    set(SUPERLU_INCLUDE_DIR ${SUPERLU_INCLUDE_DIR}/superlu)
-    set(SUPERLU_LIB ${SUPERLU_LIBRARY})
-    message("SuperLU:" ${SUPERLU_INCLUDE_DIR})
 
     find_package(JPEG REQUIRED)
 
@@ -420,8 +409,6 @@ elseif(BUILD_ENV_APPLE)
     if(LZ4_STATIC-FOUND)
         add_definitions(-DLZ4_STATIC)
     endif()
-
-    set(OPENBLAS_LIB) # unused?
 
     set(JPEG_LIB ${JPEG_LIBRARY})
     set(LZ4_LIB ${LZ4_LIB_LDFLAGS})
@@ -455,9 +442,6 @@ elseif(BUILD_ENV_UNIXLIKE)
     message("******* libpng:" ${PNG_LIB})
     find_package(GLEW)
 
-    find_package(SuperLU REQUIRED)
-    set(SUPERLU_LIB ${SUPERLU_LIBRARY})
-
     find_package(JPEG REQUIRED)
 
     # the libraries have .pc
@@ -485,10 +469,6 @@ elseif(BUILD_ENV_UNIXLIKE)
     if(LZ4_STATIC-FOUND)
         add_definitions(-DLZ4_STATIC)
     endif()
-
-    # TODO: check for them properly in some sane order with pkg-config
-    find_library(OPENBLAS_LIB NAMES cblas gslcblas openblas blas)
-    message("OpenBLAS:" ${OPENBLAS_LIB})
 
     set(JPEG_LIB ${JPEG_LIBRARY})
     set(LZ4_LIB ${LZ4_LIB_LDFLAGS})
@@ -574,7 +554,6 @@ include_directories(
     SYSTEM
     ${Boost_INCLUDE_DIR}
     ${LZ4_LIB_INCLUDE_DIRS}
-    ${SUPERLU_INCLUDE_DIR}
     ${JPEG_INCLUDE_DIR}
     ${MYPAINT_LIB_INCLUDE_DIRS}
   )
@@ -699,7 +678,6 @@ set(CMAKE_CXX_FLAGS "${CXX_WARNINGS} ${CMAKE_CXX_FLAGS}")
 
 add_subdirectory(tnzcore)
 add_subdirectory(tnzbase)
-add_subdirectory(tnzext)
 add_subdirectory(toonzlib)
 add_subdirectory(toonzfarm/tfarm)
 add_subdirectory(stdfx)

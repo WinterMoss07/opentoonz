@@ -24,7 +24,6 @@
 #define T_Hook "T_Hook"
 #define T_Skeleton "T_Skeleton"
 #define T_Tracker "T_Tracker"
-#define T_Plastic "T_Plastic"
 #define T_Zoom "T_Zoom"
 #define T_Rotate "T_Rotate"
 #define T_Hand "T_Hand"

@@ -40,9 +40,9 @@ elseif(BUILD_ENV_APPLE)
 	    "$<TARGET_FILE:tnzbase>"
 	    "$<TARGET_FILE:toonzlib>"
     )
-    add_dependencies(tfarm tnzcore tnzbase toonzlib tnzext)
+    add_dependencies(tfarm tnzcore tnzbase toonzlib)
 elseif(BUILD_ENV_UNIXLIKE)
-    _find_toonz_library(EXTRA_LIBS "tnzcore;tnzbase;toonzlib;tnzext")
+    _find_toonz_library(EXTRA_LIBS "tnzcore;tnzbase;toonzlib")
     if(BUILD_TARGET_WIN)
         set(EXTRA_LIBS ${EXTRA_LIBS} -lws2_32)
     endif()

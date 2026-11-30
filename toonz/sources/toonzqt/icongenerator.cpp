@@ -20,10 +20,6 @@
 #include "trasterimage.h"
 #include "tvectorimage.h"
 #include "ttoonzimage.h"
-#include "tmeshimage.h"
-
-// TnzExt includes
-#include "ext/meshutils.h"
 
 // TnzLib includes
 #include "toonz/toonzscene.h"
@@ -366,45 +362,6 @@ TRaster32P convertToIcon(TRasterImageP rimage, const TDimension &iconSize) {
 
 //-------------------------------------------------------------------------
 
-TRaster32P convertToIcon(TMeshImageP mi, int frame, const TDimension &iconSize,
-                         const IconGenerator::Settings &settings) {
-  if (!mi) return TRaster32P();
-
-  TOfflineGL *glContext = IconGenerator::instance()->getOfflineGLContext();
-  TRectD imageBox       = mi->getBBox().enlarge(.1);
-  TPointD imageCenter(0.5 * (imageBox.getP00() + imageBox.getP11()));
-
-  const int margin = 10;
-  double scx       = (iconSize.lx - margin) / imageBox.getLx();
-  double scy       = (iconSize.ly - margin) / imageBox.getLy();
-  double sc        = std::min(scx, scy);
-
-  TPointD iconCenter(iconSize.lx * 0.5, iconSize.ly * 0.5);
-  TAffine aff = TScale(sc).place(imageCenter, iconCenter);
-
-  glContext->makeCurrent();
-  glContext->clear(settings.m_blackBgCheck ? TPixel::Black : TPixel32::White);
-
-  glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT);
-  glEnable(GL_BLEND);
-  glEnable(GL_LINE_SMOOTH);
-  glPushMatrix();
-  tglMultMatrix(aff);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  glColor4f(0.0f, 1.0f, 0.0f, 0.7f);
-  tglDrawEdges(*mi);
-  glPopMatrix();
-  glPopAttrib();
-
-  TRaster32P ras(iconSize);
-  glContext->getRaster(ras);
-  glContext->doneCurrent();
-
-  return ras;
-}
-
-//-------------------------------------------------------------------------
-
 TRaster32P convertToIcon(TImageP image, int frame, const TDimension &iconSize,
                          const IconGenerator::Settings &settings) {
   TRasterImageP ri(image);
@@ -415,9 +372,6 @@ TRaster32P convertToIcon(TImageP image, int frame, const TDimension &iconSize,
 
   TVectorImageP vi(image);
   if (vi) return convertToIcon(vi, frame, iconSize, settings);
-
-  TMeshImageP mi(image);
-  if (mi) return convertToIcon(mi, frame, iconSize, settings);
 
   return TRaster32P();
 }
@@ -781,78 +735,6 @@ void ToonzImageIconRenderer::run() {
 
 //=============================================================================
 
-//======================================
-//    MeshImageIconRenderer class
-//--------------------------------------
-
-class MeshImageIconRenderer final : public IconRenderer {
-  TMeshImageP m_image;
-  TXshSimpleLevelP m_sl;
-  TFrameId m_fid;
-  IconGenerator::Settings m_settings;
-
-public:
-  MeshImageIconRenderer(const std::string &id, const TDimension &iconSize,
-                        TXshSimpleLevelP sl, const TFrameId &fid,
-                        const IconGenerator::Settings &settings)
-      : IconRenderer(id, iconSize)
-      , m_image()
-      , m_sl(sl)
-      , m_fid(fid)
-      , m_settings(settings) {}
-
-  MeshImageIconRenderer(const std::string &id, const TDimension &iconSize,
-                        TMeshImageP image,
-                        const IconGenerator::Settings &settings)
-      : IconRenderer(id, iconSize)
-      , m_image(image)
-      , m_sl(0)
-      , m_fid(-1)
-      , m_settings(settings) {}
-
-  TRaster32P generateRaster(const TDimension &iconSize) const;
-  void run() override;
-};
-
-//-----------------------------------------------------------------------------
-
-TRaster32P MeshImageIconRenderer::generateRaster(
-    const TDimension &iconSize) const {
-  TMeshImageP mi;
-
-  int frame = 0;
-  if (!m_image) {
-    assert(m_sl);
-    if (!m_sl->isFid(m_fid)) return TRaster32P();
-
-    TImageP image = m_sl->getFrameIcon(m_fid);
-    if (!image) return TRaster32P();
-
-    mi = (TMeshImageP)image;
-    if (!mi) return TRaster32P();
-
-    frame = m_sl->guessIndex(m_fid);
-  } else
-    mi = m_image;
-
-  assert(mi);
-
-  return convertToIcon(mi, frame, iconSize, m_settings);
-}
-
-//-----------------------------------------------------------------------------
-
-void MeshImageIconRenderer::run() {
-  try {
-    TRaster32P ras(generateRaster(getIconSize()));
-
-    if (ras) setIcon(ras);
-  } catch (...) {
-  }
-}
-
-//=============================================================================
-
 //==================================
 //    XsheetIconRenderer class
 //----------------------------------
@@ -954,9 +836,7 @@ std::string FileIconRenderer::getId(const TFilePath &path,
                                     const TFrameId &fid) {
   std::string type(path.getType());
 
-  if (type == "tnz" ||
-      type == "mesh" ||  // meshes are not currently viewable
-      TFileType::isViewable(TFileType::getInfo(path))) {
+  if (type == "tnz" || TFileType::isViewable(TFileType::getInfo(path))) {
     std::string fidNumber;
     if (fid != TFrameId::NO_FRAME)
       fidNumber = "frame:" + fid.expand(TFrameId::NO_PAD);
@@ -1124,26 +1004,6 @@ Qt::transparent)
 
 //-----------------------------------------------------------------------------
 
-TRaster32P IconGenerator::generateMeshFileIcon(const TFilePath &path,
-                                               const TDimension &iconSize,
-                                               const TFrameId &fid) {
-  TLevelReaderP lr(path);
-  TLevelP level = lr->loadInfo();
-  if (level->begin() == level->end()) return TRaster32P();
-
-  TFrameId frameId = fid;
-  if (fid == TFrameId::NO_FRAME) frameId = level->begin()->first;
-
-  TMeshImageP mi = lr->getFrameReader(frameId)->load();
-  if (!mi) return TRaster32P();
-
-  MeshImageIconRenderer mir("", iconSize, mi.getPointer(),
-                            IconGenerator::Settings());
-  return mir.generateRaster(iconSize);
-}
-
-//-----------------------------------------------------------------------------
-
 TRaster32P IconGenerator::generateSceneFileIcon(const TFilePath &path,
                                                 const TDimension &iconSize,
                                                 int row) {
@@ -1200,9 +1060,7 @@ void FileIconRenderer::run() {
       QImage psdPath(getIconPath("psd_icon"));
       setIcon(rasterFromQImage(psdPath));
       return;
-    } else if (type == "mesh")
-      iconRaster = IconGenerator::generateMeshFileIcon(m_path, iconSize, m_fid);
-    else if (TFileType::isViewable(TFileType::getInfo(m_path)) || type == "tlv")
+    } else if (TFileType::isViewable(TFileType::getInfo(m_path)) || type == "tlv")
       iconRaster =
           IconGenerator::generateRasterFileIcon(m_path, iconSize, m_fid);
     else if (type == "mpath") {
@@ -1440,9 +1298,6 @@ QPixmap IconGenerator::getIcon(TXshLevel *xl, const TFrameId &fid,
         addTask(id,
                 new ToonzImageIconRenderer(id, iconSize, sl, fid, m_settings));
       break;
-    case MESH_XSHLEVEL:
-      addTask(id, new MeshImageIconRenderer(id, iconSize, sl, fid, m_settings));
-      break;
     default:
       addTask(id, new NoImageIconRenderer(id, iconSize));
       break;
@@ -1485,10 +1340,6 @@ void IconGenerator::invalidate(TXshLevel *xl, const TFrameId &fid,
         addTask(id, new ToonzImageIconRenderer(id, getIconSize(), sl, fid,
                                                m_settings));
       break;
-    case MESH_XSHLEVEL:
-      addTask(id, new MeshImageIconRenderer(id, getIconSize(), sl, fid,
-                                            m_settings));
-      break;
     default:
       addTask(id, new NoImageIconRenderer(id, getIconSize()));
       break;
@@ -1522,10 +1373,6 @@ void IconGenerator::invalidate(TXshLevel *xl, const TFrameId &fid,
       else
         addTask(id, new ToonzImageIconRenderer(id, TDimension(80, 60), sl, fid,
                                                m_settings));
-      break;
-    case MESH_XSHLEVEL:
-      addTask(id, new MeshImageIconRenderer(id, TDimension(80, 60), sl, fid,
-                                            m_settings));
       break;
     default:
       addTask(id, new NoImageIconRenderer(id, TDimension(80, 60)));

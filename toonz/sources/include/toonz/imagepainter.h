@@ -9,9 +9,6 @@
 #include "tpixel.h"
 #include "ttoonzimage.h"
 
-// TnzExt includes
-#include "ext/plasticvisualsettings.h"
-
 #undef DVAPI
 #undef DVVAR
 #ifdef TOONZLIB_EXPORTS
@@ -49,9 +46,6 @@ public:
 
   TSceneProperties *m_sceneProperties;  //!< Scene properties reference - which
                                         //! contains further options
-
-  PlasticVisualSettings m_plasticVisualSettings;  //!< Settings for mesh images
-                                                  //! and plastic deformations
 
   // Other (misplaced) misc options
 

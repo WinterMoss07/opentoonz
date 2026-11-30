@@ -65,10 +65,7 @@ class FunctionViewer;
   objects typically
             feature a uniform channels group structure, whereas each fx type
   have a different set
-            of parameters (and thus channels). Recently, \a column objects can
-  sport an additional
-            group of channels, related to Plastic skeleton animations (see
-  TnzExt library).
+            of parameters (and thus channels).
 */
 
 class DVAPI FunctionTreeModel final : public TreeModel, public TParamObserver {
@@ -303,7 +300,6 @@ private:
 
   void refreshStageObjects(TXsheet *xsh);
   void refreshFxs(TXsheet *xsh);
-  void refreshPlasticDeformations();
   void addActiveChannels(TreeModel::Item *item);
 
 public:
@@ -345,8 +341,6 @@ class DVAPI StageObjectChannelGroup final
     : public FunctionTreeModel::ChannelGroup {
 public:
   TStageObject *m_stageObject;  //!< (not owned) Referenced stage object
-  FunctionTreeModel::ChannelGroup
-      *m_plasticGroup;  //!< (not owned) Eventual plastic channels group
 
 public:
   StageObjectChannelGroup(TStageObject *pegbar);

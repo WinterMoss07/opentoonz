@@ -3133,8 +3133,7 @@ FxSchematicColumnNode::FxSchematicColumnNode(FxSchematicScene *scene,
     m_renderToggle->setIsActive(column->isPreviewVisible());
     m_cameraStandToggle->setState(
         column->isCamstandVisible() ? (column->getOpacity() < 255 ? 2 : 1) : 0);
-    if (!column->isControl() && !column->isRendered() &&
-        !column->getMeshColumn())
+    if (!column->isControl() && !column->isRendered())
       m_columnPainter->setIsReference();
   }
 

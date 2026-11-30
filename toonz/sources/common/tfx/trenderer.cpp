@@ -1423,9 +1423,8 @@ void TRendererImp::startRendering(
 
     // If the render contains offscreen render, then prepare the
     // QOffscreenSurface
-    // in main (GUI) thread. For now it is used only in the plasticDeformerFx.
-    if ((alias.find("plasticDeformerFx") != std::string::npos ||
-         alias.find("iwa_FlowPaintBrushFx") != std::string::npos) &&
+    // in main (GUI) thread. For now it is used only in the FlowPaintBrushFx.
+    if (alias.find("iwa_FlowPaintBrushFx") != std::string::npos &&
         QThread::currentThread() == qGuiApp->thread()) {
       rs.m_offScreenSurface.reset(new QOffscreenSurface());
       rs.m_offScreenSurface->setFormat(QSurfaceFormat::defaultFormat());

@@ -137,9 +137,6 @@ public:
                                            const TFrameId &fid);
   static TRaster32P generateSceneFileIcon(const TFilePath &path,
                                           const TDimension &iconSize, int row);
-  static TRaster32P generateMeshFileIcon(const TFilePath &path,
-                                         const TDimension &iconSize,
-                                         const TFrameId &fid);
 
   // This function is called when only colors of styles are changed in toonz
   // raster levels. In such case it doesn't need to re-compute icons but needs

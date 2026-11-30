@@ -1,7 +1,6 @@
 
 
 // TnzLib includes
-#include "toonz/textureutils.h"
 
 #include "toonz/txsheethandle.h"
 
@@ -26,10 +25,5 @@ void TXsheetHandle::setXsheet(TXsheet *xsheet) {
 
   m_xsheet = xsheet;
 
-  if (m_xsheet) {
-    texture_utils::invalidateTextures(m_xsheet);  // We'll be editing m_xsheet -
-                                                  // so destroy every texture of
-                                                  // his
-    emit xsheetSwitched();
-  }
+  if (m_xsheet) emit xsheetSwitched();
 }

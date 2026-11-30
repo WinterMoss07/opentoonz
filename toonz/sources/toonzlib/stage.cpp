@@ -336,32 +336,6 @@ void StageBuilder::dumpAll(std::ostream &out) {
 
 void StageBuilder::addCell(PlayerSet &players, ToonzScene *scene, TXsheet *xsh,
                            int row, int col, int level, int subSheetColIndex) {
-  // Local functions
-  struct locals {
-    static inline bool isMeshDeformed(TXsheet *xsh, TStageObject *obj,
-                                      const ImagePainter::VisualSettings *vs) {
-      const TStageObjectId &parentId = obj->getParent();
-      if (parentId.isColumn() && obj->getParentHandle()[0] != 'H') {
-        TStageObject *parentObj = xsh->getStageObject(parentId);
-        if (!parentObj->getPlasticSkeletonDeformation()) return false;
-
-        TXshColumn *parentCol = xsh->getColumn(parentId.getIndex());
-        return (parentCol->getColumnType() == TXshColumn::eMeshType) &&
-               (parentCol != vs->m_plasticVisualSettings.m_showOriginalColumn);
-      }
-
-      return false;
-    }
-
-    //-----------------------------------------------------------------------------
-
-    static inline bool applyPlasticDeform(
-        TXshColumn *col, const ImagePainter::VisualSettings *vs) {
-      const PlasticVisualSettings &pvs = vs->m_plasticVisualSettings;
-      return pvs.m_applyPlasticDeformation && (col != pvs.m_showOriginalColumn);
-    }
-  };  // locals
-
   TXshColumnP column = xsh->getColumn(col);
   assert(column);
 
@@ -411,12 +385,7 @@ void StageBuilder::addCell(PlayerSet &players, ToonzScene *scene, TXsheet *xsh,
 
   TXshSimpleLevel *sl = xl->getSimpleLevel();
 
-  bool storePlayer =
-      sl || (xl->getChildLevel() &&
-             locals::applyPlasticDeform(column.getPointer(), m_vs) &&
-             locals::isMeshDeformed(xsh, pegbar, m_vs));
-
-  if (storePlayer) {
+  if (sl) {
     // Build and store a player
 
     Player player;
@@ -584,24 +553,12 @@ void StageBuilder::addCellWithOnionSkin(PlayerSet &players, ToonzScene *scene,
                                         TXsheet *xsh, int row, int col,
                                         int level, int subSheetColIndex) {
   struct locals {
-    static inline bool hasOnionSkinnedMeshParent(StageBuilder *sb, TXsheet *xsh,
-                                                 int col) {
-      const TStageObjectId &parentId =
-          xsh->getStageObject(TStageObjectId::ColumnId(col))->getParent();
-
-      return parentId.isColumn() &&
-             (parentId.getIndex() == sb->m_currentColumnIndex);
-    }
-
-    //-----------------------------------------------------------------------------
-
-    static inline bool doStandardOnionSkin(StageBuilder *sb, TXsheet *xsh,
-                                           int level, int col) {
+    static inline bool doStandardOnionSkin(StageBuilder *sb, int level,
+                                           int col) {
       const OnionSkinMask &osm = sb->m_onionSkinMask;
 
       return level == sb->m_xsheetLevel && osm.isEnabled() && !osm.isEmpty() &&
-             (osm.isWholeScene() || col == sb->m_currentColumnIndex ||
-              locals::hasOnionSkinnedMeshParent(sb, xsh, col));
+             (osm.isWholeScene() || col == sb->m_currentColumnIndex);
     }
   };  // locals
 
@@ -653,7 +610,7 @@ void StageBuilder::addCellWithOnionSkin(PlayerSet &players, ToonzScene *scene,
       } else
         addCell(players, scene, xsh, row, col, level, subSheetColIndex);
     }
-  } else if (locals::doStandardOnionSkin(this, xsh, level, col)) {
+  } else if (locals::doStandardOnionSkin(this, level, col)) {
     std::vector<int> rows;
     m_onionSkinMask.getAll(row, rows);
     std::vector<int>::iterator it = rows.begin();

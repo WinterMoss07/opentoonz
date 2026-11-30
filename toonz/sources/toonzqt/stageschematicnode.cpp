@@ -1798,8 +1798,7 @@ StageSchematicColumnNode::StageSchematicColumnNode(StageSchematicScene *scene,
   m_columnPainter = new ColumnPainter(this, m_width, m_height, m_name);
   m_columnPainter->setZValue(1);
 
-  if (column && !column->isControl() && !column->isRendered() &&
-      !column->getMeshColumn())
+  if (column && !column->isControl() && !column->isRendered())
     m_columnPainter->setIsReference();
 
   int levelType;

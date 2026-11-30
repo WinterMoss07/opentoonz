@@ -12,7 +12,6 @@
 // Tnz6 includes
 #include "filebrowserpopup.h"
 #include "exportlevelcommand.h"
-#include "convertfolderpopup.h"
 #include "toonzqt/imageutils.h"
 
 // TnzQt includes

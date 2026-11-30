@@ -1788,7 +1788,7 @@ void FlipBook::dragEnterEvent(QDragEnterEvent *e) {
   for (const QUrl &url : mimeData->urls()) {
     TFilePath fp(url.toLocalFile().toStdWString());
     std::string type = fp.getType();
-    if (type == "tnz" || type == "scr" || type == "mesh")
+    if (type == "tnz" || type == "scr")
       return;
   }
   if (mimeData->hasFormat(CastItems::getMimeFormat())) {

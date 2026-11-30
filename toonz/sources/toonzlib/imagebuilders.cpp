@@ -172,11 +172,9 @@ bool ImageLoader::isImageCompatible(int imFlags, void *extData) {
   BuildExtData *data        = static_cast<BuildExtData *>(extData);
   const TXshSimpleLevel *sl = data->m_sl;
 
-  // NOTE: Vector and Mesh dont care about sub sampling rate and bit depth
-  // compatibility.
-  //       They are property of Raster.
-  if (sl->getType() == PLI_XSHLEVEL || sl->getType() == MESH_XSHLEVEL)
-    return true;
+  // NOTE: Vector doesn't care about sub sampling rate and bit depth
+  // compatibility. They are property of Raster.
+  if (sl->getType() == PLI_XSHLEVEL) return true;
 
   int subsampling = buildSubsampling(imFlags, data);
 

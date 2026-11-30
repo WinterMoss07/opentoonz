@@ -226,7 +226,7 @@ endif()
 
 if(BUILD_ENV_APPLE)
     set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-install_name,@executable_path/libtoonzqt.dylib")
-    add_dependencies(toonzqt tnzcore tnzbase tnzext toonzlib sound)
+    add_dependencies(toonzqt tnzcore tnzbase toonzlib sound)
 endif()
 
 add_definitions(
@@ -238,7 +238,7 @@ message("subdir: toonzqt")
 message("type:" ${CMAKE_SHARED_LIBRARY_SUFFIX})
 message("Bin: " ${CMAKE_CURRENT_BINARY_DIR})
 
-_find_toonz_library(EXTRA_LIBS "tnzcore;tnzbase;tnzext;toonzlib;sound")
+_find_toonz_library(EXTRA_LIBS "tnzcore;tnzbase;toonzlib;sound")
 
 if(BUILD_ENV_MSVC)
     set(EXTRA_LIBS ${EXTRA_LIBS}

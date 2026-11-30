@@ -269,7 +269,6 @@ void TTool::bind(const std::string &name, int targetType) {
     ToonzImage,
     VectorImage,
     RasterImage,
-    MeshImage,
     MetaImage };
   int targetsCount = sizeof(targets)/sizeof(*targets);
 
@@ -946,7 +945,6 @@ QString TTool::updateEnabled(int rowIndex, int columnIndex) {
     { PLI_XSHLEVEL  , VectorImage , QT_TR_NOOP("Toonz Vector Level") },
     { TZP_XSHLEVEL  , ToonzImage  , QT_TR_NOOP("Toonz Raster Level") },
     { OVL_XSHLEVEL  , RasterImage , QT_TR_NOOP("Raster Level")       },
-    { MESH_XSHLEVEL , MeshImage   , QT_TR_NOOP("Mesh Level")         },
     { META_XSHLEVEL , MetaImage   , QT_TR_NOOP("Assistants Level")   },
   };
   static const int typesCnt = sizeof(types)/sizeof(*types);
@@ -1038,7 +1036,6 @@ QString TTool::updateEnabled(int rowIndex, int columnIndex) {
       column ? (column->getZeraryFxColumn() ? true : false) : false;
   bool isPaletteCol =
       column ? (column->getPaletteColumn() ? true : false) : false;
-  bool isMeshCol = column ? (column->getMeshColumn() ? true : false) : false;
 
   // Check against splines
   if (spline && (toolType & TTool::LevelTool)) {
@@ -1072,11 +1069,6 @@ QString TTool::updateEnabled(int rowIndex, int columnIndex) {
         return (
             enable(false),
             QObject::tr("The current tool cannot be used on a Level column."));
-
-      if (column->getMeshColumn() && !(targetType & MeshColumns))
-        return (
-            enable(false),
-            QObject::tr("The current tool cannot be used on a Mesh column."));
     }
   }
 
@@ -1095,8 +1087,7 @@ QString TTool::updateEnabled(int rowIndex, int columnIndex) {
   if (toolType & TTool::LevelTool) {
     // Check against empty levels
     if (!xl)
-      return ((targetType & EmptyTarget) && !isZeraryCol && !isPaletteCol &&
-              !isMeshCol)
+      return ((targetType & EmptyTarget) && !isZeraryCol && !isPaletteCol)
                  ? (enable(true), QString())
                  : (enable(false), QString());
 
@@ -1152,24 +1143,6 @@ QString TTool::updateEnabled(int rowIndex, int columnIndex) {
         
         enable(false);
         return message;
-      }
-    }
-
-    // Check against impossibly traceable movements on the column
-    if ((levelType & LEVELCOLUMN_XSHLEVEL) && !filmstrip && columnIndex >= 0) {
-      TStageObject *obj =
-          xsh->getStageObject(TStageObjectId::ColumnId(columnIndex));
-      // Test for Mesh-deformed levels
-      const TStageObjectId &parentId = obj->getParent();
-      if (parentId.isColumn() && obj->getParentHandle()[0] != 'H') {
-        TXshSimpleLevel *parentSl =
-            xsh->getCell(rowIndex, parentId.getIndex()).getSimpleLevel();
-        if (parentSl && parentSl->getType() == MESH_XSHLEVEL &&
-            m_name != T_Selection)
-          return (
-              enable(false),
-              QObject::tr(
-                  "The current tool cannot be used on a mesh-deformed level"));
       }
     }
 

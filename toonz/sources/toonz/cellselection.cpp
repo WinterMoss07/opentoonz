@@ -2352,8 +2352,7 @@ void TCellSelection::pasteDuplicateCells() {
       if (level) {
         int levelType = level->getType();
         if (levelType == ZERARYFX_XSHLEVEL || levelType == PLT_XSHLEVEL ||
-            levelType == SND_XSHLEVEL || levelType == SND_TXT_XSHLEVEL ||
-            levelType == MESH_XSHLEVEL) {
+            levelType == SND_XSHLEVEL || levelType == SND_TXT_XSHLEVEL) {
           DVGui::warning(
               QObject::tr("Cannot duplicate a drawing in the current column"));
           return;
@@ -2808,8 +2807,7 @@ void TCellSelection::createBlankDrawing(int row, int col, bool multiple) {
   if (level) {
     int levelType = level->getType();
     if (levelType == ZERARYFX_XSHLEVEL || levelType == PLT_XSHLEVEL ||
-        levelType == SND_XSHLEVEL || levelType == SND_TXT_XSHLEVEL ||
-        levelType == MESH_XSHLEVEL) {
+        levelType == SND_XSHLEVEL || levelType == SND_TXT_XSHLEVEL) {
       if (!multiple)
         DVGui::warning(
             QObject::tr("Cannot create a blank drawing on the current column"));
@@ -2941,8 +2939,7 @@ void TCellSelection::duplicateFrame(int row, int col, bool multiple) {
   if (level) {
     int levelType = level->getType();
     if (levelType == ZERARYFX_XSHLEVEL || levelType == PLT_XSHLEVEL ||
-        levelType == SND_XSHLEVEL || levelType == SND_TXT_XSHLEVEL ||
-        levelType == MESH_XSHLEVEL) {
+        levelType == SND_XSHLEVEL || levelType == SND_TXT_XSHLEVEL) {
       if (!multiple)
         DVGui::warning(
             QObject::tr("Cannot duplicate a drawing in the current column"));

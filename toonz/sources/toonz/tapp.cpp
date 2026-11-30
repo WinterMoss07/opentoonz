@@ -306,8 +306,6 @@ int TApp::getCurrentImageType() {
       return TImage::RASTER;
     case META_XSHLEVEL:
       return TImage::META;
-    case MESH_XSHLEVEL:
-      return TImage::MESH;
     case PLI_XSHLEVEL:
       return TImage::VECTOR;
     default:

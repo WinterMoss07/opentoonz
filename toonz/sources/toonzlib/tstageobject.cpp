@@ -14,11 +14,6 @@
 #include "toonz/doubleparamcmd.h"
 #include "toonz/tpinnedrangeset.h"
 
-// TnzExt includes
-#include "ext/plasticskeleton.h"
-#include "ext/plasticskeletondeformation.h"
-#include "ext/plasticdeformerstorage.h"
-
 // TnzCore includes
 #include "tstream.h"
 #include "tstroke.h"
@@ -99,7 +94,6 @@ TStageObjectParams::TStageObjectParams(TStageObjectParams *data)
     , m_posPath(data->m_posPath)
     , m_shearx(data->m_shearx)
     , m_sheary(data->m_sheary)
-    , m_skeletonDeformation(data->m_skeletonDeformation)
     , m_noScaleZ(data->m_noScaleZ)
     , m_center(data->m_center)
     , m_offset(data->m_offset)
@@ -464,12 +458,6 @@ TStageObject::~TStageObject() {
   if (m_shearx) m_shearx->removeObserver(this);
   if (m_sheary) m_sheary->removeObserver(this);
   if (m_posPath) m_posPath->removeObserver(this);
-
-  if (m_skeletonDeformation) {
-    PlasticDeformerStorage::instance()->releaseDeformationData(
-        m_skeletonDeformation.getPointer());
-    m_skeletonDeformation->removeObserver(this);
-  }
 
   delete m_camera;
   delete m_pinnedRangeSet;
@@ -851,9 +839,6 @@ TStageObject::Keyframe TStageObject::getKeyframe(int frame) const {
     k.m_channels[TStageObject::T_ShearX] = m_shearx->getValue(frame);
     k.m_channels[TStageObject::T_ShearY] = m_sheary->getValue(frame);
 
-    if (m_skeletonDeformation)
-      m_skeletonDeformation->getKeyframeAt(frame, k.m_skeletonKeyframe);
-
     k.m_isKeyframe = false;
     return k;
   } else
@@ -901,11 +886,6 @@ void TStageObject::setKeyframeWithoutUndo(int frame,
                             frame, k.m_easeIn, k.m_easeOut) ||
               keyWasSet;
 
-  if (m_skeletonDeformation)
-    keyWasSet = m_skeletonDeformation->setKeyframe(k.m_skeletonKeyframe, frame,
-                                                   k.m_easeIn, k.m_easeOut) ||
-                keyWasSet;
-
   if (keyWasSet) keyframes[frame] = k;
 
   invalidate();
@@ -927,25 +907,6 @@ void TStageObject::setKeyframeWithoutUndo(int frame) {
   setkey(m_scale, frame);
   setkey(m_shearx, frame);
   setkey(m_sheary, frame);
-
-  // Plastic keys are currently not *created* by xsheet commands.
-
-  /*if(m_skeletonDeformation)
-{
-const PlasticSkeleton* skeleton = m_skeletonDeformation->skeleton();
-const tcg::list<PlasticSkeleton::vertex_type>& vertices = skeleton->vertices();
-
-tcg::list<PlasticSkeleton::vertex_type>::const_iterator vt,
-vEnd(vertices.end());
-for(vt = vertices.begin(); vt != vertices.end(); ++vt)
-{
-SkVD* vd = m_skeletonDeformation->vertexDeformation(vt->name());
-assert(vd);
-
-for(int p=0; p<SkVD::PARAMS_COUNT; ++p)
-  setkey(vd->m_params[p], frame);
-}
-}*/
 }
 
 //-----------------------------------------------------------------------------
@@ -968,8 +929,6 @@ void TStageObject::removeKeyframeWithoutUndo(int frame) {
   m_posPath->deleteKeyframe(frame);
   m_shearx->deleteKeyframe(frame);
   m_sheary->deleteKeyframe(frame);
-
-  if (m_skeletonDeformation) m_skeletonDeformation->deleteKeyframe(frame);
 
   time = -1;
   if ((int)keyframes.size() < 2) m_cycleEnabled = false;
@@ -1141,35 +1100,6 @@ TDoubleParam *TStageObject::getParam(Channel channel) const {
 
 //-----------------------------------------------------------------------------
 
-PlasticSkeletonDeformationP TStageObject::getPlasticSkeletonDeformation()
-    const {
-  return m_skeletonDeformation;
-}
-
-//-----------------------------------------------------------------------------
-
-void TStageObject::setPlasticSkeletonDeformation(
-    const PlasticSkeletonDeformationP &sd) {
-  if (m_skeletonDeformation == sd) return;
-
-  if (m_skeletonDeformation) {
-    PlasticDeformerStorage::instance()->releaseDeformationData(
-        m_skeletonDeformation.getPointer());
-
-    m_skeletonDeformation->setGrammar(0);
-    m_skeletonDeformation->removeObserver(this);
-  }
-
-  m_skeletonDeformation = sd;
-
-  if (m_skeletonDeformation) {
-    m_skeletonDeformation->setGrammar(m_tree->getGrammar());
-    m_skeletonDeformation->addObserver(this);
-  }
-}
-
-//-----------------------------------------------------------------------------
-
 TStageObject *TStageObject::clone() {
   assert(m_tree);
   TStageObjectId pegId    = getId();
@@ -1232,10 +1162,6 @@ TStageObject *TStageObject::clone() {
   cloned->m_posPath = static_cast<TDoubleParam *>(m_posPath->clone());
   cloned->m_shearx  = static_cast<TDoubleParam *>(m_shearx->clone());
   cloned->m_sheary  = static_cast<TDoubleParam *>(m_sheary->clone());
-
-  if (m_skeletonDeformation)
-    cloned->m_skeletonDeformation =
-        new PlasticSkeletonDeformation(*m_skeletonDeformation);
 
   cloned->m_noScaleZ   = m_noScaleZ;
   cloned->m_center     = m_center;
@@ -1506,21 +1432,6 @@ void TStageObject::updateKeyframes(LazyData &ld) const {
   params.push_back(m_shearx.getPointer());
   params.push_back(m_sheary.getPointer());
 
-  if (m_skeletonDeformation) {
-    params.push_back(m_skeletonDeformation->skeletonIdsParam().getPointer());
-
-    // Add Plastic Skeleton params too
-    SkD::vd_iterator vdt, vdEnd;
-    m_skeletonDeformation->vertexDeformations(vdt, vdEnd);
-
-    for (; vdt != vdEnd; ++vdt) {
-      const std::pair<const QString *, SkVD *> &vd = *vdt;
-
-      for (int p = 0; p < SkVD::PARAMS_COUNT; ++p)
-        params.push_back(vd.second->m_params[p].getPointer());
-    }
-  }
-
   // Scan each parameter for a key frame - add each in a set
   std::set<int> frames;
 
@@ -1555,9 +1466,6 @@ void TStageObject::updateKeyframes(LazyData &ld) const {
     stageKf.m_channels[TStageObject::T_ShearX] = m_shearx->getKeyframeAt(f);
     stageKf.m_channels[TStageObject::T_ShearY] = m_sheary->getKeyframeAt(f);
 
-    if (m_skeletonDeformation)
-      m_skeletonDeformation->getKeyframeAt(f, stageKf.m_skeletonKeyframe);
-
     stageKf.m_isKeyframe = true;
 
     // Build the stage keyframe's global ease factors
@@ -1573,20 +1481,6 @@ void TStageObject::updateKeyframes(LazyData &ld) const {
       if (!kf.m_isKeyframe) continue;
 
       easeOk = touchEaseAndCompare(kf, stageKf, type);
-    }
-
-    // Finally, check the skeleton deformation keyframes
-    const std::map<QString, SkVD::Keyframe> &vdfs =
-        stageKf.m_skeletonKeyframe.m_vertexKeyframes;
-
-    std::map<QString, SkVD::Keyframe>::const_iterator vdft, vdfEnd(vdfs.end());
-    for (vdft = vdfs.begin(); easeOk && vdft != vdfEnd; ++vdft) {
-      for (int p = 0; p < SkVD::PARAMS_COUNT; ++p) {
-        const TDoubleKeyframe &kf = vdft->second.m_keyframes[p];
-        if (!kf.m_isKeyframe) continue;
-
-        easeOk = touchEaseAndCompare(kf, stageKf, type);
-      }
     }
 
     keyframes[f] = stageKf;
@@ -1641,8 +1535,6 @@ void TStageObject::saveData(TOStream &os) {
   if (!m_shearx->isDefault()) os.child("shx") << *m_shearx;
   if (!m_sheary->isDefault()) os.child("shy") << *m_sheary;
   if (m_cycleEnabled) os.child("cycle") << 1;
-
-  if (m_skeletonDeformation) os.child("plasticSD") << *m_skeletonDeformation;
 
   os.child("nodePos") << m_dagNodePos.x << m_dagNodePos.y;
 
@@ -1781,10 +1673,6 @@ void TStageObject::loadData(TIStream &is) {
         is >> groupName;
         groupNames.push_back(groupName);
       }
-    } else if (tagName == "plasticSD") {
-      PlasticSkeletonDeformation *sd = new PlasticSkeletonDeformation;
-      is >> *sd;
-      setPlasticSkeletonDeformation(sd);
     } else
       throw TException("TStageObject::loadData. unexpected tag: " + tagName);
     is.matchEndTag();
@@ -1850,8 +1738,6 @@ TStageObjectParams *TStageObject::getParams() const {
   data->m_shearx  = m_shearx;
   data->m_sheary  = m_sheary;
 
-  data->m_skeletonDeformation = m_skeletonDeformation;
-
   data->m_cycleEnabled = m_cycleEnabled;
   data->m_spline       = m_spline;
 
@@ -1887,10 +1773,6 @@ void TStageObject::assignParams(const TStageObjectParams *src,
     m_posPath->copy(src->m_posPath.getPointer());
     m_shearx->copy(src->m_shearx.getPointer());
     m_sheary->copy(src->m_sheary.getPointer());
-
-    if (src->m_skeletonDeformation)
-      setPlasticSkeletonDeformation(
-          new PlasticSkeletonDeformation(*src->m_skeletonDeformation));
   } else {
     m_x = src->m_x.getPointer();
     m_x->addObserver(this);
@@ -1914,9 +1796,6 @@ void TStageObject::assignParams(const TStageObjectParams *src,
     m_shearx->addObserver(this);
     m_sheary = src->m_sheary.getPointer();
     m_sheary->addObserver(this);
-
-    m_skeletonDeformation = src->m_skeletonDeformation;
-    if (m_skeletonDeformation) m_skeletonDeformation->addObserver(this);
   }
 
   m_handle       = src->m_handle;

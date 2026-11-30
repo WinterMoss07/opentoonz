@@ -37,7 +37,6 @@
 #include "./ffmpeg/tiio_mp4.h"
 #include "./ffmpeg/tiio_apng.h"
 #include "./ffmpeg/tiio_ff_mov.h"
-#include "./mesh/tiio_mesh.h"
 #include "./sprite/tiio_sprite.h"
 #include "./exr/tiio_exr.h"
 
@@ -64,10 +63,6 @@ void initImageIo(bool lightVersion) {
     TLevelWriter::define("psd", TLevelWriterPsd::create, false);
     TLevelReader::define("psd", TLevelReaderPsd::create);
     TFileType::declare("psd", TFileType::RASTER_LEVEL);
-
-    TLevelWriter::define("mesh", TLevelWriterMesh::create, false);
-    TLevelReader::define("mesh", TLevelReaderMesh::create);
-    TFileType::declare("mesh", TFileType::MESH_IMAGE);
 
     TLevelWriter::define("tzm", tzm::createWriter, false);
     TLevelReader::define("tzm", tzm::createReader);

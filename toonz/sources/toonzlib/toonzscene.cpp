@@ -712,8 +712,7 @@ void ToonzScene::renderFrame(const TRaster32P &ras, int row, const TXsheet *xsh,
     glClear(GL_COLOR_BUFFER_BIT);
 
     ImagePainter::VisualSettings vs;
-    vs.m_plasticVisualSettings.m_drawMeshesWireframe = false;
-    vs.m_forSceneIcon                                = true;
+    vs.m_forSceneIcon = true;
 
     Stage::RasterPainter painter(ras->getSize(), viewAff, clipRect, vs,
                                  checkFlags);
@@ -795,7 +794,6 @@ void ToonzScene::renderFrame(const TRaster32P &ras, int row, const TXsheet *xsh,
     glClear(GL_COLOR_BUFFER_BIT);
 
     ImagePainter::VisualSettings vs;
-    vs.m_plasticVisualSettings.m_drawMeshesWireframe = false;
 
     Stage::RasterPainter painter(ras->getSize(), worldToOglRefAff, clipRect, vs,
                                  false);
@@ -979,11 +977,6 @@ static LevelType getLevelType(const TFilePath &fp) {
 
   case TFileType::AUDIO_LEVEL:
     ret.m_ltype = SND_XSHLEVEL;
-    break;
-
-  case TFileType::MESH_IMAGE:
-  case TFileType::MESH_LEVEL:
-    ret.m_ltype = MESH_XSHLEVEL;
     break;
 
   case TFileType::META_IMAGE:

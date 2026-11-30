@@ -272,11 +272,6 @@ class DVAPI SchematicViewer final : public QWidget {
   Q_PROPERTY(QColor PaletteColumnColor READ getPaletteColumnColor WRITE
                  setPaletteColumnColor)
 
-  // Mesh column
-  QColor m_meshColumnColor;
-  Q_PROPERTY(
-      QColor MeshColumnColor READ getMeshColumnColor WRITE setMeshColumnColor)
-
   // Meta column
   QColor m_metaColumnColor;
   Q_PROPERTY(
@@ -463,10 +458,6 @@ public:
     m_paletteColumnColor = color;
   }
   QColor getPaletteColumnColor() const { return m_paletteColumnColor; }
-
-  // Mesh column
-  void setMeshColumnColor(const QColor &color) { m_meshColumnColor = color; }
-  QColor getMeshColumnColor() const { return m_meshColumnColor; }
 
   // Meta column
   void setMetaColumnColor(const QColor &color) { m_metaColumnColor = color; }

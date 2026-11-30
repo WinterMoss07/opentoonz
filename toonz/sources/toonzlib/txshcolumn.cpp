@@ -10,7 +10,6 @@
 #include "toonz/txshpalettecolumn.h"
 #include "toonz/txshzeraryfxcolumn.h"
 #include "toonz/txshsoundtextcolumn.h"
-#include "toonz/txshmeshcolumn.h"
 #include "toonz/txshcell.h"
 #include "toonz/txsheet.h"
 #include "toonz/fxdag.h"
@@ -504,8 +503,6 @@ TXshColumn *TXshColumn::createEmpty(int type) {
     return new TXshPaletteColumn;
   case eSoundTextType:
     return new TXshSoundTextColumn;
-  case eMeshType:
-    return new TXshMeshColumn;
   }
 
   assert(type == eLevelType);
@@ -527,8 +524,6 @@ TXshColumn::ColumnType TXshColumn::toColumnType(int levelType) {
     colType = TXshColumn::eSoundType;
   else if (levelType == SND_TXT_XSHLEVEL)
     colType = TXshColumn::eSoundTextType;
-  else if (levelType == MESH_XSHLEVEL)
-    colType = TXshColumn::eMeshType;
   else
     assert(!"Unknown level type!");
 
@@ -542,7 +537,6 @@ bool TXshColumn::canBeParent() const {
   case eLevelType:
   case eZeraryFxType:
   case ePaletteType:
-  case eMeshType:
     return true;
   case eSoundType:
   case eSoundTextType:

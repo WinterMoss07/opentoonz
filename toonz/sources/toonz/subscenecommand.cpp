@@ -938,9 +938,6 @@ std::set<int> explode(TXsheet *xsh, TXsheet *subXsh, int index,
     TStageObject *obj = xsh->getStageObject(id);
     for (int c = 0; c != TStageObject::T_ChannelCount; ++c)
       obj->getParam((TStageObject::Channel)c)->setGrammar(grammer);
-    if (const PlasticSkeletonDeformationP &sd =
-            obj->getPlasticSkeletonDeformation())
-      sd->setGrammar(grammer);
   }
 
   QMap<TFx *, TFx *> fxMap;

@@ -731,7 +731,6 @@ QMenu *CastBrowser::getContextMenu(QWidget *parent, int index) {
   bool audioSelected       = false;
   bool paletteSelected     = false;
   bool vectorLevelSelected = false;
-  bool meshLevelSelected   = false;
   bool toonzRasterLevelSelected = false;
   bool otherFileSelected   = false;
   int levelSelectedCount   = 0;
@@ -750,8 +749,6 @@ QMenu *CastBrowser::getContextMenu(QWidget *parent, int index) {
     levelSelectedCount++;
     if (sl->getType() == PLI_XSHLEVEL)
         vectorLevelSelected = true;
-    else if (sl->getType() == MESH_XSHLEVEL)
-        meshLevelSelected = true;
     else if (sl->getType() == TZP_XSHLEVEL)
         toonzRasterLevelSelected = true;
     else
@@ -764,7 +761,7 @@ QMenu *CastBrowser::getContextMenu(QWidget *parent, int index) {
 
   menu->addAction(cm->getAction(MI_ExposeResource));
   menu->addAction(cm->getAction(MI_ShowFolderContents));
-  if (!audioSelected && !paletteSelected && !meshLevelSelected)
+  if (!audioSelected && !paletteSelected)
     menu->addAction(cm->getAction(MI_ViewFile));
   menu->addAction(cm->getAction(MI_FileInfo));
 

@@ -29,7 +29,6 @@
 #include "toonz/txshnoteset.h"
 #include "toonz/txshsimplelevel.h"
 #include "toonz/stage.h"
-#include "toonz/textureutils.h"
 #include "xshhandlemanager.h"
 #include "orientation.h"
 #include "toonz/expressionreferencemonitor.h"
@@ -204,7 +203,6 @@ TXsheet::TXsheet()
 //-----------------------------------------------------------------------------
 
 TXsheet::~TXsheet() {
-  texture_utils::invalidateTextures(this);
   // All owned members are managed by smart pointers, no manual deletion needed
 }
 
@@ -255,8 +253,6 @@ bool TXsheet::setCell(int row, int col, const TXshCell &cell) {
       type = TXshColumn::ePaletteType;
     else if (levelType == ZERARYFX_XSHLEVEL)
       type = TXshColumn::eZeraryFxType;
-    else if (levelType == MESH_XSHLEVEL)
-      type = TXshColumn::eMeshType;
 
     cellColumn = touchColumn(col, type)->getCellColumn();
   } else {
@@ -342,8 +338,6 @@ bool TXsheet::setCells(int row, int col, int rowCount, const TXshCell cells[]) {
       type = TXshColumn::ePaletteType;
     else if (levelType == ZERARYFX_XSHLEVEL)
       type = TXshColumn::eZeraryFxType;
-    else if (levelType == MESH_XSHLEVEL)
-      type = TXshColumn::eMeshType;
   }
   bool wasColumnEmpty = isColumnEmpty(col);
   if (col < 0) return false;
@@ -1636,8 +1630,8 @@ TRectD TXsheet::getBBox(int r) const {
       TXshSimpleLevel *sl = cell.getSimpleLevel();
       if (!sl ||
           !(sl->getType() &
-            LEVELCOLUMN_XSHLEVEL))  // Avoid other mesh levels - which could
-        return voidRect;            // be deformed too...
+            LEVELCOLUMN_XSHLEVEL))
+        return voidRect;
 
       // Retrieve column affine
       TAffine columnZaff;

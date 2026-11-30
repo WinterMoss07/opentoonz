@@ -15,7 +15,6 @@ set(HEADERS
     ffmpeg/tiio_ffmpeg.h
     ffmpeg/tiio_ff_mov.h
     sprite/tiio_sprite.h
-    mesh/tiio_mesh.h
     exr/tinyexr_otmod.h
     exr/tiio_exr.h
     tzm/tiio_tzm.h
@@ -39,7 +38,6 @@ set(SOURCES
     ffmpeg/tiio_ffmpeg.cpp
     ffmpeg/tiio_ff_mov.cpp
     sprite/tiio_sprite.cpp
-    mesh/tiio_mesh.cpp
     exr/tiio_exr.cpp
     tzm/tiio_tzm.cpp
 )

@@ -912,9 +912,6 @@ void SchematicViewer::getNodeColor(int ltype, QColor &nodeColor) {
   case CHILD_XSHLEVEL:
     nodeColor = getChildColumnColor();
     break;
-  case MESH_XSHLEVEL:
-    nodeColor = getMeshColumnColor();
-    break;
   case META_XSHLEVEL:
     nodeColor = getMetaColumnColor();
     break;

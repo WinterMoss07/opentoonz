@@ -270,8 +270,6 @@ QString InfoViewerImp::getTypeString() {
   else if (ext == "wav" || ext == "aiff" || ext == "aif" || ext == "raw" ||
            ext == "mp3" || ext == "ogg" || ext == "flac")
     return "Audio File";
-  else if (ext == "mesh")
-    return "Toonz Mesh Level";
   else if (ext == "tzm")
     return "Toonz Meta Level";
   else if (Tiio::makeReader(ext.toStdString()))

@@ -2713,7 +2713,6 @@ SchematicViewer {
   qproperty-ChildColumnColor: hsl(285, 35%, 74%);
   qproperty-FxColumnColor: hsl(32, 38%, 72%);
   qproperty-PaletteColumnColor: hsl(170, 42%, 76%);
-  qproperty-MeshColumnColor: hsl(246, 37%, 79%);
   qproperty-ReferenceColumnColor: #d3d3d3;
   qproperty-ActiveCameraColor: hsl(209, 70%, 80%);
   qproperty-OtherCameraColor: hsl(179, 52%, 74%);
@@ -3131,9 +3130,6 @@ XsheetViewer {
   qproperty-PaletteColumnColor: hsl(170, 42%, 76%);
   qproperty-PaletteColumnBorderColor: hsl(170, 27%, 54%);
   qproperty-SelectedPaletteColumnColor: #89bab9;
-  qproperty-MeshColumnColor: hsl(246, 37%, 79%);
-  qproperty-MeshColumnBorderColor: hsl(246, 22%, 57%);
-  qproperty-SelectedMeshColumnColor: #989cc1;
   qproperty-MetaColumnColor: hsl(170, 42%, 76%);
   qproperty-MetaColumnBorderColor: hsl(170, 27%, 54%);
   qproperty-SelectedMetaColumnColor: #89bab9;

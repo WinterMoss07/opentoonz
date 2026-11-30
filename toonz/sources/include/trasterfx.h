@@ -162,7 +162,7 @@ public:
   // pointer to QOffscreenSurface which is created on
   // TRendererImp::startRendering()
   // for offscreen rendering to be done in non-GUI thread.
-  // For now it is used only in the plasticDeformerFx.
+  // For now it is used only in the FlowPaintBrushFx.
   std::shared_ptr<QOffscreenSurface> m_offScreenSurface;
 
   double m_colorSpaceGamma;

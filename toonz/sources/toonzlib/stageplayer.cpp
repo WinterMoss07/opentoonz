@@ -7,7 +7,6 @@
 #include "toonz/txshleveltypes.h"
 #include "toonz/txsheet.h"
 #include "toonz/txshcell.h"
-#include "toonz/textureutils.h"
 #include "toonz/imagemanager.h"
 #include "imagebuilders.h"
 
@@ -72,25 +71,3 @@ TImageP Stage::Player::image() const {
 
 //-----------------------------------------------------------------------------
 
-DrawableTextureDataP Stage::Player::texture() const {
-  if (m_sl) {
-    // Ask the sLevel directly
-    return texture_utils::getTextureData(
-        m_sl, m_fid, -1);  // -1 stands for 'current subsampling'
-  }
-
-  // The level is supposedly a sub-xsheet one. It means we have to build the
-  // texture
-  // by rendering the sub-xsheet.
-  const TXshCell &cell = m_xsh->getCell(m_frame, m_column);
-
-  TXshChildLevel *cl = cell.getChildLevel();
-  if (!cl) return DrawableTextureDataP();  // Should never happen, though
-
-  // Fetch the xsheet data
-  TXsheet *xsh = cl->getXsheet();
-  int frame =
-      cell.getFrameId().getNumber() - 1;  // frame 1 internally stands for 0
-
-  return texture_utils::getTextureData(xsh, frame);
-}

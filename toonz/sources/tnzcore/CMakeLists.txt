@@ -106,7 +106,6 @@ set(HEADERS ${MOC_HEADERS}
     ../include/tipc.h
     ../include/tipcmsg.h
     ../include/tenv.h
-    ../include/tmeshimage.h
     ../include/tgldisplaylistsmanager.h
     ../include/tversion.h
     ../include/tstringid.h
@@ -218,7 +217,6 @@ set(SOURCES
     ../common/tipc/tipcmsg.cpp
     ../common/tsystem/tsystempd.cpp
     ../common/tapptools/tenv.cpp
-    ../common/tmeshimage/tmeshimage.cpp
     ../common/tmsgcore.cpp
     ../common/tvrender/tfont_qt.cpp
     ../common/tmetaimage/tmetaimage.cpp

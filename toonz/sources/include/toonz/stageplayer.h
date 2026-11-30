@@ -8,9 +8,6 @@
 #include "trastercm.h"
 #include "tgl.h"
 
-// TnzExt includes
-#include "ext/ttexturesstorage.h"
-
 #undef DVAPI
 #undef DVVAR
 #ifdef TOONZLIB_EXPORTS
@@ -118,13 +115,6 @@ public:
   Player();
 
   TImageP image() const;  //!< Returns the image associated to m_sl at m_fid
-
-  //! Returns the texture data associated to the player
-  /*!
-\note In case of vector images or sub-xsheet levels, the texture will have a
-fixed 1024 x 1024 resolution.
-*/
-  DrawableTextureDataP texture() const;
 };
 
 }  // namespace Stage

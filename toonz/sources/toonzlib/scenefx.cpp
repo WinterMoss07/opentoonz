@@ -24,7 +24,6 @@
 #include "toonz/tcamera.h"
 #include "toonz/toonzscene.h"
 #include "toonz/sceneproperties.h"
-#include "toonz/plasticdeformerfx.h"
 #include "toonz/stage.h"
 #include "toonz/preferences.h"
 #include "ttzpimagefx.h"
@@ -632,7 +631,6 @@ public:
 
   TFxP getFxWithColumnMovements(const PlacedFx &pf);
 
-  bool addPlasticDeformerFx(PlacedFx &pf);
 };
 
 //===================================================================
@@ -706,42 +704,6 @@ TFxP FxBuilder::getFxWithColumnMovements(const PlacedFx &pf) {
   affFx->getInputPort(0)->setFx(fx.getPointer());
 
   return affFx;
-}
-
-//-------------------------------------------------------------------
-
-bool FxBuilder::addPlasticDeformerFx(PlacedFx &pf) {
-  TStageObject *obj =
-      m_xsh->getStageObject(TStageObjectId::ColumnId(pf.m_columnIndex));
-  TStageObjectId parentId(obj->getParent());
-
-  if (parentId.isColumn() && obj->getParentHandle()[0] != 'H') {
-    const SkDP &sd =
-        m_xsh->getStageObject(parentId)->getPlasticSkeletonDeformation();
-
-    const TXshCell &parentCell = m_xsh->getCell(m_frame, parentId.getIndex());
-    TXshSimpleLevel *parentSl  = parentCell.getSimpleLevel();
-
-    if (sd && parentSl && (parentSl->getType() == MESH_XSHLEVEL)) {
-      // Plastic Deformer case - add the corresponding fx,
-      // absorb the dpi and local column placement affines
-
-      PlasticDeformerFx *plasticFx = new PlasticDeformerFx;
-      plasticFx->m_xsh             = m_xsh;
-      plasticFx->m_col             = parentId.getIndex();
-      plasticFx->m_texPlacement    = obj->getLocalPlacement(m_frame);
-
-      if (!plasticFx->connect("source", pf.m_fx.getPointer()))
-        assert(!"Could not connect ports!");
-
-      pf.m_fx  = plasticFx;
-      pf.m_aff = pf.m_aff * plasticFx->m_texPlacement.inv();
-
-      return true;
-    }
-  }
-
-  return false;
 }
 
 //-------------------------------------------------------------------
@@ -919,26 +881,18 @@ PlacedFx FxBuilder::makePF(TLevelColumnFx *lcfx) {
     pf.m_fx->setIdentifier(lcfx->getIdentifier());
     pf.m_fx->getAttributes()->passiveCacheDataIdx() =
         lcfx->getAttributes()->passiveCacheDataIdx();
-
-    // If the level should sustain a Plastic deformation, add the corresponding
-    // fx
-    addPlasticDeformerFx(pf);
   }
 
   if (columnVisible) {
     // Column is visible, alright
     TXshSimpleLevel *sl = cell.isEmpty() ? 0 : cell.m_level->getSimpleLevel();
     if (sl) {
-      // If the level should sustain a Plastic deformation, add the
-      // corresponding fx
-      if (!addPlasticDeformerFx(pf)) {
-        // Common (image) level case - add an NaAffineFx to compensate for the
-        // image's dpi
-        TAffine dpiAff = ::getDpiAffine(
-            sl, cell.m_frameId, true);  // true stands for 'force full-sampling'
-        pf.m_fx = TFxUtil::makeAffine(pf.m_fx, dpiAff);
-        if (pf.m_fx) pf.m_fx->setName(L"LevelColumn AffineFx");
-      }
+      // Common (image) level case - add an NaAffineFx to compensate for the
+      // image's dpi
+      TAffine dpiAff = ::getDpiAffine(
+          sl, cell.m_frameId, true);  // true stands for 'force full-sampling'
+      pf.m_fx = TFxUtil::makeAffine(pf.m_fx, dpiAff);
+      if (pf.m_fx) pf.m_fx->setName(L"LevelColumn AffineFx");
     } else {
       // Okay, weird code ensues. This is what happens on non-common image
       // cases, which should be:

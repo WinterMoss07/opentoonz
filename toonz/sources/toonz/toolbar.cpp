@@ -145,9 +145,6 @@ void Toolbar::updateToolbar() {
   default:
     targetType = TTool::VectorImage;
     break;
-  case MESH_XSHLEVEL:
-    targetType = TTool::MeshImage;
-    break;
   }
 
   // Hide action for now

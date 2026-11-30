@@ -9,9 +9,6 @@
 #include "tgl.h"
 #include <string>
 
-// TnzExt includes
-#include "ext/plasticvisualsettings.h"
-
 // TnzLib includes
 #include "toonz/imagepainter.h"
 #include "stageplayer.h"
@@ -41,7 +38,6 @@ class TXshColumn;
 class TVectorImage;
 class TRasterImage;
 class TToonzImage;
-class TMeshImage;
 class QPainter;
 class QPolygon;
 class QTransform;
@@ -190,9 +186,8 @@ DVAPI void visit(Visitor &visitor, TXshLevel *level, const TFrameId &fid,
 //! Toonz SceneViewer panel.
 /*!
   This class performs standard <I> camera-stand <\I> scene renderization.
-  It renders every supported Toonz image type (including Plastic's texturized
-  mesh-based
-  image deformation), deals with onion-skin, and other stuff.
+  It renders every supported Toonz image type, deals with onion-skin, and
+  other stuff.
 
   \warning The RasterPainter visitor expects an active OpenGL context.
 */

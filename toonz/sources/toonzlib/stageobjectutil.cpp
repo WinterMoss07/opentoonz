@@ -396,21 +396,6 @@ void insertFrame(TStageObject *obj, int frame) {
   // Move standard TStageObject channels
   for (int channel = 0; channel != TStageObject::T_ChannelCount; ++channel)
     insertFrame(obj->getParam((TStageObject::Channel)channel), frame);
-
-  if (const SkDP &sd = obj->getPlasticSkeletonDeformation()) {
-    // Move Plastic channels
-    insertFrame(sd->skeletonIdsParam().getPointer(), frame);
-
-    PlasticSkeletonDeformation::vd_iterator vt, vEnd;
-    sd->vertexDeformations(vt, vEnd);
-
-    for (; vt != vEnd; ++vt) {
-      SkVD *vd = (*vt).second;
-
-      for (int p = 0; p != SkVD::PARAMS_COUNT; ++p)
-        insertFrame(vd->m_params[p].getPointer(), frame);
-    }
-  }
 }
 
 //=============================================================================
@@ -441,20 +426,4 @@ void removeFrame(TDoubleParam *param, int frame) {
 void removeFrame(TStageObject *obj, int frame) {
   for (int channel = 0; channel != TStageObject::T_ChannelCount; ++channel)
     removeFrame(obj->getParam((TStageObject::Channel)channel), frame);
-
-  // Plastic keys can be removed through xsheet commands - do so
-
-  if (const SkDP &sd = obj->getPlasticSkeletonDeformation()) {
-    removeFrame(sd->skeletonIdsParam().getPointer(), frame);
-
-    SkD::vd_iterator vdt, vdEnd;
-    sd->vertexDeformations(vdt, vdEnd);
-
-    for (; vdt != vdEnd; ++vdt) {
-      SkVD *vd = (*vdt).second;
-
-      for (int p = 0; p != SkVD::PARAMS_COUNT; ++p)
-        removeFrame(vd->m_params[p].getPointer(), frame);
-    }
-  }
 }

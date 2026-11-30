@@ -13,9 +13,6 @@
 #include "tmacrofx.h"
 #include "tparamchange.h"
 
-// TnzExt includes
-#include "ext/plasticskeleton.h"
-
 // TnzLib includes
 #include "toonz/tstageobjecttree.h"
 #include "toonz/txsheet.h"
@@ -30,7 +27,6 @@
 #include "toonzqt/functionviewer.h"
 #include "toonzqt/dvdialog.h"
 #include "toonzqt/gutil.h"
-#include "toonzqt/plasticvertexselection.h"
 #include "tw/stringtable.h"
 
 // Qt includes
@@ -60,36 +56,6 @@ public:
 
   void refresh() override;
   void *getInternalPointer() const override;
-};
-
-//=============================================================================
-
-class SkVDChannelGroup final : public FunctionTreeModel::ChannelGroup {
-public:
-  StageObjectChannelGroup *m_stageObjectGroup;  //!< Parent stage object group
-  const QString *m_vxName;                      //!< The associated vertex name
-
-public:
-  SkVDChannelGroup(const QString *vxName, StageObjectChannelGroup *stageGroup)
-      : ChannelGroup(*vxName)
-      , m_stageObjectGroup(stageGroup)
-      , m_vxName(vxName) {}
-
-  QString getShortName() const override {
-    return m_stageObjectGroup->getShortName();
-  }
-  QString getLongName() const override { return *m_vxName; }
-
-  void *getInternalPointer() const override { return (void *)m_vxName; }
-
-  static inline bool compareStr(const TreeModel::Item *item,
-                                const QString &str) {
-    const QString &thisStr =
-        static_cast<const SkVDChannelGroup *>(item)->getLongName();
-    return (QString::localeAwareCompare(thisStr, str) < 0);
-  }
-
-  QVariant data(int role) const override;
 };
 
 }  // namespace
@@ -255,7 +221,7 @@ void FunctionTreeModel::ChannelGroup::setChildrenAllActive(bool active) {
 //-----------------------------------------------------------------------------
 
 StageObjectChannelGroup::StageObjectChannelGroup(TStageObject *stageObject)
-    : m_stageObject(stageObject), m_plasticGroup() {
+    : m_stageObject(stageObject) {
   m_stageObject->addRef();
 }
 
@@ -479,39 +445,6 @@ void ParamChannelGroup::refresh() {
     TParamP param = paramSet->getParam(p);
     wrap->setParam(param);
   }
-}
-
-//=============================================================================
-//
-// SkVDChannelGroup
-//
-//-----------------------------------------------------------------------------
-
-QVariant SkVDChannelGroup::data(int role) const {
-  if (role == Qt::ForegroundRole) {
-    // Check whether current selection is a PlasticVertex one - in case, paint
-    // it selection color
-    // if this group refers to current vertex
-    FunctionTreeModel *model = dynamic_cast<FunctionTreeModel *>(getModel());
-    if (!model) return QColor(Qt::black);
-    FunctionTreeView *view = dynamic_cast<FunctionTreeView *>(model->getView());
-    if (!view || !model->getCurrentStageObject()) return QColor(Qt::black);
-
-    if (PlasticVertexSelection *vxSel =
-            dynamic_cast<PlasticVertexSelection *>(TSelection::getCurrent()))
-      if (TStageObject *obj = model->getCurrentStageObject())
-        if (obj == m_stageObjectGroup->m_stageObject)
-          if (const SkDP &sd = obj->getPlasticSkeletonDeformation()) {
-            int vIdx = *vxSel;
-
-            if (vIdx >= 0 &&
-                sd->skeleton(vxSel->skeletonId())->vertex(vIdx).name() ==
-                    getLongName())
-              return view->getViewer()->getCurrentTextColor();
-          }
-    return view->getTextColor();
-  } else
-    return ChannelGroup::data(role);
 }
 
 //=============================================================================
@@ -896,10 +829,6 @@ void FunctionTreeModel::refreshStageObjects(TXsheet *xsh) {
 
     pegbarItem->applyShowFilter();
   }
-
-  // As plastic deformations are stored in stage objects, refresh them if
-  // necessary
-  refreshPlasticDeformations();
 }
 
 //-----------------------------------------------------------------------------
@@ -968,93 +897,6 @@ void FunctionTreeModel::refreshFxs(TXsheet *xsh) {
       addChannels(fx, fxItem, params);
     }
     fxItem->applyShowFilter();
-  }
-}
-
-//-----------------------------------------------------------------------------
-
-void FunctionTreeModel::refreshPlasticDeformations() {
-  // Refresh ALL stage object items (including OLD ones)
-  int i, iCount = m_stageObjects->getChildCount();
-  for (i = 0; i < iCount; ++i) {
-    // Add the eventual Plastic channels group
-    StageObjectChannelGroup *stageItem =
-        static_cast<StageObjectChannelGroup *>(m_stageObjects->getChild(i));
-
-    TStageObject *stageObject = stageItem->getStageObject();
-
-    const PlasticSkeletonDeformationP &sd =
-        stageObject->getPlasticSkeletonDeformation();
-    FunctionTreeModel::ChannelGroup *&plasticGroup = stageItem->m_plasticGroup;
-
-    if (sd || plasticGroup) {
-      if (!plasticGroup) {
-        // Add a group
-        plasticGroup = new ChannelGroup(tr("Plastic Skeleton"));
-        stageItem->appendChild(plasticGroup);
-      }
-
-      // Prepare each vertex deformation
-      QList<TreeModel::Item *> plasticItems;
-
-      if (sd) {
-        SkD::vd_iterator vdt, vdEnd;
-        sd->vertexDeformations(vdt, vdEnd);
-
-        for (; vdt != vdEnd; ++vdt) {
-          const QString *str = (*vdt).first;
-
-          QList<TreeModel::Item *>::iterator it =
-              std::lower_bound(plasticItems.begin(), plasticItems.end(), *str,
-                               SkVDChannelGroup::compareStr);
-
-          plasticItems.insert(it, new SkVDChannelGroup(str, stageItem));
-        }
-
-        // Add the channel corresponding to the skeleton id
-        {
-          Channel *skelIdsChannel =
-              new Channel(this, sd->skeletonIdsParam().getPointer());
-
-          plasticItems.insert(plasticItems.begin(), skelIdsChannel);
-          skelIdsChannel->setChannelGroup(plasticGroup);
-        }
-      }
-
-      if (plasticItems.empty()) plasticGroup->setIsOpen(false);
-
-      // Add the vertex deformations group (this needs to be done BEFORE adding
-      // the actual
-      // channels, seemingly due to a limitation in the TreeModel
-      // implementation)
-      plasticGroup->setChildren(plasticItems);
-
-      int pi,
-          piCount =
-              plasticItems.size();  // NOTE: plasticItems now stores only PART
-      for (pi = 0; pi != piCount;
-           ++pi)  // of the specified items - those considered
-      {           // 'new' by internal pointer comparison...
-        SkVDChannelGroup *vxGroup =
-            dynamic_cast<SkVDChannelGroup *>(plasticItems[pi]);
-        if (!vxGroup) continue;
-
-        SkVD *skvd =
-            sd->vertexDeformation(vxGroup->ChannelGroup::getShortName());
-
-        for (int k = 0; k < SkVD::PARAMS_COUNT; ++k) {
-          // Add channel in the vertex deformation
-          Channel *channel = new Channel(this, skvd->m_params[k].getPointer());
-          channel->setChannelGroup(vxGroup);
-
-          vxGroup->appendChild(channel);
-        }
-
-        vxGroup->applyShowFilter();
-      }
-
-      plasticGroup->applyShowFilter();
-    }
   }
 }
 

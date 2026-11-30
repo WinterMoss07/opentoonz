@@ -8,9 +8,10 @@
 
 // TnzBase includes
 #include "tdoubleparam.h"
+#include "tdoublekeyframe.h"
 
-// TnzExt includes
-#include "ext/plasticskeletondeformation.h"
+#include <QString>
+#include <memory>
 
 // TnzLib includes
 #include "tstageobjectid.h"
@@ -41,7 +42,6 @@ class TStageObjectParams;
 class TStageObjectSpline;
 class TCamera;
 class TStageObjectTree;
-class PlasticSkeletonDeformation;
 
 //====================================================
 
@@ -382,12 +382,6 @@ This method sets the original depth of the pegbar.
 */
   void setNoScaleZ(double noScaleZ);
 
-  //! Returns the stored skeleton deformation, if any
-  PlasticSkeletonDeformationP getPlasticSkeletonDeformation() const;
-
-  //! Stores the specified skeleton deformation
-  void setPlasticSkeletonDeformation(const PlasticSkeletonDeformationP &sd);
-
   //! Returns whether the object has children.
   bool hasChildren() const { return !m_children.empty(); }
   const std::list<TStageObject *> &getChildren() const { return m_children; }
@@ -526,8 +520,6 @@ private:
   TDoubleParamP m_x, m_y, m_z, m_so, m_rot, m_scalex, m_scaley, m_scale,
       m_posPath, m_shearx, m_sheary;
 
-  PlasticSkeletonDeformationP
-      m_skeletonDeformation;  //!< Deformation curves for a plastic skeleton
 
   TPointD m_center;
   TPointD m_offset;
@@ -609,8 +601,6 @@ public:
   TPinnedRangeSet *m_pinnedRangeSet;
   TDoubleParamP m_x, m_y, m_z, m_so, m_rot, m_scalex, m_scaley, m_scale,
       m_posPath, m_shearx, m_sheary;
-  PlasticSkeletonDeformationP
-      m_skeletonDeformation;  //!< Deformation curves for a plastic skeleton
   double m_noScaleZ;
   TPointD m_center, m_offset;
   std::string m_name;

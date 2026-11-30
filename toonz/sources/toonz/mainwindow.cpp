@@ -2960,8 +2960,6 @@ void MainWindow::defineActions() {
   menuAct = createToolOptionsAction("A_ToolOption_PickScreen",
                                     QT_TR_NOOP("Pick Screen"), "");
   menuAct->setIcon(createQIcon("pickscreen"));
-  createToolOptionsAction("A_ToolOption_Meshify", QT_TR_NOOP("Create Mesh"),
-                          "");
 
   menuAct =
       createToolOptionsAction("A_ToolOption_AutopaintLines",

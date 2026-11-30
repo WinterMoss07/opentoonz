@@ -12,7 +12,6 @@
 #include "tropcm.h"
 #include "trasterimage.h"
 #include "tvectorimage.h"
-#include "tmeshimage.h"
 #include "tcolorstyles.h"
 #include "timage_io.h"
 #include "tregion.h"
@@ -20,12 +19,6 @@
 
 // TnzBase includes
 #include "tenv.h"
-
-// TnzExt includes
-#include "ext/meshutils.h"
-#include "ext/plasticskeleton.h"
-#include "ext/plasticskeletondeformation.h"
-#include "ext/plasticdeformerstorage.h"
 
 // TnzLib includes
 #include "toonz/stageplayer.h"
@@ -185,28 +178,6 @@ void draw3DShadow(const TRectD &bbox, double z, double phi) {
   glVertex3d(x, bbox.y1, z);
   glEnd();
 }
-
-//=====================================================================
-
-//  Plastic function declarations
-
-/*!
-  Returns from the specified player the stage object to be plastic
-  deformed - or 0 if current Toonz rules prevent it from being deformed.
-*/
-TStageObject *plasticDeformedObj(const Stage::Player &player,
-                                 const PlasticVisualSettings &pvs);
-
-//! Draws the specified mesh image
-void onMeshImage(TMeshImage *mi, const Stage::Player &player,
-                 const ImagePainter::VisualSettings &vs,
-                 const TAffine &viewAff);
-
-//! Applies Plastic deformation of the specified player's stage object.
-void onPlasticDeformedImage(TStageObject *playerObj,
-                            const Stage::Player &player,
-                            const ImagePainter::VisualSettings &vs,
-                            const TAffine &viewAff);
 
 //----------------------------------------------------------------
 // Transparency Check helper
@@ -823,34 +794,14 @@ image recall \b onRasterImage() for toonz image    recall \b onToonzImage().
 void RasterPainter::onImage(const Stage::Player &player) {
   if (m_singleColumnEnabled && !player.m_isCurrentColumn) return;
 
-  // Attempt Plastic-deformed drawing
-  // For now generating icons of plastic-deformed image causes crash as
-  // QOffscreenSurface is created outside the gui thread.
-  // As a quick workaround, ignore the deformation if this is called from
-  // non-gui thread (i.e. icon generator thread)
-  // 12/1/2018 Now the scene icon is rendered without deformation either
-  // since it causes unknown error with opengl contexts..
-  TStageObject *obj =
-      ::plasticDeformedObj(player, m_vs.m_plasticVisualSettings);
-  if (obj && QThread::currentThread() == qGuiApp->thread() &&
-      !m_vs.m_forSceneIcon) {
-    flushRasterImages();
-    ::onPlasticDeformedImage(obj, player, m_vs, m_viewAff);
-  } else {
-    // Common image draw
-    const TImageP &img = player.image();
+  const TImageP &img = player.image();
 
-    if (TVectorImageP vi = img)
-      onVectorImage(vi.getPointer(), player);
-    else if (TRasterImageP ri = img)
-      onRasterImage(ri.getPointer(), player);
-    else if (TToonzImageP ti = img)
-      onToonzImage(ti.getPointer(), player);
-    else if (TMeshImageP mi = img) {
-      flushRasterImages();
-      ::onMeshImage(mi.getPointer(), player, m_vs, m_viewAff);
-    }
-  }
+  if (TVectorImageP vi = img)
+    onVectorImage(vi.getPointer(), player);
+  else if (TRasterImageP ri = img)
+    onRasterImage(ri.getPointer(), player);
+  else if (TToonzImageP ti = img)
+    onToonzImage(ti.getPointer(), player);
 }
 
 //-----------------------------------------------------------------------------
@@ -1174,19 +1125,13 @@ void OpenGlPainter::onImage(const Stage::Player &player) {
         0, 0,
         player.m_z);  // Ok, move object along z as specified in the player
 
-  // Attempt Plastic-deformed drawing
-  if (TStageObject *obj =
-          ::plasticDeformedObj(player, m_vs.m_plasticVisualSettings))
-    ::onPlasticDeformedImage(obj, player, m_vs, m_viewAff);
-  else if (const TImageP &image = player.image()) {
+  if (const TImageP &image = player.image()) {
     if (TVectorImageP vi = image)
       onVectorImage(vi.getPointer(), player);
     else if (TRasterImageP ri = image)
       onRasterImage(ri.getPointer(), player);
     else if (TToonzImageP ti = image)
       onToonzImage(ti.getPointer(), player);
-    else if (TMeshImageP mi = image)
-      onMeshImage(mi.getPointer(), player, m_vs, m_viewAff);
   }
 
   glPopMatrix();
@@ -1355,308 +1300,3 @@ void OpenGlPainter::disableMask() {
   TStencilControl::instance()->disableMask();
 }
 
-//**********************************************************************************************
-//    Plastic functions  implementation
-//**********************************************************************************************
-
-namespace {
-
-TStageObject *plasticDeformedObj(const Stage::Player &player,
-                                 const PlasticVisualSettings &pvs) {
-  struct locals {
-    static inline bool isDeformableMeshColumn(
-        TXshColumn *column, const PlasticVisualSettings &pvs) {
-      return (column->getColumnType() == TXshColumn::eMeshType) &&
-             (pvs.m_showOriginalColumn != column);
-    }
-
-    static inline bool isDeformableMeshLevel(TXshSimpleLevel *sl) {
-      return sl && (sl->getType() == MESH_XSHLEVEL);
-    }
-  };  // locals
-
-  if (pvs.m_applyPlasticDeformation && player.m_column >= 0) {
-    // Check whether the player's column is a direct stage-schematic child of
-    // a mesh object
-    TStageObject *playerObj =
-        player.m_xsh->getStageObject(TStageObjectId::ColumnId(player.m_column));
-    assert(playerObj);
-
-    const TStageObjectId &parentId = playerObj->getParent();
-    if (parentId.isColumn() && playerObj->getParentHandle()[0] != 'H') {
-      TXshColumn *parentCol = player.m_xsh->getColumn(parentId.getIndex());
-
-      if (locals::isDeformableMeshColumn(parentCol, pvs) &&
-          !locals::isDeformableMeshLevel(player.m_sl)) {
-        const SkDP &sd = player.m_xsh->getStageObject(parentId)
-                             ->getPlasticSkeletonDeformation();
-
-        const TXshCell &parentCell =
-            player.m_xsh->getCell(player.m_frame, parentId.getIndex());
-        TXshSimpleLevel *parentSl = parentCell.getSimpleLevel();
-
-        if (sd && locals::isDeformableMeshLevel(parentSl)) return playerObj;
-      }
-    }
-  }
-
-  return 0;
-}
-
-//-----------------------------------------------------------------------------
-
-void onMeshImage(TMeshImage *mi, const Stage::Player &player,
-                 const ImagePainter::VisualSettings &vs,
-                 const TAffine &viewAff) {
-  assert(mi);
-
-  static const double soMinColor[4]  = {0.0, 0.0, 0.0,
-                                        0.6};  // Translucent black
-  static const double soMaxColor[4]  = {1.0, 1.0, 1.0,
-                                        0.6};  // Translucent white
-  static const double rigMinColor[4] = {0.0, 1.0, 0.0,
-                                        0.6};  // Translucent green
-  static const double rigMaxColor[4] = {1.0, 0.0, 0.0, 0.6};  // Translucent red
-
-  bool doOnionSkin    = (player.m_onionSkinDistance != c_noOnionSkin);
-  bool onionSkinImage = doOnionSkin && (player.m_onionSkinDistance != 0);
-  bool drawMeshes =
-      vs.m_plasticVisualSettings.m_drawMeshesWireframe && !onionSkinImage;
-  bool drawSO = vs.m_plasticVisualSettings.m_drawSO && !onionSkinImage;
-  bool drawRigidity =
-      vs.m_plasticVisualSettings.m_drawRigidity && !onionSkinImage;
-
-  // Currently skipping onion skinned meshes
-  if (onionSkinImage) return;
-
-  // Build dpi
-  TPointD meshSlDpi(player.m_sl->getDpi(player.m_fid, 0));
-  assert(meshSlDpi.x != 0.0 && meshSlDpi.y != 0.0);
-
-  // Build reference change affines
-
-  const TAffine &worldMeshToMeshAff =
-      TScale(meshSlDpi.x / Stage::inch, meshSlDpi.y / Stage::inch);
-  const TAffine &meshToWorldMeshAff =
-      TScale(Stage::inch / meshSlDpi.x, Stage::inch / meshSlDpi.y);
-  const TAffine &worldMeshToWorldAff = player.m_placement;
-
-  const TAffine &meshToWorldAff = worldMeshToWorldAff * meshToWorldMeshAff;
-
-  // Prepare OpenGL
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  glEnable(GL_LINE_SMOOTH);
-
-  // Push mesh coordinates
-  glPushMatrix();
-  tglMultMatrix(viewAff * meshToWorldAff);
-
-  // Fetch deformation
-  PlasticSkeletonDeformation *deformation = 0;
-  double sdFrame;
-
-  if (vs.m_plasticVisualSettings.m_applyPlasticDeformation &&
-      player.m_column >= 0) {
-    TXshColumn *column = player.m_xsh->getColumn(player.m_column);
-
-    if (column != vs.m_plasticVisualSettings.m_showOriginalColumn) {
-      TStageObject *playerObj = player.m_xsh->getStageObject(
-          TStageObjectId::ColumnId(player.m_column));
-
-      deformation = playerObj->getPlasticSkeletonDeformation().getPointer();
-      sdFrame     = playerObj->paramsTime(player.m_frame);
-    }
-  }
-
-  if (deformation) {
-    // Retrieve the associated plastic deformers data (this may eventually
-    // update the deforms)
-    const PlasticDeformerDataGroup *dataGroup =
-        PlasticDeformerStorage::instance()->process(
-            sdFrame, mi, deformation, deformation->skeletonId(sdFrame),
-            worldMeshToMeshAff);
-
-    // Draw faces first
-    if (drawSO)
-      tglDrawSO(*mi, (double *)soMinColor, (double *)soMaxColor, dataGroup,
-                true);
-
-    if (drawRigidity)
-      tglDrawRigidity(*mi, (double *)rigMinColor, (double *)rigMaxColor,
-                      dataGroup, true);
-
-    // Draw edges next
-    if (drawMeshes) {
-      glColor4d(0.0, 1.0, 0.0, 0.7 * player.m_opacity / 255.0);  // Green
-      tglDrawEdges(*mi, dataGroup);  // The mesh must be deformed
-    }
-  } else {
-    // Draw un-deformed data
-
-    // Draw faces first
-    if (drawSO) tglDrawSO(*mi, (double *)soMinColor, (double *)soMaxColor);
-
-    if (drawRigidity)
-      tglDrawRigidity(*mi, (double *)rigMinColor, (double *)rigMaxColor);
-
-    // Just draw the mesh image next
-    if (drawMeshes) {
-      glColor4d(0.0, 1.0, 0.0, 0.7 * player.m_opacity / 255.0);  // Green
-      tglDrawEdges(*mi);
-    }
-  }
-
-  // Cleanup OpenGL
-  glPopMatrix();
-
-  glDisable(GL_LINE_SMOOTH);
-  glDisable(GL_BLEND);
-}
-
-//-----------------------------------------------------------------------------
-
-//! Applies Plastic deformation of the specified player's stage object.
-void onPlasticDeformedImage(TStageObject *playerObj,
-                            const Stage::Player &player,
-                            const ImagePainter::VisualSettings &vs,
-                            const TAffine &viewAff) {
-  bool doOnionSkin    = (player.m_onionSkinDistance != c_noOnionSkin);
-  bool onionSkinImage = doOnionSkin && (player.m_onionSkinDistance != 0);
-
-  // Deal with color scaling due to transparency / onion skin
-  double pixScale[4] = {1.0, 1.0, 1.0, 1.0};
-
-  if (doOnionSkin) {
-    if (onionSkinImage) {
-      TPixel32 frontOnionColor, backOnionColor;
-      bool inksOnly;
-
-      Preferences::instance()->getOnionData(frontOnionColor, backOnionColor,
-                                            inksOnly);
-
-      const TPixel32 &refColor =
-          (player.m_onionSkinDistance < 0) ? backOnionColor : frontOnionColor;
-
-      pixScale[3] =
-          1.0 - OnionSkinMask::getOnionSkinFade(player.m_onionSkinDistance);
-      pixScale[0] =
-          (refColor.r / 255.0) * pixScale[3];  // refColor is not premultiplied
-      pixScale[1] = (refColor.g / 255.0) * pixScale[3];
-      pixScale[2] = (refColor.b / 255.0) * pixScale[3];
-    }
-  } else if (player.m_opacity < 255) {
-    pixScale[3] = player.m_opacity / 255.0;
-    pixScale[0] = pixScale[1] = pixScale[2] = 0.0;
-  }
-
-  // Build the Mesh-related data
-  const TXshCell &cell =
-      player.m_xsh->getCell(player.m_frame, playerObj->getParent().getIndex());
-
-  TXshSimpleLevel *meshLevel = cell.getSimpleLevel();
-  const TFrameId &meshFid    = cell.getFrameId();
-
-  const TMeshImageP &mi = meshLevel->getFrame(meshFid, false);
-  if (!mi) return;
-
-  // Build deformation-related data
-  TStageObject *parentObj =
-      player.m_xsh->getStageObject(playerObj->getParent());
-  assert(playerObj);
-
-  const PlasticSkeletonDeformationP &deformation =
-      parentObj->getPlasticSkeletonDeformation().getPointer();
-  assert(deformation);
-
-  double sdFrame = parentObj->paramsTime(player.m_frame);
-
-  // Build dpis
-
-  TPointD meshSlDpi(meshLevel->getDpi(meshFid, 0));
-  assert(meshSlDpi.x != 0.0 && meshSlDpi.y != 0.0);
-
-  TPointD slDpi(player.m_sl ? player.m_sl->getDpi(player.m_fid, 0) : TPointD());
-  if (slDpi.x == 0.0 || slDpi.y == 0.0 ||
-      player.m_sl->getType() == PLI_XSHLEVEL)
-    slDpi.x = slDpi.y = Stage::inch;
-
-  // Build reference transforms
-
-  const TAffine &worldTextureToWorldMeshAff =
-      playerObj->getLocalPlacement(player.m_frame);
-  const TAffine &worldTextureToWorldAff = player.m_placement;
-
-  if (fabs(worldTextureToWorldMeshAff.det()) < 1e-6)
-    return;  // Skip near-singular mesh/texture placements
-
-  const TAffine &worldMeshToWorldTextureAff = worldTextureToWorldMeshAff.inv();
-  const TAffine &worldMeshToWorldAff =
-      worldTextureToWorldAff * worldMeshToWorldTextureAff;
-
-  const TAffine &meshToWorldMeshAff =
-      TScale(Stage::inch / meshSlDpi.x, Stage::inch / meshSlDpi.y);
-  const TAffine &worldMeshToMeshAff =
-      TScale(meshSlDpi.x / Stage::inch, meshSlDpi.y / Stage::inch);
-  const TAffine &worldTextureToTextureAff = TScale(
-      slDpi.x / Stage::inch,
-      slDpi.y /
-          Stage::inch);  // ::getDpiScale().inv() should be used instead...
-
-  const TAffine &meshToWorldAff   = worldMeshToWorldAff * meshToWorldMeshAff;
-  const TAffine &meshToTextureAff = worldTextureToTextureAff *
-                                    worldMeshToWorldTextureAff *
-                                    meshToWorldMeshAff;
-
-  // Retrieve a drawable texture from the player's simple level
-  const DrawableTextureDataP &texData = player.texture();
-  if (!texData) return;
-
-  // Retrieve the associated plastic deformers data (this may eventually
-  // update the deforms)
-  const PlasticDeformerDataGroup *dataGroup =
-      PlasticDeformerStorage::instance()->process(
-          sdFrame, mi.getPointer(), deformation.getPointer(),
-          deformation->skeletonId(sdFrame), worldMeshToMeshAff);
-  assert(dataGroup);
-
-  // Set up OpenGL stuff
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  glEnable(GL_LINE_SMOOTH);
-
-  // Push mesh coordinates
-  glPushMatrix();
-
-  tglMultMatrix(viewAff * meshToWorldAff);
-
-  glEnable(GL_TEXTURE_2D);
-
-  // Applying modulation by the specified transparency parameter
-
-  glColor4d(pixScale[3], pixScale[3], pixScale[3], pixScale[3]);
-  tglDraw(*mi, *texData, meshToTextureAff, *dataGroup);
-
-  glDisable(GL_TEXTURE_2D);
-
-  if (onionSkinImage) {
-    glBlendFunc(GL_ONE, GL_ONE);
-
-    // Add Onion skin color. Observe that this way we don't consider blending
-    // with the texture's alpha to obtain that, there is no simple way...
-
-    double k = (1.0 - pixScale[3]);
-    glColor4d(k * pixScale[0], k * pixScale[1], k * pixScale[2], 0.0);
-    tglDrawFaces(*mi, dataGroup);
-
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  }
-
-  glPopMatrix();
-
-  glDisable(GL_LINE_SMOOTH);
-  glDisable(GL_BLEND);
-  assert(glGetError() == GL_NO_ERROR);
-}
-
-}  // namespace

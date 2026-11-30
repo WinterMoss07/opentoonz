@@ -155,20 +155,16 @@ add_definitions(
 
 if(BUILD_ENV_APPLE)
     set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-install_name,@executable_path/libtnztools.dylib")
-    add_dependencies(tnztools tnzcore tnzbase tnzext toonzlib toonzqt)
+    add_dependencies(tnztools tnzcore tnzbase toonzlib toonzqt)
 endif()
 
 message("subdir: tnztools")
 message("Bin: " ${CMAKE_CURRENT_BINARY_DIR})
 
 include_directories(
-    SYSTEM
-    ${SDKROOT}/superlu/SupperLU_4.1/SRC
-)
-include_directories(
     ../include/tools
 )
 
-_find_toonz_library(EXTRA_LIBS "tnzcore;tnzbase;tnzext;toonzlib;toonzqt")
+_find_toonz_library(EXTRA_LIBS "tnzcore;tnzbase;toonzlib;toonzqt")
 
 target_link_libraries(tnztools Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Network Qt5::OpenGL ${GLUT_LIB} ${EXTRA_LIBS} ${GL_LIB} ${MYPAINT_LIB_LDFLAGS})

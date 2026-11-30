@@ -4,6 +4,7 @@
 #include "menubarcommandids.h"
 #include "tapp.h"
 #include "tsop.h"
+#include "tcg/tcg_macros.h"
 
 // TnzQt includes
 #include "toonzqt/menubarcommand.h"

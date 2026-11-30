@@ -56,8 +56,8 @@ void TFilmstripSelection::enableCommands() {
   TFilePath path = sl->getPath();
 
   bool doEnable =
-      (type == PLI_XSHLEVEL || type == TZP_XSHLEVEL || type == MESH_XSHLEVEL ||
-       type == META_XSHLEVEL || (type == OVL_XSHLEVEL && !path.isUneditable()));
+      (type == PLI_XSHLEVEL || type == TZP_XSHLEVEL || type == META_XSHLEVEL ||
+       (type == OVL_XSHLEVEL && !path.isUneditable()));
 
   TRasterImageP ri = (TRasterImageP)sl->getSimpleLevel()->getFrame(
       sl->getSimpleLevel()->getFirstFid(), false);
@@ -82,12 +82,9 @@ void TFilmstripSelection::enableCommands() {
     enableCommand(this, MI_Each4, &TFilmstripSelection::eachFrames, 4);
     enableCommand(this, MI_Duplicate, &TFilmstripSelection::duplicateFrames);
 
-    if (type != MESH_XSHLEVEL) {
-      enableCommand(this, MI_Insert, &TFilmstripSelection::insertEmptyFrames);
-      enableCommand(this, MI_MergeFrames, &TFilmstripSelection::mergeFrames);
-
-      enableCommand(this, MI_AddFrames, &TFilmstripSelection::addFrames);
-    }
+    enableCommand(this, MI_Insert, &TFilmstripSelection::insertEmptyFrames);
+    enableCommand(this, MI_MergeFrames, &TFilmstripSelection::mergeFrames);
+    enableCommand(this, MI_AddFrames, &TFilmstripSelection::addFrames);
   } else if (isNotEditableFullColorLevel)
     enableCommand(this, MI_Copy, &TFilmstripSelection::copyFrames);
 

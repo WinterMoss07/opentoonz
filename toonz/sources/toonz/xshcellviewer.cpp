@@ -1344,9 +1344,7 @@ void CellArea::drawCells(QPainter &p, const QRect toBeUpdated) {
     // check if the column is reference
     bool isReference = true;
     if (column) {  // Check if the column is a mask
-      if (column->isControl() || column->isRendered() ||
-          column->getMeshColumn())
-        isReference = false;
+      if (column->isControl() || column->isRendered()) isReference = false;
     }
 
     if (isSoundTextColumn)

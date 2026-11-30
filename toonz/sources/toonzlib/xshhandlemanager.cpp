@@ -99,19 +99,6 @@ TPointD XshHandleManager::getHandlePos(const TStageObjectId &id,
         hookIndex = hookIndex * 10 + (handle[h] - '0');
     }
 
-    TStageObject *obj = m_xsh->getStageObject(id);
-    if (const PlasticSkeletonDeformationP &def =
-            obj->getPlasticSkeletonDeformation()) {
-      int skelId = def->skeletonId(row);
-
-      PlasticSkeleton skel;
-      def->storeDeformedSkeleton(skelId, row, skel);
-
-      int v = def->vertexIndex(hookIndex, skelId);
-      return (v >= 0) ? TScale(1.0 / Stage::inch) * skel.vertex(v).P()
-                      : TPointD();
-    }
-
     --hookIndex;
 
     int col = id.getIndex();

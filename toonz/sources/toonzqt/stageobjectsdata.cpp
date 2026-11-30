@@ -1216,9 +1216,6 @@ std::vector<TStageObjectId> StageObjectsData::restoreObjects(
     TStageObject *obj = xsh->getStageObject(id);
     for (int c = 0; c != TStageObject::T_ChannelCount; ++c)
       obj->getParam((TStageObject::Channel)c)->setGrammar(grammer);
-    if (const PlasticSkeletonDeformationP &sd =
-            obj->getPlasticSkeletonDeformation())
-      sd->setGrammar(grammer);
   }
   QMap<TFx *, TFx *>::const_iterator it;
   for (it = fxTable.constBegin(); it != fxTable.constEnd(); ++it) {
