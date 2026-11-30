@@ -771,6 +771,16 @@ public:
 
   void updateAreeSize();
 
+private:
+  // Bottom-right corner of the xsheet content (cells of the last frame and
+  // column, plus one)
+  QPoint filledArea() const;
+  // Size of the cell viewport once the scrollbars that a content of the given
+  // size needs are shown; also fits the frame header to it
+  QSize cellViewportSize(const QSize &content);
+
+public:
+
   QList<XsheetGUI::NoteWidget *> getNotesWidget() const;
   void addNoteWidget(XsheetGUI::NoteWidget *w);
   int getCurrentNoteIndex() const;

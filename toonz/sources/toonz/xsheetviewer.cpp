@@ -279,8 +279,9 @@ XsheetViewer::XsheetViewer(QWidget *parent, Qt::WindowFlags flags)
   m_cellScrollArea = new XsheetScrollArea(this);
   m_cellScrollArea->setObjectName("xsheetArea");
   m_cellScrollArea->setWidget(m_cellArea);
-  m_cellScrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
-  m_cellScrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+  // Shown only when the xsheet content does not fit (see cellViewportSize)
+  m_cellScrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+  m_cellScrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 
   m_columnArea       = new XsheetGUI::ColumnArea(this);
   m_columnScrollArea = new XsheetScrollArea(this);
@@ -742,34 +743,61 @@ void XsheetViewer::timerEvent(QTimerEvent *) {
 
 //-----------------------------------------------------------------------------
 
+QPoint XsheetViewer::filledArea() const {
+  TXsheet *xsh = getXsheet();
+  if (!xsh) return QPoint(0, 0);
+  const Orientation *o = orientation();
+  if (o->isVerticalTimeline())
+    return positionToXY(
+        CellPosition(xsh->getFrameCount() + 1, xsh->getColumnCount() + 1));
+
+  int firstCol = Preferences::instance()->isXsheetCameraColumnVisible() ? -1 : 0;
+  QPoint filled = positionToXY(CellPosition(xsh->getFrameCount() + 1, firstCol));
+  ColumnFan *fan = xsh->getColumnFan(o);
+  filled.setY(filled.y() + 1 +
+              (fan->isActive(firstCol) ? o->cellHeight() : o->foldedCellSize()));
+  return filled;
+}
+
+//-----------------------------------------------------------------------------
+
+QSize XsheetViewer::cellViewportSize(const QSize &content) {
+  QSize vp = m_cellScrollArea->maximumViewportSize();
+  int sbw  = m_cellScrollArea->verticalScrollBar()->sizeHint().width();
+  int sbh  = m_cellScrollArea->horizontalScrollBar()->sizeHint().height();
+  bool hBar = content.width() > vp.width();
+  bool vBar = content.height() > vp.height();
+  if (vBar && !hBar) hBar = content.width() > vp.width() - sbw;
+  if (hBar && !vBar) vBar = content.height() > vp.height() - sbh;
+  if (vBar) vp.setWidth(vp.width() - sbw);
+  if (hBar) vp.setHeight(vp.height() - sbh);
+
+  // The frame header ends where the visible cells end. The column header
+  // keeps the scrollbar place, where the frame zoom slider is.
+  QRect cells = m_cellScrollArea->geometry(), row = m_rowScrollArea->geometry();
+  if (orientation()->isVerticalTimeline())
+    row.setBottom(cells.top() + vp.height() - 1);
+  else
+    row.setRight(cells.left() + vp.width() - 1);
+  if (row != m_rowScrollArea->geometry()) m_rowScrollArea->setGeometry(row);
+  return vp;
+}
+
+//-----------------------------------------------------------------------------
+
 // adjust sizes after scrolling event
 bool XsheetViewer::refreshContentSize(int dx, int dy) {
-  QSize viewportSize = m_cellScrollArea->viewport()->size();
-  QPoint offset      = m_cellArea->pos();
-  offset             = QPoint(std::min(0, offset.x() - dx),
-                              std::min(0, offset.y() - dy));  // what?
+  QPoint offset = m_cellArea->pos();
+  offset        = QPoint(std::min(0, offset.x() - dx),
+                         std::min(0, offset.y() - dy));
 
-  TXsheet *xsh    = getXsheet();
-  int frameCount  = xsh ? xsh->getFrameCount() : 0;
-  int columnCount = xsh ? xsh->getColumnCount() : 0;
-  QPoint contentSize;
-
-  if (m_orientation->isVerticalTimeline())
-    contentSize = positionToXY(CellPosition(frameCount + 1, columnCount + 1));
-  else {
-    int firstCol =
-        Preferences::instance()->isXsheetCameraColumnVisible() ? -1 : 0;
-    contentSize = positionToXY(CellPosition(frameCount + 1, firstCol));
-
-    ColumnFan *fan = xsh->getColumnFan(m_orientation);
-    contentSize.setY(contentSize.y() + 1 +
-                     (fan->isActive(firstCol)
-                          ? m_orientation->cellHeight()
-                          : m_orientation->foldedCellSize()));
-  }
-
+  QPoint contentSize = filledArea();
   QSize actualSize(contentSize.x(), contentSize.y());
-  int x = viewportSize.width() - offset.x();  // wtf is going on
+  // The content covers the viewport, and what the scroll goes past
+  QSize viewportSize = cellViewportSize(QSize(
+      std::max(actualSize.width(), -offset.x() + 1),
+      std::max(actualSize.height(), -offset.y() + 1)));
+  int x = viewportSize.width() - offset.x();
   int y = viewportSize.height() - offset.y();
   if (x > actualSize.width()) actualSize.setWidth(x);
   if (m_orientation->isVerticalTimeline() && y > actualSize.height())
@@ -799,29 +827,9 @@ bool XsheetViewer::refreshContentSize(int dx, int dy) {
 // call when in doubt
 void XsheetViewer::updateAreeSize() {
   const Orientation *o = orientation();
-  QRect viewArea(QPoint(0, 0), m_cellScrollArea->geometry()
-                                   .adjusted(0, 0, -XsheetGUI::SCROLLBAR_WIDTH,
-                                             -XsheetGUI::SCROLLBAR_WIDTH)
-                                   .size());
-
-  QPoint areaFilled(0, 0);
-  TXsheet *xsh = getXsheet();
-  if (xsh) {
-    if (o->isVerticalTimeline())
-      areaFilled = positionToXY(
-          CellPosition(xsh->getFrameCount() + 1, xsh->getColumnCount() + 1));
-    else {
-      int firstCol =
-          Preferences::instance()->isXsheetCameraColumnVisible() ? -1 : 0;
-      areaFilled =
-          positionToXY(CellPosition(xsh->getFrameCount() + 1, firstCol));
-
-      ColumnFan *fan = xsh->getColumnFan(m_orientation);
-      areaFilled.setY(
-          areaFilled.y() + 1 +
-          (fan->isActive(firstCol) ? o->cellHeight() : o->foldedCellSize()));
-    }
-  }
+  QPoint areaFilled    = filledArea();
+  QRect viewArea(QPoint(0, 0),
+                 cellViewportSize(QSize(areaFilled.x(), areaFilled.y())));
   if (viewArea.width() < areaFilled.x()) viewArea.setWidth(areaFilled.x());
   if (viewArea.height() < areaFilled.y() ||
       (!o->isVerticalTimeline() && viewArea.height() != areaFilled.y()))
