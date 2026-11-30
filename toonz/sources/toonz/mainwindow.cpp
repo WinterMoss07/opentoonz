@@ -95,6 +95,8 @@ namespace {
 // layout file name may be overwritten by the argument
 std::string layoutsFileName           = "layouts.txt";
 const std::string currentRoomFileName = "currentRoom.txt";
+// Written by Reset Rooms, the personal rooms are removed at the next start
+const std::string resetRoomsFileName = "resetrooms";
 bool scrambledRooms                   = false;
 
 //=============================================================================
@@ -121,20 +123,33 @@ bool readRoomList(std::vector<TFilePath> &roomPaths,
     if (!TFileStatus(fp).doesExist()) return false;
   }
 
-  Tifstream is(fp);
-  for (;;) {
-    char buffer[1024];
-    is.getline(buffer, sizeof(buffer));
-    if (is.eof()) break;
-    char *s = buffer;
-    while (*s == ' ' || *s == '\t') s++;
-    char *t = s;
-    while (*t && *t != '\r' && *t != '\n') t++;
-    while (t > s && (t[-1] == ' ' || t[-1] == '\t')) t--;
-    t[0] = '\0';
-    if (s[0] == '\0') continue;
-    TFilePath roomPath = fp.getParentDir() + s;
-    roomPaths.push_back(roomPath);
+  auto readList = [&roomPaths](const TFilePath &fp) {
+    roomPaths.clear();
+    Tifstream is(fp);
+    for (;;) {
+      char buffer[1024];
+      is.getline(buffer, sizeof(buffer));
+      if (is.eof()) break;
+      char *s = buffer;
+      while (*s == ' ' || *s == '\t') s++;
+      char *t = s;
+      while (*t && *t != '\r' && *t != '\n') t++;
+      while (t > s && (t[-1] == ' ' || t[-1] == '\t')) t--;
+      t[0] = '\0';
+      if (s[0] == '\0') continue;
+      roomPaths.push_back(fp.getParentDir() + s);
+    }
+    for (const TFilePath &roomPath : roomPaths)
+      if (TFileStatus(roomPath).doesExist()) return true;
+    return false;
+  };
+
+  // A personal room list whose rooms are all missing falls back to the
+  // default rooms
+  if (!readList(fp)) {
+    TFilePath templateFp = ToonzFolder::getTemplateRoomsDir() + layoutsFileName;
+    if (templateFp != fp && TFileStatus(templateFp).doesExist())
+      readList(templateFp);
   }
 
   return argumentLayoutFileLoaded;
@@ -579,6 +594,17 @@ void MainWindow::refreshWriteSettings() { writeSettings(); }
 //-----------------------------------------------------------------------------
 
 void MainWindow::readSettings(const QString &argumentLayoutFileName) {
+  // Reset Rooms asked at the last session: start again from the default rooms
+  TFilePath resetFp = ToonzFolder::getMyModuleDir() + resetRoomsFileName;
+  if (TFileStatus(resetFp).doesExist()) {
+    TFilePath layoutDir = ToonzFolder::getMyRoomsDir();
+    try {
+      if (TFileStatus(layoutDir).isDirectory()) TSystem::rmDirTree(layoutDir);
+      TSystem::deleteFile(resetFp);
+    } catch (...) {
+    }
+  }
+
   QTabBar *roomTabWidget = m_topBar->getRoomTabWidget();
 
   /*-- Pageを追加すると同時にMenubarを追加する --*/
@@ -1098,29 +1124,18 @@ void MainWindow::resetRoomsLayout() {
 
   if (ret != QMessageBox::Yes) return;
 
-  // Reflect changes to initwizard.cpp: void UIPage::resetRoom()
-
+  // The rooms are removed at the next start: removing them now would let
+  // this session write some of them back
   m_saveSettingsOnQuit = false;
-
-  TFilePath layoutDir = ToonzFolder::getMyRoomsDir();
-  if (layoutDir != TFilePath()) {
-    // TSystem::deleteFile(layoutDir);
-    TSystem::rmDirTree(layoutDir);
+  TFilePath resetFp    = ToonzFolder::getMyModuleDir() + resetRoomsFileName;
+  TSystem::touchParentDir(resetFp);
+  Tofstream os(resetFp);
+  if (!os) {
+    DVGui::warning(tr("Cannot reset the rooms."));
+    m_saveSettingsOnQuit = true;
+    return;
   }
-  /*if (layoutDir != TFilePath()) {
-          try {
-                  TFilePathSet fpset;
-                  TSystem::readDirectory(fpset, layoutDir, true, false);
-                  for (auto const& path : fpset) {
-                          QString fn = toQString(path.withoutParentDir());
-                          if (fn.startsWith("room") || fn.startsWith("popups"))
-  {
-                                  TSystem::deleteFile(path);
-                          }
-                  }
-          } catch (...) {
-          }
-  }*/
+  os.close();
 
   DVGui::info(
       QObject::tr("The rooms will be reset the next time you run OpenToonz."));
