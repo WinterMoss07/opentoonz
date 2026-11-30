@@ -24,7 +24,6 @@ class TXshSimpleLevel;
 class TXshChildLevel;
 class TXshZeraryFxLevel;
 class TXshPaletteLevel;
-class HookSet;
 class TrackerObjectsSet;
 class ToonzScene;
 class TXshSoundLevel;
@@ -57,7 +56,6 @@ protected:
 Identify level types defined in \b txshleveltypes.h
 */
   int m_type;
-  HookSet *m_hookSet;
   ToonzScene *m_scene;
 
   //! create shortname from the level name
@@ -134,11 +132,6 @@ Set scene to which level belongs to \b scene.
 
   //! Save the level content to the associated path
   virtual void save() = 0;
-
-  /*!
-Return \b HookSet.
-*/
-  HookSet *getHookSet() const { return m_hookSet; }
 
   //! Mark the level as "modified"
   virtual void setDirtyFlag(bool on) {}

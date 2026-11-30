@@ -32,9 +32,6 @@ struct TStageObjectTree::TStageObjectTreeImp {
   TStageObjectId m_currentCameraId;
   TStageObjectId m_currentPreviewCameraId;
 
-  //! Allows to manager pegbar handle.
-  HandleManager *m_handleManager;
-
   //! The vector contains all spline \b TStageObjectSpline of pegbar tree.
   std::map<int, TStageObjectSpline *> m_splines;
 
@@ -64,7 +61,6 @@ Destroys the TStageObjectTreeImp object.
 TStageObjectTree::TStageObjectTreeImp::TStageObjectTreeImp()
     : m_currentCameraId(TStageObjectId::CameraId(0))
     , m_currentPreviewCameraId(TStageObjectId::CameraId(0))
-    , m_handleManager(0)
     , m_cameraCount(0)
     , m_groupIdCount(0)
     , m_splineCount(0)
@@ -537,22 +533,6 @@ void TStageObjectTree::invalidateAll() {
        ++it) {
     it->second->invalidate();
   }
-}
-
-//-----------------------------------------------------------------------------
-
-void TStageObjectTree::setHandleManager(HandleManager *hm) {
-  m_imp->m_handleManager = hm;
-}
-
-//-----------------------------------------------------------------------------
-
-TPointD TStageObjectTree::getHandlePos(const TStageObjectId &id,
-                                       std::string handle, int row) const {
-  if (m_imp->m_handleManager)
-    return m_imp->m_handleManager->getHandlePos(id, handle, row);
-  else
-    return TPointD();
 }
 
 //-----------------------------------------------------------------------------

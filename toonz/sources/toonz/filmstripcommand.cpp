@@ -386,7 +386,6 @@ void removeFramesWithoutUndo(const TXshSimpleLevelP &sl,
 void cutFramesWithoutUndo(TXshSimpleLevel *sl, std::set<TFrameId> &frames) {
   std::map<TFrameId, QString> imageSet;
 
-  HookSet *levelHooks   = sl->getHookSet();
   int currentFrameIndex = TApp::instance()->getCurrentFrame()->getFrameIndex();
   for (const TFrameId &frameId : frames) {
     QString id = frameCacheId("cutFrames", frameId);
@@ -398,7 +397,7 @@ void cutFramesWithoutUndo(TXshSimpleLevel *sl, std::set<TFrameId> &frames) {
 
   QClipboard *clipboard = QApplication::clipboard();
   auto *data            = new DrawingData();
-  data->setFrames(imageSet, sl, *levelHooks);
+  data->setFrames(imageSet, sl);
   clipboard->setMimeData(data, QClipboard::Clipboard);
 
   for (const TFrameId &fid : frames) sl->eraseFrame(fid);
@@ -745,7 +744,6 @@ class PasteFramesUndo final : public TUndo {
   std::unique_ptr<DrawingData> m_oldData;
   std::unique_ptr<DrawingData> m_newData;
   DrawingData::ImageSetType m_setType;
-  std::unique_ptr<HookSet> m_oldLevelHooks;
   bool m_updateXSheet;
   bool m_keepOriginalPalette;
 
@@ -753,7 +751,7 @@ public:
   PasteFramesUndo(TXshSimpleLevel *sl, const std::set<TFrameId> &frames,
                   const std::vector<TFrameId> &oldLevelFrameId,
                   TPaletteP oldPalette, DrawingData::ImageSetType setType,
-                  HookSet *oldLevelHooks, bool keepOriginalPalette,
+                  bool keepOriginalPalette,
                   DrawingData *oldData = nullptr)
       : m_sl(sl)
       , m_frames(frames)
@@ -761,7 +759,6 @@ public:
       , m_oldPalette(oldPalette)
       , m_oldData(oldData)
       , m_setType(setType)
-      , m_oldLevelHooks(oldLevelHooks)
       , m_keepOriginalPalette(keepOriginalPalette) {
     QClipboard *clipboard = QApplication::clipboard();
     QMimeData *data       = cloneData(clipboard->mimeData());
@@ -823,8 +820,6 @@ public:
     std::vector<TFrameId> sl_fids;
     m_sl.getPointer()->getFids(sl_fids);
     invalidateIcons(m_sl.getPointer(), sl_fids);
-
-    *m_sl->getHookSet() = *m_oldLevelHooks;
   }
 
   void redo() const override {
@@ -1341,19 +1336,14 @@ void FilmstripCmd::paste(TXshSimpleLevel *sl, std::set<TFrameId> &frames) {
     if (sl->isSubsequence()) return;
 
     bool keepOriginalPalette;
-    auto *oldLevelHooks = new HookSet();
-    *oldLevelHooks      = *sl->getHookSet();
 
     bool isPaste =
         pasteFramesWithoutUndo(drawingData, sl, frames, DrawingData::INSERT,
                                true, keepOriginalPalette);
-    if (!isPaste) {
-      delete oldLevelHooks;
-      return;
-    }
-    TUndoManager::manager()->add(new PasteFramesUndo(
-        sl, frames, oldLevelFrameId, oldPalette, DrawingData::INSERT,
-        oldLevelHooks, keepOriginalPalette));
+    if (!isPaste) return;
+    TUndoManager::manager()->add(
+        new PasteFramesUndo(sl, frames, oldLevelFrameId, oldPalette,
+                            DrawingData::INSERT, keepOriginalPalette));
     return;
   }
 
@@ -1474,8 +1464,6 @@ void FilmstripCmd::merge(TXshSimpleLevel *sl, std::set<TFrameId> &frames) {
     drawingData->getFrames(frameIdToChange);
     auto *data = new DrawingData();
     data->setLevelFrames(sl, frameIdToChange);
-    auto *oldLevelHooks = new HookSet();
-    *oldLevelHooks      = *sl->getHookSet();
 
     bool keepOriginalPalette = true;
 
@@ -1484,12 +1472,11 @@ void FilmstripCmd::merge(TXshSimpleLevel *sl, std::set<TFrameId> &frames) {
                                           keepOriginalPalette);
     if (!isPaste) {
       delete data;
-      delete oldLevelHooks;
       return;
     }
     TUndoManager::manager()->add(new PasteFramesUndo(
         sl, frames, oldLevelFrameId, oldPalette, DrawingData::OVER_FRAMEID,
-        oldLevelHooks, keepOriginalPalette, data));
+        keepOriginalPalette, data));
   }
 }
 
@@ -1512,22 +1499,18 @@ void FilmstripCmd::pasteInto(TXshSimpleLevel *sl, std::set<TFrameId> &frames) {
     auto *data = new DrawingData();
     data->setLevelFrames(sl, frames);
 
-    auto *oldLevelHooks = new HookSet();
-    *oldLevelHooks      = *sl->getHookSet();
-
     bool keepOriginalPalette = true;
     bool isPaste             = pasteFramesWithoutUndo(drawingData, sl, frames,
                                                       DrawingData::OVER_SELECTION, true,
                                                       keepOriginalPalette);
     if (!isPaste) {
       delete data;
-      delete oldLevelHooks;
       return;
     }
 
     TUndoManager::manager()->add(new PasteFramesUndo(
         sl, frames, oldLevelFrameId, oldPalette, DrawingData::OVER_SELECTION,
-        oldLevelHooks, keepOriginalPalette, data));
+        keepOriginalPalette, data));
   }
 }
 
@@ -1560,12 +1543,11 @@ void FilmstripCmd::clear(TXshSimpleLevel *sl, std::set<TFrameId> &frames) {
     }
   }
 
-  HookSet *levelHooks          = sl->getHookSet();
   std::set<TFrameId> oldFrames = frames;
   std::map<TFrameId, QString> clearedFrames =
       clearFramesWithoutUndo(sl, frames);
   auto *oldData = new DrawingData();
-  oldData->setFrames(clearedFrames, sl, *levelHooks);
+  oldData->setFrames(clearedFrames, sl);
   auto *newData = new DrawingData();
   newData->setLevelFrames(sl, frames);
   frames.clear();
@@ -1586,9 +1568,8 @@ void FilmstripCmd::remove(TXshSimpleLevel *sl, std::set<TFrameId> &frames) {
     TImageCache::instance()->add(id, sl->getFrame(frameId, false));
     imageSet[frameId] = id;
   }
-  HookSet *levelHooks = sl->getHookSet();
-  auto *oldData       = new DrawingData();
-  oldData->setFrames(imageSet, sl, *levelHooks);
+  auto *oldData = new DrawingData();
+  oldData->setFrames(imageSet, sl);
 
   removeFramesWithoutUndo(sl, frames);
   TUndoManager::manager()->add(new RemoveFramesUndo(sl, frames, oldData));

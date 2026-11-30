@@ -762,8 +762,6 @@ void TStageObject::setCenterAndOffset(const TPointD &center,
 
 void TStageObject::setHandle(const std::string &s) {
   m_handle = s;
-  if (!s.empty() && s[0] == 'H') m_offset = m_center = TPointD();
-
   invalidate();
 }
 
@@ -780,8 +778,6 @@ TPointD TStageObject::getHandlePos(string handle, int row) const {
   double unit = 8;
   if (handle == "")
     return TPointD();
-  else if (handle.length() > 1 && handle[0] == 'H')
-    return m_tree->getHandlePos(m_id, handle, row);
   else if (handle.length() == 1 && 'A' <= handle[0] && handle[0] <= 'Z')
     return TPointD(unit * (handle[0] - 'B'), 0);
   else if (handle.length() == 1 && 'a' <= handle[0] && handle[0] <= 'z')

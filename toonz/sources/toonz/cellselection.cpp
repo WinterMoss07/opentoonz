@@ -3685,17 +3685,15 @@ class VectorToVectorUndo final : public TUndo {
   // std::vector<TFrameId> m_newFrameIds;
   std::vector<TImageP> m_oldImages;
   std::vector<TImageP> m_newImages;
-  HookSet *m_oldLevelHooks;
 
 public:
   VectorToVectorUndo(TXshSimpleLevelP sl, std::vector<TFrameId> frameIds,
                      std::vector<TImageP> oldImages,
-                     std::vector<TImageP> newImages, HookSet *oldLevelHooks)
+                     std::vector<TImageP> newImages)
       : m_sl(sl)
       , m_frameIds(frameIds)
       , m_oldImages(oldImages)
-      , m_newImages(newImages)
-      , m_oldLevelHooks(oldLevelHooks) {}
+      , m_newImages(newImages) {}
 
   ~VectorToVectorUndo() {}
 
@@ -3709,8 +3707,6 @@ public:
     std::vector<TFrameId> sl_fids;
     m_sl.getPointer()->getFids(sl_fids);
     invalidateIcons(m_sl.getPointer(), sl_fids);
-
-    *m_sl->getHookSet() = *m_oldLevelHooks;
   }
 
   void redo() const override {
@@ -3723,8 +3719,6 @@ public:
     std::vector<TFrameId> sl_fids;
     m_sl.getPointer()->getFids(sl_fids);
     invalidateIcons(m_sl.getPointer(), m_frameIds);
-
-    *m_sl->getHookSet() = *m_oldLevelHooks;
   }
 
   int getSize() const override { return sizeof(*this); }
@@ -3847,11 +3841,8 @@ void TCellSelection::convertVectortoVector() {
     newImages.push_back(sourceSl->getFrame(frameIds[i], false)->cloneImage());
   }
 
-  HookSet *oldLevelHooks = new HookSet();
-  *oldLevelHooks         = *sourceSl->getHookSet();
-
-  TUndoManager::manager()->add(new VectorToVectorUndo(
-      sourceSl, frameIds, oldImages, newImages, oldLevelHooks));
+  TUndoManager::manager()->add(
+      new VectorToVectorUndo(sourceSl, frameIds, oldImages, newImages));
 
   invalidateIcons(sourceSl, frameIdsSet);
 

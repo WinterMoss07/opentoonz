@@ -12,6 +12,7 @@
 
 // TnzLib includes
 #include "toonz/fxdag.h"
+#include "toonz/tstageobjecttree.h"
 #include "toonz/txshchildlevel.h"
 #include "toonz/txshcell.h"
 #include "toonz/observer.h"
@@ -29,7 +30,6 @@
 #include "toonz/txshnoteset.h"
 #include "toonz/txshsimplelevel.h"
 #include "toonz/stage.h"
-#include "xshhandlemanager.h"
 #include "orientation.h"
 #include "toonz/expressionreferencemonitor.h"
 #include "toonz/navigationtags.h"
@@ -92,7 +92,6 @@ struct TXsheet::TXsheetImp {
   std::unique_ptr<TStageObjectTree>
       m_pegTree;                   //!< Smart pointer – automatic cleanup
   std::unique_ptr<FxDag> m_fxDag;  //!< Smart pointer – automatic cleanup
-  std::unique_ptr<XshHandleManager> m_handleManager;
   std::unique_ptr<ExpressionReferenceMonitor> m_expRefMonitor;
 
   int m_frameCount;
@@ -150,7 +149,6 @@ TXsheet::TXsheetImp::TXsheetImp()
     : m_id(newIdentifier())
     , m_pegTree(std::make_unique<TStageObjectTree>())
     , m_fxDag(std::make_unique<FxDag>())
-    , m_handleManager(std::make_unique<XshHandleManager>(nullptr))
     , m_expRefMonitor(std::make_unique<ExpressionReferenceMonitor>())
     , m_frameCount(0)
     , m_soloColumn(-1)
@@ -158,8 +156,6 @@ TXsheet::TXsheetImp::TXsheetImp()
     , m_mixedSound(nullptr)
     , m_scene(nullptr) {
   initColumnFans();
-  // m_handleManager->setXsheet(nullptr);  // will be set later
-  m_pegTree->setHandleManager(m_handleManager.get());
 }
 
 //-----------------------------------------------------------------------------
@@ -190,8 +186,6 @@ TXsheet::TXsheet()
     , m_navigationTags(std::make_unique<NavigationTags>())
     , m_cameraColumnIndex(0)
     , m_observer(nullptr) {
-  m_imp->m_handleManager = std::make_unique<XshHandleManager>(this);
-  m_imp->m_pegTree->setHandleManager(m_imp->m_handleManager.get());
   m_imp->m_pegTree->createGrammar(this);
 
   // Dummy camera column
@@ -435,7 +429,6 @@ void TXsheet::clearAll() {
   m_imp->m_columnSet.clear();
 
   m_imp->m_pegTree = std::make_unique<TStageObjectTree>();
-  m_imp->m_pegTree->setHandleManager(m_imp->m_handleManager.get());
   m_imp->m_pegTree->createGrammar(this);
 
   m_imp->m_fxDag = std::make_unique<FxDag>();

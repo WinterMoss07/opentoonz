@@ -996,15 +996,8 @@ SVNCommitFrameRangeDialog::SVNCommitFrameRangeDialog(QWidget *parent,
   addWidget(container, false);
   endHLayout();
 
-  // Check if the hook file still exists
   TFilePath path =
       TFilePath(m_workingDir.toStdWString()) + m_file.toStdWString();
-  TFilePath hookFile = TXshSimpleLevel::getExistingHookFile(path);
-
-  if (!hookFile.isEmpty())
-    m_hookFileName =
-        QString::fromStdWString(hookFile.withoutParentDir().getWideString());
-
   m_isOVLLevel = path.getDots() == "..";
 
   m_commitButton = new QPushButton(tr("Commit"));
@@ -1045,16 +1038,14 @@ void SVNCommitFrameRangeDialog::onUpdateDone() {
 
   m_textLabel->setText(tr("Locking file..."));
 
-  if (m_isOVLLevel && m_hookFileName.isEmpty()) {
+  if (m_isOVLLevel) {
     onLockDone();
     return;
   }
 
   // Step 2: Lock
   QStringList args;
-  args << QStringLiteral("lock");
-  if (!m_isOVLLevel) args << m_file;
-  if (!m_hookFileName.isEmpty()) args << m_hookFileName;
+  args << QStringLiteral("lock") << m_file;
 
   QObject::disconnect(&m_thread, &VersionControlThread::done, this, nullptr);
   connect(&m_thread, &VersionControlThread::done, this,
@@ -1174,57 +1165,7 @@ void SVNCommitFrameRangeDialog::onPropSetDone() {
   TFilePath levelPath =
       TFilePath(m_workingDir.toStdWString()) + m_file.toStdWString();
 
-  // OVL level could only merge the temporary hook file (if exists)
-  if (m_isOVLLevel) {
-    QDir dir(m_workingDir);
-    dir.setNameFilters(QStringList(QStringLiteral("*.xml")));
-    QStringList list = dir.entryList(QDir::Files | QDir::Hidden);
-    int listCount    = list.size();
-
-    if (listCount > 0) {
-      QString prefix = QString::fromStdWString(levelPath.getWideName()) + '_' +
-                       VersionControl::instance()->getUserName() + '_' +
-                       TSystem::getHostName();
-
-      QString tempFile;
-      QString hookFileName;
-      for (int i = 0; i < listCount; i++) {
-        QString str = list.at(i);
-        if (str.startsWith(prefix)) {
-          hookFileName = str;
-          tempFile     = QString(hookFileName);
-          tempFile.remove(QStringLiteral("_hooks"));
-          break;
-        }
-      }
-
-      QStringList temp = tempFile.split('_');
-
-      if (temp.size() >= 4) {
-        QString frameRangeString = temp.at(3);
-        frameRangeString = frameRangeString.left(frameRangeString.indexOf('.'));
-
-        QStringList rangeString = frameRangeString.split('-');
-        if (rangeString.size() == 2) {
-          TFilePath hookFile =
-              levelPath.getParentDir() + hookFileName.toStdWString();
-
-          // Merge and then delete temporary hook file
-          if (TFileStatus(hookFile).doesExist()) {
-            m_level->getSimpleLevel()->mergeTemporaryHookFile(
-                rangeString.at(0).toInt() - 1, rangeString.at(1).toInt() - 1,
-                hookFile);
-            TSystem::removeFileOrLevel(hookFile);
-          }
-
-          m_level->setDirtyFlag(true);
-          m_level->save();
-          delete m_scene;
-          m_scene = nullptr;
-        }
-      }
-    }
-  } else {
+  if (!m_isOVLLevel) {
     m_level->getSimpleLevel()->setEditableRange(
         m_myInfo.m_from - 1, m_myInfo.m_to - 1,
         m_myInfo.m_userName.toStdWString());
@@ -1250,58 +1191,9 @@ void SVNCommitFrameRangeDialog::onPropSetDone() {
       if (TSystem::doesExistFileOrLevel(pathToRemove))
         TSystem::removeFileOrLevel(pathToRemove);
     }
-
-    // Delete temporary hook file
-    TFilePath hookFilePath = TXshSimpleLevel::getHookPath(pathToRemove);
-    if (TSystem::doesExistFileOrLevel(hookFilePath))
-      TSystem::removeFileOrLevel(hookFilePath);
   }
 
-  // If, after saving the level, a new hook file has been created (and
-  // previously there wasn't a hook file) we have to add the new hook file to
-  // the repository and set its needs-lock property before committing
-  if (m_hookFileName.isEmpty()) {
-    // Check if a new hook file exists
-    TFilePath path =
-        TFilePath(m_workingDir.toStdWString()) + m_file.toStdWString();
-    TFilePath hookFile = TXshSimpleLevel::getHookPath(path);
-    if (TFileStatus(hookFile).doesExist()) {
-      m_newHookFileName =
-          QString::fromStdWString(hookFile.withoutParentDir().getWideString());
-
-      m_textLabel->setText(tr("Adding hook file to repository..."));
-
-      // Step 4a: Add hookFile to repository
-      QStringList args;
-      args << QStringLiteral("add");
-      args << QStringLiteral("--parents");
-      args << m_newHookFileName;
-
-      QObject::disconnect(&m_thread, &VersionControlThread::done, this,
-                          nullptr);
-      connect(&m_thread, &VersionControlThread::done, this,
-              &SVNCommitFrameRangeDialog::onHookFileAdded);
-      m_thread.executeCommand(m_workingDir, QStringLiteral("svn"), args, true);
-    } else
-      commit();
-  } else
-    commit();
-}
-
-//-----------------------------------------------------------------------------
-
-void SVNCommitFrameRangeDialog::onHookFileAdded() {
-  m_textLabel->setText(tr("Setting the needs-lock property to hook file..."));
-  // Step 4b: set needs-lock property
-  QStringList args;
-  args << QStringLiteral("propset") << QStringLiteral("svn:needs-lock")
-       << QStringLiteral("'*'");
-  args << m_newHookFileName;
-
-  QObject::disconnect(&m_thread, &VersionControlThread::done, this, nullptr);
-  connect(&m_thread, &VersionControlThread::done, this,
-          &SVNCommitFrameRangeDialog::commit);
-  m_thread.executeCommand(m_workingDir, QStringLiteral("svn"), args);
+  commit();
 }
 
 //-----------------------------------------------------------------------------
@@ -1324,12 +1216,6 @@ void SVNCommitFrameRangeDialog::commit() {
     m_filesToCommit  = list.filter(regExp);
   } else
     m_filesToCommit = QStringList(m_file);
-
-  // Add also hook file name (if needed)
-  if (!m_hookFileName.isEmpty())
-    m_filesToCommit.append(m_hookFileName);
-  else if (!m_newHookFileName.isEmpty())
-    m_filesToCommit.append(m_newHookFileName);
 
   // Step 5: commit
   QStringList args;
@@ -1360,16 +1246,14 @@ void SVNCommitFrameRangeDialog::onCommitButtonClicked() {
   m_waitingLabel->show();
   m_textLabel->setText(tr("Updating file..."));
 
-  if (m_isOVLLevel && m_hookFileName.isEmpty()) {
+  if (m_isOVLLevel) {
     onUpdateDone();
     return;
   }
 
   // Step 1: Update
   QStringList args;
-  args << QStringLiteral("update");
-  if (!m_isOVLLevel) args << m_file;
-  if (!m_hookFileName.isEmpty()) args << m_hookFileName;
+  args << QStringLiteral("update") << m_file;
 
   connect(&m_thread, &VersionControlThread::done, this,
           &SVNCommitFrameRangeDialog::onUpdateDone);

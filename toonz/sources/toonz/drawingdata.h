@@ -4,7 +4,6 @@
 #define DRAWINGDATA_INCLUDED
 
 #include "toonz/txshsimplelevel.h"
-#include "toonz/hook.h"
 #include "toonzqt/dvmimedata.h"
 
 #include <set>
@@ -20,7 +19,6 @@ class DrawingData final : public DvMimeData {
 public:
   std::map<TFrameId, QString>
       m_imageSet;  // images are in the cache, the QString is the cache id
-  HookSet m_levelHooks;
   TXshSimpleLevelP m_level;
   bool m_keepVectorFills = false;
 
@@ -35,8 +33,7 @@ public:
 
   DrawingData(const DrawingData *src)
       : m_imageSet(src->m_imageSet)
-      , m_level(src->m_level)
-      , m_levelHooks(src->m_levelHooks) {}
+      , m_level(src->m_level) {}
 
   void releaseData() override;
   ~DrawingData();
@@ -55,7 +52,7 @@ public:
 
   // Image must be put in cache before call this.
   void setFrames(const std::map<TFrameId, QString> &imageSet,
-                 TXshSimpleLevel *level, const HookSet &levelHooks);
+                 TXshSimpleLevel *level);
   // Return frameId contained in m_imageSet.
   void getFrames(std::set<TFrameId> &frameId) const;
   TXshSimpleLevel *getLevel() const { return m_level.getPointer(); }

@@ -138,7 +138,7 @@ protected:
   void hideEvent(QHideEvent *) override;
 
   // Fill the QStringList with files selected in the browser, auxiliary files
-  // (palette for tlv, hooks, sceneIcons)
+  // (palette for tlv, sceneIcons)
   // retrieve also the path, and return also the sceneIconsCount
   void setupVersionControlCommand(QStringList &files, QString &path,
                                   int &sceneIconsCount);

@@ -1693,26 +1693,9 @@ DvItemListModel::Status DvDirTreeView::getItemVersionControlStatus(
     else if (normalCount != 0) {
       if (normalCount == levelCount)
         return DvItemListModel::VC_Edited;
-      else if (modifiedCount == 0) {
-        // Check if exists the temporary hook file
-        if (from != -1 && to != -1) {
-          DvDirVersionControlRootNode *rootNode =
-              node->getVersionControlRootNode();
-          QString userName = QString::fromStdWString(rootNode->getUserName());
-          QString hostName = TSystem::getHostName();
-
-          QString tempFileName =
-              QString::fromStdWString(fp.getWideName()) + "_" + userName + "_" +
-              hostName + "_" + QString::number(from) + "-" +
-              QString::number(to) + "." + QString::fromStdString(fp.getType());
-
-          TFilePath hookFile = TXshSimpleLevel::getHookPath(
-              fp.getParentDir() + tempFileName.toStdWString());
-          if (TFileStatus(hookFile).doesExist())
-            return DvItemListModel::VC_PartialModified;
-        }
+      else if (modifiedCount == 0)
         return DvItemListModel::VC_PartialEdited;
-      } else if (modifiedCount != 0)
+      else if (modifiedCount != 0)
         return DvItemListModel::VC_PartialModified;
     } else if (modifiedCount != 0) {
       if (modifiedCount == levelCount)

@@ -206,8 +206,6 @@ public:
   // Editable range management
   void setEditableRange(unsigned int from, unsigned int to,
                         const std::wstring &userName);
-  void mergeTemporaryHookFile(unsigned int from, unsigned int to,
-                              const TFilePath &hookFile);
   void clearEditableRange();
   std::wstring getEditableFileName();
   std::set<TFrameId> getEditableRange();
@@ -290,7 +288,7 @@ public:
   bool isFrameReadOnly(TFrameId fid);
 
 public:
-  // Static methods for auxiliary files management: hooks, tpl, etc.
+  // Static methods for auxiliary files management: tpl, etc.
   // May throw; copy and rename perform touchparentdir
 
   //! Copy files from src to dst.
@@ -300,36 +298,9 @@ public:
   //! Remove files at fp.
   static void removeFiles(const TFilePath &fp);
 
-  //! Get the auxiliary files list: hooks, tpl, etc.
+  //! Get the auxiliary files list: tpl, etc.
   static void getFiles(const TFilePath &fp, TFilePathSet &fpset);
 
-  /*!
-    Translates a level path into the corresponding hook path (no check for
-    the existence of said hook file).
-  */
-  static TFilePath getHookPath(const TFilePath &levelPath);
-
-  /*!
-    \brief Returns the list of \a existing hook files associated to the
-           specified level, sorted by modification date (last modified at
-    front). The list stores <I>local paths<\I> relative to
-    decodedLevelPath.getParentDir().
-
-    \note A level may have multiple hook files if the hook set was edited
-          with older Toonz versions. Use this function if you need to access all
-          of them. Only the latest file format is considered when loading a
-    level.
-  */
-  static QStringList getHookFiles(const TFilePath &decodedLevelPath);
-
-  /*!
-    \brief Returns the path of the newest \a existing hook file associated to
-    the specified \b decoded level path - or an empty path if none was found.
-
-    \note In case there are more than one hook file (ie files from older
-          Toonz version), the latest file version is used.
-  */
-  static TFilePath getExistingHookFile(const TFilePath &decodedLevelPath);
 
 
 public Q_SLOTS:
@@ -367,8 +338,6 @@ private:
   bool m_16BitChannelLevel;
   bool m_floatChannelLevel;
   bool m_isReadOnly;
-  bool m_temporaryHookMerged;  //!< Used only during hook merge (and hence
-                               //!< during saving)
 
 private:
   //! Save simple level in scene-decoded path \p decodedFp.

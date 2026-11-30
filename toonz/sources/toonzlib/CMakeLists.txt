@@ -43,7 +43,6 @@ set(HEADERS
     skeletonlut.h
     tcenterlinevectP.h
     texturemanager.h
-    xshhandlemanager.h
     sandor_fxs/CIL.h
     sandor_fxs/CallCircle.h
     sandor_fxs/CallParam.h
@@ -80,7 +79,6 @@ set(HEADERS
     ../include/toonz/columnfxlinks.h
     ../include/toonz/fxdag.h
     ../include/toonz/glrasterpainter.h
-    ../include/toonz/hook.h
     ../include/toonz/imagemanager.h
     ../include/toonz/imagepainter.h
     ../include/toonz/imagestyles.h
@@ -170,7 +168,6 @@ set(SOURCES
     fullcolorpalette.cpp
     fxdag.cpp
     glrasterpainter.cpp
-    hook.cpp
     imagebuilders.cpp
     imagemanager.cpp
     imagepainter.cpp
@@ -261,7 +258,6 @@ set(SOURCES
     txshsoundtextlevel.cpp
     txshzeraryfxcolumn.cpp
     txshzeraryfxlevel.cpp
-    xshhandlemanager.cpp
     vectorizerparameters.cpp
     sandor_fxs/blend.cpp
     sandor_fxs/CIL.cpp

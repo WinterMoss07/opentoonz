@@ -258,28 +258,22 @@ manages the schematic's view.
   void setDagNodePos(const TPointD &p) { m_dagNodePos = p; }
 
   /*!
-Returns string containing pegbar handle name like  A,B...Z, or H1,H2...H8.
+Returns string containing pegbar handle name like A,B...Z.
 \n It refers to the handle of the actual pegbar, ie the offset center of the
 pegbar.
-The default value is B that centers the pegbar and corresponds to an hook with
-index equal to 0.
-Hooks are column references (0 is the center) in the sheet and are data
-structures defined in the file hook.h.
-\n H1 has an index equal to 1, H2 => 2 and so on.
+The default value is B that centers the pegbar.
 \sa setHandle() and getParentHandle()
 */
   const std::string &getHandle() const { return m_handle; }
 
   /*!
-Return string containing pegbar parent handle name. Es.: A,B...Z, or H1,H2...H8.
+Return string containing pegbar parent handle name. Es.: A,B...Z.
 \sa setParentHandle() and getHandle()
 */
   const std::string &getParentHandle() const { return m_parentHandle; }
 
   /*!
 Sets the name of the pegbar handle name.
-An empty or an H1,...,H8  string sets the offset to the actual center of the
-object.
 \sa getHandle()
 */
   void setHandle(const std::string &s);

@@ -145,8 +145,6 @@ class SVNCommitFrameRangeDialog final : public DVGui::Dialog {
   ToonzScene *m_scene;
   TXshLevel *m_level;
 
-  QString m_hookFileName;
-  QString m_newHookFileName;
 
   bool m_isOVLLevel;
 
@@ -163,7 +161,6 @@ private slots:  // Changed from protected slots to private slots
   void onPropGetDone(const QString &);
   void onPropSetDone();
 
-  void onHookFileAdded();
 
   void onCommitButtonClicked();  // Renamed from onPutButtonClicked
 

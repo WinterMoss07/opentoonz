@@ -458,15 +458,6 @@ void SVNRevertFrameRangeDialog::revertFiles() {
         TSystem::removeFileOrLevel(pathToRemove);
       }
     }
-
-    // Remove hook files if they exist
-    TFilePath hookFilePath =
-        pathToRemove.withName(pathToRemove.getName() + "_hooks")
-            .withType("xml");
-
-    if (TSystem::doesExistFileOrLevel(hookFilePath)) {
-      TSystem::removeFileOrLevel(hookFilePath);
-    }
   } catch (...) {
     m_textLabel->setText(tr("It is not possible to revert the file."));
     switchToCloseButton();

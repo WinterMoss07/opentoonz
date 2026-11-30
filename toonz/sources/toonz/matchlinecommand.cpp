@@ -11,7 +11,6 @@
 #include "toonz/txshcell.h"
 #include "toonz/txshsimplelevel.h"
 #include "toonz/levelset.h"
-#include "toonz/hook.h"
 #include "toonz/levelproperties.h"
 #include "toonz/txshlevelhandle.h"
 #include "toonz/txsheethandle.h"
@@ -356,7 +355,6 @@ void doCloneLevelNoSave(const TCellSelection::Range &range,
           // sl->setPath(scene->codeFilePath(dstPath));
           // sl->setName(newName);
           sl->clonePropertiesFrom(oldSl);
-          *sl->getHookSet() = *oldSl->getHookSet();
 
           if (levelType == TZP_XSHLEVEL || levelType == PLI_XSHLEVEL) {
             TPalette *palette = oldSl->getPalette();

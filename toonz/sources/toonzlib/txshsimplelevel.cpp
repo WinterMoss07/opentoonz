@@ -7,7 +7,6 @@
 #include "toonz/txshleveltypes.h"
 #include "toonz/imagemanager.h"
 #include "toonz/studiopalette.h"
-#include "toonz/hook.h"
 #include "toonz/toonzscene.h"
 #include "toonz/levelproperties.h"
 #include "toonz/levelupdater.h"
@@ -171,8 +170,7 @@ TXshSimpleLevel::TXshSimpleLevel(const std::wstring& name)
     , m_isSubsequence(false)
     , m_16BitChannelLevel(false)
     , m_floatChannelLevel(false)
-    , m_isReadOnly(false)
-    , m_temporaryHookMerged(false) {}
+    , m_isReadOnly(false) {}
 
 //-----------------------------------------------------------------------------
 
@@ -208,53 +206,6 @@ void TXshSimpleLevel::setEditableRange(unsigned int from, unsigned int to,
       setFrame(it->first, img);
     }
   }
-
-  // Merge temporary hook file with current hookset
-  const TFilePath& hookFile = getHookPath(dstPath);
-  mergeTemporaryHookFile(from, to, hookFile);
-}
-
-//-----------------------------------------------------------------------------
-
-void TXshSimpleLevel::mergeTemporaryHookFile(unsigned int from, unsigned int to,
-                                             const TFilePath& hookFile) {
-  if (!TFileStatus(hookFile).doesExist()) return;
-
-  std::unique_ptr<HookSet> tempHookSet(new HookSet);
-  TIStream is(hookFile);
-  std::string tagName;
-  try {
-    if (is.matchTag(tagName) && tagName == "hooks") {
-      tempHookSet->loadData(is);
-    }
-  } catch (...) {
-    return;
-  }
-
-  HookSet* hookSet  = getHookSet();
-  int tempHookCount = tempHookSet->getHookCount();
-
-  if (tempHookCount == 0) {
-    for (unsigned int f = from; f <= to; f++) {
-      TFrameId fid = index2fid(f);
-      hookSet->eraseFrame(fid);
-    }
-  } else {
-    for (int i = 0; i < tempHookCount; i++) {
-      Hook* hook    = tempHookSet->getHook(i);
-      Hook* newHook = hookSet->touchHook(hook->getId());
-      newHook->setTrackerObjectId(hook->getTrackerObjectId());
-      newHook->setTrackerRegionHeight(hook->getTrackerRegionHeight());
-      newHook->setTrackerRegionWidth(hook->getTrackerRegionWidth());
-      for (unsigned int f = from; f <= to; f++) {
-        TFrameId fid = index2fid(f);
-        newHook->setAPos(fid, hook->getAPos(fid));
-        newHook->setBPos(fid, hook->getBPos(fid));
-      }
-    }
-  }
-
-  m_temporaryHookMerged = true;
 }
 
 //-----------------------------------------------------------------------------
@@ -783,7 +734,6 @@ void TXshSimpleLevel::eraseFrame(const TFrameId& fid) {
   }
 
   m_frames.erase(ft);
-  getHookSet()->eraseFrame(fid);
 
   ImageManager* im = ImageManager::instance();
   TImageCache* ic  = TImageCache::instance();
@@ -1191,20 +1141,6 @@ void TXshSimpleLevel::load() {
     }
   }
 
-  HookSet* hookSet = getHookSet();
-  hookSet->clearHooks();
-
-  const TFilePath& hookFile =
-      TXshSimpleLevel::getExistingHookFile(getScene()->decodeFilePath(m_path));
-
-  if (!hookFile.isEmpty()) {
-    TIStream is(hookFile);
-    std::string tagName;
-    try {
-      if (is.matchTag(tagName) && tagName == "hooks") hookSet->loadData(is);
-    } catch (...) {
-    }
-  }
   updateReadOnly();
 }
 
@@ -1413,7 +1349,7 @@ void TXshSimpleLevel::save(const TFilePath& fp, const TFilePath& oldFp,
   }
 
   if (isAreadOnlyLevel(dDstPath)) {
-    if (m_editableRange.empty() && !m_temporaryHookMerged) {
+    if (m_editableRange.empty()) {
       throw TSystemException(
           dDstPath, "The level cannot be saved: it is a read only level.");
     } else if (getType() != OVL_XSHLEVEL) {
@@ -1442,15 +1378,6 @@ void TXshSimpleLevel::save(const TFilePath& fp, const TFilePath& oldFp,
 
       for (const auto& fid : m_editableRange) {
         sl->setFrame(fid, getFrame(fid, false));
-      }
-
-      HookSet* hookSet = sl->getHookSet();
-      *hookSet         = *getHookSet();
-
-      for (const auto& fid : m_frames) {
-        if (m_editableRange.find(fid) == m_editableRange.end()) {
-          hookSet->eraseFrame(fid);
-        }
       }
 
       sl->setRenumberTable();
@@ -1670,49 +1597,6 @@ void TXshSimpleLevel::saveSimpleLevel(const TFilePath& decodedFp,
         FullColorPalette::instance()->savePalette(getScene());
     }
   }
-
-  TFilePath hookFile;
-  HookSet* hookSet = nullptr;
-
-  if (getType() == OVL_XSHLEVEL && !m_editableRange.empty()) {
-    hookSet = new HookSet(*getHookSet());
-
-    for (const auto& fid : m_frames) {
-      if (m_editableRange.find(fid) == m_editableRange.end()) {
-        hookSet->eraseFrame(fid);
-      }
-    }
-
-    std::wstring fileName = getEditableFileName();
-    assert(!fileName.empty());
-    TFilePath app = decodedFp.withName(fileName).withType(decodedFp.getType());
-    hookFile      = getHookPath(app);
-  } else {
-    hookFile = getHookPath(decodedFp);
-    hookSet  = getHookSet();
-  }
-
-#ifdef _WIN32
-  if (getType() == OVL_XSHLEVEL && !m_editableRange.empty())
-    SetFileAttributesW(hookFile.getWideString().c_str(), FILE_ATTRIBUTE_NORMAL);
-#endif
-
-  if (hookSet && hookSet->getHookCount() > 0) {
-    TOStream os(hookFile);
-    os.openChild("hooks");
-    hookSet->saveData(os);
-    os.closeChild();
-  } else if (TFileStatus(hookFile).doesExist()) {
-    try {
-      TSystem::deleteFile(hookFile);
-    } catch (...) {
-    }
-  }
-
-#ifdef _WIN32
-  if (getType() == OVL_XSHLEVEL && !m_editableRange.empty())
-    TSystem::hideFileOrLevel(hookFile);
-#endif
 
   if (savingOriginal) {
     setRenumberTable();
@@ -2076,8 +1960,6 @@ void TXshSimpleLevel::renumber(const std::vector<TFrameId>& fids) {
   }
 
   m_properties->setDirtyFlag(true);
-
-  if (getHookSet()) getHookSet()->renumber(table);
 }
 
 //-----------------------------------------------------------------------------
@@ -2095,11 +1977,6 @@ void TXshSimpleLevel::copyFiles(const TFilePath& dst, const TFilePath& src) {
           srcPltPath, true);
   }
 
-  const TFilePath& srcHookFile = TXshSimpleLevel::getExistingHookFile(src);
-  if (!srcHookFile.isEmpty()) {
-    const TFilePath& dstHookFile = getHookPath(dst);
-    TSystem::copyFile(dstHookFile, srcHookFile, true);
-  }
   TFilePath files = src.getParentDir() + (src.getName() + "_files");
   if (TFileStatus(files).doesExist() && TFileStatus(files).isDirectory())
     TSystem::copyDir(dst.getParentDir() + (src.getName() + "_files"), files);
@@ -2117,11 +1994,6 @@ void TXshSimpleLevel::removeFiles(const TFilePath& fp) {
     if (TFileStatus(tpl).doesExist()) TSystem::moveFileToRecycleBin(tpl);
   }
 
-  const QStringList& hookFiles = TXshSimpleLevel::getHookFiles(fp);
-  for (const auto& hookFile : hookFiles) {
-    TSystem::moveFileToRecycleBin(TFilePath(hookFile.toStdWString()));
-  }
-
   TFilePath files = fp.getParentDir() + (fp.getName() + "_files");
   if (TFileStatus(files).doesExist() && TFileStatus(files).isDirectory())
     TSystem::rmDirTree(files);
@@ -2134,9 +2006,6 @@ void TXshSimpleLevel::getFiles(const TFilePath& fp, TFilePathSet& fpset) {
     TFilePath tpl = fp.withType("tpl");
     if (TFileStatus(tpl).doesExist()) fpset.push_back(tpl);
   }
-
-  const TFilePath& hookFile = getExistingHookFile(fp);
-  if (!hookFile.isEmpty()) fpset.push_back(hookFile);
 }
 
 //-----------------------------------------------------------------------------
@@ -2147,65 +2016,6 @@ void TXshSimpleLevel::setContentHistory(TContentHistory* contentHistory) {
 
 //-----------------------------------------------------------------------------
 
-
-//-----------------------------------------------------------------------------
-
-TFilePath TXshSimpleLevel::getHookPath(const TFilePath& path) {
-  return TFilePath(path.withName(path.getName() + "_hooks").getWideString() +
-                   L".xml");
-}
-
-//-----------------------------------------------------------------------------
-
-QStringList TXshSimpleLevel::getHookFiles(const TFilePath& decodedLevelPath) {
-  const TFilePath& dirPath = decodedLevelPath.getParentDir();
-  QDir levelDir(QString::fromStdWString(dirPath.getWideString()));
-
-  QStringList hookFileFilter(
-      QString::fromStdWString(decodedLevelPath.getWideName() + L"_hooks*.xml"));
-
-  return levelDir.entryList(hookFileFilter, QDir::Files | QDir::NoDotAndDotDot,
-                            QDir::Time);
-}
-
-//-----------------------------------------------------------------------------
-
-TFilePath TXshSimpleLevel::getExistingHookFile(
-    const TFilePath& decodedLevelPath) {
-  static const int pCount                         = 3;
-  static const QRegularExpression pattern[pCount] = {
-      QRegularExpression(R"(.*\.\.?.+\.xml$)"),  // whatever.(.)ext.xml
-      QRegularExpression(R"(.*\.xml$)"),         // whatever.xml
-      QRegularExpression(R"(.*\.\.?xml$)")       // whatever.(.)xml
-  };
-
-  struct locals {
-    static inline int getPattern(const QString& fp) {
-      for (int p = 0; p != pCount; ++p) {
-        if (pattern[p].match(fp).hasMatch()) return p;
-      }
-      return -1;
-    }
-  };
-
-  const QStringList& hookFiles = getHookFiles(decodedLevelPath);
-  if (hookFiles.empty()) return TFilePath();
-
-  int fPattern = 0, p = pCount, h = -1;
-
-  for (int f = 0; f < hookFiles.size(); ++f) {
-    fPattern = locals::getPattern(hookFiles[f]);
-    if (fPattern < p) {
-      p = fPattern;
-      h = f;
-    }
-  }
-
-  assert(h >= 0);
-  return (h < 0) ? TFilePath()
-                 : decodedLevelPath.getParentDir() +
-                       TFilePath(hookFiles[h].toStdWString());
-}
 
 //-----------------------------------------------------------------------------
 

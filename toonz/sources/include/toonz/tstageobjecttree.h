@@ -26,16 +26,6 @@ class TCamera;
 class TXsheet;
 
 //=============================================================================
-// HandleManager
-
-class HandleManager {
-public:
-  virtual TPointD getHandlePos(const TStageObjectId &id,
-                               const std::string &handle, int row) const = 0;
-  virtual ~HandleManager() {}
-};
-
-//=============================================================================
 //! The class TStageObjectTree permits to collect a set of a stage object in a
 //! hierarchical tree structure.
 /*!Inherits \b TPersist.
@@ -76,10 +66,6 @@ public:
                 insert a new spline,and  remove it  by using removeSpline().
    It's
                 possible to know if spline is in tree using containsSpline().
-
-            The class allows to manage tree stage object handle
-   setHandleManager(), and to
-            know stage object handle position getHandlePos().
         */
 //=============================================================================
 
@@ -182,22 +168,6 @@ Returns the numbers of the objects in the tree.
 
   void invalidateAll();
 
-  /*!
-          Sets the handle manager to be \b \e hm.
-          An Handle Manager is an object that implements a method to retrieve
-     the point position
-          of the handle given its id and its name.
-          See TStageObject::getHandle() for an explanation of what a handle is.
-  */
-  void setHandleManager(HandleManager *hm);
-  /*!
-          Returns the point position of the handle \b \e handle.
-          If an Handle Manager has not been implemented this method returns a
-     point of coordinates (0,0).
-          \sa setHandleManager().
-  */
-  TPointD getHandlePos(const TStageObjectId &id, std::string handle,
-                       int row) const;
   /*!
           Returns the number of the spline's objects in the tree.
   */

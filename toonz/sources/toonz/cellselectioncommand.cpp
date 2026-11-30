@@ -28,7 +28,6 @@
 #include "toonz/tscenehandle.h"
 #include "toonz/tobjecthandle.h"
 #include "toonz/stageobjectutil.h"
-#include "toonz/hook.h"
 #include "toonz/levelproperties.h"
 #include "toonz/childstack.h"
 #include "toonz/tframehandle.h"
@@ -1511,7 +1510,6 @@ TXshSimpleLevel *CloneLevelUndo::cloneLevel(
   dstSl->setPath(scene->codeFilePath(dstPath));
   dstSl->setName(dstName);
   dstSl->clonePropertiesFrom(srcSl);
-  *dstSl->getHookSet() = *srcSl->getHookSet();
 
   if (levelType == TZP_XSHLEVEL || levelType == PLI_XSHLEVEL) {
     TPalette *palette = srcSl->getPalette();

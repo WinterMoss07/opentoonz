@@ -2,7 +2,6 @@
 
 #include "toonz/txshlevel.h"
 #include "toonz/txshleveltypes.h"
-#include "toonz/hook.h"
 
 //-----------------------------------------------------------------------------
 
@@ -10,14 +9,13 @@ TXshLevel::TXshLevel(ClassCode code, std::wstring name)
     : TSmartObject(code)
     , m_name(name)
     , m_type(UNKNOWN_XSHLEVEL)
-    , m_hookSet(new HookSet())
     , m_scene(0) {
   updateShortName();
 }
 
 //-----------------------------------------------------------------------------
 
-TXshLevel::~TXshLevel() { delete m_hookSet; }
+TXshLevel::~TXshLevel() {}
 
 //-----------------------------------------------------------------------------
 

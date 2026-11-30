@@ -27,13 +27,6 @@
 //-----------------------------------------------------------------------------
 namespace {
 
-// aggiorna gli hook: sono stati inseriti shiftRange (>0) drawings a partire da
-// startFrameId
-// quindi tutti i riferimenti a frameId >= startFrameId devono essere aggiornati
-
-
-//-----------------------------------------------------------------------------
-
 // The full frame id: the number alone made 1 and 1a share their cached image
 QString makeCacheId(uintptr_t id, const TFrameId &fid) {
   return "DrawingData" + QString::number(id) + "-" +
@@ -150,9 +143,6 @@ void DrawingData::setLevelFrames(TXshSimpleLevel *sl,
 
   std::set<TFrameId>::iterator it;
 
-  HookSet *levelHooks = m_level->getHookSet();
-  int i, hookCount = levelHooks->getHookCount();
-
   for (it = frames.begin(); it != frames.end(); ++it) {
     TFrameId frameId = *it;
 
@@ -171,17 +161,6 @@ void DrawingData::setLevelFrames(TXshSimpleLevel *sl,
     TImageCache::instance()->add(
         id, img->cloneImage());  // modify and save the original AFTER the copy
     m_imageSet[frameId] = id;    // has been done.
-
-    for (i = 0; i < hookCount; i++) {
-      Hook *levelHook = levelHooks->getHook(i);
-      if (!levelHook || levelHook->isEmpty()) continue;
-
-      Hook *copiedHook            = m_levelHooks.getHook(i);
-      if (!copiedHook) copiedHook = m_levelHooks.addHook();
-
-      copiedHook->setAPos(frameId, levelHook->getAPos(frameId));
-      copiedHook->setBPos(frameId, levelHook->getBPos(frameId));
-    }
   }
 }
 
@@ -299,25 +278,6 @@ bool DrawingData::getLevelFrames(TXshSimpleLevel *sl,
     sl->setFrame(image.first, cloneImages ? img->cloneImage() : img);
   }
 
-  // merge Hooks
-  HookSet *levelHooks = sl->getHookSet();
-
-  int hookCount = m_levelHooks.getHookCount();
-  // shiftHooks(sl,usedImageSet.begin()->first,framesToInsert.size());
-
-  auto frameIt = m_imageSet.begin();
-  for (auto const &image : usedImageSet) {
-    for (int i = 0; i < hookCount; i++) {
-      Hook *levelHook           = levelHooks->getHook(i);
-      if (!levelHook) levelHook = levelHooks->addHook();
-      Hook *copiedHook          = m_levelHooks.getHook(i);
-      assert(copiedHook);
-      levelHook->setAPos(image.first, copiedHook->getAPos((*frameIt).first));
-      levelHook->setBPos(image.first, copiedHook->getBPos((*frameIt).first));
-    }
-    ++frameIt;
-  }
-
   sl->setDirtyFlag(true);
 
   // notify if there are any modifications to the palette
@@ -403,8 +363,7 @@ TImageP DrawingData::getImage(QString imageId, TXshSimpleLevel *sl,
 //-----------------------------------------------------------------------------
 
 void DrawingData::setFrames(const std::map<TFrameId, QString> &imageSet,
-                            TXshSimpleLevel *level, const HookSet &levelHooks) {
-  m_levelHooks = levelHooks;
+                            TXshSimpleLevel *level) {
   m_imageSet.clear();
 
   assert(!imageSet.empty());

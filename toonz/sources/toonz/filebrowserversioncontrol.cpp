@@ -284,32 +284,8 @@ void FileBrowser::revertFrameRangeVersionControl() {
     if (TFileStatus(fullPath).doesExist())
       VersionControl::instance()->revertFrameRange(this, path, file,
                                                    toQString(fullPath));
-  } else {
-    // Use the hook file, if exist, as a tempFileName
-    QString tempFile;
-
-    QDir dir(path);
-    dir.setNameFilters(QStringList("*.xml"));
-    QStringList list = dir.entryList(QDir::Files | QDir::Hidden);
-    int listCount    = list.size();
-
-    if (listCount > 0) {
-      QString prefix = QString::fromStdWString(fp.getWideName()) + "_" +
-                       VersionControl::instance()->getUserName() + "_" +
-                       TSystem::getHostName();
-
-      for (int i = 0; i < listCount; i++) {
-        QString str = list.at(i);
-        if (str.startsWith(prefix)) {
-          tempFile = str;
-          tempFile.remove("_hooks");
-          tempFile = path + "/" + tempFile;
-          break;
-        }
-      }
-    }
-    VersionControl::instance()->revertFrameRange(this, path, file, tempFile);
-  }
+  } else
+    VersionControl::instance()->revertFrameRange(this, path, file, QString());
 }
 
 //-----------------------------------------------------------------------------

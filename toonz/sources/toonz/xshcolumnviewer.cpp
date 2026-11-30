@@ -590,13 +590,8 @@ void ChangeObjectHandle::refresh() {
   m_width                        = 28;
 
   int i;
-  QString str;
-  QColor colorHndHook = viewer->getPreviewFrameTextColor();
   QColor colorHndDef  = viewer->getSelectedColumnTextColor();
   QColor colorHndNone = viewer->getTextColor();
-  if (stageObject->getParent().isColumn()) {
-    for (i = 0; i < 20; i++) addText(str.number(20 - i), colorHndHook);
-  }
   for (i = 0; i < 26; i++) {
     if (i == 1)
       addText(QString("B"), colorHndDef);
@@ -605,7 +600,6 @@ void ChangeObjectHandle::refresh() {
   }
 
   std::string handle = stageObject->getParentHandle();
-  if (handle[0] == 'H' && handle.length() > 1) handle = handle.substr(1);
 
   selectCurrent(QString::fromStdString(handle));
 }
@@ -618,7 +612,6 @@ void ChangeObjectHandle::onItemSelected(QListWidgetItem *item) {
   QString text                   = item->text();
   TStageObjectId currentObjectId = m_objectHandle->getObjectId();
   QString handle                 = text;
-  if (text.toInt() != 0) handle = QString("H") + handle;
   if (handle.isEmpty()) return;
   std::vector<TStageObjectId> ids;
   ids.push_back(currentObjectId);
@@ -1385,7 +1378,6 @@ void ColumnArea::DrawHeader::drawParentHandleName() const {
   TStageObjectId columnId = m_viewer->getObjectId(col);
   TStageObjectId parentId = xsh->getStageObjectParent(columnId);
   std::string handle      = xsh->getStageObject(columnId)->getParentHandle();
-  if (handle[0] == 'H' && handle.length() > 1) handle = handle.substr(1);
 
   if (handle == "B") {  // Default handle
     QPen pen(m_viewer->getVerticalLineColor());

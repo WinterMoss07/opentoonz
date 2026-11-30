@@ -27,7 +27,6 @@
 #include "toonz/txshlevelcolumn.h"
 #include "toonz/txshleveltypes.h"
 #include "toonz/tcolumnhandle.h"
-#include "toonz/hook.h"
 #include "toonz/preferences.h"
 #include "toonz/txshsimplelevel.h"
 #include "toonz/txsheethandle.h"
@@ -766,7 +765,6 @@ void StageSchematicNodePort::paint(QPainter *painter,
     painter->setFont(font);
     QTextOption textOption(Qt::AlignCenter);
     QString text = m_handle;
-    if (text.size() > 1 && text.at(0) == 'H') text.remove("H");
     painter->drawText(boundingRect(), text, textOption);
   } else {
     QRect imgRect(2, 2, 14, 14);
@@ -1153,22 +1151,10 @@ void StageSchematicNodeDock::onModifyHandle(int increase) {
       dynamic_cast<StageSchematicScene *>(scene());
   std::string handle(getPort()->getHandle().toStdString());
 
-  int index;
-  if (handle[0] == 'H' && handle.length() > 1)
-    index = -(std::stoi(handle.substr(1)));
-  else
-    index = handle[0] - 'A';
-  index += -increase;  //==1 ? -1 : 1;
-
-  int min = (getNode()->getStageObject()->getId().isColumn())
-                ? -HookSet::maxHooksCount
-                : 0;
-  index   = tcrop(index, min, 25);
-
-  if (index >= 0)
-    handle = std::string(1, (char)('A' + index));
-  else
-    handle = "H" + std::to_string(-index);
+  int index = handle[0] - 'A';
+  index += -increase;
+  index  = tcrop(index, 0, 25);
+  handle = std::string(1, (char)('A' + index));
 
   if (m_isParentPort)
     TStageObjectCmd::setHandle(getNode()->getStageObject()->getId(), handle,
