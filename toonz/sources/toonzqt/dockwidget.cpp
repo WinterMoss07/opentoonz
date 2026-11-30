@@ -716,42 +716,28 @@ void DockSeparator::mousePressEvent(QMouseEvent *me) {
   // First ensure extremal sizes are recalculated
   m_parentRegion->calculateExtremalSizes();
 
-  int sepWidth = m_owner->spacing();
-  Region *r    = getParentRegion();
-  double parentLeft, parentRight;
-  int leftSepCount = m_index;
-  int rightSepCount =
-      r->separators().size() - leftSepCount;  // This sep included
+  // A separator only resizes the two regions it separates: once one of them
+  // reaches its limit, the separator stops instead of pushing the others.
+  int sepWidth   = m_owner->spacing();
+  Region *r      = getParentRegion();
+  Region *before = r->childRegion(m_index);
+  Region *after  = r->childRegion(m_index + 1);
+  double start, end;
 
   if (m_orientation == Region::horizontal) {
-    parentLeft  = r->getGeometry().left();
-    parentRight = r->getGeometry().right();
+    start = before->getGeometry().left();
+    end   = after->getGeometry().right();
   } else {
-    parentLeft  = r->getGeometry().top();
-    parentRight = r->getGeometry().bottom();
+    start = before->getGeometry().top();
+    end   = after->getGeometry().bottom();
   }
 
-  // Calculate left and right extremal sizes
-  int j, leftMinSize = 0, rightMinSize = 0, leftMaxSize = 0, rightMaxSize = 0;
-
-  for (j = 0; j <= m_index; ++j) {
-    leftMinSize += r->childRegion(j)->getMinimumSize(m_orientation);
-    leftMaxSize += r->childRegion(j)->getMaximumSize(m_orientation);
-  }
-
-  int size = r->getChildList().size();
-  for (j = m_index + 1; j < size; ++j) {
-    rightMinSize += r->childRegion(j)->getMinimumSize(m_orientation);
-    rightMaxSize += r->childRegion(j)->getMaximumSize(m_orientation);
-  }
-
-  // Sull'intera regione padre
-  m_leftBound = std::max(parentLeft + leftMinSize + leftSepCount * sepWidth,
-                         parentRight - rightMaxSize - rightSepCount * sepWidth);
-
+  m_leftBound =
+      std::max(start + before->getMinimumSize(m_orientation),
+               end - sepWidth - after->getMaximumSize(m_orientation));
   m_rightBound =
-      std::min(parentLeft + leftMaxSize + leftSepCount * sepWidth,
-               parentRight - rightMinSize - rightSepCount * sepWidth);
+      std::min(start + before->getMaximumSize(m_orientation),
+               end - sepWidth - after->getMinimumSize(m_orientation));
 }
 
 //-------------------------------------

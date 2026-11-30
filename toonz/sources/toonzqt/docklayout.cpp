@@ -288,70 +288,26 @@ void DockLayout::setGeometry(const QRect &rect) {
 
 //--------------------------------------------------------------------------
 
-//! Defines cursors for separators of the layout: if it is not possible to
-//! move a separator, its cursor must be an arrow.
+//! Defines cursors for separators of the layout: a separator only resizes
+//! its two adjacent regions, so it is blocked (arrow cursor) when one of them
+//! has a fixed size.
 void DockLayout::updateSeparatorCursors() {
-  Region *r, *child;
-
-  unsigned int i, j;
-  int k, jInt;
-  for (i = 0; i < m_regions.size(); ++i) {
-    r = m_regions[i];
-
+  for (Region *r : m_regions) {
     const int childCount     = static_cast<int>(r->getChildList().size());
     const int separatorCount = static_cast<int>(r->separators().size());
-    if (childCount == 0 || separatorCount == 0) continue;
+    bool orientation         = r->getOrientation();
+    Qt::CursorShape shape    = (orientation == Region::horizontal)
+                                   ? Qt::SplitHCursor
+                                   : Qt::SplitVCursor;
 
-    bool orientation = r->getOrientation();
-
-    // If region geometry is minimal or maximal, its separators are blocked
-    // NOTE: If this update follows only from a dock/undock, this should be
-    // disabled 'til 'Otherwise'
-    QSize size = toRect(r->getGeometry()).size();
-    bool isExtremeSize =
-        (orientation == Region::horizontal)
-            ? size.width() == r->getMinimumSize(Region::horizontal) ||
-                  size.width() == r->getMaximumSize(Region::horizontal)
-            : size.height() == r->getMinimumSize(Region::vertical) ||
-                  size.height() == r->getMaximumSize(Region::vertical);
-    if (isExtremeSize) {
-      for (j = 0; j < r->separators().size(); ++j)
-        r->separator(j)->setCursor(Qt::ArrowCursor);
-      continue;
+    for (int j = 0; j < separatorCount && j + 1 < childCount; ++j) {
+      Region *before = r->childRegion(j), *after = r->childRegion(j + 1);
+      bool blocked   = before->getMaximumSize(orientation) ==
+                         before->getMinimumSize(orientation) ||
+                     after->getMaximumSize(orientation) ==
+                         after->getMinimumSize(orientation);
+      r->separator(j)->setCursor(blocked ? Qt::ArrowCursor : shape);
     }
-
-    // Otherwise...
-
-    // Arrowize all separators as long as the preceding region has equal
-    // maximum and minimum sizes
-    for (j = 0; j < static_cast<unsigned int>(separatorCount); ++j) {
-      child = r->childRegion(j);
-
-      if (child->getMaximumSize(orientation) ==
-          child->getMinimumSize(orientation))
-        r->separator(j)->setCursor(Qt::ArrowCursor);
-      else
-        break;
-    }
-
-    jInt = j;
-    // The same as above in reverse order
-    k = std::min(childCount - 1, separatorCount);
-    for (; k > jInt; --k) {
-      child = r->childRegion(k);
-
-      if (child->getMaximumSize(orientation) ==
-          child->getMinimumSize(orientation))
-        r->separator(k - 1)->setCursor(Qt::ArrowCursor);
-      else
-        break;
-    }
-
-    // Middle separators have a split cursor
-    Qt::CursorShape shape = (orientation == Region::horizontal)
-                                ? Qt::SplitHCursor
-                                : Qt::SplitVCursor;
-    for (; jInt < k; ++jInt) r->separator(jInt)->setCursor(shape);
   }
 }
 
