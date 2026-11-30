@@ -234,12 +234,14 @@ public:
   void onAdd() override {}
 
   int getSize() const override {
-    int size1 = m_regionFillInformation ? m_regionFillInformation->capacity() *
-                                              sizeof(m_regionFillInformation)
-                                        : 0;
-    int size2 = m_strokeFillInformation ? m_strokeFillInformation->capacity() *
-                                              sizeof(m_strokeFillInformation)
-                                        : 0;
+    int size1 = m_regionFillInformation
+                    ? m_regionFillInformation->capacity() *
+                          sizeof((*m_regionFillInformation)[0])
+                    : 0;
+    int size2 = m_strokeFillInformation
+                    ? m_strokeFillInformation->capacity() *
+                          sizeof((*m_strokeFillInformation)[0])
+                    : 0;
     return sizeof(*this) + size1 + size2 + 500;
   }
 

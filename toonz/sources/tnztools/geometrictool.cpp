@@ -316,7 +316,10 @@ public:
     m_newVertex = vertex;
   }
 
-  int getSize() const override { return sizeof(this); }
+  int getSize() const override {
+    return sizeof(*this) +
+           (m_oldVertex.capacity() + m_newVertex.capacity()) * sizeof(TPointD);
+  }
 
   QString getToolName();
   int getHistoryType() override { return HistoryType::GeometricTool; }
@@ -355,6 +358,15 @@ public:
   }
 
   void replace(MultiArcPrimitive *tool) const;
+
+  int getSize() const {
+    int size = sizeof(*this);
+    if (m_stroke)
+      size += m_stroke->getControlPointCount() * sizeof(TThickPoint);
+    if (m_strokeTemp)
+      size += m_strokeTemp->getControlPointCount() * sizeof(TThickPoint);
+    return size;
+  }
 };
 
 //-----------------------------------------------------------------------------
@@ -385,7 +397,10 @@ public:
   void undo() const override;
   void redo() const override;
 
-  int getSize() const override { return sizeof(this); }
+  int getSize() const override {
+    return sizeof(*this) - sizeof(m_undo) + m_undo.getSize() +
+           (m_redo ? m_redo->getSize() : 0);
+  }
 
   QString getToolName();
   int getHistoryType() override { return HistoryType::GeometricTool; }
@@ -427,7 +442,8 @@ public:
   }
 
   int getSize() const override {
-    return UndoFullColorPencil::getSize() + sizeof(this);
+    return UndoFullColorPencil::getSize() + sizeof(*this) -
+           sizeof(UndoFullColorPencil);
   }
 };
 
@@ -469,7 +485,8 @@ public:
   }
 
   int getSize() const override {
-    return UndoRasterPencil::getSize() + sizeof(this);
+    return UndoRasterPencil::getSize() + sizeof(*this) -
+           sizeof(UndoRasterPencil);
   }
 };
 

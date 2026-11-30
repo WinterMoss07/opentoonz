@@ -167,9 +167,9 @@ public:
   }
 
   int getSize() const override {
-    return TFullColorRasterUndo::getSize() +
-           m_stroke->getControlPointCount() * sizeof(TThickPoint) + 100 +
-           sizeof(this);
+    return TFullColorRasterUndo::getSize() + sizeof(*this) -
+           sizeof(TFullColorRasterUndo) +
+           m_stroke->getControlPointCount() * sizeof(TThickPoint) + 100;
   }
 
   QString getToolName() override {

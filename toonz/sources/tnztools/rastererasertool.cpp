@@ -134,7 +134,7 @@ public:
   }
 
   int getSize() const override {
-    return TRasterUndo::getSize() + sizeof(this) +
+    return TRasterUndo::getSize() + sizeof(*this) - sizeof(TRasterUndo) +
            m_stroke->getControlPointCount() * sizeof(TThickPoint) + 100;
   }
 

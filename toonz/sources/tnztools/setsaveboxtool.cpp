@@ -48,7 +48,7 @@ public:
   }
 
   int getSize() const override {
-    return TRasterUndo::getSize() + sizeof(this) + 100;
+    return TRasterUndo::getSize() + sizeof(*this) - sizeof(TRasterUndo) + 100;
   }
 
   ~SetSaveboxUndo() {}

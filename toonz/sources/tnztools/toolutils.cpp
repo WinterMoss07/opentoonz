@@ -1251,9 +1251,8 @@ void ToolUtils::UndoRasterPencil::redo() const {
 //-----------------------------------------------------------------------------
 
 int ToolUtils::UndoRasterPencil::getSize() const {
-  return TRasterUndo::getSize() +
-         m_stroke->getControlPointCount() * sizeof(TThickPoint) + 100 +
-         sizeof(this);
+  return TRasterUndo::getSize() + sizeof(*this) - sizeof(TRasterUndo) +
+         m_stroke->getControlPointCount() * sizeof(TThickPoint) + 100;
 }
 
 //=============================================================================================
@@ -1292,9 +1291,9 @@ void ToolUtils::UndoFullColorPencil::redo() const {
 //-----------------------------------------------------------------------------
 
 int ToolUtils::UndoFullColorPencil::getSize() const {
-  return TFullColorRasterUndo::getSize() +
-         m_stroke->getControlPointCount() * sizeof(TThickPoint) + 100 +
-         sizeof(this);
+  return TFullColorRasterUndo::getSize() + sizeof(*this) -
+         sizeof(TFullColorRasterUndo) +
+         m_stroke->getControlPointCount() * sizeof(TThickPoint) + 100;
 }
 
 //=============================================================================================
