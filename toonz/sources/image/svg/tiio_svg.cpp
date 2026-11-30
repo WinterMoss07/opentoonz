@@ -387,9 +387,11 @@ void nsvg__resetPath(struct NSVGParser *p) { p->npts = 0; }
 
 void nsvg__addPoint(struct NSVGParser *p, float x, float y) {
   if (p->npts + 1 > p->cpts) {
-    p->cpts = p->cpts ? p->cpts * 2 : 8;
-    p->pts  = (float *)realloc(p->pts, p->cpts * 2 * sizeof(float));
-    if (!p->pts) return;
+    int cpts   = p->cpts ? p->cpts * 2 : 8;
+    float *pts = (float *)realloc(p->pts, cpts * 2 * sizeof(float));
+    if (!pts) return;
+    p->pts  = pts;
+    p->cpts = cpts;
   }
   p->pts[p->npts * 2 + 0] = x;
   p->pts[p->npts * 2 + 1] = y;
@@ -1832,10 +1834,11 @@ struct NSVGimage *nsvgParseFromFile(const char *filename) {
   if (!fp) goto error;
   fseek(fp, 0, SEEK_END);
   size = ftell(fp);
+  if (size < 0) goto error;
   fseek(fp, 0, SEEK_SET);
   data = (char *)malloc(size + 1);
   if (data == NULL) goto error;
-  fread(data, size, 1, fp);
+  if (fread(data, 1, size, fp) != (size_t)size) goto error;
   data[size] = '\0';  // Must be null terminated.
   fclose(fp);
   image = nsvgParse(data);
@@ -2170,9 +2173,12 @@ int findColor(TPalette *plt, unsigned int _color) {
 
 TStroke *buildStroke(NSVGpath *path, float *xform, float width, int lineCap,
                      int lineJoin, float miterLimit, bool autoclose) {
-  assert((path->npts - 1) % 3 == 0);
+  // A path is a start point followed by cubic segments of 3 points
+  if (path->npts < 4 || (path->npts - 1) % 3 != 0) return 0;
 
+  free(path->pts);
   path->pts = (float *)malloc(path->npts * 2 * sizeof(float));
+  if (!path->pts) return 0;
 
   // Transform path.
   for (int i = 0; i < path->npts; ++i)
