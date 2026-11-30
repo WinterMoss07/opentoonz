@@ -10,6 +10,7 @@
 #include "tofflinegl.h"
 #include "tpixelutils.h"
 #include "tcolorstyles.h"
+#include "tsimplecolorstyles.h"
 
 //*****************************************************************************
 //    Macros
@@ -422,6 +423,8 @@ public:
     }
   }
 
+  bool contains(int id) const { return m_table.count(id) > 0; }
+
   TColorStyle *create(int id, bool &isObsolete) {
     Table::iterator it = m_table.find(id);
     if (it == m_table.end())
@@ -576,13 +579,20 @@ TColorStyle *TColorStyle::load(TInputStreamInterface &is) {
     is >> id;
   }
   bool isObsolete    = false;
-  TColorStyle *style = ColorStyleList::instance()->create(id, isObsolete);
-  assert(style);
-  style->setFlags(flags);
-  if (isObsolete)
-    style->loadData(id, is);
-  else
-    style->loadData(is);
+  TColorStyle *style = 0;
+  if (ColorStyleList::instance()->contains(id)) {
+    style = ColorStyleList::instance()->create(id, isObsolete);
+    style->setFlags(flags);
+    if (isObsolete)
+      style->loadData(id, is);
+    else
+      style->loadData(is);
+  } else {
+    // A style this build does not have (e.g. the removed generated vector
+    // styles): the slot becomes black, the caller skips the style data
+    style = new TSolidColorStyle(TPixel32::Black);
+    style->setFlags(flags);
+  }
   style->setName(::to_wstring(name));
   style->setGlobalName(gname);
   style->setOriginalName(origName);

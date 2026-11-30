@@ -29,6 +29,16 @@ DEFINE_CLASS_CODE(TPalette, 30)
 
 namespace {
 
+// Closes a style tag, skipping the data that an unknown style left unread
+void closeStyleChild(TIStream &is) {
+  while (!is.matchEndTag()) {
+    std::string token;
+    is >> token;
+    if (!is || token.empty())
+      throw TException("palette, expected the end of a style");
+  }
+}
+
 const std::string pointToString(const TColorStyle::PickedPosition &point) {
   if (point.frame == 0)
     return std::to_string(point.pos.x) + "," + std::to_string(point.pos.y);
@@ -779,7 +789,7 @@ void TPalette::loadData(TIStream &is) {
           addStyle(cs);
         }
 
-        is.closeChild();
+        closeStyleChild(is);
       }
     } else if (tagName == "stylepages") {
       while (!is.eos()) {
@@ -857,7 +867,7 @@ void TPalette::loadData(TIStream &is) {
               throw TException("palette, expected <keyframe> tag");
 
             animation[frame] = cs;
-            is.closeChild();
+            closeStyleChild(is);
           }
 
           m_styleAnimationTable[styleId] = animation;
