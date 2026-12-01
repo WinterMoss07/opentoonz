@@ -17,6 +17,7 @@
 #include <QOffscreenSurface>
 
 // STD includes
+#include <algorithm>
 #include <map>
 #include <memory>
 
@@ -157,21 +158,25 @@ void ShadingContext::doneCurrent() {
 
 //--------------------------------------------------------
 
-void ShadingContext::resize(int lx, int ly,
+bool ShadingContext::resize(int lx, int ly,
                             const QOpenGLFramebufferObjectFormat &fmt) {
   if (m_imp->m_fbo.get() && m_imp->m_fbo->width() == lx &&
       m_imp->m_fbo->height() == ly && m_imp->m_fbo->format() == fmt)
-    return;
+    return true;
 
   if (lx == 0 || ly == 0) {
     m_imp->m_fbo.reset(0);
-  } else {
-    QOpenGLContext *currContext = QOpenGLContext::currentContext();
-    m_imp->m_fbo.reset(new QOpenGLFramebufferObject(lx, ly, fmt));
-    assert(m_imp->m_fbo->isValid());
-
-    m_imp->m_fbo->bind();
+    return true;
   }
+
+  m_imp->m_fbo.reset(new QOpenGLFramebufferObject(lx, ly, fmt));
+  if (!m_imp->m_fbo->isValid()) {  // Too large, or out of GPU memory
+    m_imp->m_fbo.reset(0);
+    return false;
+  }
+
+  m_imp->m_fbo->bind();
+  return true;
 }
 
 //--------------------------------------------------------
@@ -319,15 +324,27 @@ void ShadingContext::draw(const TRasterP &dst) {
   m_imp->initMatrix(lx, ly);  // This call sets the OpenGL viewport to this
                               // size - and matches (1, 1) to dst's (lx, ly)
 
-  {
+  // Pixels a shader leaves unwritten must be transparent, not the previous
+  // tile's.
+  glClearColor(0.0, 0.0, 0.0, 0.0);
+  glClear(GL_COLOR_BUFFER_BIT);
+
+  // Draw in bands, waiting for each one: Windows resets the display driver
+  // when a single GPU job runs for more than 2 seconds (TDR), which a heavy
+  // shader on a 4K tile can do in one draw call.
+  const int bandHeight = 32;
+  for (int y0 = 0; y0 < ly; y0 += bandHeight) {
+    int y1 = std::min(y0 + bandHeight, ly);
+
     glBegin(GL_QUADS);
 
-    glVertex2f(0.0, 0.0);
-    glVertex2f(lx, 0.0);
-    glVertex2f(lx, ly);
-    glVertex2f(0.0, ly);
+    glVertex2f(0.0, y0);
+    glVertex2f(lx, y0);
+    glVertex2f(lx, y1);
+    glVertex2f(0.0, y1);
 
     glEnd();
+    glFinish();
   }
 
   glPixelStorei(GL_PACK_ROW_LENGTH, dst->getWrap());
@@ -342,7 +359,7 @@ void ShadingContext::draw(const TRasterP &dst) {
                  dst->getRawData());
   }
 
-  assert(glGetError() == GL_NO_ERROR);
+  glPixelStorei(GL_PACK_ROW_LENGTH, 0);
 }
 
 //--------------------------------------------------------

@@ -972,7 +972,7 @@ void ShaderFx::doCompute(TTile &tile, double frame,
       return fmt;
     }
 
-    inline static void touchOutputSize(ShadingContext &context,
+    inline static bool touchOutputSize(ShadingContext &context,
                                        const TDimension &size, int bpp) {
       const QOpenGLFramebufferObjectFormat &fmt = makeFormat(bpp);
 
@@ -981,8 +981,9 @@ void ShaderFx::doCompute(TTile &tile, double frame,
 
       if (currentSize.lx < size.lx || currentSize.ly < size.ly ||
           currentFmt != fmt)
-        context.resize(std::max(size.lx, currentSize.lx),
-                       std::max(size.ly, currentSize.ly), fmt);
+        return context.resize(std::max(size.lx, currentSize.lx),
+                              std::max(size.ly, currentSize.ly), fmt);
+      return true;
     }
   };  // locals
 
@@ -1058,7 +1059,11 @@ void ShaderFx::doCompute(TTile &tile, double frame,
 
   // Perform the actual fragment shading
   {
-    locals::touchOutputSize(context, tile.getRaster()->getSize(), info.m_bpp);
+    if (!locals::touchOutputSize(context, tile.getRaster()->getSize(),
+                                 info.m_bpp)) {
+      tile.getRaster()->clear();
+      return;
+    }
 
     QOpenGLShaderProgram *program =
         touchShaderProgram(m_shaderInterface->mainShader(), context);

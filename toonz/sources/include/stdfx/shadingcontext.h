@@ -56,7 +56,7 @@ public:
   the context is made current before invocation. In case lx or ly are 0,
   the context's output buffer is destroyed.
   */
-  void resize(int lx, int ly,
+  bool resize(int lx, int ly,
               const QOpenGLFramebufferObjectFormat &fmt =
                   QOpenGLFramebufferObjectFormat());
 
