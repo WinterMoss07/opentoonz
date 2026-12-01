@@ -71,7 +71,6 @@ set(HEADERS ${MOC_HEADERS}
     ../include/timage_io.h
     ../include/timageinfo.h
     ../include/tlevel_io.h
-    ../include/tcachedlevel.h
     ../include/tcodec.h
     ../include/trasterimage.h
     ../include/tcolorstyles.h

@@ -4,17 +4,11 @@
 #include "trastercm.h"
 #include "tpixel.h"
 #include "tbigmemorymanager.h"
-#include "tsystem.h"
-//#include "tstopwatch.h"
+#include "texception.h"
 #include "timagecache.h"
 #include "trasterimage.h"
 
-//#include "snappy-c.h"
 #include "lz4frame.h"
-
-#include <QDir>
-#include <QProcess>
-#include <QCoreApplication>
 
 using namespace std;
 
@@ -98,11 +92,8 @@ TRasterP Header::createRaster() const {
     return TRasterGR16P(m_lx, m_ly);
     break;
   default:
-    assert(0);
     return TRasterP();
-    break;
   }
-  return TRasterP();
 }
 
 //------------------------------------------------------------------------------
@@ -121,257 +112,73 @@ int Header::getRasterSize() const {
   case RasterGR8:
     return m_lx * m_ly;
     break;
-  default:
-    assert(0);
-    return 0;
+  case RasterGR16:
+    return 2 * m_lx * m_ly;
     break;
+  default:
+    return 0;
   }
 }
 //------------------------------------------------------------------------------
 }  // anonymous namespace
 
 //------------------------------------------------------------------------------
-//	TRasterCodecSnappy
-//------------------------------------------------------------------------------
-
-/*TRasterCodecSnappy::TRasterCodecSnappy(const std::string &name, bool useCache)
-  : TRasterCodec(name)
-  , m_raster()
-  , m_useCache(useCache)
-  , m_cacheId("")
-{
-}
-
-//------------------------------------------------------------------------------
-
-TRasterCodecSnappy::~TRasterCodecSnappy()
-{
-  if (m_useCache)
-    TImageCache::instance()->remove(m_cacheId);
-  else
-    m_raster = TRasterGR8P();
-}
-
-//------------------------------------------------------------------------------
-
-UINT TRasterCodecSnappy::doCompress(const TRasterP &inRas, int allocUnit,
-TRasterGR8P& outRas)
-{
-  assert(inRas);
-
-  assert(inRas->getLx() == inRas->getWrap());
-
-
-  size_t inDataSize = inRas->getLx() * inRas->getLy() * inRas->getPixelSize();
-  size_t maxReqSize = snappy_max_compressed_length(inDataSize);
-
-  if (m_useCache)
-    {
-    if (m_cacheId=="")
-      m_cacheId = TImageCache::instance()->getUniqueId();
-    else
-      outRas = ((TRasterImageP)TImageCache::instance()->get(m_cacheId,
-true))->getRaster();
-    }
-  else
-    outRas = m_raster;
-
-  if (!outRas || outRas->getLx()<(int)maxReqSize)
-  {
-    outRas = TRasterGR8P();
-    m_raster = TRasterGR8P();
-    if (m_useCache)
-      TImageCache::instance()->remove(m_cacheId);
-    outRas = TRasterGR8P(maxReqSize, 1);
-    if (m_useCache)
-      TImageCache::instance()->add(m_cacheId, TRasterImageP(outRas), true);
-    else
-      m_raster = outRas;
-  }
-
-  outRas->lock();
-  char* buffer = (char*) outRas->getRawData();
-  if (!buffer)
-    return 0;
-
-  inRas->lock();
-  char* inData = (char*) inRas->getRawData();
-
-  size_t outSize = maxReqSize;
-  snappy_status r = snappy_compress(inData, inDataSize, buffer, &outSize);
-
-  outRas->unlock();
-  inRas->unlock();
-
-  if(r != SNAPPY_OK)
-    throw TException("compress... something goes bad");
-
-  return outSize;
- }
-
-//------------------------------------------------------------------------------
-
-TRasterP TRasterCodecSnappy::compress(const TRasterP &inRas, int allocUnit,
-TINT32 &outDataSize)
-{
-  TRasterGR8P rasOut;
-  UINT outSize = doCompress(inRas, allocUnit, rasOut);
-  if (outSize==0)
-    return TRasterP();
-
-  UINT headerSize = sizeof(Header);
-  if (TBigMemoryManager::instance()->isActive() &&
-      TBigMemoryManager::instance()->getAvailableMemoryinKb()<((outSize +
-headerSize)>>10))
-        return TRasterP();
-
-  TRasterGR8P r8(outSize + headerSize, 1);
-  r8->lock();
-  UCHAR *memoryChunk = r8->getRawData();
-  if (!memoryChunk)
-    return TRasterP();
-  Header head(inRas);
-
-  memcpy(memoryChunk, &head, headerSize);
-  UCHAR *tmp = memoryChunk + headerSize;
-  rasOut->lock();
-  memcpy(tmp, rasOut->getRawData(), outSize);
-  r8->unlock();
-  rasOut->unlock();
-  outDataSize = outSize + headerSize;
-  return r8;
-}
-
-//------------------------------------------------------------------------------
-
-bool TRasterCodecSnappy::decompress(const UCHAR* inData, TINT32 inDataSize,
-TRasterP &outRas, bool safeMode)
-{
-  int headerSize = sizeof(Header);
-
-  Header *header= (Header *)inData;
-  if (!outRas)
-    {
-    outRas = header->createRaster();
-    if (!outRas)
-      throw TException();
-    }
-  else
-    {
-    if (outRas->getLx() != outRas->getWrap())
-      throw TException();
-    }
-
-  int outDataSize = header->getRasterSize();
-
-  char* mc = (char*) inData + headerSize;
-  int ds = inDataSize - headerSize;
-
-  size_t outSize;
-  snappy_uncompressed_length(mc, ds, &outSize);
-
-  outRas->lock();
-  snappy_status rc = snappy_uncompress(mc, ds, (char*) outRas->getRawData(),
-&outSize);
-  outRas->unlock();
-
-  if (rc != SNAPPY_OK)
-    {
-    if (safeMode)
-      return false;
-    else
-      {
-      throw TException("decompress... something goes bad");
-      return false;
-      }
-    }
-
-  assert(outSize == (size_t)outDataSize);
-  return true;
-}
-
-//------------------------------------------------------------------------------
-
-void TRasterCodecSnappy::decompress(const TRasterP & compressedRas, TRasterP
-&outRas)
-{
-  int headerSize = sizeof(Header);
-
-  assert(compressedRas->getLy()==1 && compressedRas->getPixelSize()==1);
-  UINT inDataSize = compressedRas->getLx();
-
-  compressedRas->lock();
-
-  UCHAR* inData = compressedRas->getRawData();
-  Header header(inData);
-
-  if (!outRas)
-    {
-    outRas = header.createRaster();
-    if (!outRas)
-      throw TException();
-    }
-  else
-    {
-    if (outRas->getLx() != outRas->getWrap())
-      throw TException();
-    }
-
-  int outDataSize = header.getRasterSize();
-
-  char* mc = (char*) inData + headerSize;
-  int ds = inDataSize - headerSize;
-
-  size_t outSize;
-  snappy_uncompressed_length(mc, ds, &outSize);
-
-  char* outData = (char*) outRas->getRawData();
-
-  outRas->lock();
-
-  snappy_status rc = snappy_uncompress(mc, ds, outData, &outSize);
-
-  outRas->unlock();
-  compressedRas->unlock();
-
-  if (rc != SNAPPY_OK)
-    throw TException("decompress... something goes bad");
-
-  assert(outSize == (size_t)outDataSize);
-}*/
-
-//------------------------------------------------------------------------------
 //	TRasterCodecLz4
 //------------------------------------------------------------------------------
 
 namespace {
-bool lz4decompress(LZ4F_decompressionContext_t lz4dctx, char *out,
-                   size_t *out_len_res, const char *in, size_t in_len) {
-  size_t out_len = *out_len_res, in_read, out_written;
 
-  *out_len_res = 0;
+//! Decodes a header and its LZ4 frame into outRas (created if null). The data
+//! can come from a file: every size is checked against the header and outRas.
+bool decodeFrame(const UCHAR *inData, size_t inDataSize, TRasterP &outRas) {
+  const size_t headerSize = sizeof(Header);
+  if (!inData || inDataSize <= headerSize) return false;
 
-  while (in_len) {
-    out_written = out_len;
-    in_read     = in_len;
+  Header header(const_cast<UCHAR *>(inData));
+  if (header.m_lx <= 0 || header.m_ly <= 0 ||
+      (long long)header.m_lx * header.m_ly > 0x7fffffffLL / 8)
+    return false;
+  size_t outDataSize = header.getRasterSize();
+  if (!outDataSize) return false;
 
-    size_t res = LZ4F_decompress(lz4dctx, (void *)out, &out_written,
-                                 (const void *)in, &in_read, NULL);
+  if (!outRas) outRas = header.createRaster();
+  if (!outRas || outRas->getLx() != outRas->getWrap() ||
+      (size_t)outRas->getLx() * outRas->getLy() * outRas->getPixelSize() !=
+          outDataSize)
+    return false;
 
-    if (LZ4F_isError(res)) return false;
+  LZ4F_dctx *dctx;
+  if (LZ4F_isError(LZ4F_createDecompressionContext(&dctx, LZ4F_VERSION)))
+    return false;
 
-    *out_len_res += out_written;
-
-    out += out_written;
-    out_len -= out_written;
-
-    in += in_read;
-    in_len -= in_read;
+  outRas->lock();
+  char *out      = (char *)outRas->getRawData();
+  const char *in = (const char *)inData + headerSize;
+  size_t inLeft = inDataSize - headerSize, outDone = 0;
+  bool ok       = false;
+  while (inLeft) {
+    size_t outLen = outDataSize - outDone, inLen = inLeft;
+    size_t hint =
+        LZ4F_decompress(dctx, out + outDone, &outLen, in, &inLen, NULL);
+    if (LZ4F_isError(hint)) break;
+    outDone += outLen;
+    in += inLen;
+    inLeft -= inLen;
+    if (hint == 0) {  // frame complete
+      ok = outDone == outDataSize;
+      break;
+    }
+    if (!inLen && !outLen) break;
   }
+  outRas->unlock();
 
-  return true;
+  LZ4F_freeDecompressionContext(dctx);
+  return ok;
 }
+
 }  // namespace
+
+//------------------------------------------------------------------------------
 
 TRasterCodecLz4::TRasterCodecLz4(const std::string &name, bool useCache)
     : TRasterCodec(name), m_raster(), m_useCache(useCache), m_cacheId("") {}
@@ -418,7 +225,10 @@ UINT TRasterCodecLz4::doCompress(const TRasterP &inRas, int allocUnit,
 
   outRas->lock();
   void *buffer = (void *)outRas->getRawData();
-  if (!buffer) return 0;
+  if (!buffer) {
+    outRas->unlock();
+    return 0;
+  }
 
   inRas->lock();
   const void *inData = (const void *)inRas->getRawData();
@@ -428,7 +238,7 @@ UINT TRasterCodecLz4::doCompress(const TRasterP &inRas, int allocUnit,
   outRas->unlock();
   inRas->unlock();
 
-  if (LZ4F_isError(outSize)) throw TException("compress... something goes bad");
+  if (LZ4F_isError(outSize)) throw TException("LZ4 compression failed");
 
   return outSize;
 }
@@ -467,352 +277,19 @@ TRasterP TRasterCodecLz4::compress(const TRasterP &inRas, int allocUnit,
 
 bool TRasterCodecLz4::decompress(const UCHAR *inData, TINT32 inDataSize,
                                  TRasterP &outRas, bool safeMode) {
-  int headerSize = sizeof(Header);
-
-  Header *header = (Header *)inData;
-  if (!outRas) {
-    outRas = header->createRaster();
-    if (!outRas) throw TException();
-  } else {
-    if (outRas->getLx() != outRas->getWrap()) throw TException();
-  }
-
-  LZ4F_decompressionContext_t lz4dctx;
-
-  LZ4F_errorCode_t err =
-      LZ4F_createDecompressionContext(&lz4dctx, LZ4F_VERSION);
-  if (LZ4F_isError(err)) throw TException("compress... something goes bad");
-
-  int outDataSize = header->getRasterSize();
-
-  const char *mc = (const char *)(inData + headerSize);
-  size_t ds      = inDataSize - headerSize;
-
-  size_t outSize = outDataSize;
-  char *outData  = (char *)outRas->getRawData();
-
-  outRas->lock();
-  // err = LZ4F_decompress(lz4dctx, outData, &outSize, mc, &ds, NULL);
-  bool ok = lz4decompress(lz4dctx, outData, &outSize, mc, ds);
-  LZ4F_freeDecompressionContext(lz4dctx);
-  outRas->unlock();
-
-  if (!ok) {
-    if (safeMode)
-      return false;
-    else {
-      throw TException("decompress... something goes bad");
-      return false;
-    }
-  }
-
-  assert(outSize == (size_t)outDataSize);
-  return true;
+  if (inDataSize > 0 && decodeFrame(inData, inDataSize, outRas)) return true;
+  if (safeMode) return false;
+  throw TException("LZ4 decompression failed");
 }
 
 //------------------------------------------------------------------------------
 
 void TRasterCodecLz4::decompress(const TRasterP &compressedRas,
                                  TRasterP &outRas) {
-  int headerSize = sizeof(Header);
-
   assert(compressedRas->getLy() == 1 && compressedRas->getPixelSize() == 1);
-  UINT inDataSize = compressedRas->getLx();
-  if (inDataSize <= (UINT)headerSize)
-    throw TException("LZO decompression: no data");
-
   compressedRas->lock();
-
-  UCHAR *inData = compressedRas->getRawData();
-  Header header(inData);
-
-  if (!outRas) {
-    outRas = header.createRaster();
-    if (!outRas) throw TException();
-  } else {
-    if (outRas->getLx() != outRas->getWrap()) throw TException();
-  }
-
-  LZ4F_decompressionContext_t lz4dctx;
-
-  LZ4F_errorCode_t err =
-      LZ4F_createDecompressionContext(&lz4dctx, LZ4F_VERSION);
-  if (LZ4F_isError(err)) throw TException("compress... something goes bad");
-
-  int outDataSize = header.getRasterSize();
-
-  const char *mc = (const char *)(inData + headerSize);
-  size_t ds      = inDataSize - headerSize;
-
-  size_t outSize = outDataSize;
-  char *outData  = (char *)outRas->getRawData();
-
-  outRas->lock();
-
-  // err = LZ4F_decompress(lz4dctx, outData, &outSize, mc, &ds, NULL);
-  bool ok = lz4decompress(lz4dctx, outData, &outSize, mc, ds);
-  LZ4F_freeDecompressionContext(lz4dctx);
-
-  outRas->unlock();
+  bool ok = decodeFrame(compressedRas->getRawData(), compressedRas->getLx(),
+                        outRas);
   compressedRas->unlock();
-
-  if (!ok) throw TException("decompress... something goes bad");
-
-  assert(outSize == (size_t)outDataSize);
-}
-
-//------------------------------------------------------------------------------
-//	TRasterCodecLZO
-//------------------------------------------------------------------------------
-
-namespace {
-
-bool lzoCompress(const QByteArray src, QByteArray &dst) {
-#ifdef _WIN32
-  QDir exeDir;
-  if (QCoreApplication::applicationName() == "ToonzPreview") {
-    QStringList paths = QCoreApplication::libraryPaths();
-    exeDir            = QDir(paths.first());
-  } else
-    exeDir = QDir(QCoreApplication::applicationDirPath());
-#else
-  QDir exeDir(QCoreApplication::applicationDirPath());
-#endif  // _WIN32
-
-  QString compressExe = exeDir.filePath("lzocompress");
-  QProcess process;
-  process.start(compressExe, QStringList() << QString::number(src.size()));
-  if (!process.waitForStarted()) return false;
-  process.write(src);
-  if (!process.waitForFinished()) return false;
-  dst = process.readAll();
-  return process.exitCode() == 0;
-}
-
-bool lzoDecompress(const QByteArray src, int dstSize, QByteArray &dst) {
-#ifdef _WIN32
-  QDir exeDir;
-  if (QCoreApplication::applicationName() == "ToonzPreview") {
-    QStringList paths = QCoreApplication::libraryPaths();
-    exeDir            = QDir(paths.first());
-    exeDir.cdUp();
-  } else
-    exeDir = QDir(QCoreApplication::applicationDirPath());
-#else
-  QDir exeDir(QCoreApplication::applicationDirPath());
-#endif  // _WIN32
-  QString decompressExe = exeDir.filePath("lzodecompress");
-  QProcess process;
-  process.start(decompressExe, QStringList() << QString::number(dstSize)
-                                             << QString::number(src.size()));
-  if (!process.waitForStarted()) return false;
-  process.write(src);
-  if (!process.waitForFinished()) return false;
-  dst = process.readAll();
-  return process.exitCode() == 0 && dst.size() == dstSize;
-}
-}  // namespace
-
-//------------------------------------------------------------------------------
-
-TRasterCodecLZO::TRasterCodecLZO(const std::string &name, bool useCache)
-    : TRasterCodec(name), m_raster(), m_useCache(useCache), m_cacheId("") {}
-
-//------------------------------------------------------------------------------
-
-TRasterCodecLZO::~TRasterCodecLZO() {
-  if (m_useCache)
-    TImageCache::instance()->remove(m_cacheId);
-  else
-    m_raster = TRasterGR8P();
-}
-
-//------------------------------------------------------------------------------
-
-UINT TRasterCodecLZO::doCompress(const TRasterP &inRas, int allocUnit,
-                                 TRasterGR8P &outRas) {
-  assert(inRas);
-
-  assert(inRas->getLx() == inRas->getWrap());
-
-  size_t inDataSize = inRas->getLx() * inRas->getLy() * inRas->getPixelSize();
-
-  // compress data
-  inRas->lock();
-  char *inData = (char *)inRas->getRawData();
-  QByteArray compressedBuffer;
-  if (!lzoCompress(QByteArray(inData, inDataSize), compressedBuffer))
-    throw TException("LZO compression failed");
-
-  inRas->unlock();
-
-  size_t maxReqSize = compressedBuffer.size();  // we have just done the
-                                                // compression: we know the
-                                                // actual size
-
-  if (m_useCache) {
-    if (m_cacheId == "")
-      m_cacheId = TImageCache::instance()->getUniqueId();
-    else
-      outRas = ((TRasterImageP)TImageCache::instance()->get(m_cacheId, true))
-                   ->getRaster();
-  } else
-    outRas = m_raster;
-
-  if (!outRas || outRas->getLx() < (int)maxReqSize) {
-    outRas   = TRasterGR8P();
-    m_raster = TRasterGR8P();
-    if (m_useCache) TImageCache::instance()->remove(m_cacheId);
-    outRas = TRasterGR8P(maxReqSize, 1);
-    if (m_useCache)
-      TImageCache::instance()->add(m_cacheId, TRasterImageP(outRas), true);
-    else
-      m_raster = outRas;
-  }
-
-  size_t outSize = maxReqSize;
-  outRas->lock();
-  char *buffer = (char *)outRas->getRawData();  // Change cast types, if needed
-  if (!buffer) {
-    outRas->unlock();
-    return 0;
-  }
-  memcpy(buffer, compressedBuffer.data(), outSize);
-  outRas->unlock();
-
-  return outSize;
-}
-
-//------------------------------------------------------------------------------
-
-TRasterP TRasterCodecLZO::compress(const TRasterP &inRas, int allocUnit,
-                                   TINT32 &outDataSize) {
-  TRasterGR8P rasOut;
-  UINT outSize = doCompress(inRas, allocUnit, rasOut);
-  if (outSize == 0) return TRasterP();
-
-  UINT headerSize = sizeof(Header);
-  if (TBigMemoryManager::instance()->isActive() &&
-      TBigMemoryManager::instance()->getAvailableMemoryinKb() <
-          ((outSize + headerSize) >> 10))
-    return TRasterP();
-
-  TRasterGR8P r8(outSize + headerSize, 1);
-  r8->lock();
-  UCHAR *memoryChunk = r8->getRawData();
-  if (!memoryChunk) return TRasterP();
-  Header head(inRas);
-
-  memcpy(memoryChunk, &head, headerSize);
-  UCHAR *tmp = memoryChunk + headerSize;
-  rasOut->lock();
-  memcpy(tmp, rasOut->getRawData(), outSize);
-  r8->unlock();
-  rasOut->unlock();
-  outDataSize = outSize + headerSize;
-  return r8;
-}
-
-//------------------------------------------------------------------------------
-
-bool TRasterCodecLZO::decompress(const UCHAR *inData, TINT32 inDataSize,
-                                 TRasterP &outRas, bool safeMode) {
-  int headerSize = sizeof(Header);
-  // the data come from a file: a damaged one must not be read past its end
-  if (!inData || inDataSize <= headerSize)
-    throw TException("LZO decompression: no data");
-
-  Header *header = (Header *)inData;
-  if (header->m_lx <= 0 || header->m_ly <= 0 ||
-      (long long)header->m_lx * header->m_ly > 0x7fffffffLL / 8)
-    throw TException("LZO decompression: bad raster size");
-  if (!outRas) {
-    outRas = header->createRaster();
-    if (!outRas) throw TException();
-  } else {
-    if (outRas->getLx() != outRas->getWrap()) throw TException();
-  }
-
-  int outDataSize = header->getRasterSize();
-
-  char *mc = (char *)inData + headerSize;
-  int ds   = inDataSize - headerSize;
-
-  size_t outSize = outDataSize;  // Calculate output buffer size
-
-  QByteArray decompressedBuffer;
-  if (!lzoDecompress(QByteArray(mc, ds), outSize, decompressedBuffer))
-    throw TException("LZO decompression failed");
-
-  outRas->lock();
-  memcpy(outRas->getRawData(), decompressedBuffer.data(),
-         decompressedBuffer.size());
-  bool rc = true;
-
-  outRas->unlock();
-
-  /*
-if (rc != true)                                     // Check success code here
-{
-if (safeMode)
-return false;
-else
-{
-throw TException("decompress... something goes bad");
-return false;
-}
-}
-  */
-
-  assert(outSize == (size_t)outDataSize);
-  return true;
-}
-
-//------------------------------------------------------------------------------
-
-void TRasterCodecLZO::decompress(const TRasterP &compressedRas,
-                                 TRasterP &outRas) {
-  int headerSize = sizeof(Header);
-
-  assert(compressedRas->getLy() == 1 && compressedRas->getPixelSize() == 1);
-  UINT inDataSize = compressedRas->getLx();
-  if (inDataSize <= (UINT)headerSize)
-    throw TException("LZO decompression: no data");
-
-  compressedRas->lock();
-
-  UCHAR *inData = compressedRas->getRawData();
-  Header header(inData);
-
-  if (!outRas) {
-    outRas = header.createRaster();
-    if (!outRas) throw TException();
-  } else {
-    if (outRas->getLx() != outRas->getWrap()) throw TException();
-  }
-
-  int outDataSize = header.getRasterSize();
-
-  char *mc = (char *)inData + headerSize;
-  int ds   = inDataSize - headerSize;
-
-  size_t outSize = outDataSize;  // Calculate output buffer size
-
-  char *outData = (char *)outRas->getRawData();
-
-  QByteArray decompressedBuffer;
-  if (!lzoDecompress(QByteArray(mc, ds), outSize, decompressedBuffer))
-    throw TException("LZO decompression failed");
-  outRas->lock();
-  memcpy(outRas->getRawData(), decompressedBuffer.data(),
-         decompressedBuffer.size());
-  bool rc = true;
-
-  outRas->unlock();
-  compressedRas->unlock();
-
-  if (rc != true)  // Check success code here
-    throw TException("decompress... something goes bad");
-
-  assert(outSize == (size_t)outDataSize);
+  if (!ok) throw TException("LZ4 decompression failed");
 }

@@ -10,12 +10,6 @@ message(STATUS "C++ standard: ${CMAKE_CXX_STANDARD}")
 project(OpenToonz LANGUAGES C CXX)
 
 #-----------------------------------------------------------------------------
-# Platform Specific Defaults
-
-# list of var-names
-set(_init_vars)
-
-#-----------------------------------------------------------------------------
 # Select build target
 set(BUILD_TARGET_WIN       OFF)
 set(BUILD_TARGET_APPLE     OFF)
@@ -64,48 +58,11 @@ else()
 endif()
 
 
-# initialize to ON
-macro(option_defaults_init)
-    foreach(_var ${ARGV})
-        set(${_var} ON)
-        list(APPEND _init_vars "${_var}")
-    endforeach()
-    unset(_var)
-endmacro()
-
-# remove from namespace
-macro(option_defaults_clear)
-    foreach(_var ${_init_vars})
-        unset(${_var})
-    endforeach()
-    unset(_var)
-    unset(_init_vars)
-endmacro()
-
-# values to initialize WITH_****
-option_defaults_init(
-    _init_SYSTEM_LZO
-  )
-
-# customize...
-if(BUILD_ENV_MSVC)
-    set(_init_SYSTEM_LZO                     OFF)
-elseif(BUILD_ENV_APPLE)
-    set(_init_SYSTEM_LZO                     OFF)
-elseif(BUILD_ENV_UNIXLIKE)
-    set(_init_SYSTEM_LZO                     ON)
-endif()
-
-
 #-----------------------------------------------------------------------------
 # Build Options
 
-option(WITH_SYSTEM_LZO "Use the system LZO library instead of 'thirdparty'" ${_init_SYSTEM_LZO})
 option(WITH_TRANSLATION "Generate translation projects as well" ON)
 option(WITH_WINTAB "(Windows only) Build with customized Qt with WinTab support. https://github.com/shun-iwasawa/qt5/releases/tag/v5.15.2_wintab" OFF)
-
-# avoid using again
-option_defaults_clear()
 
 # end option(...)
 
@@ -373,9 +330,6 @@ elseif(BUILD_ENV_APPLE)
 
     set(JPEG_LIB ${JPEG_LIBRARY})
 
-    find_package(LZO REQUIRED)
-    message("LZO:" ${LZO_INCLUDE_DIR})
-
     pkg_check_modules(MYPAINT_LIB REQUIRED libmypaint)
 
     set(MYPAINT_LIB_LIBRARIES ${MYPAINT_LIB_LIBRARIES} CACHE INTERNAL "")
@@ -410,9 +364,6 @@ elseif(BUILD_ENV_UNIXLIKE)
     set(TIFF_LIB ${TIFF_LIBRARY} ${LZMA_LIBRARIES})
 
     set(JPEG_LIB ${JPEG_LIBRARY})
-
-    find_package(LZO REQUIRED)
-    message("LZO:" ${LZO_INCLUDE_DIR})
 
     if(BUILD_TARGET_BSD OR HAIKU)
         find_library(EXECINFO_LIBRARY execinfo)
@@ -634,8 +585,6 @@ add_subdirectory(sound)
 add_subdirectory(image)
 add_subdirectory(toonzqt)
 add_subdirectory(tnztools)
-
-add_subdirectory(${SDKROOT}/lzo/driver lzodriver)
 
 add_subdirectory(toonz)
 add_subdirectory(tcleanupper)

@@ -132,6 +132,9 @@ const TINT32 HEADER_END = 8 + CREATOR_LENGTH + 6 * sizeof(TINT32) + 4;
 const TINT32 FRAME_FIELDS_SIZE = 5 * sizeof(TINT32) + 2 * sizeof(double);
 // Bytes before an icon's compressed data: icon size and buffer size
 const TINT32 ICON_FIELDS_SIZE = 3 * sizeof(TINT32);
+// Frames are LZ4 frames. TLVs from other OpenToonz builds use LZO and are
+// refused.
+const char TLV_CODEC[] = "LZ4 ";
 // Frame suffixes are short ("a", "b"...); anything longer is corruption
 const TINT32 MAX_SUFFIX_LENGTH = 256;
 
@@ -216,7 +219,8 @@ bool readHeaderAndOffsets(FILE *chan, TzlOffsetMap &frameOffsTable,
   if (!readValue(chan, hdrSize) || !readValue(chan, lx) ||
       !readValue(chan, ly) || !readValue(chan, frameCount) ||
       !readValue(chan, offsetTablePos) ||
-      !readValue(chan, iconOffsetTablePos) || fread(codec, 4, 1, chan) != 1)
+      !readValue(chan, iconOffsetTablePos) || fread(codec, 4, 1, chan) != 1 ||
+      memcmp(codec, TLV_CODEC, 4) != 0)
     return false;
 
   // A frame raster must fit the 32-bit sizes used everywhere
@@ -490,7 +494,7 @@ TLevelWriterTzl::TLevelWriterTzl(const TFilePath &path, TPropertyGroup *info)
     , m_iconSize(TDimension(80, 60))
     , m_userIconSize(TDimension(80, 60))
     , m_adjustRatio(false)
-    , m_codec(new TRasterCodecLZO("LZO", true))
+    , m_codec(new TRasterCodecLz4("LZ4", true))
     , m_overwritePaletteFlag(true) {
   m_path        = path;
   m_palettePath = path.withNoFrame().withType("tpl");
@@ -666,7 +670,7 @@ TImageWriterP TLevelWriterTzl::getFrameWriter(TFrameId fid) {
 
 void TLevelWriterTzl::writeHeader(const TDimension &size) {
   m_headerWritten   = true;
-  const char *codec = "LZO ";
+  const char *codec = TLV_CODEC;
   int codecLen      = strlen(codec);
   TINT32 hdrSize    = 3 * sizeof(TINT32) + codecLen;
   TINT32 lx = size.lx, ly = size.ly, intval = 1;
@@ -1591,7 +1595,7 @@ TRasterCM32P readCompressedRaster(FILE *chan, TINT32 buffSize, SizeOk sizeOk) {
   if (header.m_rasType != Header::Raster32CM || header.m_lx <= 0 ||
       header.m_ly <= 0 || !sizeOk(TDimension(header.m_lx, header.m_ly)))
     return TRasterCM32P();
-  TRasterCodecLZO codec("LZO", false);
+  TRasterCodecLz4 codec("LZ4", false);
   TRasterP ras;
   if (!codec.decompress(buff.data(), buffSize, ras, false))
     return TRasterCM32P();

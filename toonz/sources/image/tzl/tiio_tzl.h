@@ -28,7 +28,7 @@ private:
 };
 
 typedef std::map<TFrameId, TzlChunk> TzlOffsetMap;
-class TRasterCodecLZO;
+class TRasterCodecLz4;
 
 class TLevelWriterTzl final : public TLevelWriter {
   // bool m_paletteWritten;
@@ -56,7 +56,7 @@ class TLevelWriterTzl final : public TLevelWriter {
       m_iconSize;  // IconSize in the file according to image aspect ratio.
   TDimension m_currentIconSize;  // If file exists this is the current IconSize
                                  // in the file
-  TRasterCodecLZO *m_codec;
+  TRasterCodecLz4 *m_codec;
 
   bool m_overwritePaletteFlag;
 

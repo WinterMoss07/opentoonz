@@ -24,7 +24,7 @@ $ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/
 ### brew で必要なパッケージをインストール
 
 ```
-$ brew install libjpeg libpng lzo pkg-config libusb cmake git-lfs libmypaint qt boost
+$ brew install libjpeg libpng pkg-config libusb cmake git-lfs libmypaint qt boost
 $ git lfs install
 ```
 
@@ -34,9 +34,7 @@ $ git lfs install
 $ git clone https://github.com/opentoonz/opentoonz
 $ cd opentoonz
 $ git lfs pull
-$ cd thirdparty/lzo
-$ cp -r 2.03/include/lzo driver
-$ cd ../tiff-4.0.3
+$ cd thirdparty/tiff-4.0.3
 $ ./configure && make
 ```
 

@@ -13,10 +13,8 @@ Thumbs.db
 
 # bundled thirdparty libraries
 /thirdparty/boost
-/thirdparty/lzo
 /thirdparty/tiff-4.0.3
 /thirdparty/Lz4/Lz4_131
-lzo-2.09
 
 .clang_complete
 Debug/
