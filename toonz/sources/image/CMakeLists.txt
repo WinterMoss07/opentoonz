@@ -103,12 +103,6 @@ if(BUILD_ENV_MSVC)
         ${SDKROOT}/libpng-1.6.21
     )
 endif()
-if(BUILD_TARGET_WIN AND PLATFORM EQUAL 32)
-    include_directories(
-        SYSTEM
-        ${SDKROOT}/quicktime/QT73SDK/CIncludes
-    )
-endif()
 
 include_directories(
     ${SDKROOT}/tinyexr

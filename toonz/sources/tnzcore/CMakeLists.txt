@@ -288,14 +288,6 @@ include_directories(
     ${SDKROOT}/Lz4/Lz4_131/lib/
 )
 
-if(BUILD_TARGET_WIN)
-    if(PLATFORM EQUAL 32)
-        include_directories(
-            SYSTEM
-            ${SDKROOT}/quicktime/QT73SDK/CIncludes
-        )
-    endif()
-endif()
 
 
 if(BUILD_ENV_MSVC)

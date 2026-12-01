@@ -132,10 +132,6 @@ Visual Studio 2019构建的工程文件可以使用2022版本打开。
   - `$opentoonzthirdparty/libmypaint/dist/64/*.dll`
   - libjpeg-turbo的 `turbojpeg.dll` 
 
-4. 从之前安装的OpenToonz的安装目录中复制 `srv` 文件夹到与 `OpenToonz.exe` 相同目录下
-  - 如果没有 `srv` 文件夹， OpenToonz 也可以正常使用，但是会缺少一些媒体文件格式的支持，比如`mov`格式。
-  - 关于这点稍后会做说明。
-
 ### 创建Stuff文件夹
 如果之前已经安装过OpenToonz，注册表已经创建好了的话，可以跳过这个步骤。
 
@@ -152,41 +148,6 @@ Visual Studio 2019构建的工程文件可以使用2022版本打开。
 ## 调试
 1. 在解决方案管理器的解决方案**OpenToonz**文件夹内找到项目**OpenToonz**。
 2. 右键选择设为启动项目。
-
-## 创建 `srv` 文件夹所需文件
-
-OpenToonz 使用 QuickTime SDK 提供的 MOV 及相关文件格式。由于 QuickTime SDK 仅提供 32 位版本，所以 OpenToonz 的 64 位和 32 位版本都会使用来自 QuickTime SDK 的 32 位文件 `t32bitsrv.exe`。因此，以下说明同时适用于 OpenToonz 的 32 位和 64 位版本。
-
-### Qt
-- https://www.qt.io/download-open-source/
-- 从这里下载32位版本的Qt [Qt Online Installer for Windows](http://download.qt.io/official_releases/online_installers/qt-unified-windows-x86-online.exe).
-
-### QuickTime SDK
-1. 登录Apple开发者账号后下载 `QuickTime 7.3 SDK for Windows.zip` from the following url.
-  - https://developer.apple.com/downloads/?q=quicktime
-2. QuickTime SDK安装完成后, 复制 `C:\Program Files (x86)\QuickTime SDK` 到 `$opentoonz/thirdparty/quicktime/QT73SDK`
-
-### 使用CMake 构建32位版本的VS2019工程
-- 替换以下内容，其余步骤与构建64位版本时相同
-  - `$opentoonz/toonz/build` to `$opentoonz/toonz/build32`
-  - `Visual Studio 16 2019 x64` to `Visual Studio 16 2019 Win32`
-- 指定 `QT_PATH` 为32位Qt的Build目录
-
-### 构建 32位版本程序
-1. 打开 `$opentoonz/toonz/build32/OpenToonz.sln`
-
-### 配置 `srv` 文件夹（MOV视频支持）
-- 如果是64位程序, 复制下列文件到 `srv` 文件夹：
-  - `$opentoonz/toonz/build32/Release`
-    - t32bitsrv.exe
-    - image.dll
-    - tnzbase.dll
-    - tnzcore.dll
-    - tnzext.dll
-    - toonzlib.dll
-  - 32位版本的Qt：
-    - 使用 `windeployqt.exe` 运行`t32bitsrv.exe`，自动复制相关文件。
-    - 另外需要手动复制 Qt5Gui.dll
 
 ## 创建翻译文件
 Qt 翻译文件首先使用源码生成.ts文件, 然后使用这些.tx文件生成 .qm 文件。这些文件可以在Visual Studio中创建，只要 `translation_` 项目以及 `Build translation_??? only` (`translation_???`のみをビルド」) 被启用。

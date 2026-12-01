@@ -167,9 +167,6 @@ DVAPI void defineWriterMaker(const char *ext, Tiio::WriterMaker *fn,
 
 DVAPI void defineWriterProperties(const char *ext, TPropertyGroup *);
 
-DVAPI bool isQuicktimeInstalled();
-
-
 DVAPI void updateFileWritersPropertiesTranslation();
 
 //-------------------------------------------------------------------

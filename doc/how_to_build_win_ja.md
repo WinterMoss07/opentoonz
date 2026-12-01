@@ -82,9 +82,6 @@ CMake上で、`WITH_CANON` オプションをONにします。
 3. 下記のファイルを `OpenToonz.exe` と同じフォルダにコピーします
   - `$opentoonzthirdparty/libmypaint/dist/64/*.dll`
   - libjpeg-turboの.dllファイル
-4. バイナリ版の OpenToonz のインストール先にある `srv` フォルダを `OpenToonz.exe` と同じフォルダにコピーします
-  - `srv` が無くても OpenToonz は動作しますが、 mov 形式などに対応できません
-  - `srv` 内のファイルの生成方法は後述します
 
 ### Stuffフォルダの作成
 既にバイナリ版の OpenToonz をインストールしている場合、この手順とレジストリキーの作成と同様の処理が行われているため、これらの手順は不要です。
@@ -97,40 +94,6 @@ CMake上で、`WITH_CANON` オプションをONにします。
 
 ### 実行
 OpenToonz.exe を実行して動作すれば成功です。おめでとうございます。
-
-## `srv` フォルダ内のファイルの生成
-OpenToonz は QuickTime SDK を用いて mov 形式などへ対応しています。 QuickTime SDK は 32 ビット版しかないため、 `t32bitsrv.exe` という 32 ビット版の実行可能ファイルにQuickTime SDKを組み込み、64ビット版の OpenToonz は `t32bitsrv.exe` を経由して QuickTime SDK の機能を使用しています。以下の手順では `t32bitsrv.exe` などと合わせて、 32 ビット版の OpenToonz も生成されます。
-
-### Qt
-- https://www.qt.io/download-open-source/
-- 64 ビット版と同じインストーラーで Qt 5.x (32 ビット版) を適当なフォルダにインストールします
-
-### QuickTime SDK
-1. Apple の開発者登録をして下記のURLから `QuickTime 7.3 SDK for Windows.zip` をダウンロードします
-  - https://developer.apple.com/downloads/?q=quicktime
-2. QuickTime SDK をインストールして、 `C:\Program Files (x86)\QuickTime SDK` の中身を `thirdparty/quicktime/QT73SDK` の中にコピーします
-
-### CMake で Visual Studio の 32 ビット版のプロジェクトを生成する
-- 64 ビット版と同様の手順で、次のようにフォルダ名とターゲットを読み替えます
-  - `$opentoonz/toonz/build` → `$opentoonz/toonz/build32`
-  - Visual Studio 16 2019 x64 → Visual Studio 16 2019 Win32
-- `QT_PATH` には 32 ビット版の Qt のパスを指定します
-
-### 32 ビット版のビルド
-1. `$opentoonz/toonz/build32/OpenToonz.sln`を開いてビルドします
-
-### `srv` フォルダの配置
-- 64 ビット版の `srv` フォルダの中に下記のファイルをコピーします
-  - `$opentoonz/toonz/build32/Release` から
-    - t32bitsrv.exe
-    - image.dll
-    - tnzbase.dll
-    - tnzcore.dll
-    - tnzext.dll
-    - toonzlib.dll
-  - Qt の 32ビット版のインストール先から
-    - `windeployqt.exe`を実行して必要なライブラリを入手
-    - 追加で Qt5Gui.dll
 
 ## 翻訳ファイルの生成
 Qt の翻訳ファイルは、ソースコードから `.ts` ファイルを生成して、 `.ts` ファイルに対して翻訳作業を行い、 `.ts` ファイルから `.qm` ファイルを生成します。Visual Studioソリューション中の`translation_`から始まるプロジェクトに対して「 `translation_???` のみをビルド」を実行すると、 `.ts` ファイルと `.qm` ファイルの生成が行われます。これらのプロジェクトはソリューションのビルドではビルドされないようになっています。
