@@ -105,10 +105,6 @@ endif()
 if(BUILD_ENV_MSVC)
     # configure the third party libs (only once) to avoid manual copies
     message(STATUS "configure the third party libs")
-    if(NOT EXISTS"${SDKROOT}/libpng-1.6.21")
-        file(COPY "${SDKROOT}/libpng-1.6.21/scripts/pnglibconf.h.prebuilt" DESTINATION "${SDKROOT}/libpng-1.6.21")
-        file(RENAME "${SDKROOT}/libpng-1.6.21/pnglibconf.h.prebuilt" "${SDKROOT}/libpng-1.6.21/pnglibconf.h")
-    endif()
     if(NOT EXISTS "${SDKROOT}/tiff-4.0.3/libtiff/tif_config.h")
         file(COPY_FILE "${SDKROOT}/tiff-4.0.3/libtiff/tif_config.vc.h" "${SDKROOT}/tiff-4.0.3/libtiff/tif_config.h")
     endif()
@@ -294,19 +290,11 @@ if(BUILD_ENV_MSVC)
     optimized ${SDKROOT}/tiff-4.0.3/lib/LibTIFF-4.0.3_${MSVC_LIB_VERSION}${PLATFORM2}.lib
     debug  ${SDKROOT}/tiff-4.0.3/lib/LibTIFF-4.0.3_${MSVC_LIB_VERSION}${PLATFORM2}d.lib
       )
-    set(PNG_LIB
-    optimized ${SDKROOT}/libpng-1.6.21/lib/libpng16_${MSVC_LIB_VERSION}${PLATFORM2}.lib
-    debug  ${SDKROOT}/libpng-1.6.21/lib/libpng16_${MSVC_LIB_VERSION}${PLATFORM2}d.lib
-      )
 elseif(BUILD_ENV_APPLE)
     find_library(GL_LIB OpenGL)
 
     find_package(TIFF REQUIRED)
     set(TIFF_LIB ${TIFF_LIBRARY})
-    # the libraries have not .pc nor preferred Find*.cmake. use custom modules.
-    find_package(PNG REQUIRED)
-    message("******* libpng:" ${PNG_LIBRARY})
-    set(PNG_LIB ${PNG_LIBRARY})
 
     # the libraries have .pc
     find_package(PkgConfig)
@@ -325,9 +313,6 @@ elseif(BUILD_ENV_UNIXLIKE)
     if(NOT BUILD_TARGET_BSD)
         find_package(TIFF REQUIRED)
     endif()
-    find_package(PNG REQUIRED)
-    set(PNG_LIB ${PNG_LIBRARY})
-    message("******* libpng:" ${PNG_LIB})
 
     # the libraries have .pc
     find_package(PkgConfig)
@@ -377,7 +362,6 @@ include_directories(
     SYSTEM
     BEFORE
     ${TIFF_INCLUDE_DIR}
-    ${PNG_INCLUDE_DIRS}
   )
 
 if(BUILD_ENV_MSVC OR BUILD_ENV_APPLE)
@@ -411,6 +395,7 @@ endif()
 
 set(Z_LIB tp_zlib)
 set(JPEG_LIB tp_jpeg)
+set(PNG_LIB tp_png)
 set(LZ4_LIB_INCLUDE_DIRS ${SDKROOT}/lz4)
 set(MYPAINT_LIB_INCLUDE_DIRS ${SDKROOT}/libmypaint)
 set(MYPAINT_LIB_LDFLAGS mypaint)

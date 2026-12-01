@@ -90,13 +90,6 @@ include_directories(
 )
 
 
-if(BUILD_ENV_MSVC)
-    include_directories(
-        SYSTEM
-        ${SDKROOT}/libpng-1.6.21
-    )
-endif()
-
 include_directories(
     ${SDKROOT}/tinyexr
 )

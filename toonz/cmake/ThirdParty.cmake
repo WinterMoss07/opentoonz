@@ -20,9 +20,11 @@ set(TP_CMAKE_ARGS
 if(MSVC)
     set(TP_ZLIB_LIB ${TP_DIR}/zlib/libzs.lib)
     set(TP_JPEG_LIB ${TP_DIR}/jpeg/jpeg-static.lib)
+    set(TP_PNG_LIB ${TP_DIR}/png/libpng16_static.lib)
 else()
     set(TP_ZLIB_LIB ${TP_DIR}/zlib/libz.a)
     set(TP_JPEG_LIB ${TP_DIR}/jpeg/libjpeg.a)
+    set(TP_PNG_LIB ${TP_DIR}/png/libpng16.a)
 endif()
 
 # Imported targets need their include directories to exist at configure time
@@ -67,3 +69,25 @@ ExternalProject_Add(ep_jpeg
   )
 tp_import(tp_jpeg ep_jpeg ${TP_JPEG_LIB}
     ${TP_DIR}/jpeg ${SDKROOT}/libjpeg-turbo/src)
+
+set(TP_ZLIB_ARGS
+    -DZLIB_INCLUDE_DIR=${SDKROOT}/zlib
+    -DZLIB_LIBRARY=${TP_ZLIB_LIB}
+  )
+
+ExternalProject_Add(ep_png
+    SOURCE_DIR ${SDKROOT}/libpng
+    BINARY_DIR ${TP_DIR}/png
+    DEPENDS ep_zlib
+    CMAKE_ARGS ${TP_CMAKE_ARGS} ${TP_ZLIB_ARGS}
+        -DPNG_SHARED=OFF
+        -DPNG_STATIC=ON
+        -DPNG_TESTS=OFF
+        -DPNG_TOOLS=OFF
+        -DPNG_FRAMEWORK=OFF
+    BUILD_COMMAND ${CMAKE_COMMAND} --build . --target png_static
+    INSTALL_COMMAND ""
+    BUILD_BYPRODUCTS ${TP_PNG_LIB}
+  )
+tp_import(tp_png ep_png ${TP_PNG_LIB} ${TP_DIR}/png ${SDKROOT}/libpng)
+set_property(TARGET tp_png PROPERTY INTERFACE_LINK_LIBRARIES tp_zlib)
