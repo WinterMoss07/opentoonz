@@ -175,7 +175,9 @@ std::pair<QOpenGLShaderProgram *, QDateTime> ShaderInterface::makeProgram(
 
   result.first = new QOpenGLShaderProgram;
 
-  ::loadShader(sd.m_type, sd.m_path, result);
+  // A shader that failed to compile is not added: linking then fails, and
+  // the caller sees it with isLinked().
+  if (!::loadShader(sd.m_type, sd.m_path, result)) return result;
 
   if (varyingsCount > 0)
     glTransformFeedbackVaryings(result.first->programId(), varyingsCount,

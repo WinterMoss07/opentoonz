@@ -634,6 +634,7 @@ bool ShaderFx::doGetBBox(double frame, TRectD &bbox,
     const GLchar *varyingNames[] = {"outputBBox"};
     prog = touchShaderProgram(sd, context, 1, &varyingNames[0]);
   }
+  if (!prog) return true;  // Infinite bbox
 
   int pCount = getInputPortCount();
 
@@ -698,25 +699,23 @@ QOpenGLShaderProgram *ShaderFx::touchShaderProgram(
   typedef std::pair<QOpenGLShaderProgram *, QDateTime> CompiledShader;
 
   struct locals {
-    inline static void logCompilation(QOpenGLShaderProgram *program) {
-      // Log shaders - observe that we'll look into the program's *children*,
-      // not its
-      // shaders. This is necessary as uncompiled shaders are not added to the
-      // program.
+    // Reports a program that failed to compile or link. Successful builds
+    // are silent: some drivers (Intel) return "No errors." as their log.
+    inline static void logFailure(const QString &name,
+                                  QOpenGLShaderProgram *program) {
+      QString msg = QObject::tr("Shader Fx %1 could not be built:").arg(name);
+
+      // Look into the program's *children*, not its shaders: uncompiled
+      // shaders are not added to the program.
       const QObjectList &children = program->children();
+      for (QObject *child : children)
+        if (QOpenGLShader *shader = qobject_cast<QOpenGLShader *>(child))
+          if (!shader->isCompiled()) msg += "\n" + shader->log().trimmed();
 
-      int c, cCount = children.size();
-      for (c = 0; c != cCount; ++c) {
-        if (QOpenGLShader *shader =
-                dynamic_cast<QOpenGLShader *>(children[c])) {
-          const QString &log = shader->log();
-          if (!log.isEmpty()) DVGui::info(log);
-        }
-      }
+      if (!program->log().trimmed().isEmpty())
+        msg += "\n" + program->log().trimmed();
 
-      // ShaderProgram linking logs
-      const QString &log = program->log();
-      if (!log.isEmpty()) DVGui::info(log);
+      DVGui::warning(msg);
     }
   };  // locals
 
@@ -725,11 +724,13 @@ QOpenGLShaderProgram *ShaderFx::touchShaderProgram(
     cs = m_shaderInterface->makeProgram(sd, varyingsCount, varyings);
     context.addShaderProgram(sd.m_name, cs.first, cs.second);
 
-    locals::logCompilation(cs.first);
+    if (cs.first && !cs.first->isLinked())
+      locals::logFailure(sd.m_name, cs.first);
   }
 
-  assert(cs.first);
-  return cs.first;
+  // A program that failed is kept in the cache (it is reported once), but
+  // never used.
+  return (cs.first && cs.first->isLinked()) ? cs.first : 0;
 }
 
 //-------------------------------------------------------------------
@@ -891,6 +892,13 @@ void ShaderFx::getInputData(const TRectD &rect, double frame,
                               &varyingNames[0]);
   }
 
+  if (!prog) {
+    // Without its ports program, read the inputs on the output's rect.
+    inputRects.assign(pCount, rect);
+    inputAffines.assign(pCount, ri.m_affine);
+    return;
+  }
+
   {
     ProgramBinder progBinder(prog);
 
@@ -1050,6 +1058,10 @@ void ShaderFx::doCompute(TTile &tile, double frame,
 
     QOpenGLShaderProgram *program =
         touchShaderProgram(m_shaderInterface->mainShader(), context);
+    if (!program) {
+      tile.getRaster()->clear();
+      return;
+    }
     {
       ProgramBinder binder(program);
 
