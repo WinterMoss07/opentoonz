@@ -57,7 +57,7 @@ namespace mypaint {
       colorR(colorR), colorG(colorG), colorB(colorB),
       opaque(opaque), hardness(hardness), alphaEraser(alphaEraser),
       aspectRatio(aspectRatio), angle(angle),
-      lockAlpha(lockAlpha), colorize(lockAlpha)
+      lockAlpha(lockAlpha), colorize(colorize)
       { }
 
     void clamp() {
@@ -268,6 +268,7 @@ namespace mypaint {
           settings[i].def      = info->def;
           settings[i].max      = info->max;
         }
+        initialized = true;
       }
       return settings;
     }
@@ -323,6 +324,7 @@ namespace mypaint {
           inputs[i].softMax = info->soft_max;
           inputs[i].hardMax = info->hard_max;
         }
+        initialized = true;
       }
       return inputs;
     }
