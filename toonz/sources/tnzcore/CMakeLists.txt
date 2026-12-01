@@ -341,6 +341,6 @@ endif()
 
 target_link_libraries(tnzcore
     Qt5::Core Qt5::OpenGL Qt5::Network Qt5::Multimedia
-    ${GL_LIB} ${GLUT_LIB} ${QT_LIB} ${Z_LIB} ${JPEG_LIB} ${LZ4_LIB}
+    ${GL_LIB} ${QT_LIB} ${Z_LIB} ${JPEG_LIB} ${LZ4_LIB}
     ${EXTRA_LIBS}
 )

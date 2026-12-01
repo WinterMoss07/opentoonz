@@ -305,13 +305,9 @@ unset(QT_MINIMUM_VERSION)
 if(BUILD_ENV_MSVC)
     include_directories(
         SYSTEM
-        ${SDKROOT}/glut/3.7.6/include
         ${SDKROOT}/zlib-1.2.8
         #${SDKROOT}/LibJPEG/jpeg-9
         ${SDKROOT}/libjpeg-turbo/include
-      )
-    add_definitions(
-        -DGLUT_NO_LIB_PRAGMA
       )
 endif()
 
@@ -342,7 +338,6 @@ set(TFARM_Location)
 if(BUILD_ENV_MSVC)
     set(MSVC_LIB_VERSION 2015)
 
-    set(GLUT_LIB ${SDKROOT}/glut/3.7.6/lib/glut${PLATFORM}.lib)
     set(GL_LIB opengl32.lib)
     set(Z_LIB
     optimized ${SDKROOT}/zlib-1.2.8/lib/zlib-1.2.8_${MSVC_LIB_VERSION}${PLATFORM2}.lib
@@ -366,7 +361,6 @@ if(BUILD_ENV_MSVC)
     set(MYPAINT_LIB_LDFLAGS ${SDKROOT}/libmypaint/dist/${PLATFORM}/libmypaint.lib)
 
 elseif(BUILD_ENV_APPLE)
-    find_library(GLUT_LIB GLUT)
     find_library(GL_LIB OpenGL)
     find_library(Z_LIB z)
 
@@ -415,11 +409,9 @@ elseif(BUILD_ENV_UNIXLIKE)
     if(BUILD_TARGET_WIN)
         find_library(GL_LIB opengl32)
         find_library(GLU_LIB glu32)
-        find_library(GLUT_LIB NAMES glut freeglut)
     else()
         find_library(GL_LIB GL)
         find_library(GLU_LIB GLU)
-        find_library(GLUT_LIB glut)
     endif()
     find_library(Z_LIB z)
 

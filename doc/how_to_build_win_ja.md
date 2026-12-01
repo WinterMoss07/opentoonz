@@ -80,7 +80,6 @@ CMake上で、`WITH_CANON` オプションをONにします。
 2. `OpenToonz.exe` のパスを引数にして Qt に付属の `windeployqt.exe` を実行します
   - 必要な Qt のライブラリなどが `OpenToonz.exe` と同じフォルダに集められます
 3. 下記のファイルを `OpenToonz.exe` と同じフォルダにコピーします
-  - `$opentoonz/thirdparty/glut/3.7.6/lib/glut64.dll`
   - `$opentoonz/thirdparty/glew/glew-1.9.0/bin/64bit/glew32.dll`
   - `$opentoonzthirdparty/libmypaint/dist/64/*.dll`
   - libjpeg-turboの.dllファイル
@@ -133,7 +132,6 @@ OpenToonz は QuickTime SDK を用いて mov 形式などへ対応していま�
   - Qt の 32ビット版のインストール先から
     - `windeployqt.exe`を実行して必要なライブラリを入手
     - 追加で Qt5Gui.dll
-  - `$opentoonz/thirdparty/glut/3.7.6/lib/glut32.dll`
 
 ## 翻訳ファイルの生成
 Qt の翻訳ファイルは、ソースコードから `.ts` ファイルを生成して、 `.ts` ファイルに対して翻訳作業を行い、 `.ts` ファイルから `.qm` ファイルを生成します。Visual Studioソリューション中の`translation_`から始まるプロジェクトに対して「 `translation_???` のみをビルド」を実行すると、 `.ts` ファイルと `.qm` ファイルの生成が行われます。これらのプロジェクトはソリューションのビルドではビルドされないようになっています。

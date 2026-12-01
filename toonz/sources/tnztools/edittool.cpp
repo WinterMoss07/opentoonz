@@ -1107,17 +1107,6 @@ void EditTool::drawText(const TPointD &p, double unit, std::string text) {
   glPushMatrix();
   glTranslated(p.x, p.y, 0.0);
   double sc = unit * 1.6;
-  /*
-double w = sc * tglGetTextWidth(text, GLUT_STROKE_ROMAN);
-double h = sc;
-glEnable(GL_BLEND);
-glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-glColor4d(0.9,0.9,0.1,0.5);
-glRectd(0,0,w,h);
-glDisable(GL_BLEND);
-glColor3d(0,0,0);
-*/
-
   glScaled(sc, sc, 1);
   tglDrawText(TPointD(8, -3), text);
   glPopMatrix();

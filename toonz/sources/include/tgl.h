@@ -12,19 +12,16 @@
 
 #include <GL/gl.h>
 #include <GL/glu.h>
-#include <GL/glut.h>
 #endif
 
 #ifdef MACOSX
-#include <GLUT/glut.h>
-#define GLUT_NO_LIB_PRAGMA
-#define GLUT_NO_WARNING_DISABLE
+#include <OpenGL/gl.h>
+#include <OpenGL/glu.h>
 #endif
 
 #if defined(LINUX) || defined(FREEBSD) || defined(HAIKU)
 #include <GL/gl.h>
 #include <GL/glu.h>
-#include <GL/glut.h>
 #endif
 
 // #include "tcurves.h"
@@ -115,15 +112,8 @@ DVAPI double tglGetPixelSize2();
 
 //! Draw text in string s at position p.
 
-DVAPI void tglDrawText(const TPointD &p, const std::string &s,
-                       void *font = GLUT_STROKE_ROMAN);
-DVAPI void tglDrawText(const TPointD &p, const std::wstring &s,
-                       void *font = GLUT_STROKE_ROMAN);
-
-//! Returns text width
-
-DVAPI double tglGetTextWidth(const std::string &s,
-                             void *font = GLUT_STROKE_ROMAN);
+DVAPI void tglDrawText(const TPointD &p, const std::string &s);
+DVAPI void tglDrawText(const TPointD &p, const std::wstring &s);
 
 /*!
  Draw circle of radius r with center c.

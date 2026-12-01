@@ -129,7 +129,6 @@ Visual Studio 2019构建的工程文件可以使用2022版本打开。
 │   └── qwindowsvistastyled.dll
 
 3. 将下列文件复制到与 `OpenToonz.exe` 相同目录下
-  - `$opentoonz/thirdparty/glut/3.7.6/lib/glut64.dll`
   - `$opentoonz/thirdparty/glew/glew-1.9.0/bin/64bit/glew32.dll`
   - `$opentoonzthirdparty/libmypaint/dist/64/*.dll`
   - libjpeg-turbo的 `turbojpeg.dll` 
@@ -189,7 +188,6 @@ OpenToonz 使用 QuickTime SDK 提供的 MOV 及相关文件格式。由于 Quic
   - 32位版本的Qt：
     - 使用 `windeployqt.exe` 运行`t32bitsrv.exe`，自动复制相关文件。
     - 另外需要手动复制 Qt5Gui.dll
-  - `$opentoonz/thirdparty/glut/3.7.6/lib/glut32.dll`
 
 ## 创建翻译文件
 Qt 翻译文件首先使用源码生成.ts文件, 然后使用这些.tx文件生成 .qm 文件。这些文件可以在Visual Studio中创建，只要 `translation_` 项目以及 `Build translation_??? only` (`translation_???`のみをビルド」) 被启用。

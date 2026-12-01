@@ -8,16 +8,7 @@
 #include "timage_io.h"
 #include "tcurves.h"
 
-#ifndef __sgi
-#ifdef _WIN32
-#include <cstdlib>
-#include <GL/glut.h>
-#elif defined(LINUX) || defined(FREEBSD) || defined(HAIKU)
-#include <GL/glut.h>
-#else
-#include <GLUT/glut.h>
-#endif
-#endif
+#include "tglstrokefont.h"
 
 #if defined(MACOSX) || defined(LINUX) || defined(FREEBSD) || defined(HAIKU)
 #include <QGLContext>
@@ -73,46 +64,40 @@ double tglGetPixelSize2() {
 
 //-----------------------------------------------------------------------------
 
+namespace {
 
-//-----------------------------------------------------------------------------
+void drawStrokeChar(int c) {
+  if (c < 32 || c > 127) return;
+  const StrokeGlyph &g = StrokeRomanGlyphs[c - 32];
+  for (int s = g.firstStrip; s < g.firstStrip + g.stripCount; ++s) {
+    const float *v = StrokeRomanVertices + 2 * StrokeRomanStrips[s][0];
+    glBegin(GL_LINE_STRIP);
+    for (int i = 0; i < StrokeRomanStrips[s][1]; ++i, v += 2)
+      glVertex2f(v[0], v[1]);
+    glEnd();
+  }
+  glTranslatef(g.right, 0.0f, 0.0f);
+}
 
-double tglGetTextWidth(const std::string &s, void *font) {
-  double factor = 0.07;
-  double w      = 0;
-  for (int i = 0; i < (int)s.length(); i++) w += glutStrokeWidth(font, s[i]);
-  return w * factor;
+template <class String>
+void drawStrokeText(const TPointD &p, const String &s) {
+  glPushMatrix();
+  glTranslated(p.x, p.y, 0);
+  glScaled(0.07, 0.07, 0.07);
+  for (auto ch : s) drawStrokeChar(ch);
+  glPopMatrix();
+}
+
+}  // namespace
+
+void tglDrawText(const TPointD &p, const std::string &s) {
+  drawStrokeText(p, s);
 }
 
 //-----------------------------------------------------------------------------
 
-void tglDrawText(const TPointD &p, const std::string &s, void *character) {
-#ifndef __sgi
-  glPushMatrix();
-  glTranslated(p.x, p.y, 0);
-  double factor = 0.07;
-  glScaled(factor, factor, factor);
-  for (int i = 0; i < (int)s.size(); i++) glutStrokeCharacter(character, s[i]);
-  glPopMatrix();
-#else
-  assert("Not Yet Implemented" && 0);
-  std::cout << s << std::endl;
-#endif
-}
-
-//-----------------------------------------------------------------------------
-
-void tglDrawText(const TPointD &p, const std::wstring &s, void *character) {
-#ifndef __sgi
-  glPushMatrix();
-  glTranslated(p.x, p.y, 0);
-  double factor = 0.07;
-  glScaled(factor, factor, factor);
-  for (int i = 0; i < (int)s.size(); i++) glutStrokeCharacter(character, s[i]);
-  glPopMatrix();
-#else
-  assert("Not Yet Implemented" && 0);
-  std::cout << s << std::endl;
-#endif
+void tglDrawText(const TPointD &p, const std::wstring &s) {
+  drawStrokeText(p, s);
 }
 
 //-----------------------------------------------------------------------------
@@ -248,117 +233,6 @@ void tglMultColorMask(GLboolean red, GLboolean green, GLboolean blue,
   glColorMask(red && channels[0], green && channels[1], blue && channels[2],
               alpha && channels[3]);
 }
-
-//============================================================================
-
-namespace {
-//============================================================================
-
-class GlFontManager {
-  GlFontManager();
-
-public:
-  ~GlFontManager();
-  static GlFontManager *instance();
-  bool setFont(void *font = GLUT_BITMAP_TIMES_ROMAN_10);
-  void drawText(/*const TRectD bBox,*/
-                std::wstring wtext /*,
-                TDimensionD scale = TDimensionD(1.0, 1.0)*/);
-
-private:
-  static GlFontManager *m_instance;
-
-  //       font    font_height
-  //         |       |
-  std::map<void *, double> m_fonts;
-  std::vector<TRectD> m_charsBBox;
-  void *m_currentFont;
-  TRaster32P m_fontTexture;
-  GLuint m_base;
-};
-
-//----------------------------------------------------------------------------
-
-GlFontManager *GlFontManager::m_instance = 0L;
-
-//----------------------------------------------------------------------------
-
-GlFontManager::GlFontManager() : m_currentFont(0L), m_base(0) {
-  m_fonts.insert(std::make_pair(GLUT_BITMAP_8_BY_13, 13.0));
-  m_fonts.insert(std::make_pair(GLUT_BITMAP_9_BY_15, 15.0));
-  m_fonts.insert(std::make_pair(GLUT_BITMAP_TIMES_ROMAN_10, 10.0));
-  m_fonts.insert(std::make_pair(GLUT_BITMAP_TIMES_ROMAN_24, 24.0));
-  m_fonts.insert(std::make_pair(GLUT_BITMAP_HELVETICA_10, 10.0));
-  m_fonts.insert(std::make_pair(GLUT_BITMAP_HELVETICA_12, 12.0));
-  m_fonts.insert(std::make_pair(GLUT_BITMAP_HELVETICA_18, 18.0));
-  bool ok = setFont();
-  assert(ok);
-}
-
-//----------------------------------------------------------------------------
-
-GlFontManager::~GlFontManager() { m_instance = 0L; }
-
-//----------------------------------------------------------------------------
-
-GlFontManager *GlFontManager::instance() {
-  if (!m_instance) m_instance = new GlFontManager();
-
-  return m_instance;
-}
-
-//----------------------------------------------------------------------------
-
-bool GlFontManager::setFont(void *font) {
-  // cerca il font scelto nella mappa dei fonts conosciuti
-  std::map<void *, double>::iterator it = m_fonts.find(font);
-
-  // se e' stato trovato
-  if (it != m_fonts.end()) {
-    m_currentFont = font;
-
-    glPushAttrib(GL_ALL_ATTRIB_BITS);
-    glPushMatrix();
-    m_base = glGenLists(256);
-    glListBase(m_base);
-    int i = 0;
-    for (; i < 256; ++i) {
-      glNewList(m_base + i, GL_COMPILE);
-      glutStrokeCharacter(GLUT_STROKE_ROMAN, i);
-      // glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, i);
-      glEndList();
-    }
-    glPopAttrib();
-    glPopMatrix();
-    return true;
-  }
-  return false;
-}
-
-//----------------------------------------------------------------------------
-
-void GlFontManager::drawText(/*const TRectD bBox,*/
-                             std::wstring wtext /*,
-                             TDimensionD scale*/) {
-  if (!m_currentFont) return;
-
-  std::string text       = ::to_string(wtext);
-  const char *textString = text.c_str();
-  glListBase(m_base);
-  /*
-glPushMatrix();
-glTranslated(bBox.x0, bBox.y0, 0.0);
-glScaled(scale.lx*0.07, scale.ly*0.07, 1.0);
-*/
-  glCallLists((GLuint)strlen(textString), GL_BYTE, textString);
-  /*glPopMatrix();*/
-}
-
-//============================================================================
-
-}  // anonymous namespace
-
-//============================================================================
 
 void tglDraw(const TCubic &cubic, int precision, GLenum pointOrLine) {
   CHECK_ERRORS_BY_GL;
