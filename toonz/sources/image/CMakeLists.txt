@@ -15,7 +15,6 @@ set(HEADERS
     ffmpeg/tiio_ffmpeg.h
     ffmpeg/tiio_ff_mov.h
     sprite/tiio_sprite.h
-    exr/tinyexr_otmod.h
     exr/tiio_exr.h
     tzm/tiio_tzm.h
 )

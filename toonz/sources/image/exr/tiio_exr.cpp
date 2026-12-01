@@ -1,8 +1,8 @@
 #define TINYEXR_USE_MINIZ 0
 #include "zlib.h"
 
-#define TINYEXR_OTMOD_IMPLEMENTATION
-#include "tinyexr_otmod.h"
+#define TINYEXR_IMPLEMENTATION
+#include "tinyexr.h"
 
 #include "tiio_exr.h"
 #include "tpixel.h"
@@ -52,6 +52,13 @@ const QMap<int, std::wstring> ExrCompTypeStr = {
 
 const std::wstring EXR_STORAGETYPE_SCANLINE = L"Store Image as Scanlines";
 const std::wstring EXR_STORAGETYPE_TILE     = L"Store Image as Tiles";
+
+//! Throws tinyexr's error message, or fallback when there is none.
+[[noreturn]] void throwExrError(const char *err, const char *fallback) {
+  std::string msg(err ? err : fallback);
+  if (err) FreeEXRErrorMessage(err);
+  throw msg;
+}
 }  // namespace
 
 //**************************************************************************
@@ -61,8 +68,7 @@ const std::wstring EXR_STORAGETYPE_TILE     = L"Store Image as Tiles";
 class ExrReader final : public Tiio::Reader {
   float* m_rgbaBuf;
   int m_row;
-  EXRHeader* m_exr_header;
-  FILE* m_fp;
+  std::vector<unsigned char> m_data;  // file content, until the image loads
 
   float m_colorSpaceGamma;
 
@@ -86,47 +92,50 @@ public:
 };
 
 ExrReader::ExrReader()
-    : m_rgbaBuf(nullptr)
-    , m_row(0)
-    , m_exr_header(nullptr)
-    , m_colorSpaceGamma(2.2f) {}
+    : m_rgbaBuf(nullptr), m_row(0), m_colorSpaceGamma(2.2f) {}
 
 ExrReader::~ExrReader() {
   if (m_rgbaBuf) free(m_rgbaBuf);
-  if (m_exr_header) {
-    FreeEXRHeader(m_exr_header);
-    delete m_exr_header;
-  }
 }
 
 void ExrReader::open(FILE* file) {
-  m_fp         = file;
-  m_exr_header    = new EXRHeader();
-  const char* err = nullptr;
-  {
-    // On failure the header members are already freed
-    int ret = LoadEXRHeaderFromFileHandle(*m_exr_header, file, &err);
-    if (ret != 0) {
-      delete m_exr_header;
-      m_exr_header = nullptr;
-      std::string msg(err ? err : "Cannot read the EXR header");
-      if (err) FreeEXRErrorMessage(err);
-      throw msg;
-    }
-  }
-  if (m_exr_header->num_channels < 1 ||
-      m_exr_header->data_window.max_x < m_exr_header->data_window.min_x ||
-      m_exr_header->data_window.max_y < m_exr_header->data_window.min_y)
-    throw std::string("Invalid EXR header");
-  m_info.m_lx =
-      m_exr_header->data_window.max_x - m_exr_header->data_window.min_x + 1;
-  m_info.m_ly =
-      m_exr_header->data_window.max_y - m_exr_header->data_window.min_y + 1;
+  // tinyexr reads from memory: the whole file is loaded once
+  if (fseek(file, 0, SEEK_END) != 0) throw std::string("Cannot read the file");
+  long size = ftell(file);
+  if (size <= 0 || fseek(file, 0, SEEK_SET) != 0)
+    throw std::string("Cannot read the file");
+  m_data.resize(size);
+  if (fread(m_data.data(), 1, size, file) != (size_t)size)
+    throw std::string("Cannot read the file");
 
-  m_info.m_samplePerPixel = m_exr_header->num_channels;
+  EXRVersion version;
+  if (ParseEXRVersionFromMemory(&version, m_data.data(), m_data.size()) !=
+      TINYEXR_SUCCESS)
+    throw std::string("Not an EXR file");
+  if (version.multipart || version.non_image)
+    throw std::string("Multipart and deep EXR files are not supported");
+
+  EXRHeader header;
+  InitEXRHeader(&header);
+  const char* err = nullptr;
+  if (ParseEXRHeaderFromMemory(&header, &version, m_data.data(), m_data.size(),
+                               &err) != TINYEXR_SUCCESS)
+    throwExrError(err, "Cannot read the EXR header");
+
+  bool valid = header.num_channels >= 1 &&
+               header.data_window.max_x >= header.data_window.min_x &&
+               header.data_window.max_y >= header.data_window.min_y;
+  int pixelType = valid ? header.pixel_types[0] : TINYEXR_PIXELTYPE_HALF;
+  if (valid) {
+    m_info.m_lx = header.data_window.max_x - header.data_window.min_x + 1;
+    m_info.m_ly = header.data_window.max_y - header.data_window.min_y + 1;
+    m_info.m_samplePerPixel = header.num_channels;
+  }
+  FreeEXRHeader(&header);
+  if (!valid) throw std::string("Invalid EXR header");
 
   int bps = 16;
-  switch (m_exr_header->pixel_types[0]) {
+  switch (pixelType) {
   case TINYEXR_PIXELTYPE_UINT:
   case TINYEXR_PIXELTYPE_FLOAT:
     bps = 32;
@@ -151,14 +160,18 @@ int ExrReader::skipLines(int lineCount) {
 void ExrReader::loadImage() {
   assert(!m_rgbaBuf);
   const char* err = nullptr;
-  // The header members are freed by the load, whether it succeeds or not
-  int ret = LoadEXRImageBufFromFileHandle(&m_rgbaBuf, *m_exr_header, m_fp, &err);
-  delete m_exr_header;
-  m_exr_header = nullptr;
-  if (ret != 0) {
-    std::string msg(err ? err : "Cannot read the EXR image");
-    if (err) FreeEXRErrorMessage(err);
-    throw msg;
+  int width = 0, height = 0;
+  int ret   = LoadEXRFromMemory(&m_rgbaBuf, &width, &height, m_data.data(),
+                                m_data.size(), &err);
+  std::vector<unsigned char>().swap(m_data);
+  if (ret != TINYEXR_SUCCESS) {
+    m_rgbaBuf = nullptr;
+    throwExrError(err, "Cannot read the EXR image");
+  }
+  if (width != m_info.m_lx || height != m_info.m_ly) {
+    free(m_rgbaBuf);
+    m_rgbaBuf = nullptr;
+    throw std::string("Invalid EXR image size");
   }
 }
 
@@ -349,6 +362,7 @@ public:
   void writeLine(float* buffer) override;
 
   void flush() override;
+  void save();
 
   Tiio::RowOrder getRowOrder() const override { return Tiio::TOP2BOTTOM; }
 
@@ -504,6 +518,16 @@ void ExrWriter::writeLine(float* buffer) {
   m_row++;
 }
 
+void ExrWriter::save() {
+  unsigned char* mem = nullptr;
+  const char* err    = nullptr;
+  size_t size        = SaveEXRImageToMemory(&m_image, &m_header, &mem, &err);
+  if (size == 0) throwExrError(err, "Cannot encode the EXR image");
+  bool written = fwrite(mem, 1, size, m_fp) == size;
+  free(mem);
+  if (!written) throw std::string("Cannot write the EXR file");
+}
+
 void ExrWriter::flush() {
   if (m_bpp == 128) {
     float* image_ptr[4];
@@ -512,22 +536,14 @@ void ExrWriter::flush() {
     image_ptr[2]   = &(m_imageBuf[0].at(0));  // R
     image_ptr[3]   = &(m_imageBuf[3].at(0));  // A
     m_image.images = (unsigned char**)image_ptr;
-    const char* err;
-    int ret = SaveEXRImageToFileHandle(&m_image, &m_header, m_fp, &err);
-    if (ret != TINYEXR_SUCCESS) {
-      throw(std::string(err));
-    }
+    save();
   } else {
     float* image_ptr[3];
     image_ptr[0]   = &(m_imageBuf[2].at(0));  // B
     image_ptr[1]   = &(m_imageBuf[1].at(0));  // G
     image_ptr[2]   = &(m_imageBuf[0].at(0));  // R
     m_image.images = (unsigned char**)image_ptr;
-    const char* err;
-    int ret = SaveEXRImageToFileHandle(&m_image, &m_header, m_fp, &err);
-    if (ret != TINYEXR_SUCCESS) {
-      throw(std::string(err));
-    }
+    save();
   }
 }
 
