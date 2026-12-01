@@ -1249,7 +1249,16 @@ void BokehUtils::calcAlfaChannelBokeh(kiss_fft_cpx* kissfft_comp_iris,
 
   int dims[2]             = {ly, lx};
   int ndims               = 2;
-  kiss_fftnd_cfg plan_fwd = kiss_fftnd_alloc(dims, ndims, false, 0, 0);
+  kiss_fftnd_cfg plan_fwd  = kiss_fftnd_alloc(dims, ndims, false, 0, 0);
+  kiss_fftnd_cfg plan_bkwd = kiss_fftnd_alloc(dims, ndims, true, 0, 0);
+  if (!plan_fwd || !plan_bkwd) {  // out of memory: no alpha bokeh
+    kiss_fft_free(plan_fwd);
+    kiss_fft_free(plan_bkwd);
+    memset(alpha_bokeh, 0, sizeof(double) * lx * ly);
+    kissfft_comp_in_ras->unlock();
+    kissfft_comp_out_ras->unlock();
+    return;
+  }
   kiss_fftnd(plan_fwd, kissfft_comp_in, kissfft_comp_out);
   kiss_fft_free(plan_fwd);  // we don't need this plan anymore
 
@@ -1264,7 +1273,6 @@ void BokehUtils::calcAlfaChannelBokeh(kiss_fft_cpx* kissfft_comp_iris,
     kissfft_comp_out[i].i = im;
   }
 
-  kiss_fftnd_cfg plan_bkwd = kiss_fftnd_alloc(dims, ndims, true, 0, 0);
   kiss_fftnd(plan_bkwd, kissfft_comp_out, kissfft_comp_in);  // Backward FFT
   kiss_fft_free(plan_bkwd);  // we don't need this plan anymore
 
@@ -1516,12 +1524,11 @@ void Iwa_BokehCommonFx::doFx(TTile& tile, double frame,
       }
 
       // Create the FFT plan for the iris image.
-      kiss_fftnd_cfg iris_kissfft_plan;
-      while (1) {
-        int dims[2]       = {dimOut.ly, dimOut.lx};
-        int ndims         = 2;
-        iris_kissfft_plan = kiss_fftnd_alloc(dims, ndims, false, 0, 0);
-        if (iris_kissfft_plan != NULL) break;
+      int dims[2] = {dimOut.ly, dimOut.lx};
+      kiss_fftnd_cfg iris_kissfft_plan = kiss_fftnd_alloc(dims, 2, false, 0, 0);
+      if (!iris_kissfft_plan) {  // out of memory
+        releaseAllRastersAndPlans(rasterList, planList);
+        return;
       }
       // Do FFT the iris image.
       kiss_fftnd(iris_kissfft_plan, kissfft_comp_iris_before,
@@ -1834,6 +1841,10 @@ void Iwa_BokehCommonFx::doBokehRef(
   planList.append(kissfft_plan_g_bkwd);
   planList.append(kissfft_plan_b_fwd);
   planList.append(kissfft_plan_b_bkwd);
+  if (planList.contains(nullptr)) {  // out of memory
+    releaseAllRastersAndPlans(rasterList, planList);
+    return;
+  }
 
   // initialize result memory
   memset(result_main_buff, 0, sizeof(double4) * size);

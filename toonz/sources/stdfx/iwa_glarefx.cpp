@@ -348,12 +348,12 @@ void Iwa_GlareFx::doCompute(TTile& tile, double frame,
     convertIris(kissfft_comp_iris_before, dimIris, irisBBox, irisRas);
 
     // Create the FFT plan for the iris image.
-    kiss_fftnd_cfg iris_kissfft_plan;
-    while (1) {
-      int dims[2]       = {dimIris, dimIris};
-      int ndims         = 2;
-      iris_kissfft_plan = kiss_fftnd_alloc(dims, ndims, false, 0, 0);
-      if (iris_kissfft_plan != NULL) break;
+    int dims[2] = {dimIris, dimIris};
+    kiss_fftnd_cfg iris_kissfft_plan = kiss_fftnd_alloc(dims, 2, false, 0, 0);
+    if (!iris_kissfft_plan) {  // out of memory
+      kissfft_comp_iris_before_ras->unlock();
+      kissfft_comp_iris_ras->unlock();
+      return;
     }
     // Do FFT the iris image.
     kiss_fftnd(iris_kissfft_plan, kissfft_comp_iris_before, kissfft_comp_iris);
@@ -455,6 +455,14 @@ void Iwa_GlareFx::doCompute(TTile& tile, double frame,
   int ndims                = 2;
   kiss_fftnd_cfg plan_fwd  = kiss_fftnd_alloc(dims, ndims, false, 0, 0);
   kiss_fftnd_cfg plan_bkwd = kiss_fftnd_alloc(dims, ndims, true, 0, 0);
+  if (!plan_fwd || !plan_bkwd) {  // out of memory
+    kiss_fft_free(plan_fwd);
+    kiss_fft_free(plan_bkwd);
+    kissfft_comp_tmp_ras->unlock();
+    kissfft_comp_glare_ras->unlock();
+    kissfft_comp_source_ras->unlock();
+    return;
+  }
 
   // obtain the source tile
   TTile sourceTile;
