@@ -9,6 +9,7 @@
 #include <unistd.h>
 #endif
 
+#include <cstdint>
 #include <memory>
 
 #include "tiio.h"
@@ -33,6 +34,145 @@ extern "C" {
 #endif
 
 //**************************************************************************
+//    16-bit decoding
+//**************************************************************************
+
+// tif16 begin
+namespace {
+
+//! Layout of a 16-bit grey or RGB tif. These files are decoded here: libtiff's
+//! RGBA interface only produces 8-bit pixels.
+struct Tif16Layout {
+  int lx = 0, ly = 0, spp = 0, rowsPerBlock = 0, blockWidth = 0;
+  bool grey = false, minIsWhite = false, alpha = false, unassociated = false;
+  bool separate = false, tiled = false;
+};
+
+bool getTif16Layout(TIFF *tif, Tif16Layout &l) {
+  uint32_t w = 0, h = 0;
+  uint16_t bps = 0, spp = 0, photometric = 0, planar = 0, format = 0;
+  if (!TIFFGetField(tif, TIFFTAG_IMAGEWIDTH, &w) ||
+      !TIFFGetField(tif, TIFFTAG_IMAGELENGTH, &h) ||
+      !TIFFGetField(tif, TIFFTAG_PHOTOMETRIC, &photometric))
+    return false;
+  TIFFGetFieldDefaulted(tif, TIFFTAG_BITSPERSAMPLE, &bps);
+  TIFFGetFieldDefaulted(tif, TIFFTAG_SAMPLESPERPIXEL, &spp);
+  TIFFGetFieldDefaulted(tif, TIFFTAG_PLANARCONFIG, &planar);
+  TIFFGetFieldDefaulted(tif, TIFFTAG_SAMPLEFORMAT, &format);
+  if (bps != 16 || format != SAMPLEFORMAT_UINT || w == 0 || h == 0 ||
+      w > 0x7fffffff / 8 || h > 0x7fffffff)
+    return false;
+
+  if (photometric == PHOTOMETRIC_RGB)
+    l.grey = false;
+  else if (photometric == PHOTOMETRIC_MINISBLACK ||
+           photometric == PHOTOMETRIC_MINISWHITE)
+    l.grey = true;
+  else
+    return false;
+  int colorSamples = l.grey ? 1 : 3;
+  if (spp < colorSamples) return false;
+
+  // Same alpha rules as libtiff's RGBA interface
+  uint16_t extraCount = 0, *extraTypes = 0;
+  if (TIFFGetField(tif, TIFFTAG_EXTRASAMPLES, &extraCount, &extraTypes) &&
+      extraCount > 0) {
+    l.alpha        = extraTypes[0] != EXTRASAMPLE_UNSPECIFIED;
+    l.unassociated = extraTypes[0] == EXTRASAMPLE_UNASSALPHA;
+  } else
+    l.alpha = !l.grey && spp == 4;
+  if (l.alpha && spp <= colorSamples) return false;
+
+  l.lx         = w;
+  l.ly         = h;
+  l.spp        = spp;
+  l.minIsWhite = photometric == PHOTOMETRIC_MINISWHITE;
+  l.separate   = planar == PLANARCONFIG_SEPARATE;
+  l.tiled      = TIFFIsTiled(tif);
+  if (l.tiled) {
+    uint32_t tw = 0, th = 0;
+    if (!TIFFGetField(tif, TIFFTAG_TILEWIDTH, &tw) ||
+        !TIFFGetField(tif, TIFFTAG_TILELENGTH, &th) || tw == 0 || th == 0)
+      return false;
+    l.blockWidth   = std::min<uint32_t>(tw, 0x7fffffff);
+    l.rowsPerBlock = std::min(th, h);
+  } else {
+    uint32_t rps = 0;
+    TIFFGetFieldDefaulted(tif, TIFFTAG_ROWSPERSTRIP, &rps);
+    l.blockWidth   = w;
+    l.rowsPerBlock = (rps == 0) ? h : std::min(rps, h);
+  }
+  return (long long)l.lx * l.rowsPerBlock <= 0x7fffffff / 8;
+}
+
+//! Decodes the rows of a strip, or of a row of tiles, into RGBM 16-bit
+//! premultiplied pixels (r, g, b, m order), in the file's row order. Rows the
+//! file doesn't provide are left white.
+bool readTif16Block(TIFF *tif, const Tif16Layout &l, int block,
+                    std::vector<uint16_t> &out) {
+  int y0 = block * l.rowsPerBlock;
+  if (block < 0 || y0 >= l.ly) return false;
+  int rows = std::min(l.rowsPerBlock, l.ly - y0);
+  out.assign((size_t)l.lx * rows * 4, 0xffff);
+
+  int used     = (l.grey ? 1 : 3) + (l.alpha ? 1 : 0);
+  int planes   = l.separate ? used : 1;
+  int chunkSpp = l.separate ? 1 : l.spp;
+  tmsize_t chunkSize = l.tiled ? TIFFTileSize(tif) : TIFFStripSize(tif);
+  if (chunkSize <= 0) return false;
+  std::vector<uint16_t> chunk((chunkSize + 1) / 2);
+  size_t rowSamples = (size_t)l.blockWidth * chunkSpp;
+
+  auto put = [&l](int sample, uint16_t v, uint16_t *d) {
+    if (l.grey) {
+      if (sample == 0)
+        d[0] = d[1] = d[2] = l.minIsWhite ? 0xffff - v : v;
+      else
+        d[3] = v;
+    } else
+      d[sample] = v;
+  };
+
+  bool ok = true;
+  for (int plane = 0; plane < planes; ++plane)
+    for (int x0 = 0; x0 < l.lx; x0 += l.blockWidth) {
+      tmsize_t n =
+          l.tiled ? TIFFReadEncodedTile(
+                        tif, TIFFComputeTile(tif, x0, y0, 0, plane),
+                        chunk.data(), chunkSize)
+                  : TIFFReadEncodedStrip(tif, TIFFComputeStrip(tif, y0, plane),
+                                         chunk.data(), chunkSize);
+      if (n < 0) {
+        ok = false;
+        continue;
+      }
+      int cols     = std::min(l.blockWidth, l.lx - x0);
+      int rowsRead = (int)std::min<size_t>(rows, n / 2 / rowSamples);
+      for (int y = 0; y < rowsRead; ++y) {
+        const uint16_t *s = chunk.data() + y * rowSamples;
+        uint16_t *d       = out.data() + ((size_t)y * l.lx + x0) * 4;
+        for (int x = 0; x < cols; ++x, d += 4) {
+          if (l.separate)
+            put(plane, s[x], d);
+          else
+            for (int k = 0; k < used; ++k) put(k, s[x * l.spp + k], d);
+        }
+      }
+    }
+
+  if (l.alpha && l.unassociated)
+    for (size_t i = 0; i < out.size(); i += 4) {
+      uint32_t m = out[i + 3];
+      for (int c = 0; c < 3; ++c)
+        out[i + c] = (uint16_t)((out[i + c] * m + 32767) / 65535);
+    }
+  return ok;
+}
+
+}  // namespace
+// tif16 end
+
+//**************************************************************************
 //    TifReader  implementation
 //**************************************************************************
 
@@ -48,6 +188,9 @@ class TifReader final : public Tiio::Reader {
   Tiio::RowOrder m_rowOrder;
   bool is16bitEnabled;
   TRasterGR8P m_tmpRas;
+  bool m_native16, m_mirror16;
+  Tif16Layout m_layout16;
+  std::vector<uint16_t> m_block16;
 
 public:
   TifReader();
@@ -79,7 +222,9 @@ TifReader::TifReader()
     , m_ydpi(0)
     , m_rowOrder(Tiio::TOP2BOTTOM)
     , is16bitEnabled(true)
-    , m_tmpRas(0) {
+    , m_tmpRas(0)
+    , m_native16(false)
+    , m_mirror16(false) {
   TIFFSetWarningHandler(0);
 }
 
@@ -109,9 +254,9 @@ void TifReader::open(FILE *file) {
     throw(str);
   }
 
-  uint32 w = 0, h = 0, rps = 0;
-  uint16 bps = 0, spp = 0;
-  uint32 tileWidth = 0, tileLength = 0;
+  uint32_t w = 0, h = 0, rps = 0;
+  uint16_t bps = 0, spp = 0;
+  uint32_t tileWidth = 0, tileLength = 0;
 
   // TIFFSetDirectory(m_tiff,1);
   // TIFFGetField(m_tiff, TIFFTAG_PAGENUMBER, &pn);
@@ -128,7 +273,7 @@ void TifReader::open(FILE *file) {
   TIFFGetField(m_tiff, TIFFTAG_TILELENGTH, &tileLength);
   Tiio::TifWriterProperties *prop = new Tiio::TifWriterProperties();
   m_info.m_properties             = prop;
-  uint16 orient                   = Tiio::TOP2BOTTOM;
+  uint16_t orient                   = Tiio::TOP2BOTTOM;
   if (TIFFGetField(m_tiff, TIFFTAG_ORIENTATION, &orient)) {
     switch (orient) {
     case ORIENTATION_TOPLEFT: /* row 0 top, col 0 lhs */
@@ -242,7 +387,7 @@ break;*/
 
   if (bps == 64 && spp == 3) bps = 16;  // immagine con bpp = 192
 
-  uint16 photometric;  // codice di controllo
+  uint16_t photometric;  // codice di controllo
   TIFFGetField(m_tiff, TIFFTAG_PHOTOMETRIC, &photometric);
   if (photometric == 3 &&
       (bps == 2 || bps == 4))  // immagini con PHOTOMATRIC_PALETTE
@@ -328,11 +473,28 @@ break;*/
   else
     assert(false);
 
-  if (TIFFIsTiled(m_tiff)) {
-    m_rowsPerStrip  = tileLength;
-    int tilesPerRow = (w + tileWidth - 1) / tileWidth;
-    // m_rowLength = tileWidth * tilesPerRow;
-    m_rowLength   = m_info.m_lx;
+  // 16-bit grey and RGB files are decoded by readTif16Block; any other file
+  // labelled 16-bit above is read through libtiff's 8-bit RGBA interface.
+  m_native16 = getTif16Layout(m_tiff, m_layout16);
+  if (m_native16) {
+    m_info.m_bitsPerSample = 16;
+    m_rowsPerStrip         = m_layout16.rowsPerBlock;
+    m_rowLength            = m_info.m_lx;
+    // libtiff's RGBA interface mirrored these orientations: keep doing so
+    m_mirror16 = orient == ORIENTATION_TOPRIGHT ||
+                 orient == ORIENTATION_RIGHTTOP ||
+                 orient == ORIENTATION_BOTRIGHT ||
+                 orient == ORIENTATION_RIGHTBOT;
+  } else if (m_info.m_bitsPerSample == 16) {
+    m_info.m_bitsPerSample = 8;
+    bps                    = 8;
+  }
+
+  if (m_native16) {
+    // decoded block by block into m_block16, no strip buffer
+  } else if (TIFFIsTiled(m_tiff)) {
+    m_rowsPerStrip = tileLength;
+    m_rowLength    = m_info.m_lx;
     int pixelSize = bps == 16 ? 8 : 4;
     int stripSize = m_rowsPerStrip * m_rowLength * pixelSize;
 
@@ -393,116 +555,39 @@ int TifReader::skipLines(int lineCount) {
 
 void TifReader::readLine(short *buffer, int x0, int x1, int shrink) {
   assert(shrink > 0);
+  TPixel64 *pix = (TPixel64 *)buffer;
+  int width =
+      (x1 < x0) ? (m_info.m_lx - 1) / shrink + 1 : (x1 - x0) / shrink + 1;
 
-  const int pixelSize = 8;
-  int stripRowSize    = m_rowLength * pixelSize;
+  if (!m_native16) {  // 8-bit file read into a 64-bit raster
+    std::vector<TPixel32> line(m_info.m_lx);
+    readLine((char *)line.data(), x0, x1, shrink);
+    for (int i = 0, x = x0; i < width && x < m_info.m_lx; ++i, x += shrink)
+      pix[x] = PixelConverter<TPixel64>::from(line[x]);
+    return;
+  }
 
   if (m_row < m_info.m_y0 || m_row > m_info.m_y1) {
-    memset(buffer, 0, (x1 - x0 + 1) * pixelSize);
+    memset(buffer, 0, (x1 - x0 + 1) * sizeof(TPixel64));
     m_row++;
     return;
   }
 
-  int stripIndex = m_row / m_rowsPerStrip;
-  if (m_stripIndex != stripIndex) {
-    // Retrieve the strip holding current row. Please, observe that
-    // TIFF functions will return the strip buffer in the BOTTOM-UP orientation,
-    // no matter the internal tif's orientation storage
-
-    m_stripIndex = stripIndex;
-
-    if (TIFFIsTiled(m_tiff)) {
-      // Retrieve tiles size
-      uint32 tileWidth = 0, tileHeight = 0;
-      TIFFGetField(m_tiff, TIFFTAG_TILEWIDTH, &tileWidth);
-      TIFFGetField(m_tiff, TIFFTAG_TILELENGTH, &tileHeight);
-      assert(tileWidth > 0 && tileHeight > 0);
-
-      // Allocate a sufficient buffer to store a single tile
-      int tileSize = tileWidth * tileHeight;
-      std::unique_ptr<uint64[]> tile(new uint64[tileSize]);
-
-      int x = 0;
-      int y = tileHeight * m_stripIndex;
-
-      // In case it's the last tiles row, the tile size might exceed the image
-      // bounds
-      int lastTy = std::min((int)tileHeight, m_info.m_ly - y);
-
-      // Traverse the tiles row
-      while (x < m_info.m_lx) {
-        int ret = TIFFReadRGBATile_64(m_tiff, x, y, tile.get());
-        assert(ret);
-
-        int tileRowSize = std::min((int)tileWidth, m_info.m_lx - x) * pixelSize;
-
-        // Copy the tile rows in the corresponding output strip rows
-        for (int ty = 0; ty < lastTy; ++ty) {
-          memcpy(m_stripBuffer + (ty * m_rowLength + x) * pixelSize,
-                 (UCHAR *)tile.get() + ty * tileWidth * pixelSize, tileRowSize);
-        }
-
-        x += tileWidth;
-      }
-    } else {
-      int y  = m_rowsPerStrip * m_stripIndex;
-      int ok = TIFFReadRGBAStrip_64(m_tiff, y, (uint64 *)m_stripBuffer);
-      assert(ok);
-    }
+  int block = m_row / m_rowsPerStrip;
+  if (m_stripIndex != block) {
+    m_stripIndex = block;
+    if (!readTif16Block(m_tiff, m_layout16, block, m_block16))
+      m_block16.assign((size_t)m_info.m_lx * m_rowsPerStrip * 4, 0);
   }
 
-  uint16 orient = ORIENTATION_TOPLEFT;
-  TIFFGetField(m_tiff, TIFFTAG_ORIENTATION, &orient);
-
-  int r = m_rowsPerStrip - 1 - (m_row % m_rowsPerStrip);
-  switch (orient)  // Pretty weak check for top/bottom orientation
-  {
-  case ORIENTATION_TOPLEFT:
-  case ORIENTATION_TOPRIGHT:
-  case ORIENTATION_LEFTTOP:
-  case ORIENTATION_RIGHTTOP:
-    // We have to invert the fixed BOTTOM-UP returned by TIFF functions - since
-    // this function is
-    // supposed to ignore orientation issues (which are managed outside).
-
-    // The last tiles row will actually start at the END OF THE IMAGE (not
-    // necessarily at
-    // m_rowsPerStrip multiples). So, we must adjust for that.
-
-    r = std::min(m_rowsPerStrip, m_info.m_ly - m_rowsPerStrip * m_stripIndex) -
-        1 - (m_row % m_rowsPerStrip);
-    break;
-
-  case ORIENTATION_BOTRIGHT:
-  case ORIENTATION_BOTLEFT:
-  case ORIENTATION_RIGHTBOT:
-  case ORIENTATION_LEFTBOT:
-    r = m_row % m_rowsPerStrip;
-    break;
-  }
-
-  // Finally, copy the strip row to the output row buffer
-  TPixel64 *pix = (TPixel64 *)buffer;
-  USHORT *v     = (USHORT *)(m_stripBuffer + r * stripRowSize);
-
-  pix += x0;
-  v += 4 * x0;
-
-  int width =
-      (x1 < x0) ? (m_info.m_lx - 1) / shrink + 1 : (x1 - x0) / shrink + 1;
-
-  for (int i = 0; i < width; i++) {
-    USHORT c = *v++;
-    pix->r   = c;
-    c        = *v++;
-    pix->g   = c;
-    c        = *v++;
-    pix->b   = c;
-    c        = *v++;
-    pix->m   = c;
-
-    pix += shrink;
-    v += 4 * (shrink - 1);
+  const uint16_t *v =
+      m_block16.data() + (size_t)(m_row % m_rowsPerStrip) * m_info.m_lx * 4;
+  for (int i = 0, x = x0; i < width && x < m_info.m_lx; ++i, x += shrink) {
+    const uint16_t *s = v + 4 * (m_mirror16 ? m_info.m_lx - 1 - x : x);
+    pix[x].r        = s[0];
+    pix[x].g        = s[1];
+    pix[x].b        = s[2];
+    pix[x].m        = s[3];
   }
 
   m_row++;
@@ -511,22 +596,12 @@ void TifReader::readLine(short *buffer, int x0, int x1, int shrink) {
 //===============================================================
 
 void TifReader::readLine(char *buffer, int x0, int x1, int shrink) {
-  if (this->m_info.m_bitsPerSample == 16 &&
-      this->m_info.m_samplePerPixel >= 3) {
-    std::vector<short> app(4 * (m_info.m_lx));
-    readLine(&app[0], x0, x1, shrink);
-
-    TPixel64 *pixin = (TPixel64 *)&app[0];
-
-    TPixel32 *pixout = (TPixel32 *)buffer;
-    for (int j = 0; j < x0; j++) {
-      pixout++;
-      pixin++;
-    }
-
-    for (int i = 0; i < (x1 - x0) + 1; i++)
-      *pixout++ = PixelConverter<TPixel32>::from(*pixin++);
-
+  if (m_native16) {
+    std::vector<TPixel64> line(m_info.m_lx);
+    readLine((short *)line.data(), x0, x1, shrink);
+    TPixel32 *pix = (TPixel32 *)buffer;
+    for (int x = x0; x <= x1 && x < m_info.m_lx; ++x)
+      pix[x] = PixelConverter<TPixel32>::from(line[x]);
     return;
   }
 
@@ -546,13 +621,13 @@ void TifReader::readLine(char *buffer, int x0, int x1, int shrink) {
     m_stripIndex = stripIndex;
 
     if (TIFFIsTiled(m_tiff)) {
-      uint32 tileWidth = 0, tileHeight = 0;
+      uint32_t tileWidth = 0, tileHeight = 0;
       TIFFGetField(m_tiff, TIFFTAG_TILEWIDTH, &tileWidth);
       TIFFGetField(m_tiff, TIFFTAG_TILELENGTH, &tileHeight);
       assert(tileWidth > 0 && tileHeight > 0);
 
       int tileSize = tileWidth * tileHeight;
-      std::unique_ptr<uint32[]> tile(new uint32[tileSize]);
+      std::unique_ptr<uint32_t[]> tile(new uint32_t[tileSize]);
 
       int x = 0;
       int y = tileHeight * m_stripIndex;
@@ -575,12 +650,12 @@ void TifReader::readLine(char *buffer, int x0, int x1, int shrink) {
       }
     } else {
       int y  = m_rowsPerStrip * m_stripIndex;
-      int ok = TIFFReadRGBAStrip(m_tiff, y, (uint32 *)m_stripBuffer);
+      int ok = TIFFReadRGBAStrip(m_tiff, y, (uint32_t *)m_stripBuffer);
       assert(ok);
     }
   }
 
-  uint16 orient = ORIENTATION_TOPLEFT;
+  uint16_t orient = ORIENTATION_TOPLEFT;
   TIFFGetField(m_tiff, TIFFTAG_ORIENTATION, &orient);
 
   int r = m_rowsPerStrip - 1 - (m_row % m_rowsPerStrip);
@@ -611,7 +686,7 @@ void TifReader::readLine(char *buffer, int x0, int x1, int shrink) {
   }
 
   TPixel32 *pix = (TPixel32 *)buffer;
-  uint32 *v     = (uint32 *)(m_stripBuffer + r * stripRowSize);
+  uint32_t *v     = (uint32_t *)(m_stripBuffer + r * stripRowSize);
 
   pix += x0;
   v += x0;
@@ -620,7 +695,7 @@ void TifReader::readLine(char *buffer, int x0, int x1, int shrink) {
       (x1 < x0) ? (m_info.m_lx - 1) / shrink + 1 : (x1 - x0) / shrink + 1;
 
   for (int i = 0; i < width; i++) {
-    uint32 c = *v;
+    uint32_t c = *v;
     pix->r   = (UCHAR)TIFFGetR(c);
     pix->g   = (UCHAR)TIFFGetG(c);
     pix->b   = (UCHAR)TIFFGetB(c);
