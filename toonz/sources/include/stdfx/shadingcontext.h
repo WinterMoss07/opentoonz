@@ -15,7 +15,6 @@
 #include <QDateTime>
 #include <QString>
 #include <QOpenGLFramebufferObjectFormat>
-#include <QOpenGLWidget>
 
 #undef DVAPI
 #undef DVVAR
@@ -100,12 +99,6 @@ private:
   // Not copyable
   ShadingContext(const ShadingContext &);
   ShadingContext &operator=(const ShadingContext &);
-};
-
-class DVAPI TQOpenGLWidget : public QOpenGLWidget {
-public:
-  TQOpenGLWidget();
-  void initializeGL() override;
 };
 
 #endif  // SHADINGCONTEXT_H

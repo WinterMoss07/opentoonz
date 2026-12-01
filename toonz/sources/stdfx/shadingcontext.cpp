@@ -15,7 +15,6 @@
 #include <QOpenGLShaderProgram>
 #include <QOpenGLContext>
 #include <QOffscreenSurface>
-#include <QOpenGLWidget>
 
 // STD includes
 #include <map>
@@ -43,13 +42,6 @@ public:
 };
 
 }  // namespace
-
-TQOpenGLWidget::TQOpenGLWidget() {}
-
-void TQOpenGLWidget::initializeGL() {
-  // Removed unused QOffscreenSurface creation
-  // No OpenGL initialization needed here for this widget
-}
 
 //*****************************************************************
 //    ShadingContext::Imp  definition
@@ -111,16 +103,14 @@ void ShadingContext::Imp::initMatrix(int lx, int ly) {
 
 ShadingContext::ShadingContext(QOffscreenSurface *surface) : m_imp(new Imp) {
   m_imp->m_surface = surface;
-  m_imp->m_surface->create();
+  if (!m_imp->m_surface->isValid()) m_imp->m_surface->create();
   QSurfaceFormat format;
   m_imp->m_context->setFormat(format);
   m_imp->m_context->create();
   m_imp->m_context->makeCurrent(m_imp->m_surface);
 
   makeCurrent();
-  if (GLEW_VERSION_3_2) {
-    glewExperimental = GL_TRUE;
-  }
+  glewExperimental = GL_TRUE;
   glewInit();
   doneCurrent();
 }
@@ -161,8 +151,8 @@ void ShadingContext::makeCurrent() {
 //--------------------------------------------------------
 
 void ShadingContext::doneCurrent() {
-  m_imp->m_context->moveToThread(0);
   m_imp->m_context->doneCurrent();
+  m_imp->m_context->moveToThread(0);
 }
 
 //--------------------------------------------------------

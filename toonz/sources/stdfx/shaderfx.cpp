@@ -25,6 +25,7 @@
 #include <QOpenGLShaderProgram>
 #include <QCoreApplication>
 #include <QOffscreenSurface>
+#include <QOpenGLContext>
 
 // Glew include
 #include <GL/glew.h>
@@ -56,24 +57,35 @@ namespace {
 
 // Classes
 
+// Makes the shading context current, and gives back the thread's previous
+// context (a viewer's, when called during a paint) when released.
 struct ContextLocker {
   ShadingContext &m_ctx;
   bool m_locked;
+  QOpenGLContext *m_prevContext;
+  QSurface *m_prevSurface;
 
 public:
-  ContextLocker(ShadingContext &ctx) : m_ctx(ctx), m_locked(false) { relock(); }
+  ContextLocker(ShadingContext &ctx)
+      : m_ctx(ctx), m_locked(false), m_prevContext(0), m_prevSurface(0) {
+    relock();
+  }
   ~ContextLocker() {
     if (m_locked) unlock();
   }
 
   void relock() {
     assert(!m_locked), m_locked = true;
+    m_prevContext = QOpenGLContext::currentContext();
+    m_prevSurface = m_prevContext ? m_prevContext->surface() : 0;
     m_ctx.makeCurrent();
   }
 
   void unlock() {
     assert(m_locked), m_locked = false;
     m_ctx.doneCurrent();
+    if (m_prevContext && m_prevSurface)
+      m_prevContext->makeCurrent(m_prevSurface);
   }
 };
 
@@ -320,8 +332,6 @@ Suggestions are welcome as this is a tad beyond ridiculous...
 
     return sup;
   }
-
-  QOffscreenSurface *getSurface() { return m_surface.get(); }
 };
 
 template class DV_EXPORT_API TFxDeclarationT<ShaderFx>;
@@ -615,11 +625,7 @@ bool ShaderFx::doGetBBox(double frame, TRectD &bbox,
 
   QMutexLocker mLocker(manager->mutex());
 
-  // ShadingContext& context = manager->shadingContext();
-  std::shared_ptr<ShadingContext> shadingContextPtr(
-      new ShadingContext(manager->getSurface()));
-  ShadingContext &context = *shadingContextPtr.get();
-
+  ShadingContext &context = manager->shadingContext();
   ::ContextLocker cLocker(context);
 
   // Build the varyings data
@@ -713,9 +719,6 @@ QOpenGLShaderProgram *ShaderFx::touchShaderProgram(
       if (!log.isEmpty()) DVGui::info(log);
     }
   };  // locals
-
-  // ShadingContext& context =
-  // ShadingContextManager::instance()->shadingContext();
 
   CompiledShader cs = context.shaderData(sd.m_name);
   if (!cs.first || ::isObsolete(sd.m_path, cs.second)) {
@@ -850,9 +853,6 @@ void ShaderFx::getInputData(const TRectD &rect, double frame,
     return;
   }
 
-  // ShadingContext& context =
-  // ShadingContextManager::instance()->shadingContext();
-
   std::vector<GLfloat> buf;
   int pCount = getInputPortCount();
 
@@ -980,10 +980,7 @@ void ShaderFx::doCompute(TTile &tile, double frame,
   QMutexLocker mLocker(
       manager->mutex());  // As GPU access can be considered sequential anyway,
                           // lock the full-scale mutex
-  std::shared_ptr<ShadingContext> shadingContextPtr(
-      new ShadingContext(manager->getSurface()));
-  ShadingContext &context = *shadingContextPtr.get();
-  // ShadingContext& context = manager->shadingContext();
+  ShadingContext &context = manager->shadingContext();
 
   int pCount = getInputPortCount();
 
@@ -1130,10 +1127,7 @@ void ShaderFx::doDryCompute(TRectD &rect, double frame,
 
   QMutexLocker mLocker(manager->mutex());
 
-  // ShadingContext& context = manager->shadingContext();
-  std::shared_ptr<ShadingContext> shadingContextPtr(
-      new ShadingContext(manager->getSurface()));
-  ShadingContext &context = *shadingContextPtr.get();
+  ShadingContext &context = manager->shadingContext();
 
   int pCount = getInputPortCount();
   if (pCount > 0) {
