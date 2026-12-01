@@ -84,11 +84,6 @@ endif()
 message("subdir: image")
 message("Bin: " ${CMAKE_CURRENT_BINARY_DIR})
 
-include_directories(
-    SYSTEM
-    ${TIFF_INCLUDE_DIR}
-)
-
 
 include_directories(
     ${SDKROOT}/tinyexr

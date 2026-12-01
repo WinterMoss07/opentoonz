@@ -34,12 +34,9 @@ Visual Studio 2019构建的工程文件可以使用2022版本打开。
 
 ### 库文件（.lib和.dll）
 
-- `lib` 和 `dll` 文件 使用 [Git Large File Storage](https://git-lfs.github.com/)进行版本管理。
-（Github桌面版自带git-lfs）
 - Visual Studio 无法正确识别 UTF-8 without BOM source code . 具体而言, 由于换行符仅由 LF 字符表示，而在 Visual Studio中，中文或日语的单行注释（CRLF）通常会导致下一行也被视为注释。
 - 为了防止类似的情况发生, 请使用git做以下配置来始终使用正确的换行符（建议使用英文版本的VS）：
 - `git config core.safecrlf true`
-- 执行 `git clone` 后执行 `git lfs pull` 获取库文件。
 
 ### 使用CMake生成VS2019项目文件
 - 启动 CMake
@@ -54,13 +51,8 @@ Visual Studio 2019构建的工程文件可以使用2022版本打开。
 -点击 `Generate`
 -如果 CMakeLists.txt 文件内容有变化，比如自动构建清理（automatic build cleanup）, 不需要重新运行CMake。
 
-## 配置外部头文件
-（复制并）重命名以下文件:
-- `$opentoonz/thirdparty/LibJPEG/jpeg-9/jconfig.vc` 重命名为 `$opentoonz/thirdparty/LibJPEG/jpeg-9/jconfig.h`
-- `$opentoonz/thirdparty/tiff-4.0.3/libtiff/tif_config.vc.h` 重命名为 `$opentoonz/thirdparty/tiff-4.0.3/libtiff/tif_config.h`
-- `$opentoonz/thirdparty/tiff-4.0.3/libtiff/tiffconf.vc.h` 重命名为 `$opentoonz/thirdparty/tiff-4.0.3/libtiff/tiffconf.h`
-- `$opentoonz/thirdparty/libpng-1.6.21/scripts/pnglibconf.h.prebuilt ` 重命名为 `$opentoonz/thirdparty/libpng-1.6.21/pnglibconf.h`
-- 注意：最后一个文件所处的文件夹和之前不一样
+## Third Party Libraries
+All the libraries in `$opentoonz/thirdparty` are built from source with OpenToonz. Install [NASM](https://www.nasm.us/) and add it to the `PATH` so that libjpeg-turbo is built with its SIMD code.
 
 ## 构建
 - 打开 `$opentoonz/toonz/build/OpenToonz.sln` 并在顶部切换到 `Debug` 或 `Release`。
@@ -127,9 +119,6 @@ Visual Studio 2019构建的工程文件可以使用2022版本打开。
 │   └── windowsprintersupportd.dll
 ├── styles
 │   └── qwindowsvistastyled.dll
-
-3. 将下列文件复制到与 `OpenToonz.exe` 相同目录下
-  - libjpeg-turbo的 `turbojpeg.dll` 
 
 ### 创建Stuff文件夹
 如果之前已经安装过OpenToonz，注册表已经创建好了的话，可以跳过这个步骤。

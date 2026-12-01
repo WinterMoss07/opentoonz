@@ -102,17 +102,6 @@ elseif(BUILD_ENV_MSVC OR BUILD_ENV_UNIXLIKE)
     set(THIRDPARTY_LIBS_HINTS ${SDKROOT})
 endif()
 
-if(BUILD_ENV_MSVC)
-    # configure the third party libs (only once) to avoid manual copies
-    message(STATUS "configure the third party libs")
-    if(NOT EXISTS "${SDKROOT}/tiff-4.0.3/libtiff/tif_config.h")
-        file(COPY_FILE "${SDKROOT}/tiff-4.0.3/libtiff/tif_config.vc.h" "${SDKROOT}/tiff-4.0.3/libtiff/tif_config.h")
-    endif()
-    if(NOT EXISTS "${SDKROOT}/tiff-4.0.3/libtiff/tiffconf.h")
-        file(COPY_FILE "${SDKROOT}/tiff-4.0.3/libtiff/tiffconf.vc.h" "${SDKROOT}/tiff-4.0.3/libtiff/tiffconf.h")
-    endif()
-endif()
-
 message(STATUS "Thirdparty Library Search path:" ${THIRDPARTY_LIBS_HINTS})
 
 if(BUILD_ENV_MSVC)
@@ -282,19 +271,10 @@ set(TFARM_Location)
 
 
 if(BUILD_ENV_MSVC)
-    set(MSVC_LIB_VERSION 2015)
-
     set(GL_LIB opengl32.lib)
-    set(TIFF_INCLUDE_DIR ${SDKROOT}/tiff-4.0.3/libtiff)
-    set(TIFF_LIB
-    optimized ${SDKROOT}/tiff-4.0.3/lib/LibTIFF-4.0.3_${MSVC_LIB_VERSION}${PLATFORM2}.lib
-    debug  ${SDKROOT}/tiff-4.0.3/lib/LibTIFF-4.0.3_${MSVC_LIB_VERSION}${PLATFORM2}d.lib
-      )
 elseif(BUILD_ENV_APPLE)
     find_library(GL_LIB OpenGL)
 
-    find_package(TIFF REQUIRED)
-    set(TIFF_LIB ${TIFF_LIBRARY})
 
     # the libraries have .pc
     find_package(PkgConfig)
@@ -310,17 +290,10 @@ elseif(BUILD_ENV_UNIXLIKE)
         find_library(GLU_LIB GLU)
     endif()
 
-    if(NOT BUILD_TARGET_BSD)
-        find_package(TIFF REQUIRED)
-    endif()
 
     # the libraries have .pc
     find_package(PkgConfig)
 
-    # This is not required for OpenToonz itself, but libtiff will pick it up if
-    # present and libimage won't be aware causing linker to fail
-    pkg_check_modules(LZMA liblzma)
-    set(TIFF_LIB ${TIFF_LIBRARY} ${LZMA_LIBRARIES})
 
     if(BUILD_TARGET_BSD OR HAIKU)
         find_library(EXECINFO_LIBRARY execinfo)
@@ -358,12 +331,6 @@ if(CMAKE_COMPILER_IS_GNUCC)
 endif()
 
 
-include_directories(
-    SYSTEM
-    BEFORE
-    ${TIFF_INCLUDE_DIR}
-  )
-
 if(BUILD_ENV_MSVC OR BUILD_ENV_APPLE)
     # Handle CMake 3.30+/4.x: Force legacy module for prebuilt Boost (no config files)
     if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.30)
@@ -396,6 +363,7 @@ endif()
 set(Z_LIB tp_zlib)
 set(JPEG_LIB tp_jpeg)
 set(PNG_LIB tp_png)
+set(TIFF_LIB tp_tiff)
 set(LZ4_LIB_INCLUDE_DIRS ${SDKROOT}/lz4)
 set(MYPAINT_LIB_INCLUDE_DIRS ${SDKROOT}/libmypaint)
 set(MYPAINT_LIB_LDFLAGS mypaint)

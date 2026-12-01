@@ -46,26 +46,6 @@ install:
 
       echo Created junction C:\Qt\5.15.2\msvc2019_64 pointing to %APPVEYOR_BUILD_FOLDER%\thirdparty\qt\5.15.2_wintab\msvc2019_64
 
-  # Download and extract third-party libraries (GitHub LFS quota issue)
-  - cmd: >-
-      curl -fsSL -o thirdparty-libs.zip https://github.com/andeon/opentoonz-thirdparty-libs/releases/download/prebuilt-libs-v1/thirdparty-libs.zip || exit /b 1
-
-      7z x -y thirdparty-libs.zip -o%APPVEYOR_BUILD_FOLDER% || exit /b 1
-
-      echo Extracted third-party libraries
-
-  # Configure third-party libraries
-  - cmd: >-
-      cd thirdparty
-
-      copy /Y tiff-4.0.3\libtiff\tif_config.vc.h tiff-4.0.3\libtiff\tif_config.h || exit /b 1
-
-      copy /Y tiff-4.0.3\libtiff\tiffconf.vc.h tiff-4.0.3\libtiff\tiffconf.h || exit /b 1
-
-      cd ..\
-
-      echo Configured third-party libraries
-
   # Configure CMake
   - cmd: >-
       if not exist "%QT_PATH%\bin\qmake.exe" (echo QT_PATH does not exist or is invalid: %QT_PATH% & exit /b 1)

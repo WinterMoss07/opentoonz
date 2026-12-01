@@ -54,12 +54,6 @@ jobs:
           move Qt5.15.2_wintab\5.15.2_wintab thirdparty\qt
         shell: cmd
 
-      - name: Install third-party prebuilt libs (LFS workaround)
-        run: |
-          curl -fsSL -o thirdparty-libs.zip https://github.com/andeon/opentoonz-thirdparty-libs/releases/download/prebuilt-libs-v1/thirdparty-libs.zip
-          7z x -y thirdparty-libs.zip
-        shell: cmd
-
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
@@ -71,10 +65,7 @@ jobs:
 
       - name: CMake configuration
         run: |
-          cd thirdparty
-          copy /Y tiff-4.0.3\libtiff\tif_config.vc.h tiff-4.0.3\libtiff\tif_config.h || exit /b 1
-          copy /Y tiff-4.0.3\libtiff\tiffconf.vc.h tiff-4.0.3\libtiff\tiffconf.h || exit /b 1
-          cd ..\toonz
+          cd toonz
           mkdir build
           cd build
           set EXTRA=-DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache

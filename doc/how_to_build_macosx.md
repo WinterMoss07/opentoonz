@@ -48,9 +48,6 @@ These steps will put the OpenToonz repository under /Users/yourlogin/Documents.
 cd ~/Documents   #or where you want to store the repository#
 git clone https://github.com/opentoonz/opentoonz
 cd opentoonz
-git lfs pull
-cd thirdparty/tiff-4.0.3
-./configure --disable-lzma && make
 ```
 
 If you downloaded and installed boost from https://boost.org instead of homebrew, move the package under `thirdparty/boost` as follows: 

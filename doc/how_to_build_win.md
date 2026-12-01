@@ -32,14 +32,11 @@ This software can be built using Visual Studio 2019 and Qt 5.x
 - Clone the base repository.
 - Throughout the explanation `$opentoonz` will represent the root for the base repository.
 
-### lib and dll
+### Line endings
 
-- `lib` and `dll` files are tracked by [Git Large File Storage](https://git-lfs.github.com/).
-- Note: git-lfs is also installed with Github Desktop.
 - Visual Studio cannot recognize UTF-8 without BOM source code properly. Furthermore, since the endline character is represented with only the LF character, one line comments in Japanese will often cause the following line to be treated as a comment by `MSVS` as well.
 - In order to prevent this, please change the following setting in git so that it will preserve the proper endline characters:
 - `git config core.safecrlf true`
-- Execute `git lfs pull` after `git clone` by using the lfs client.
 
 ### Using CMake to Create a Visual Studio Project
 - Launch CMake
@@ -54,13 +51,8 @@ This software can be built using Visual Studio 2019 and Qt 5.x
 -Click Generate
 -Should the CMakeLists.txt file change, such as during automatic build cleanup, there is no need to rerun CMake.
 
-## Setting Up Libraries
-Rename the following files:
-- `$opentoonz/thirdparty/LibJPEG/jpeg-9/jconfig.vc` to `$opentoonz/thirdparty/LibJPEG/jpeg-9/jconfig.h`
-- `$opentoonz/thirdparty/tiff-4.0.3/libtiff/tif_config.vc.h` to `$opentoonz/thirdparty/tiff-4.0.3/libtiff/tif_config.h`
-- `$opentoonz/thirdparty/tiff-4.0.3/libtiff/tiffconf.vc.h to $opentoonz/thirdparty/tiff-4.0.3/libtiff/tiffconf.h`
-- `$opentoonz/thirdparty/libpng-1.6.21/scripts/pnglibconf.h.prebuilt to $opentoonz/thirdparty/libpng-1.6.21/pnglibconf.h`
-- Note that the destination is a different folder for the last file.
+## Third Party Libraries
+All the libraries in `$opentoonz/thirdparty` are built from source with OpenToonz, nothing has to be installed or copied. Install [NASM](https://www.nasm.us/) and add it to the `PATH` so that libjpeg-turbo is built with its SIMD code.
 
 ## Building
 - Open `$opentoonz/toonz/build/OpenToonz.sln` and change to `Debug` or `Release` in the top bar.
@@ -131,9 +123,6 @@ To run the program with Canon DSLR camera support, you will need to copy the .dl
 └── styles
     └── qwindowsvistastyled.dll
 ```
-
-3. Copy the following files to the same folder as `OpenToonz.exe`
-  - `turbojpeg.dll` from libjpeg-turbo package
 
 ### Creating the stuff Folder
 If a previous binary of OpenToonz was already installed, this step and the following about creating a registry key has already been dealt with.  So feel free to skip these parts.

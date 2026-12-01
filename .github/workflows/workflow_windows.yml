@@ -85,14 +85,6 @@ jobs:
           move Qt5.15.2_wintab\5.15.2_wintab thirdparty\qt
         shell: cmd
 
-      - name: Install third-party prebuilt libs (LFS workaround)
-        run: |
-          @echo on
-          curl -fsSL -o thirdparty-libs.zip https://github.com/andeon/opentoonz-thirdparty-libs/releases/download/prebuilt-libs-v1/thirdparty-libs.zip
-          7z x -y thirdparty-libs.zip
-        shell: cmd    
-
-      # MSVC environment for Ninja, v142 toolset (MSVC 14.29)
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
@@ -106,11 +98,7 @@ jobs:
       - name: CMake configuration
         run: |
           @echo on
-          cd thirdparty
-          copy /Y tiff-4.0.3\libtiff\tif_config.vc.h tiff-4.0.3\libtiff\tif_config.h
-          copy /Y tiff-4.0.3\libtiff\tiffconf.vc.h tiff-4.0.3\libtiff\tiffconf.h
-
-          cd ../toonz
+          cd toonz
           rmdir /S /Q build
           mkdir build
           cd build

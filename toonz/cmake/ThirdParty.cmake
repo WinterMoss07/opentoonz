@@ -21,10 +21,12 @@ if(MSVC)
     set(TP_ZLIB_LIB ${TP_DIR}/zlib/libzs.lib)
     set(TP_JPEG_LIB ${TP_DIR}/jpeg/jpeg-static.lib)
     set(TP_PNG_LIB ${TP_DIR}/png/libpng16_static.lib)
+    set(TP_TIFF_LIB ${TP_DIR}/tiff/libtiff/tiff.lib)
 else()
     set(TP_ZLIB_LIB ${TP_DIR}/zlib/libz.a)
     set(TP_JPEG_LIB ${TP_DIR}/jpeg/libjpeg.a)
     set(TP_PNG_LIB ${TP_DIR}/png/libpng16.a)
+    set(TP_TIFF_LIB ${TP_DIR}/tiff/libtiff/libtiff.a)
 endif()
 
 # Imported targets need their include directories to exist at configure time
@@ -91,3 +93,36 @@ ExternalProject_Add(ep_png
   )
 tp_import(tp_png ep_png ${TP_PNG_LIB} ${TP_DIR}/png ${SDKROOT}/libpng)
 set_property(TARGET tp_png PROPERTY INTERFACE_LINK_LIBRARIES tp_zlib)
+
+ExternalProject_Add(ep_tiff
+    SOURCE_DIR ${SDKROOT}/libtiff
+    BINARY_DIR ${TP_DIR}/tiff
+    DEPENDS ep_zlib ep_jpeg
+    CMAKE_ARGS ${TP_CMAKE_ARGS} ${TP_ZLIB_ARGS}
+        -DJPEG_INCLUDE_DIR=${SDKROOT}/libjpeg-turbo/src
+        -DJPEG_LIBRARY=${TP_JPEG_LIB}
+        -DCMAKE_C_STANDARD_INCLUDE_DIRECTORIES=${TP_DIR}/jpeg
+        -Dtiff-tools=OFF
+        -Dtiff-tests=OFF
+        -Dtiff-contrib=OFF
+        -Dtiff-docs=OFF
+        -Dtiff-install=OFF
+        -Dcxx=OFF
+        -Dzlib=ON
+        -Djpeg=ON
+        -Dold-jpeg=OFF
+        -Djpeg12=OFF
+        -Dpixarlog=ON
+        -Dlzma=OFF
+        -Dzstd=OFF
+        -Dwebp=OFF
+        -Djbig=OFF
+        -Dlerc=OFF
+        -Dlibdeflate=OFF
+    BUILD_COMMAND ${CMAKE_COMMAND} --build . --target tiff
+    INSTALL_COMMAND ""
+    BUILD_BYPRODUCTS ${TP_TIFF_LIB}
+  )
+tp_import(tp_tiff ep_tiff ${TP_TIFF_LIB}
+    ${TP_DIR}/tiff/libtiff ${SDKROOT}/libtiff/libtiff)
+set_property(TARGET tp_tiff PROPERTY INTERFACE_LINK_LIBRARIES tp_jpeg tp_zlib)

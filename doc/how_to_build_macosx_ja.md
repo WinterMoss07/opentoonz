@@ -33,9 +33,6 @@ $ git lfs install
 ```
 $ git clone https://github.com/opentoonz/opentoonz
 $ cd opentoonz
-$ git lfs pull
-$ cd thirdparty/tiff-4.0.3
-$ ./configure && make
 ```
 
 boost をhomebrewではなく https://boost.org からダウンロードした場合は以下を実行します。以下のコマンドは `~/Downsloads` に `boost_1_72_0.tar.bz2` がダウンロードされていることを想定しています。

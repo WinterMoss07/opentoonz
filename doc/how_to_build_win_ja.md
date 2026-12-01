@@ -21,10 +21,6 @@ Visual Studio 2019 (2015以降) と Qt 5.15 でビルドできることを確認
 ## 必要なライブラリのインストール
 サイズの大きいライブラリはこのリポジトリには含めていないので、別途インストールする必要があります。
 
-### `lib` と `dll`
-- `lib` と `dll` ファイルは [Git Large File Storage](https://git-lfs.github.com/) で管理しています。
-- `lfs` のクライアントを導入して、上記 `git clone` のあとに `git lfs pull` を実行してください。
-
 ### Qt
 - https://www.qt.io/download-open-source/
 - クロスプラットフォームの GUI フレームワークです
@@ -54,12 +50,8 @@ Visual Studio 2019 (2015以降) と Qt 5.15 でビルドできることを確認
 6. Generate をクリック
   - CMakeLists.txt に変更があった場合は、ビルド時に自動的に処理が走るので、以降は CMake を直接使用する必要はありません
 
-## ライブラリの設定
-下記のファイルをコピーします
-  - `$opentoonz/thirdparty/LibJPEG/jpeg-9/jconfig.vc` → `$opentoonz/thirdparty/LibJPEG/jpeg-9/jconfig.h`
-  - `$opentoonz/thirdparty/tiff-4.0.3/libtiff/tif_config.vc.h` → `$opentoonz/thirdparty/tiff-4.0.3/libtiff/tif_config.h`
-  - `$opentoonz/thirdparty/tiff-4.0.3/libtiff/tiffconf.vc.h` → `$opentoonz/thirdparty/tiff-4.0.3/libtiff/tiffconf.h`
-  - `$opentoonz/thirdparty/libpng-1.6.21/scripts/pnglibconf.h.prebuilt` → `$opentoonz/thirdparty/libpng-1.6.21/pnglibconf.h`
+## Third Party Libraries
+All the libraries in `$opentoonz/thirdparty` are built from source with OpenToonz. Install [NASM](https://www.nasm.us/) and add it to the `PATH` so that libjpeg-turbo is built with its SIMD code.
 
 ## ビルド
 1. `$opentoonz/toonz/build/OpenToonz.sln` を開いて Release 構成を選択してビルドします
@@ -79,8 +71,6 @@ CMake上で、`WITH_CANON` オプションをONにします。
 1. `$oepntoonz/toonz/build/Release` の中身を適当なフォルダにコピーします
 2. `OpenToonz.exe` のパスを引数にして Qt に付属の `windeployqt.exe` を実行します
   - 必要な Qt のライブラリなどが `OpenToonz.exe` と同じフォルダに集められます
-3. 下記のファイルを `OpenToonz.exe` と同じフォルダにコピーします
-  - libjpeg-turboの.dllファイル
 
 ### Stuffフォルダの作成
 既にバイナリ版の OpenToonz をインストールしている場合、この手順とレジストリキーの作成と同様の処理が行われているため、これらの手順は不要です。
