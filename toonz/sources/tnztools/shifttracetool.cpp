@@ -458,13 +458,12 @@ void ShiftTraceTool::leftButtonDown(const TPointD &pos, const TMouseEvent &e) {
 
   if (!e.isCtrlPressed() &&
       (m_gadget == NoGadget || m_gadget == NoGadget_InBox)) {
-    if (m_gadget == NoGadget_InBox) {
-      m_gadget = TranslateGadget;
-    } else {
-      m_gadget = RotateGadget;
-    }
+    bool insideCurrentGhost = (m_gadget == NoGadget_InBox);
+    m_gadget = insideCurrentGhost ? TranslateGadget : RotateGadget;
 
-    int row = getViewer()->posToRow(e.m_pos, 5.0, false, true);
+    int row = insideCurrentGhost
+                  ? -1
+                  : getViewer()->posToRow(e.m_pos, 5.0, false, true);
     if (row >= 0) {
       int index         = -1;
       TApplication *app = TTool::getApplication();
