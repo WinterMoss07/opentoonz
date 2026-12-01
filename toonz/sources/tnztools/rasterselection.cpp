@@ -109,6 +109,18 @@ TRasterPT<PIXEL1> getImageFromStroke(TRasterPT<PIXEL2> ras,
   TRasterPT<PIXEL1> buffer(regionsBox.getSize());
   buffer->clear();
 
+  enum { CopyCM, Copy32, CopyGR8To32 } mode;
+  if (TRasterCM32P(buffer) && TRasterCM32P(ras))
+    mode = CopyCM;
+  else if (TRaster32P(buffer) && TRaster32P(ras))
+    mode = Copy32;
+  else if (TRaster32P(buffer) && TRasterGR8P(ras))
+    mode = CopyGR8To32;
+  else {
+    assert(0);
+    return (TRasterPT<PIXEL1>)0;
+  }
+
   // Compute regions created by the std::vector
   TVectorImage app;
   app.addStroke(new TStroke(stroke));
@@ -117,7 +129,7 @@ TRasterPT<PIXEL1> getImageFromStroke(TRasterPT<PIXEL2> ras,
   ras->lock();
   for (reg = 0; reg < (int)app.getRegionCount(); reg++) {
     // For each region, pixels inside the region are copied in buffer!
-    TRectD bBoxD = stroke.getBBox();
+    TRectD bBoxD = app.getRegion(reg)->getBBox();
     TRect bBox(tfloor(bBoxD.x0), tfloor(bBoxD.y0), tceil(bBoxD.x1) - 1,
                tceil(bBoxD.y1) - 1);
     bBox *= ras->getBounds();
@@ -135,27 +147,17 @@ TRasterPT<PIXEL1> getImageFromStroke(TRasterPT<PIXEL2> ras,
         int from = std::max(tfloor(intersections[j]), bBox.x0);
         int to   = std::min(tceil(intersections[j + 1]), bBox.x1);
         for (k = from; k <= to; k++) {
-          TRasterCM32P bufferCM(buffer);
-          TRaster32P buffer32(buffer);
-          TRasterCM32P rasCM(ras);
-          TRaster32P ras32(ras);
-          TRasterGR8P rasGR8(ras);
-          if (bufferCM && rasCM) {
-            TPixelCM32 *bottomPix =
-                (TPixelCM32 *)bufferLine + k - regionsBox.x0;
-            TPixelCM32 *topPix = (TPixelCM32 *)selectedLine + k;
-            *bottomPix         = *topPix;
-          } else if (buffer32 && ras32) {
-            TPixel32 *bottomPix = (TPixel32 *)bufferLine + k - regionsBox.x0;
-            TPixel32 *topPix    = (TPixel32 *)selectedLine + k;
-            *bottomPix          = *topPix;
-          } else if (buffer32 && rasGR8) {
-            TPixel32 *bottomPix = (TPixel32 *)bufferLine + k - regionsBox.x0;
-            TPixelGR8 *topPix   = (TPixelGR8 *)selectedLine + k;
-            *bottomPix =
-                TPixel32(topPix->value, topPix->value, topPix->value, 255);
-          } else
-            assert(0);
+          if (mode == CopyCM)
+            ((TPixelCM32 *)bufferLine)[k - regionsBox.x0] =
+                ((TPixelCM32 *)selectedLine)[k];
+          else if (mode == Copy32)
+            ((TPixel32 *)bufferLine)[k - regionsBox.x0] =
+                ((TPixel32 *)selectedLine)[k];
+          else {
+            const TPixelGR8 &gr = ((TPixelGR8 *)selectedLine)[k];
+            ((TPixel32 *)bufferLine)[k - regionsBox.x0] =
+                TPixel32(gr.value, gr.value, gr.value, 255);
+          }
         }
       }
     }
