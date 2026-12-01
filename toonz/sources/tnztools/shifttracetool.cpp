@@ -114,6 +114,8 @@ void ShiftTraceTool::updateBox() {
               ti->getSubsampling();
     } else if (TVectorImageP vi = img) {
       m_box = vi->getBBox();
+      if (m_center[m_ghostIndex] == TPointD() && !m_box.isEmpty())
+        m_center[m_ghostIndex] = 0.5 * (m_box.getP00() + m_box.getP11());
     }
   }
 }
@@ -526,7 +528,7 @@ void ShiftTraceTool::leftButtonDrag(const TPointD &pos, const TMouseEvent &e) {
     m_oldPos    = pos;
     TPointD u   = normalize(a);
     double phi =
-        atan2(-u.y * b.x + u.x * b.y, u.x * b.x + u.y * b.y) * 180.0 / 3.14153;
+        atan2(-u.y * b.x + u.x * b.y, u.x * b.x + u.y * b.y) * M_180_PI;
 
     TPointD imgC = aff * m_center[m_ghostIndex];
 
@@ -541,18 +543,18 @@ void ShiftTraceTool::leftButtonDrag(const TPointD &pos, const TMouseEvent &e) {
     m_oldPos            = pos;
     m_aff[m_ghostIndex] = TTranslation(delta) * m_aff[m_ghostIndex];
   } else if (m_gadget == ScaleGadget) {
-    TAffine aff  = getGhostAff();
+    TAffine aff  = m_oldAff * m_dpiAff;
     TPointD c    = m_center[m_ghostIndex];
     TPointD a    = aff.inv() * m_oldPos - c;
     TPointD b    = aff.inv() * pos - c;
-    TPointD imgC = aff * m_center[m_ghostIndex];
+    TPointD imgC = aff * c;
 
+    double sx = (a.x != 0.0) ? b.x / a.x : 1.0;
+    double sy = (a.y != 0.0) ? b.y / a.y : 1.0;
     if (e.isShiftPressed())
-      m_aff[m_ghostIndex] = TScale(imgC, b.x / a.x, b.y / a.y) * m_oldAff;
-    else {
-      double scale        = std::max(b.x / a.x, b.y / a.y);
-      m_aff[m_ghostIndex] = TScale(imgC, scale) * m_oldAff;
-    }
+      m_aff[m_ghostIndex] = TScale(imgC, sx, sy) * m_oldAff;
+    else
+      m_aff[m_ghostIndex] = TScale(imgC, std::max(sx, sy)) * m_oldAff;
   }
 
   updateGhost();
