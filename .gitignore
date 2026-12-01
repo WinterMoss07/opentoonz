@@ -9,6 +9,7 @@ GeneratedFiles
 *.suo
 *.user
 build*
+!/thirdparty/libtiff/build/
 Thumbs.db
 
 # bundled thirdparty libraries
