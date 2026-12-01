@@ -67,5 +67,7 @@ void main( void )
   vec4 col2 = vec4(color2.rgb * color2.a, color2.a);  //
   
   float coeff1 = c.x - off, coeff2 = cos(c.z);
-  gl_FragColor = (coeff1 * col1 + coeff2 * col2) / (coeff1 + coeff2);
+  // The 2 weights can cancel out: keep the denominator away from 0.
+  float sum    = coeff1 + coeff2;
+  gl_FragColor = (coeff1 * col1 + coeff2 * col2) / (abs(sum) < 1e-4 ? (sum < 0.0 ? -1e-4 : 1e-4) : sum);
 }

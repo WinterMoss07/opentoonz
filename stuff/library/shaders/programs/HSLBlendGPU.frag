@@ -109,7 +109,10 @@ void main( void )
   } else {
     gl_FragColor.a = bg_alpha + fg_alpha * (1.0 - bg_alpha);
   }
-  if (gl_FragColor.a <= 0.0) discard;
+  if (gl_FragColor.a <= 0.0) {
+    gl_FragColor = vec4(0.0);
+    return;
+  }
 
   // Perform blending
   vec3 o_pix = SetLumSat(bhue ? fg_pix : bg_pix, bsat ? fg_pix : bg_pix, blum ? fg_pix : bg_pix);
