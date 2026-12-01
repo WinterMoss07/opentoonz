@@ -17,10 +17,6 @@ uniform float blur;
 float det(mat3 m) { return m[0][0] * m[1][1] - m[0][1] * m[1][0]; }
 
 
-float scale     = sqrt(abs(det(worldToOutput)));
-  
-vec2  center_   = (worldToOutput * vec3(center, 1.0)).xy;
-float rad_      = scale * max(radius, 0.0);
 
 
 void addPoint(inout vec4 rect, vec2 p) {
@@ -28,7 +24,7 @@ void addPoint(inout vec4 rect, vec2 p) {
   rect.zw = max(rect.zw, p);
 }
 
-void addBlurredPointBox(inout vec4 rect, vec2 p)
+void addBlurredPointBox(inout vec4 rect, vec2 p, vec2 center_, float rad_)
 {
   vec2 v        = p - center_;
   float vLength = length(v);
@@ -44,14 +40,17 @@ void addBlurredPointBox(inout vec4 rect, vec2 p)
 
 void main( void )
 {
+  vec2  center_ = (worldToOutput * vec3(center, 1.0)).xy;
+  float rad_    = sqrt(abs(det(worldToOutput))) * max(radius, 0.0);
+
   worldToInput[0] = worldToOutput;                    // Let the input and output references be the same
   inputRect[0]    = outputRect;
 
   // Add the bounding box of each blurred corner
-  addBlurredPointBox(inputRect[0], outputRect.xy);
-  addBlurredPointBox(inputRect[0], outputRect.xw);
-  addBlurredPointBox(inputRect[0], outputRect.zy);
-  addBlurredPointBox(inputRect[0], outputRect.zw);
+  addBlurredPointBox(inputRect[0], outputRect.xy, center_, rad_);
+  addBlurredPointBox(inputRect[0], outputRect.xw, center_, rad_);
+  addBlurredPointBox(inputRect[0], outputRect.zy, center_, rad_);
+  addBlurredPointBox(inputRect[0], outputRect.zw, center_, rad_);
   
   gl_Position = vec4(0.0);                            // Does not link without
 }

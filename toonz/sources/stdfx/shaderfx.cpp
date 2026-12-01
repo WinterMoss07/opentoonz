@@ -957,8 +957,12 @@ void ShaderFx::doCompute(TTile &tile, double frame,
         }
       }
 
-      void load(const TRasterP &ras, GLuint texUnit) {
-        if (ras) m_texIds.push_back(m_ctx.loadTexture(ras, texUnit));
+      bool load(const TRasterP &ras, GLuint texUnit) {
+        if (!ras) return true;
+        GLuint texId = m_ctx.loadTexture(ras, texUnit);
+        if (!texId) return false;
+        m_texIds.push_back(texId);
+        return true;
       }
     };
 
@@ -1115,9 +1119,13 @@ void ShaderFx::doCompute(TTile &tile, double frame,
         program->setUniformValueArray("inputToOutput", &inputToScreen[0],
                                       pCount);
 
-        // Load textures
+        // Load textures. An input the GPU cannot hold (larger than its
+        // maximum texture size) leaves the tile transparent.
         for (int p = 0; p != pCount; ++p)
-          texStorage.load(inTiles[p].getRaster(), p);
+          if (!texStorage.load(inTiles[p].getRaster(), p)) {
+            tile.getRaster()->clear();
+            return;
+          }
       }
 
 #ifdef DIAGNOSTICS

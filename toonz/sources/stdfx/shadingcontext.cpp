@@ -253,37 +253,48 @@ std::pair<QOpenGLShaderProgram *, QDateTime> ShadingContext::shaderData(
 //--------------------------------------------------------
 
 GLuint ShadingContext::loadTexture(const TRasterP &src, GLuint texUnit) {
+  GLint maxSize = 0;
+  glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSize);
+  if (src->getLx() > maxSize || src->getLy() > maxSize) return 0;
+
   glActiveTexture(GL_TEXTURE0 + texUnit);
 
   GLuint texId;
   glGenTextures(1, &texId);
   glBindTexture(GL_TEXTURE_2D, texId);
 
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S,
-                  GL_CLAMP);  // These must be used on a bound texture,
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T,
-                  GL_CLAMP);  // and are remembered in the OpenGL context.
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER,
-                  GL_NEAREST);  // They can be set here, no need for
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
-                  GL_NEAREST);  // the user to do it.
+  // Linear filtering: shaders sampling between texels (blurs) get a smooth
+  // read for one fetch. Reads at texel centers are unchanged.
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 
   glPixelStorei(GL_UNPACK_ROW_LENGTH, src->getWrap());
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-  GLenum chanType = TRaster32P(src) ? GL_UNSIGNED_BYTE : GL_UNSIGNED_SHORT;
+  bool is32       = (bool)TRaster32P(src);
+  GLenum chanType = is32 ? GL_UNSIGNED_BYTE : GL_UNSIGNED_SHORT;
+
+  while (glGetError() != GL_NO_ERROR) {
+  }
 
   glTexImage2D(GL_TEXTURE_2D,
-               0,             // one level only
-               GL_RGBA,       // pixel channels count
-               src->getLx(),  // width
-               src->getLy(),  // height
-               0,             // border size
-               TGL_FMT,       // pixel format
-               chanType,      // channel data type
+               0,                           // one level only
+               is32 ? GL_RGBA8 : GL_RGBA16,  // keep 16 bits per channel
+               src->getLx(),                // width
+               src->getLy(),                // height
+               0,                           // border size
+               TGL_FMT,                     // pixel format
+               chanType,                    // channel data type
                (GLvoid *)src->getRawData());
 
-  assert(glGetError() == GL_NO_ERROR);
+  glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+
+  if (glGetError() != GL_NO_ERROR) {
+    glDeleteTextures(1, &texId);
+    return 0;
+  }
 
   return texId;
 }
