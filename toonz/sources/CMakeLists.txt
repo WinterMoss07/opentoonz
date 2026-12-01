@@ -354,7 +354,6 @@ if(BUILD_ENV_MSVC)
     optimized ${SDKROOT}/libpng-1.6.21/lib/libpng16_${MSVC_LIB_VERSION}${PLATFORM2}.lib
     debug  ${SDKROOT}/libpng-1.6.21/lib/libpng16_${MSVC_LIB_VERSION}${PLATFORM2}d.lib
       )
-    set(GLEW_LIB ${SDKROOT}/glew/glew-1.9.0/lib/glew${PLATFORM}.lib)
     set(LZ4_LIB ${SDKROOT}/Lz4/Lz4_131/lz4_${PLATFORM}.lib)
 
     set(MYPAINT_LIB_INCLUDE_DIRS ${SDKROOT}/libmypaint/dist/${PLATFORM}/include/libmypaint)
@@ -370,20 +369,11 @@ elseif(BUILD_ENV_APPLE)
     find_package(PNG REQUIRED)
     message("******* libpng:" ${PNG_LIBRARY})
     set(PNG_LIB ${PNG_LIBRARY})
-    find_package(GLEW)
 
     find_package(JPEG REQUIRED)
 
     # the libraries have .pc
     find_package(PkgConfig)
-    if(GLEW-NOTFOUND)
-        pkg_check_modules(GLEW REQUIRED glew)
-    endif()
-    if (TARGET GLEW::GLEW)
-        set(GLEW_LIB GLEW::GLEW)
-    else()
-        set(GLEW_LIB ${GLEW_LIBRARIES})
-    endif()
 
     pkg_check_modules(LZ4_LIB REQUIRED liblz4)
 
@@ -421,7 +411,6 @@ elseif(BUILD_ENV_UNIXLIKE)
     find_package(PNG REQUIRED)
     set(PNG_LIB ${PNG_LIBRARY})
     message("******* libpng:" ${PNG_LIB})
-    find_package(GLEW)
 
     find_package(JPEG REQUIRED)
 
@@ -432,16 +421,6 @@ elseif(BUILD_ENV_UNIXLIKE)
     # present and libimage won't be aware causing linker to fail
     pkg_check_modules(LZMA liblzma)
     set(TIFF_LIB ${TIFF_LIBRARY} ${LZMA_LIBRARIES})
-
-    if(TARGET GLEW::GLEW)
-        set(GLEW_LIB GLEW::GLEW)
-    elseif(GLEW_FOUND)
-        set(GLEW_LIB ${GLEW_LIBRARIES})
-    else()
-        find_package(PkgConfig REQUIRED)
-        pkg_check_modules(GLEW REQUIRED glew)
-        set(GLEW_LIB ${GLEW_LIBRARIES})
-    endif()
 
     pkg_check_modules(LZ4_LIB REQUIRED liblz4)
 

@@ -5,8 +5,8 @@
 
 #include <memory>
 
-// Glew include
-#include <GL/glew.h>
+// Qt includes (GL types and constants)
+#include <qopengl.h>
 
 // TnzCore includes
 #include "traster.h"
@@ -32,6 +32,7 @@
 
 class QOpenGLShaderProgram;
 class QOffscreenSurface;
+class QOpenGLFunctions_3_0;
 
 //=========================================================
 
@@ -47,6 +48,9 @@ public:
   static Support support();
 
   bool isValid() const;
+
+  //! OpenGL 3.0 entry points of the context, resolved once at creation.
+  QOpenGLFunctions_3_0 *gl() const;
 
   void makeCurrent();
   void doneCurrent();

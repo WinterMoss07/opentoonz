@@ -156,7 +156,6 @@ jobs:
           copy /Y *.exe Opentoonz\
           copy /Y *.dll Opentoonz\
           REM Copy required DLLs for proper functionality
-          copy /Y ..\..\thirdparty\glew\glew-1.9.0\bin\64bit\glew32.dll Opentoonz
           copy /Y ..\..\thirdparty\libmypaint\dist\64\libiconv-2.dll Opentoonz
           copy /Y ..\..\thirdparty\libmypaint\dist\64\libintl-8.dll Opentoonz
           copy /Y ..\..\thirdparty\libmypaint\dist\64\libjson-c-2.dll Opentoonz

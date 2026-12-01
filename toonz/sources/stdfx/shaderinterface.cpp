@@ -1,8 +1,5 @@
 
 
-// Glew include
-#include <GL/glew.h>
-
 // TnzCore includes
 #include "tstream.h"
 #include "tmsgcore.h"
@@ -10,6 +7,8 @@
 // Qt includes
 #include <QOpenGLShaderProgram>
 #include <QOpenGLShader>
+#include <QOpenGLContext>
+#include <QOpenGLFunctions_3_0>
 #include <QDir>
 
 #include "stdfx/shaderinterface.h"
@@ -179,9 +178,14 @@ std::pair<QOpenGLShaderProgram *, QDateTime> ShaderInterface::makeProgram(
   // the caller sees it with isLinked().
   if (!::loadShader(sd.m_type, sd.m_path, result)) return result;
 
-  if (varyingsCount > 0)
-    glTransformFeedbackVaryings(result.first->programId(), varyingsCount,
-                                varyingNames, GL_INTERLEAVED_ATTRIBS);
+  if (varyingsCount > 0) {
+    QOpenGLFunctions_3_0 *f =
+        QOpenGLContext::currentContext()
+            ->versionFunctions<QOpenGLFunctions_3_0>();
+    if (!f) return result;
+    f->glTransformFeedbackVaryings(result.first->programId(), varyingsCount,
+                                   varyingNames, GL_INTERLEAVED_ATTRIBS);
+  }
   // NOTE: Since we'll be drawing a single vertex, GL_INTERLEAVED_ATTRIBS is
   // less restrictive than GL_SEPARATE_ATTRIBS.
 

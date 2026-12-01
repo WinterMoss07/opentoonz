@@ -129,7 +129,6 @@ Visual Studio 2019构建的工程文件可以使用2022版本打开。
 │   └── qwindowsvistastyled.dll
 
 3. 将下列文件复制到与 `OpenToonz.exe` 相同目录下
-  - `$opentoonz/thirdparty/glew/glew-1.9.0/bin/64bit/glew32.dll`
   - `$opentoonzthirdparty/libmypaint/dist/64/*.dll`
   - libjpeg-turbo的 `turbojpeg.dll` 
 

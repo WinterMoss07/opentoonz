@@ -305,22 +305,10 @@ endif()
 message("subdir: tnzstdfx")
 message("Bin: " ${CMAKE_CURRENT_BINARY_DIR})
 
-if(GLEW_FOUND)
-    include_directories(
-        SYSTEM
-        ${GLEW_INCLUDE_DIRS}
-    )
-else()
-    include_directories(
-        SYSTEM
-        ${SDKROOT}/glew/glew-1.9.0/include
-    )
-endif()
-
 include_directories(
     ${SDKROOT}/kiss_fft
 )
 
 _find_toonz_library(TNZLIBS "tnzcore;tnzbase;toonzlib")
 
-target_link_libraries(tnzstdfx Qt5::Core Qt5::Gui Qt5::OpenGL ${GL_LIB} ${GLEW_LIB} ${TNZLIBS} ${PTHREAD_LIBRARY})
+target_link_libraries(tnzstdfx Qt5::Core Qt5::Gui Qt5::OpenGL ${GL_LIB} ${TNZLIBS} ${PTHREAD_LIBRARY})

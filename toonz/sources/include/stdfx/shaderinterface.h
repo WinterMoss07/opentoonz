@@ -3,9 +3,6 @@
 #ifndef SHADERINTERFACE_H
 #define SHADERINTERFACE_H
 
-// Glew includes
-#include <GL/glew.h>  // Must be included before tgl.h
-
 // TnzBase includes
 #include "tparamuiconcept.h"
 

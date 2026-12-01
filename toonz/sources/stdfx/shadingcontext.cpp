@@ -1,12 +1,10 @@
 
 
-// Glew include
-#include <GL/glew.h>
-
 // TnzCore includes
 #include "tgl.h"
 
 // Qt includes
+#include <QOpenGLFunctions_3_0>
 #include <QCoreApplication>
 #include <QThread>
 #include <QDateTime>
@@ -52,6 +50,7 @@ struct ShadingContext::Imp {
   QOpenGLContextP m_context;        //!< OpenGL context.
   QOpenGLFramebufferObjectP m_fbo;  //!< Output buffer.
   QOffscreenSurface *m_surface;
+  QOpenGLFunctions_3_0 *m_gl;
 
   std::map<QString,
            CompiledShader>
@@ -72,7 +71,8 @@ private:
 
 //--------------------------------------------------------
 
-ShadingContext::Imp::Imp() : m_context(new QOpenGLContext()), m_surface() {}
+ShadingContext::Imp::Imp()
+    : m_context(new QOpenGLContext()), m_surface(), m_gl() {}
 
 //--------------------------------------------------------
 
@@ -108,11 +108,12 @@ ShadingContext::ShadingContext(QOffscreenSurface *surface) : m_imp(new Imp) {
   QSurfaceFormat format;
   m_imp->m_context->setFormat(format);
   m_imp->m_context->create();
-  m_imp->m_context->makeCurrent(m_imp->m_surface);
 
   makeCurrent();
-  glewExperimental = GL_TRUE;
-  glewInit();
+  // Null when the context is older than OpenGL 3.0: shader fxs are disabled.
+  m_imp->m_gl = m_imp->m_context->versionFunctions<QOpenGLFunctions_3_0>();
+  if (m_imp->m_gl && !m_imp->m_gl->initializeOpenGLFunctions())
+    m_imp->m_gl = 0;
   doneCurrent();
 }
 
@@ -134,7 +135,13 @@ ShadingContext::Support ShadingContext::support() {
 
 //--------------------------------------------------------
 
-bool ShadingContext::isValid() const { return m_imp->m_context->isValid(); }
+bool ShadingContext::isValid() const {
+  return m_imp->m_context->isValid() && m_imp->m_gl;
+}
+
+//--------------------------------------------------------
+
+QOpenGLFunctions_3_0 *ShadingContext::gl() const { return m_imp->m_gl; }
 
 //--------------------------------------------------------
 
@@ -262,7 +269,7 @@ GLuint ShadingContext::loadTexture(const TRasterP &src, GLuint texUnit) {
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSize);
   if (src->getLx() > maxSize || src->getLy() > maxSize) return 0;
 
-  glActiveTexture(GL_TEXTURE0 + texUnit);
+  m_imp->m_gl->glActiveTexture(GL_TEXTURE0 + texUnit);
 
   GLuint texId;
   glGenTextures(1, &texId);
@@ -367,51 +374,38 @@ void ShadingContext::draw(const TRasterP &dst) {
 void ShadingContext::transformFeedback(int varyingsCount,
                                        const GLsizeiptr *varyingSizes,
                                        GLvoid **bufs) {
+  QOpenGLFunctions_3_0 *f = m_imp->m_gl;
+
   // Generate buffer objects
   std::vector<GLuint> bufferObjectNames(varyingsCount, 0);
 
-  glGenBuffers(varyingsCount, &bufferObjectNames[0]);
+  f->glGenBuffers(varyingsCount, &bufferObjectNames[0]);
 
   for (int v = 0; v != varyingsCount; ++v) {
-    glBindBuffer(GL_ARRAY_BUFFER, bufferObjectNames[v]);
-    glBufferData(GL_ARRAY_BUFFER, varyingSizes[v], bufs[v], GL_STATIC_READ);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    f->glBindBuffer(GL_ARRAY_BUFFER, bufferObjectNames[v]);
+    f->glBufferData(GL_ARRAY_BUFFER, varyingSizes[v], bufs[v], GL_STATIC_READ);
+    f->glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-    glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, v, bufferObjectNames[v]);
+    f->glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, v, bufferObjectNames[v]);
   }
 
-  // Draw
-  GLuint Query = 0;
-
-  glGenQueries(1, &Query);
-  {
-    // Disable rasterization, vertices processing only!
-    glEnable(GL_RASTERIZER_DISCARD);
-    glBeginQuery(GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN, Query);
-
-    glBeginTransformFeedback(GL_POINTS);
-    glBegin(GL_POINTS);
-    glVertex2f(0.0f, 0.0f);
-    glEnd();
-    glEndTransformFeedback();
-
-    glEndQuery(GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN);
-    glDisable(GL_RASTERIZER_DISCARD);
-  }
-
-  GLint count = 0;
-  glGetQueryObjectiv(Query, GL_QUERY_RESULT, &count);
-
-  glDeleteQueries(1, &Query);
+  // Draw a single vertex, with rasterization disabled
+  glEnable(GL_RASTERIZER_DISCARD);
+  f->glBeginTransformFeedback(GL_POINTS);
+  glBegin(GL_POINTS);
+  glVertex2f(0.0f, 0.0f);
+  glEnd();
+  f->glEndTransformFeedback();
+  glDisable(GL_RASTERIZER_DISCARD);
 
   // Retrieve transformed data
   for (int v = 0; v != varyingsCount; ++v) {
-    glBindBuffer(GL_ARRAY_BUFFER, bufferObjectNames[v]);
-    glGetBufferSubData(GL_ARRAY_BUFFER, 0, varyingSizes[v], bufs[v]);
+    f->glBindBuffer(GL_ARRAY_BUFFER, bufferObjectNames[v]);
+    f->glGetBufferSubData(GL_ARRAY_BUFFER, 0, varyingSizes[v], bufs[v]);
   }
 
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
+  f->glBindBuffer(GL_ARRAY_BUFFER, 0);
 
   // Delete buffer objects
-  glDeleteBuffers(varyingsCount, &bufferObjectNames[0]);
+  f->glDeleteBuffers(varyingsCount, &bufferObjectNames[0]);
 }

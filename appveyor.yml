@@ -98,8 +98,6 @@ after_build:
 
   # Copy required DLLs
   - cmd: >-
-      copy /Y ..\..\thirdparty\glew\glew-1.9.0\bin\64bit\glew32.dll %CONFIGURATION% || exit /b 1
-
       xcopy /Y /E ..\..\thirdparty\libmypaint\dist\64\*.dll %CONFIGURATION% || exit /b 1
 
       echo Copied required DLLs

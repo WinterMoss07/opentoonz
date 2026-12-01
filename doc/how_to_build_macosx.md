@@ -33,20 +33,13 @@ Check site for any changes in installation instructions, but they will probably 
 
 In a Terminal window, execute the following statements:
 ```sh
-brew install glew lz4 libjpeg libpng lzo pkg-config libusb cmake git-lfs libmypaint qt@5 boost jpeg-turbo
+brew install lz4 libjpeg libpng lzo pkg-config libusb cmake git-lfs libmypaint qt@5 boost jpeg-turbo
 git lfs install
 ```
 
 NOTE: This will install the latest version of QT v5.x which may not be compatible with older OS versions.
 
 If you cannot use the most recent version, download the online installer from https://www.qt.io/download and install the appropriate `macOS` version (min 5.15).  If installing via this method, be sure to install the `Qt Script (Deprecated)` libraries.
-
-### Remove incompatible symbolic directory
-Check to see if this symbolic glew directory exists. If so, remove it:
-```sh
-ls -l /usr/local/lib/cmake/glew
-rm /usr/local/lib/cmake/glew
-```
 
 ### Set up OpenToonz repository
 
