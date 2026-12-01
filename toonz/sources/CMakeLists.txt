@@ -259,10 +259,11 @@ if(Qt5Core_VERSION VERSION_LESS QT_MINIMUM_VERSION)
 endif()
 unset(QT_MINIMUM_VERSION)
 
+include(ThirdParty)
+
 if(BUILD_ENV_MSVC)
     include_directories(
         SYSTEM
-        ${SDKROOT}/zlib-1.2.8
         ${SDKROOT}/libjpeg-turbo/include
       )
 endif()
@@ -295,10 +296,6 @@ if(BUILD_ENV_MSVC)
     set(MSVC_LIB_VERSION 2015)
 
     set(GL_LIB opengl32.lib)
-    set(Z_LIB
-    optimized ${SDKROOT}/zlib-1.2.8/lib/zlib-1.2.8_${MSVC_LIB_VERSION}${PLATFORM2}.lib
-    debug ${SDKROOT}/zlib-1.2.8/lib/zlib-1.2.8_${MSVC_LIB_VERSION}${PLATFORM2}d.lib
-      )
     set(JPEG_LIB ${SDKROOT}/libjpeg-turbo/lib/jpeg-static_${MSVC_LIB_VERSION}${PLATFORM2}.lib)
     set(TIFF_INCLUDE_DIR ${SDKROOT}/tiff-4.0.3/libtiff)
     set(TIFF_LIB
@@ -311,7 +308,6 @@ if(BUILD_ENV_MSVC)
       )
 elseif(BUILD_ENV_APPLE)
     find_library(GL_LIB OpenGL)
-    find_library(Z_LIB z)
 
     find_package(TIFF REQUIRED)
     set(TIFF_LIB ${TIFF_LIBRARY})
@@ -337,7 +333,6 @@ elseif(BUILD_ENV_UNIXLIKE)
         find_library(GL_LIB GL)
         find_library(GLU_LIB GLU)
     endif()
-    find_library(Z_LIB z)
 
     if(NOT BUILD_TARGET_BSD)
         find_package(TIFF REQUIRED)
@@ -430,6 +425,7 @@ else()
     find_package(Boost)
 endif()
 
+set(Z_LIB tp_zlib)
 set(LZ4_LIB_INCLUDE_DIRS ${SDKROOT}/lz4)
 set(MYPAINT_LIB_INCLUDE_DIRS ${SDKROOT}/libmypaint)
 set(MYPAINT_LIB_LDFLAGS mypaint)
