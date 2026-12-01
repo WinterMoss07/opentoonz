@@ -1,14 +1,10 @@
-#ifdef GL_ES
-precision mediump float;
-#endif
+#version 130
 
 
 uniform mat3      worldToOutput;
 
 uniform sampler2D inputImage[1];
 uniform mat3      outputToInput[1];
-
-mat3              worldToInput = outputToInput[0] * worldToOutput;
 
 
 uniform float threshold;
@@ -20,23 +16,16 @@ uniform float halo;
 
 float det(mat3 m) { return m[0][0] * m[1][1] - m[0][1] * m[1][0]; }
 
-float scale       = sqrt(abs(det(worldToOutput)));
-
-
-float angle_      = radians(angle);
-float sin_        = sin(angle_);
-float cos_        = cos(angle_);
-float threshold_  = 1.0 - 0.01 * threshold;
-
-float rad_        = radius * scale;
-
 const vec3 lVec   = vec3(0.298980712, 0.587036132, 0.113983154);
 
 #define STEPS_PER_PIXEL  4.0
 
-float stepsCount = ceil(STEPS_PER_PIXEL * rad_);
-
-float halo_       = 0.01 * (halo + 1.0) * stepsCount;
+// Set at the start of main(): global initializers must be constant
+// expressions, and some drivers reject uniforms in them.
+float threshold_;
+float stepsCount;
+float halo_;
+vec2  texSize;
 
 
 float rayWeight(float s)
@@ -47,7 +36,9 @@ float rayWeight(float s)
 
 vec4 lightValue(const vec2 texCoord)
 {
-  vec4 col = texture2D(inputImage[0], texCoord);
+  // Read the texel itself: the threshold below is not linear, so a filtered
+  // read would dim thin bright lines before they reach it.
+  vec4 col = texture2D(inputImage[0], (floor(texCoord * texSize) + 0.5) / texSize);
   float l = dot(lVec, col.rgb);
 
   return smoothstep(threshold_, 1.0, l) * col;
@@ -78,7 +69,25 @@ bool filterLine(inout vec4 col, const vec2 p, const vec2 dx, float s_y)
 
 void main( void )
 {
+  mat3 worldToInput = outputToInput[0] * worldToOutput;
+
+  float angle_    = radians(angle);
+  float sin_      = sin(angle_);
+  float cos_      = cos(angle_);
+
+  threshold_      = 1.0 - 0.01 * threshold;
+  stepsCount      = ceil(STEPS_PER_PIXEL * radius * sqrt(abs(det(worldToOutput))));
+  halo_           = 0.01 * (halo + 1.0) * stepsCount;
+  texSize         = vec2(textureSize(inputImage[0], 0));
+
   vec2 texCoord   = (outputToInput[0] * vec3(gl_FragCoord.xy, 1.0)).xy;
+  vec4 col        = texture2D(inputImage[0], texCoord);
+
+  if(stepsCount < 1.0)
+  {
+    gl_FragColor = col;                                         // No rays (radius 0)
+    return;
+  }
 
   float step      = radius / stepsCount;
   mat2  transf    =
@@ -116,6 +125,5 @@ void main( void )
   
   float weight = stepsCount * STEPS_PER_PIXEL;
   
-  vec4 col     = texture2D(inputImage[0], texCoord);
   gl_FragColor = col + addCol * (brightness / weight);
 }
