@@ -668,8 +668,9 @@ bool ShaderFx::doGetBBox(double frame, TRectD &bbox,
                           infiniteRectF.m_val[1], infiniteRectF.m_val[2],
                           infiniteRectF.m_val[3]);
 
-    prog->setUniformValueArray("inputBBox", inputBBoxes[0].m_val,
-                               int(inputBBoxes.size()), 4);
+    if (pCount > 0)
+      prog->setUniformValueArray("inputBBox", inputBBoxes[0].m_val,
+                                 int(inputBBoxes.size()), 4);
 
     // Perform transform feedback
     const GLsizeiptr varyingSizes[] = {sizeof(::RectF)};
@@ -958,8 +959,16 @@ void ShaderFx::doCompute(TTile &tile, double frame,
       }
 
       bool load(const TRasterP &ras, GLuint texUnit) {
-        if (!ras) return true;
-        GLuint texId = m_ctx.loadTexture(ras, texUnit);
+        // An unconnected or empty input reads as transparent. Without a
+        // texture, the unit would sample an incomplete texture: opaque black.
+        static const TRaster32P transparent = [] {
+          TRaster32P r(1, 1);
+          r->clear();
+          return r;
+        }();
+
+        GLuint texId =
+            m_ctx.loadTexture(ras ? ras : TRasterP(transparent), texUnit);
         if (!texId) return false;
         m_texIds.push_back(texId);
         return true;
