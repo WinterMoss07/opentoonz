@@ -519,33 +519,27 @@ DragSelectionTool::MoveSelection::MoveSelection(DeformTool *deformTool)
 void DragSelectionTool::MoveSelection::leftButtonDown(const TPointD &pos,
                                                       const TMouseEvent &e) {
   m_deformTool->setCurPos(pos);
-  m_firstPos = pos;
+  m_firstPos  = pos;
+  m_lastDelta = TPointD();
 }
 
 //-----------------------------------------------------------------------------
 
 void DragSelectionTool::MoveSelection::leftButtonDrag(const TPointD &pos,
                                                       const TMouseEvent &e) {
-  TAffine aff;
-  TPointD curPos = m_deformTool->getCurPos();
-  TPointD delta  = pos - curPos;
+  TPointD target = pos - m_firstPos;
   if (e.isShiftPressed()) {
-    if (m_lastDelta == TPointD()) {
-      TPointD totalDelta = curPos - m_firstPos;
-      aff                = TTranslation(totalDelta).inv();
-    } else
-      aff = TTranslation(m_lastDelta).inv();
-    if (fabs((curPos - m_firstPos).x) > fabs((curPos - m_firstPos).y))
-      m_lastDelta = TPointD((curPos - m_firstPos).x, 0);
+    if (fabs(target.x) > fabs(target.y))
+      target.y = 0;
     else
-      m_lastDelta = TPointD(0, (curPos - m_firstPos).y);
-    aff *= TTranslation(m_lastDelta);
-  } else
-    aff = TTranslation(delta);
-  double factor = 1.0 / Stage::inch;
-  m_deformTool->getTool()->m_deformValues.m_moveValue =
-      m_deformTool->getTool()->m_deformValues.m_moveValue + factor * delta;
-  m_deformTool->transform(aff);
+      target.x = 0;
+  }
+  TPointD step = target - m_lastDelta;
+  m_lastDelta  = target;
+
+  m_deformTool->getTool()->m_deformValues.m_moveValue +=
+      step * (1.0 / Stage::inch);
+  m_deformTool->transform(TTranslation(step));
   m_deformTool->setCurPos(pos);
   TTool::getApplication()->getCurrentTool()->notifyToolChanged();
 }
