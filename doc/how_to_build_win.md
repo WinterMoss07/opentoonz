@@ -133,7 +133,6 @@ To run the program with Canon DSLR camera support, you will need to copy the .dl
 ```
 
 3. Copy the following files to the same folder as `OpenToonz.exe`
-  - `$opentoonzthirdparty/libmypaint/dist/64/*.dll`
   - `turbojpeg.dll` from libjpeg-turbo package
 
 ### Creating the stuff Folder

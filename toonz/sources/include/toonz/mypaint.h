@@ -93,13 +93,17 @@ namespace mypaint {
 
     InternalSurface m_surface;
 
+    // softness, posterize and paint (pigment mixing) are not rendered: the
+    // dabs are drawn as by libmypaint 1.4
     static int internalDrawDab(
         MyPaintSurface *self,
         float x, float y, float radius,
         float colorR, float colorG, float colorB,
-        float opaque, float hardness, float alphaEraser,
+        float opaque, float hardness, float /*softness*/,
+        float alphaEraser,
         float aspectRatio, float angle,
-        float lockAlpha, float colorize )
+        float lockAlpha, float colorize,
+        float /*posterize*/, float /*posterizeNum*/, float /*paint*/ )
     {
       return static_cast<InternalSurface*>(self)->m_owner->drawDab( Dab(
         x, y, radius,
@@ -112,7 +116,8 @@ namespace mypaint {
     static void internalGetColor(
         MyPaintSurface *self,
         float x, float y, float radius,
-        float *colorR, float *colorG, float *colorB, float *colorA )
+        float *colorR, float *colorG, float *colorB, float *colorA,
+        float /*paint*/ )
     {
       static_cast<InternalSurface*>(self)->m_owner->getColor(
         x, y,
@@ -174,7 +179,8 @@ namespace mypaint {
                   float pressure, float xtilt, float ytilt, double dtime)
     {
       return mypaint_brush_stroke_to(m_brush, &surface.m_surface,
-                                     x, y, pressure, xtilt, ytilt, dtime);
+                                     x, y, pressure, xtilt, ytilt, dtime,
+                                     1.f, 0.f, 0.f, FALSE);
     }
 
     void setBaseValue(MyPaintBrushSetting id, float value)

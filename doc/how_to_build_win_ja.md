@@ -80,7 +80,6 @@ CMake上で、`WITH_CANON` オプションをONにします。
 2. `OpenToonz.exe` のパスを引数にして Qt に付属の `windeployqt.exe` を実行します
   - 必要な Qt のライブラリなどが `OpenToonz.exe` と同じフォルダに集められます
 3. 下記のファイルを `OpenToonz.exe` と同じフォルダにコピーします
-  - `$opentoonzthirdparty/libmypaint/dist/64/*.dll`
   - libjpeg-turboの.dllファイル
 
 ### Stuffフォルダの作成

@@ -155,11 +155,6 @@ jobs:
           mkdir Opentoonz
           copy /Y *.exe Opentoonz\
           copy /Y *.dll Opentoonz\
-          REM Copy required DLLs for proper functionality
-          copy /Y ..\..\thirdparty\libmypaint\dist\64\libiconv-2.dll Opentoonz
-          copy /Y ..\..\thirdparty\libmypaint\dist\64\libintl-8.dll Opentoonz
-          copy /Y ..\..\thirdparty\libmypaint\dist\64\libjson-c-2.dll Opentoonz
-          copy /Y ..\..\thirdparty\libmypaint\dist\64\libmypaint-1-4-0.dll Opentoonz
           
           
           REM Deploy Qt dependencies

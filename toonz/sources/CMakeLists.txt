@@ -309,9 +309,6 @@ if(BUILD_ENV_MSVC)
     optimized ${SDKROOT}/libpng-1.6.21/lib/libpng16_${MSVC_LIB_VERSION}${PLATFORM2}.lib
     debug  ${SDKROOT}/libpng-1.6.21/lib/libpng16_${MSVC_LIB_VERSION}${PLATFORM2}d.lib
       )
-    set(MYPAINT_LIB_INCLUDE_DIRS ${SDKROOT}/libmypaint/dist/${PLATFORM}/include/libmypaint)
-    set(MYPAINT_LIB_LDFLAGS ${SDKROOT}/libmypaint/dist/${PLATFORM}/libmypaint.lib)
-
 elseif(BUILD_ENV_APPLE)
     find_library(GL_LIB OpenGL)
     find_library(Z_LIB z)
@@ -330,10 +327,6 @@ elseif(BUILD_ENV_APPLE)
 
     set(JPEG_LIB ${JPEG_LIBRARY})
 
-    pkg_check_modules(MYPAINT_LIB REQUIRED libmypaint)
-
-    set(MYPAINT_LIB_LIBRARIES ${MYPAINT_LIB_LIBRARIES} CACHE INTERNAL "")
-    set(MYPAINT_LIB_INCLUDE_DIRS ${MYPAINT_LIB_INCLUDE_DIRS} CACHE INTERNAL "")
 
 
 elseif(BUILD_ENV_UNIXLIKE)
@@ -373,8 +366,6 @@ elseif(BUILD_ENV_UNIXLIKE)
     if(NOT BUILD_TARGET_WIN)
         pkg_check_modules(FREETYPE REQUIRED freetype2)
     endif()
-    # Can be 'libmypaint' or 'libmypaint-1.x'
-    pkg_search_module(MYPAINT_LIB REQUIRED libmypaint libmypaint-1.3>=1.3)
 
 endif()
 
@@ -440,6 +431,9 @@ else()
 endif()
 
 set(LZ4_LIB_INCLUDE_DIRS ${SDKROOT}/lz4)
+set(MYPAINT_LIB_INCLUDE_DIRS ${SDKROOT}/libmypaint)
+set(MYPAINT_LIB_LDFLAGS mypaint)
+set(MYPAINT_LIB_LIBRARIES mypaint)
 set(LZ4_LIB lz4)
 
 include_directories(
@@ -575,6 +569,42 @@ add_library(lz4 STATIC
     ${SDKROOT}/lz4/xxhash.c
   )
 set_target_properties(lz4 PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# json-c, static, only used by libmypaint to read brushes
+set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+set(BUILD_SHARED_LIBS OFF)
+set(BUILD_STATIC_LIBS ON)
+set(BUILD_APPS OFF)
+set(DISABLE_EXTRA_LIBS ON)
+set(DISABLE_WERROR ON)
+add_subdirectory(${SDKROOT}/json-c json-c EXCLUDE_FROM_ALL)
+unset(BUILD_SHARED_LIBS)
+unset(BUILD_STATIC_LIBS)
+
+# libmypaint: only the brush engine, OpenToonz draws the dabs itself
+file(WRITE ${CMAKE_BINARY_DIR}/libmypaint/config.h
+    "#define MYPAINT_CONFIG_USE_GLIB 0\n")
+add_library(mypaint SHARED
+    ${SDKROOT}/libmypaint/mypaint-brush.c
+    ${SDKROOT}/libmypaint/mypaint-brush-settings.c
+    ${SDKROOT}/libmypaint/mypaint-mapping.c
+    ${SDKROOT}/libmypaint/mypaint-surface.c
+    ${SDKROOT}/libmypaint/mypaint-rectangle.c
+    ${SDKROOT}/libmypaint/helpers.c
+    ${SDKROOT}/libmypaint/rng-double.c
+  )
+target_include_directories(mypaint
+    PUBLIC ${SDKROOT}/libmypaint
+    PRIVATE ${CMAKE_BINARY_DIR}/libmypaint
+  )
+target_link_libraries(mypaint PRIVATE json-c)
+if(NOT BUILD_ENV_MSVC)
+    target_link_libraries(mypaint PRIVATE m)
+endif()
+set_target_properties(mypaint PROPERTIES
+    C_STANDARD 11
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+  )
 
 add_subdirectory(tnzcore)
 add_subdirectory(tnzbase)

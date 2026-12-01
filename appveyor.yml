@@ -96,12 +96,6 @@ after_build:
 
       echo Deployed Qt dependencies
 
-  # Copy required DLLs
-  - cmd: >-
-      xcopy /Y /E ..\..\thirdparty\libmypaint\dist\64\*.dll %CONFIGURATION% || exit /b 1
-
-      echo Copied required DLLs
-
   # Package portable resources
   - cmd: >-
       mkdir "%CONFIGURATION%\portablestuff" || exit /b 1

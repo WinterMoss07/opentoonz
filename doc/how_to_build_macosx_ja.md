@@ -24,7 +24,7 @@ $ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/
 ### brew で必要なパッケージをインストール
 
 ```
-$ brew install libjpeg libpng pkg-config libusb cmake git-lfs libmypaint qt boost
+$ brew install libjpeg libpng pkg-config libusb cmake git-lfs qt boost
 $ git lfs install
 ```
 
