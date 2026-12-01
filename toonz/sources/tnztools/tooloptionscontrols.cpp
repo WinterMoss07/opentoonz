@@ -1397,19 +1397,18 @@ void SelectionMoveField::onChange(TMeasuredValue *fld, bool addToUndo) {
 
   DragSelectionTool::DragTool *moveTool = createNewMoveSelectionTool(m_tool);
 
-  double p        = getValue() * Stage::inch;
-  TPointD delta   = (m_id == 0) ? TPointD(p, 1) : TPointD(1, p),
-          oldMove = Stage::inch * m_tool->m_deformValues.m_moveValue,
-          oldDelta =
-              (m_id == 0) ? TPointD(oldMove.x, 1) : TPointD(1, oldMove.y),
-          newMove = (m_id == 0) ? TPointD(delta.x, oldMove.y)
-                                : TPointD(oldMove.x, delta.y);
-
-  TAffine aff = TTranslation(-oldDelta) * TTranslation(delta);
-
-  m_tool->m_deformValues.m_moveValue =
-      1 / Stage::inch * newMove;  // Instruction order relevant here
-  moveTool->transform(aff);       //
+  TPointD &moveValue = m_tool->m_deformValues.m_moveValue;
+  TPointD scale      = m_tool->getMoveScale();
+  double newValue    = getValue();
+  TPointD delta;
+  if (m_id == 0) {
+    delta.x     = (newValue - moveValue.x) * Stage::inch / scale.x;
+    moveValue.x = newValue;
+  } else {
+    delta.y     = (newValue - moveValue.y) * Stage::inch / scale.y;
+    moveValue.y = newValue;
+  }
+  moveTool->transform(TTranslation(delta));
 
   if (!m_tool->isLevelType() && addToUndo) moveTool->addTransformUndo();
 

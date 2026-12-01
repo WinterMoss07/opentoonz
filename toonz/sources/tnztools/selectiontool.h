@@ -415,6 +415,10 @@ public:
   TPointD getCenter(int index = 0) const;
   void setCenter(const TPointD &center, int index = 0);
 
+  // Stage units per tool unit: the level dpi scale on raster levels.
+  TPointD getMoveScale();
+  TPointD toolDeltaToInches(const TPointD &delta);
+
   int getBBoxsCount() const;
   DragSelectionTool::FourPoints getBBox(int index = 0) const;
   virtual void setBBox(const DragSelectionTool::FourPoints &points,

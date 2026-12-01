@@ -10,6 +10,9 @@
 #include "tools/cursors.h"
 #include "toonz/stage2.h"
 #include "toonz/tobjecthandle.h"
+#include "toonz/dpiscale.h"
+#include "toonz/txshlevelhandle.h"
+#include "toonz/txshsimplelevel.h"
 
 #include <QKeyEvent>
 
@@ -537,8 +540,8 @@ void DragSelectionTool::MoveSelection::leftButtonDrag(const TPointD &pos,
   TPointD step = target - m_lastDelta;
   m_lastDelta  = target;
 
-  m_deformTool->getTool()->m_deformValues.m_moveValue +=
-      step * (1.0 / Stage::inch);
+  SelectionTool *tool = m_deformTool->getTool();
+  tool->m_deformValues.m_moveValue += tool->toolDeltaToInches(step);
   m_deformTool->transform(TTranslation(step));
   m_deformTool->setCurPos(pos);
   TTool::getApplication()->getCurrentTool()->notifyToolChanged();
@@ -880,6 +883,23 @@ TPointD SelectionTool::getCenter(int index) const {
 
 //-----------------------------------------------------------------------------
 
+TPointD SelectionTool::getMoveScale() {
+  TXshSimpleLevel *sl =
+      getApplication()->getCurrentLevel()->getSimpleLevel();
+  if (!sl) return TPointD(1, 1);
+  TPointD scale = getCurrentDpiScale(sl, getCurrentFid());
+  return (scale.x > 0 && scale.y > 0) ? scale : TPointD(1, 1);
+}
+
+//-----------------------------------------------------------------------------
+
+TPointD SelectionTool::toolDeltaToInches(const TPointD &delta) {
+  TPointD scale = getMoveScale();
+  return TPointD(delta.x * scale.x, delta.y * scale.y) * (1.0 / Stage::inch);
+}
+
+//-----------------------------------------------------------------------------
+
 void SelectionTool::setCenter(const TPointD &center, int index) {
   if (m_centers.empty()) return;
   assert((int)m_centers.size() > index);
@@ -1161,8 +1181,7 @@ bool SelectionTool::keyDown(QKeyEvent *event) {
   std::unique_ptr<DragTool> dragTool(createNewMoveSelectionTool(this));
   TAffine aff = TTranslation(delta);
   dragTool->transform(aff);
-  double factor = 1.0 / Stage::inch;
-  m_deformValues.m_moveValue += factor * delta;
+  m_deformValues.m_moveValue += toolDeltaToInches(delta);
   dragTool->addTransformUndo();
   TTool::getApplication()->getCurrentTool()->notifyToolChanged();
 
