@@ -282,13 +282,6 @@ endif()
 message("subdir: tnzcore")
 #message("Sources:" ${SOURCES})
 
-include_directories(
-    SYSTEM
-    ${SDKROOT}/Lz4/Lz4_131/lib/
-)
-
-
-
 if(BUILD_ENV_MSVC)
     set(EXTRA_LIBS
         netapi32.lib

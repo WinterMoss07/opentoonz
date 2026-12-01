@@ -352,8 +352,6 @@ if(BUILD_ENV_MSVC)
     optimized ${SDKROOT}/libpng-1.6.21/lib/libpng16_${MSVC_LIB_VERSION}${PLATFORM2}.lib
     debug  ${SDKROOT}/libpng-1.6.21/lib/libpng16_${MSVC_LIB_VERSION}${PLATFORM2}d.lib
       )
-    set(LZ4_LIB ${SDKROOT}/Lz4/Lz4_131/lz4_${PLATFORM}.lib)
-
     set(MYPAINT_LIB_INCLUDE_DIRS ${SDKROOT}/libmypaint/dist/${PLATFORM}/include/libmypaint)
     set(MYPAINT_LIB_LDFLAGS ${SDKROOT}/libmypaint/dist/${PLATFORM}/libmypaint.lib)
 
@@ -373,16 +371,7 @@ elseif(BUILD_ENV_APPLE)
     # the libraries have .pc
     find_package(PkgConfig)
 
-    pkg_check_modules(LZ4_LIB REQUIRED liblz4)
-
-    message("**************** lz4 lib:" ${LZ4_LIB_INCLUDE_DIRS})
-    find_path(LZ4_STATIC lz4frame_static.h PATH ${LZ4_LIB_INCLUDE_DIRS})
-    if(LZ4_STATIC-FOUND)
-        add_definitions(-DLZ4_STATIC)
-    endif()
-
     set(JPEG_LIB ${JPEG_LIBRARY})
-    set(LZ4_LIB ${LZ4_LIB_LDFLAGS})
 
     find_package(LZO REQUIRED)
     message("LZO:" ${LZO_INCLUDE_DIR})
@@ -420,16 +409,7 @@ elseif(BUILD_ENV_UNIXLIKE)
     pkg_check_modules(LZMA liblzma)
     set(TIFF_LIB ${TIFF_LIBRARY} ${LZMA_LIBRARIES})
 
-    pkg_check_modules(LZ4_LIB REQUIRED liblz4)
-
-    message("**************** lz4 lib:" ${LZ4_LIB_INCLUDE_DIRS})
-    find_path(LZ4_STATIC lz4frame_static.h PATH ${LZ4_LIB_INCLUDE_DIRS})
-    if(LZ4_STATIC-FOUND)
-        add_definitions(-DLZ4_STATIC)
-    endif()
-
     set(JPEG_LIB ${JPEG_LIBRARY})
-    set(LZ4_LIB ${LZ4_LIB_LDFLAGS})
 
     find_package(LZO REQUIRED)
     message("LZO:" ${LZO_INCLUDE_DIR})
@@ -507,6 +487,9 @@ if(BUILD_ENV_MSVC OR BUILD_ENV_APPLE)
 else()
     find_package(Boost)
 endif()
+
+set(LZ4_LIB_INCLUDE_DIRS ${SDKROOT}/lz4)
+set(LZ4_LIB lz4)
 
 include_directories(
     SYSTEM
@@ -633,6 +616,14 @@ endif()
 
 set(CMAKE_C_FLAGS "${C_WARNINGS} ${CMAKE_C_FLAGS}")
 set(CMAKE_CXX_FLAGS "${CXX_WARNINGS} ${CMAKE_CXX_FLAGS}")
+
+add_library(lz4 STATIC
+    ${SDKROOT}/lz4/lz4.c
+    ${SDKROOT}/lz4/lz4hc.c
+    ${SDKROOT}/lz4/lz4frame.c
+    ${SDKROOT}/lz4/xxhash.c
+  )
+set_target_properties(lz4 PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_subdirectory(tnzcore)
 add_subdirectory(tnzbase)

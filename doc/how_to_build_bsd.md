@@ -17,7 +17,7 @@ Building OpenToonz from source requires the following dependencies:
 
 ## OpenBSD example
 ```
-# pkg_add git cmake pkgconf boost qt5 lz4 usb lzo2 png jpeg freetype json-c mypaint
+# pkg_add git cmake pkgconf boost qt5 usb lzo2 png jpeg freetype json-c mypaint
 ```
 For programs such as SuperLU or Jpeg-Turbo, you might need to compile from source.
 
