@@ -89,12 +89,6 @@ include_directories(
     ${TIFF_INCLUDE_DIR}
 )
 
-if(NOT BUILD_TARGET_BSD)
-    include_directories(
-        ${SDKROOT}/LibJPEG/jpeg-9
-    )
-endif()
-
 
 if(BUILD_ENV_MSVC)
     include_directories(

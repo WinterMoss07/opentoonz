@@ -19,8 +19,10 @@ set(TP_CMAKE_ARGS
 
 if(MSVC)
     set(TP_ZLIB_LIB ${TP_DIR}/zlib/libzs.lib)
+    set(TP_JPEG_LIB ${TP_DIR}/jpeg/jpeg-static.lib)
 else()
     set(TP_ZLIB_LIB ${TP_DIR}/zlib/libz.a)
+    set(TP_JPEG_LIB ${TP_DIR}/jpeg/libjpeg.a)
 endif()
 
 # Imported targets need their include directories to exist at configure time
@@ -46,3 +48,22 @@ ExternalProject_Add(ep_zlib
     BUILD_BYPRODUCTS ${TP_ZLIB_LIB}
   )
 tp_import(tp_zlib ep_zlib ${TP_ZLIB_LIB} ${TP_DIR}/zlib ${SDKROOT}/zlib)
+
+# SIMD needs NASM (or Yasm) on x86; without it libjpeg-turbo still builds,
+# several times slower
+ExternalProject_Add(ep_jpeg
+    SOURCE_DIR ${SDKROOT}/libjpeg-turbo
+    BINARY_DIR ${TP_DIR}/jpeg
+    CMAKE_ARGS ${TP_CMAKE_ARGS}
+        -DENABLE_SHARED=OFF
+        -DENABLE_STATIC=ON
+        -DWITH_TURBOJPEG=OFF
+        -DWITH_TOOLS=OFF
+        -DWITH_TESTS=OFF
+        -DWITH_SIMD=ON
+    BUILD_COMMAND ${CMAKE_COMMAND} --build . --target jpeg-static
+    INSTALL_COMMAND ""
+    BUILD_BYPRODUCTS ${TP_JPEG_LIB}
+  )
+tp_import(tp_jpeg ep_jpeg ${TP_JPEG_LIB}
+    ${TP_DIR}/jpeg ${SDKROOT}/libjpeg-turbo/src)

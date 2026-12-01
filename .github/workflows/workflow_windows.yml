@@ -101,6 +101,8 @@ jobs:
       - uses: mozilla-actions/sccache-action@v0.0.9
 
       # CMake configuration step
+      - uses: ilammy/setup-nasm@v1  # SIMD for libjpeg-turbo
+
       - name: CMake configuration
         run: |
           @echo on

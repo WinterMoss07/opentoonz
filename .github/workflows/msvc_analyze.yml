@@ -61,6 +61,8 @@ jobs:
           arch: x64
           toolset: 14.29
 
+      - uses: ilammy/setup-nasm@v1  # SIMD for libjpeg-turbo
+
       - name: CMake configuration
         run: |
           cd thirdparty

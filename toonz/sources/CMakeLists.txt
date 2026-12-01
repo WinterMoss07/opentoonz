@@ -261,13 +261,6 @@ unset(QT_MINIMUM_VERSION)
 
 include(ThirdParty)
 
-if(BUILD_ENV_MSVC)
-    include_directories(
-        SYSTEM
-        ${SDKROOT}/libjpeg-turbo/include
-      )
-endif()
-
 
 get_target_property(QtCore_location Qt5::Core LOCATION)
 get_target_property(QtWidget_location Qt5::Widgets LOCATION)
@@ -296,7 +289,6 @@ if(BUILD_ENV_MSVC)
     set(MSVC_LIB_VERSION 2015)
 
     set(GL_LIB opengl32.lib)
-    set(JPEG_LIB ${SDKROOT}/libjpeg-turbo/lib/jpeg-static_${MSVC_LIB_VERSION}${PLATFORM2}.lib)
     set(TIFF_INCLUDE_DIR ${SDKROOT}/tiff-4.0.3/libtiff)
     set(TIFF_LIB
     optimized ${SDKROOT}/tiff-4.0.3/lib/LibTIFF-4.0.3_${MSVC_LIB_VERSION}${PLATFORM2}.lib
@@ -316,12 +308,8 @@ elseif(BUILD_ENV_APPLE)
     message("******* libpng:" ${PNG_LIBRARY})
     set(PNG_LIB ${PNG_LIBRARY})
 
-    find_package(JPEG REQUIRED)
-
     # the libraries have .pc
     find_package(PkgConfig)
-
-    set(JPEG_LIB ${JPEG_LIBRARY})
 
 
 
@@ -341,8 +329,6 @@ elseif(BUILD_ENV_UNIXLIKE)
     set(PNG_LIB ${PNG_LIBRARY})
     message("******* libpng:" ${PNG_LIB})
 
-    find_package(JPEG REQUIRED)
-
     # the libraries have .pc
     find_package(PkgConfig)
 
@@ -350,8 +336,6 @@ elseif(BUILD_ENV_UNIXLIKE)
     # present and libimage won't be aware causing linker to fail
     pkg_check_modules(LZMA liblzma)
     set(TIFF_LIB ${TIFF_LIBRARY} ${LZMA_LIBRARIES})
-
-    set(JPEG_LIB ${JPEG_LIBRARY})
 
     if(BUILD_TARGET_BSD OR HAIKU)
         find_library(EXECINFO_LIBRARY execinfo)
@@ -426,6 +410,7 @@ else()
 endif()
 
 set(Z_LIB tp_zlib)
+set(JPEG_LIB tp_jpeg)
 set(LZ4_LIB_INCLUDE_DIRS ${SDKROOT}/lz4)
 set(MYPAINT_LIB_INCLUDE_DIRS ${SDKROOT}/libmypaint)
 set(MYPAINT_LIB_LDFLAGS mypaint)
@@ -436,7 +421,6 @@ include_directories(
     SYSTEM
     ${Boost_INCLUDE_DIR}
     ${LZ4_LIB_INCLUDE_DIRS}
-    ${JPEG_INCLUDE_DIR}
     ${MYPAINT_LIB_INCLUDE_DIRS}
   )
 
