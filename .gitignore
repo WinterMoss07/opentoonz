@@ -13,12 +13,9 @@ Thumbs.db
 
 # bundled thirdparty libraries
 /thirdparty/boost
-/thirdparty/libjpeg-turbo64
 /thirdparty/lzo
 /thirdparty/tiff-4.0.3
-/thirdparty/LibJPEG/jpeg-9
 /thirdparty/Lz4/Lz4_131
-/thirdparty/libusb/libusb-1.0.9
 lzo-2.09
 
 .clang_complete

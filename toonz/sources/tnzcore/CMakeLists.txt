@@ -284,7 +284,6 @@ message("subdir: tnzcore")
 
 include_directories(
     SYSTEM
-    ../common/flash
     ${SDKROOT}/Lz4/Lz4_131/lib/
 )
 
