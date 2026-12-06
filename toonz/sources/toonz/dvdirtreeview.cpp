@@ -624,6 +624,16 @@ DvDirModelNode *DvDirTreeView::getCurrentNode() const {
 
 //-----------------------------------------------------------------------------
 
+void DvDirTreeView::commitCurrentEdit() {
+  if (state() != QAbstractItemView::EditingState) return;
+  QWidget *editor = indexWidget(currentIndex());
+  if (!editor) return;
+  commitData(editor);
+  closeEditor(editor, QAbstractItemDelegate::NoHint);
+}
+
+//-----------------------------------------------------------------------------
+
 void DvDirTreeView::enableCommands() {
   enableCommand(this, MI_Clear, &DvDirTreeView::deleteFolder);
 }
