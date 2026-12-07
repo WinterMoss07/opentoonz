@@ -37,6 +37,33 @@ extern "C" {
 #include "windows.h"
 #endif
 
+namespace {
+
+//! Opens a TIFF on the file of a stdio stream, which stays open. On Windows,
+//! libtiff reads and writes through a Win32 HANDLE, not a C runtime file
+//! descriptor: it gets a duplicate of the file's handle, closed by TIFFClose.
+TIFF *openTiff(FILE *file, const char *mode) {
+  int fd = fileno(file);
+#ifdef _WIN32
+  HANDLE handle = (HANDLE)_get_osfhandle(fd), dupHandle = 0;
+  if (handle == INVALID_HANDLE_VALUE ||
+      !DuplicateHandle(GetCurrentProcess(), handle, GetCurrentProcess(),
+                       &dupHandle, 0, FALSE, DUPLICATE_SAME_ACCESS))
+    return nullptr;
+  TIFF *tiff = TIFFFdOpen((int)(intptr_t)dupHandle, "", mode);
+  if (!tiff) CloseHandle(dupHandle);
+  return tiff;
+#else
+  int dupFd = dup(fd);
+  if (dupFd < 0) return nullptr;
+  TIFF *tiff = TIFFFdOpen(dupFd, "", mode);
+  if (!tiff) close(dupFd);
+  return tiff;
+#endif
+}
+
+}  // namespace
+
 //**************************************************************************
 //    16-bit decoding
 //**************************************************************************
@@ -418,14 +445,7 @@ TifReader::~TifReader() {
 //------------------------------------------------------------
 
 void TifReader::open(FILE *file) {
-  int fd = fileno(file);
-#if 0
-	m_tiff = TIFFFdOpenNoCloseProc(fd, "", "rb");
-#elif defined(_WIN32) && defined(__GNUC__)
-  m_tiff = TIFFFdOpen((int)_get_osfhandle(dup(fd)), "", "rb");
-#else
-  m_tiff = TIFFFdOpen(dup(fd), "", "rb");
-#endif
+  m_tiff = openTiff(file, "rb");
   if (!m_tiff) {
     std::string str("Tiff file closed");
     throw(str);
@@ -1155,14 +1175,7 @@ void TifWriter::open(FILE *file, const TImageInfo &info) {
   assert(m_bpp == 1 || m_bpp == 8 || m_bpp == 16 || m_bpp == 24 ||
          m_bpp == 32 || m_bpp == 48 || m_bpp == 64);
 
-  int fd = fileno(file);
-#if 0
-	m_tiff = TIFFFdOpenNoCloseProc(fd, "", mode.c_str());
-#elif defined(_WIN32) && defined(__GNUC__)
-  m_tiff = TIFFFdOpen((int)_get_osfhandle(dup(fd)), "", mode.c_str());
-#else
-  m_tiff = TIFFFdOpen(dup(fd), "", mode.c_str());
-#endif
+  m_tiff = openTiff(file, mode.c_str());
   if (!m_tiff) return;
 
   std::wstring worientation =
