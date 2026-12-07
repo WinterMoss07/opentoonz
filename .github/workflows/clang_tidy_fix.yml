@@ -1,0 +1,97 @@
+name: clang-tidy fix
+
+# Applies the automatic fixes of the given clang-tidy checks, one commit per
+# check, rebuilds, and pushes the commits to the "tidy-fix" branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: 'Comma-separated clang-tidy checks whose fixes to apply'
+        required: true
+      paths:
+        description: 'Only files whose path matches this regex (empty = all)'
+        default: ''
+      trailer:
+        description: 'Text appended to each commit message'
+        default: ''
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  fix:
+    runs-on: windows-2022
+    timeout-minutes: 360
+    env:
+      SCCACHE_GHA_ENABLED: "true"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          lfs: false
+
+      - name: Cache third party packages
+        uses: actions/cache@v5
+        with:
+          path: thirdparty/prebuilt
+          key: thirdparty-${{ hashFiles('toonz/cmake/ThirdPartyPackages.cmake') }}
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+          toolset: 14.29
+
+      - uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: CMake configuration
+        run: |
+          cd toonz
+          mkdir build
+          cd build
+          set EXTRA=-DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded
+          cmake ..\sources -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl %EXTRA% -DWITH_WINTAB=Y -DWITH_TRANSLATION=OFF || exit /b 1
+        shell: cmd
+
+      - name: Build
+        run: |
+          cd toonz\build
+          ninja || exit /b 1
+        shell: cmd
+
+      - name: clang-tidy version
+        run: |
+          where clang-tidy || choco install llvm -y
+          echo C:\Program Files\LLVM\bin>> %GITHUB_PATH%
+          pip install pyyaml
+        shell: cmd
+
+      - name: Run clang-tidy
+        run: |
+          clang-tidy --version
+          python .github/scripts/run_tidy.py toonz/build "${{ inputs.paths }}" clang-tidy.log "${{ inputs.checks }}" tidy-fixes
+
+      - name: Apply fixes
+        env:
+          FIX_TRAILER: ${{ inputs.trailer }}
+        run: |
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          python .github/scripts/apply_fixes.py tidy-fixes "${{ github.workspace }}" "${{ inputs.checks }}"
+          git log --oneline -20
+          git diff --shortstat ${{ github.sha }}
+
+      - name: Rebuild
+        run: |
+          cd toonz\build
+          ninja -k 0 > ..\..\rebuild.log 2>&1
+          set ERR=%errorlevel%
+          findstr /c:"error" ..\..\rebuild.log
+          exit /b %ERR%
+        shell: cmd
+
+      - name: Push
+        if: always()
+        run: |
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/tidy-fix
+        shell: cmd

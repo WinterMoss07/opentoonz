@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # Runs clang-tidy on every OpenToonz source file of compile_commands.json.
-#   run_tidy.py <build dir> <path regex> <out.log>
+#   run_tidy.py <build dir> <path regex> <out.log> [<checks> <fixes dir>]
+# With checks and a fixes dir, only those checks run and their fixes are
+# exported there (one YAML file per source file), for apply_fixes.py.
 import json
 import os
 import re
@@ -10,6 +12,10 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 build, pattern, out = sys.argv[1:4]
+checks = sys.argv[4] if len(sys.argv) > 4 else ""
+fixes = sys.argv[5] if len(sys.argv) > 5 else ""
+if fixes:
+    os.makedirs(fixes, exist_ok=True)
 regex = re.compile(pattern or ".*")
 with open(os.path.join(build, "compile_commands.json"), encoding="utf-8") as f:
     entries = json.load(f)
@@ -41,8 +47,13 @@ print(f"{len(files)} files", flush=True)
 
 
 def run(path):
+    cmd = ["clang-tidy", "-p", db, "--quiet"]
+    if checks:
+        cmd.append(f"--checks=-*,{checks}")
+    if fixes:
+        cmd.append("--export-fixes=" + os.path.join(fixes, f"{files.index(path)}.yaml"))
     try:
-        p = subprocess.run(["clang-tidy", "-p", db, "--quiet", path],
+        p = subprocess.run(cmd + [path],
                            capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=900)
         return path, p.stdout
