@@ -49,8 +49,11 @@ public:
   std::string getAlias(double frame,
                        const TRenderSettings &info) const override;
 
+  // Computed without the placement's translation and rotation, then moved
+  // into place: the grain follows the source like on Vector and Toonz Raster
+  // levels, and does not depend on where the tile starts (#5407).
   bool canHandle(const TRenderSettings &info, double frame) override {
-    return true;
+    return false;
   }
 };
 
@@ -82,23 +85,40 @@ public:
 };
 }
 
+namespace {
+// Value in [0, 1) depending only on the pixel position, the seed and the
+// channel: unlike a random stream scanned over the tile, it does not change
+// when the tile origin or size does.
+inline float pixelRandom(int x, int y, unsigned int seed, unsigned int chan) {
+  unsigned long long h = (unsigned long long)(unsigned int)x;
+  h = h * 0x9E3779B97F4A7C15ULL ^ (unsigned int)y;
+  h = h * 0xBF58476D1CE4E5B9ULL ^ seed;
+  h = h * 0x94D049BB133111EBULL ^ chan;
+  h ^= h >> 31;
+  h *= 0xBF58476D1CE4E5B9ULL;
+  h ^= h >> 29;
+  return (float)(h >> 40) / (float)(1ULL << 24);
+}
+}  // namespace
+
 template <typename PIXEL, typename PIXELGRAY, typename CHANNEL_TYPE>
-void doNoise(TRasterPT<PIXEL> &ras, double sigma, bool bw, bool red, bool green,
-             bool blue, bool animate, double frame) {
+void doNoise(TRasterPT<PIXEL> &ras, const TPoint &origin, double sigma,
+             bool bw, bool red, bool green, bool blue, bool animate,
+             double frame) {
   RayleighNoise<PIXEL> noise(sigma);
 
-  TRandom random;
-  if (animate) random.setSeed(frame);
+  unsigned int seed = animate ? (unsigned int)tfloor(frame) : 0;
   int j;
   ras->lock();
   for (j = 0; j < ras->getLy(); j++) {
     PIXEL *pix    = ras->pixels(j);
     PIXEL *endPix = pix + ras->getLx();
-    while (pix < endPix) {
+    int y         = origin.y + j;
+    for (int x = origin.x; pix < endPix; ++x) {
       if (bw) {
         double index;
         double value;
-        index = random.getFloat() * pix->m;  // PIXEL::maxChannelValue;
+        index = pixelRandom(x, y, seed, 0) * pix->m;
         value = noise.get_value(tfloor(index));
 
         // value =
@@ -114,17 +134,17 @@ void doNoise(TRasterPT<PIXEL> &ras, double sigma, bool bw, bool red, bool green,
       } else {
         double r, g, b, index;
         if (red) {
-          index  = random.getFloat() * pix->m;  // PIXEL::maxChannelValue;
+          index  = pixelRandom(x, y, seed, 1) * pix->m;
           r      = noise.get_value(tfloor(index)) + pix->r;
           pix->r = tcrop<int>(r, 0, pix->m);
         }
         if (green) {
-          index  = random.getFloat() * pix->m;  // PIXEL::maxChannelValue;
+          index  = pixelRandom(x, y, seed, 2) * pix->m;
           g      = noise.get_value(tfloor(index)) + pix->g;
           pix->g = tcrop<int>(g, 0, pix->m);
         }
         if (blue) {
-          index  = random.getFloat() * pix->m;  // PIXEL::maxChannelValue;
+          index  = pixelRandom(x, y, seed, 3) * pix->m;
           b      = noise.get_value(tfloor(index)) + pix->b;
           pix->b = tcrop<int>(b, 0, pix->m);
         }
@@ -151,17 +171,18 @@ void NoiseFx::doCompute(TTile &tile, double frame, const TRenderSettings &ri) {
   bool animate = m_Animate->getValue();
   if (sigma == 0.0) return;
 
+  TPoint origin(tround(tile.m_pos.x), tround(tile.m_pos.y));
   TRaster32P raster32 = tile.getRaster();
   if (raster32)
-    doNoise<TPixel32, TPixelGR8, UCHAR>(raster32, sigma, bw, red, green, blue,
-                                        animate, frame);
+    doNoise<TPixel32, TPixelGR8, UCHAR>(raster32, origin, sigma, bw, red,
+                                        green, blue, animate, frame);
   else {
     TRaster64P raster64 = tile.getRaster();
     if (raster64)
-      doNoise<TPixel64, TPixelGR16, USHORT>(raster64, sigma, bw, red, green,
-                                            blue, animate, frame);
+      doNoise<TPixel64, TPixelGR16, USHORT>(raster64, origin, sigma, bw, red,
+                                            green, blue, animate, frame);
     else
-      throw TException("Brightness&Contrast: unsupported Pixel Type");
+      throw TException("Noise: unsupported Pixel Type");
   }
 }
 //------------------------------------------------------------------
