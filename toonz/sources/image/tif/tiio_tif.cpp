@@ -9,7 +9,11 @@
 #include <unistd.h>
 #endif
 
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
+#include <cstring>
+#include <vector>
 #include <memory>
 
 #include "tiio.h"
@@ -43,10 +47,79 @@ namespace {
 //! Layout of a 16-bit grey or RGB tif. These files are decoded here: libtiff's
 //! RGBA interface only produces 8-bit pixels.
 struct Tif16Layout {
+  enum Kind { UInt16, Half, Float };
+  Kind kind = UInt16;
   int lx = 0, ly = 0, spp = 0, rowsPerBlock = 0, blockWidth = 0;
   bool grey = false, minIsWhite = false, alpha = false, unassociated = false;
   bool separate = false, tiled = false;
+  bool linear = true;  // float samples: linear light (vs. display encoded)
+  int bytesPerSample() const { return kind == Float ? 4 : 2; }
 };
+
+//! Half float (IEEE 754 binary16) to float
+float halfToFloat(uint16_t h) {
+  uint32_t sign = (uint32_t)(h & 0x8000) << 16;
+  uint32_t exp  = (h >> 10) & 0x1f;
+  uint32_t mant = h & 0x3ff;
+  uint32_t bits;
+  if (exp == 0) {
+    if (mant == 0)
+      bits = sign;
+    else {  // subnormal: normalize
+      exp = 127 - 15 + 1;
+      while (!(mant & 0x400)) {
+        mant <<= 1;
+        --exp;
+      }
+      bits = sign | (exp << 23) | ((mant & 0x3ff) << 13);
+    }
+  } else if (exp == 31)
+    bits = sign | 0x7f800000 | (mant << 13);
+  else
+    bits = sign | ((exp + 127 - 15) << 23) | (mant << 13);
+  float f;
+  memcpy(&f, &bits, 4);
+  return f;
+}
+
+//! Whether the embedded ICC profile has a linear tone curve. Krita writes
+//! its float images with a linear (g10) profile by default; files without a
+//! profile are taken as linear, as EXR files are.
+bool iccIsLinear(TIFF *tif) {
+  uint32_t size = 0;
+  void *data    = 0;
+  if (!TIFFGetField(tif, TIFFTAG_ICCPROFILE, &size, &data) || !data ||
+      size < 132)
+    return true;
+  const unsigned char *p = (const unsigned char *)data;
+  auto be32 = [p](uint32_t o) {
+    return (uint32_t)p[o] << 24 | (uint32_t)p[o + 1] << 16 |
+           (uint32_t)p[o + 2] << 8 | p[o + 3];
+  };
+  uint32_t count = be32(128);
+  for (uint32_t i = 0; i < count && 132 + 12 * (i + 1) <= size; ++i) {
+    uint32_t o = 132 + 12 * i;
+    if (memcmp(p + o, "rTRC", 4) && memcmp(p + o, "kTRC", 4)) continue;
+    uint32_t off = be32(o + 4), len = be32(o + 8);
+    if (off + 12 > size || len < 12 || off + len > size) return true;
+    if (!memcmp(p + off, "curv", 4)) {
+      uint32_t n = be32(off + 8);
+      if (n == 0) return true;  // identity
+      if (n == 1 && off + 14 <= size) {
+        double g = (p[off + 12] << 8 | p[off + 13]) / 256.0;
+        return std::abs(g - 1.0) < 0.05;
+      }
+      return false;  // sampled curve: sRGB-like
+    }
+    if (!memcmp(p + off, "para", 4) && off + 16 <= size) {
+      double g = (double)(int32_t)be32(off + 12) / 65536.0;
+      uint16_t fn = (uint16_t)(p[off + 8] << 8 | p[off + 9]);
+      return fn == 0 && std::abs(g - 1.0) < 0.05;
+    }
+    return true;
+  }
+  return true;
+}
 
 bool getTif16Layout(TIFF *tif, Tif16Layout &l) {
   uint32_t w = 0, h = 0;
@@ -59,9 +132,15 @@ bool getTif16Layout(TIFF *tif, Tif16Layout &l) {
   TIFFGetFieldDefaulted(tif, TIFFTAG_SAMPLESPERPIXEL, &spp);
   TIFFGetFieldDefaulted(tif, TIFFTAG_PLANARCONFIG, &planar);
   TIFFGetFieldDefaulted(tif, TIFFTAG_SAMPLEFORMAT, &format);
-  if (bps != 16 || format != SAMPLEFORMAT_UINT || w == 0 || h == 0 ||
-      w > 0x7fffffff / 8 || h > 0x7fffffff)
+  if (bps == 16 && format == SAMPLEFORMAT_UINT)
+    l.kind = Tif16Layout::UInt16;
+  else if (bps == 16 && format == SAMPLEFORMAT_IEEEFP)
+    l.kind = Tif16Layout::Half;
+  else if (bps == 32 && format == SAMPLEFORMAT_IEEEFP)
+    l.kind = Tif16Layout::Float;
+  else
     return false;
+  if (w == 0 || h == 0 || w > 0x7fffffff / 16 || h > 0x7fffffff) return false;
 
   if (photometric == PHOTOMETRIC_RGB)
     l.grey = false;
@@ -102,7 +181,8 @@ bool getTif16Layout(TIFF *tif, Tif16Layout &l) {
     l.blockWidth   = w;
     l.rowsPerBlock = (rps == 0) ? h : std::min(rps, h);
   }
-  return (long long)l.lx * l.rowsPerBlock <= 0x7fffffff / 8;
+  if (l.kind != Tif16Layout::UInt16) l.linear = iccIsLinear(tif);
+  return (long long)l.lx * l.rowsPerBlock <= 0x7fffffff / 16;
 }
 
 //! Decodes the rows of a strip, or of a row of tiles, into RGBM 16-bit
@@ -169,6 +249,82 @@ bool readTif16Block(TIFF *tif, const Tif16Layout &l, int block,
   return ok;
 }
 
+//! Same as readTif16Block for half and float samples: RGBM floats,
+//! premultiplied, alpha clamped to [0, 1], color as stored.
+bool readTifFloatBlock(TIFF *tif, const Tif16Layout &l, int block,
+                       std::vector<float> &out) {
+  int y0 = block * l.rowsPerBlock;
+  if (block < 0 || y0 >= l.ly) return false;
+  int rows = std::min(l.rowsPerBlock, l.ly - y0);
+  out.assign((size_t)l.lx * rows * 4, 1.0f);
+
+  int used      = (l.grey ? 1 : 3) + (l.alpha ? 1 : 0);
+  int planes    = l.separate ? used : 1;
+  int chunkSpp  = l.separate ? 1 : l.spp;
+  int bytes     = l.bytesPerSample();
+  tmsize_t chunkSize = l.tiled ? TIFFTileSize(tif) : TIFFStripSize(tif);
+  if (chunkSize <= 0) return false;
+  std::vector<unsigned char> chunk(chunkSize);
+  size_t rowBytes = (size_t)l.blockWidth * chunkSpp * bytes;
+
+  auto sample = [&l](const unsigned char *src, size_t i) {
+    if (l.kind == Tif16Layout::Float) {
+      float f;
+      memcpy(&f, src + 4 * i, 4);
+      return f;
+    }
+    uint16_t h;
+    memcpy(&h, src + 2 * i, 2);
+    return halfToFloat(h);
+  };
+  auto put = [&l](int k, float v, float *d) {
+    if (!(v == v)) v = 0.0f;  // NaN
+    if (l.grey) {
+      if (k == 0)
+        d[0] = d[1] = d[2] = l.minIsWhite ? 1.0f - v : v;
+      else
+        d[3] = v;
+    } else
+      d[k] = v;
+  };
+
+  bool ok = true;
+  for (int plane = 0; plane < planes; ++plane)
+    for (int x0 = 0; x0 < l.lx; x0 += l.blockWidth) {
+      tmsize_t n =
+          l.tiled ? TIFFReadEncodedTile(
+                        tif, TIFFComputeTile(tif, x0, y0, 0, plane),
+                        chunk.data(), chunkSize)
+                  : TIFFReadEncodedStrip(tif, TIFFComputeStrip(tif, y0, plane),
+                                         chunk.data(), chunkSize);
+      if (n < 0) {
+        ok = false;
+        continue;
+      }
+      int cols     = std::min(l.blockWidth, l.lx - x0);
+      int rowsRead = (int)std::min<size_t>(rows, (size_t)n / rowBytes);
+      for (int y = 0; y < rowsRead; ++y) {
+        const unsigned char *src = chunk.data() + y * rowBytes;
+        float *d = out.data() + ((size_t)y * l.lx + x0) * 4;
+        for (int x = 0; x < cols; ++x, d += 4) {
+          if (l.separate)
+            put(plane, sample(src, x), d);
+          else
+            for (int k = 0; k < used; ++k)
+              put(k, sample(src, (size_t)x * l.spp + k), d);
+        }
+      }
+    }
+
+  for (size_t i = 0; i < out.size(); i += 4) {
+    float &m = out[i + 3];
+    m        = std::min(std::max(m, 0.0f), 1.0f);
+    if (l.alpha && l.unassociated)
+      for (int c = 0; c < 3; ++c) out[i + c] *= m;
+  }
+  return ok;
+}
+
 }  // namespace
 // tif16 end
 
@@ -191,6 +347,14 @@ class TifReader final : public Tiio::Reader {
   bool m_native16, m_mirror16;
   Tif16Layout m_layout16;
   std::vector<uint16_t> m_block16;
+  std::vector<float> m_blockF;  // half and float files
+  float m_colorSpaceGamma;
+
+  bool isFloat() const {
+    return m_native16 && m_layout16.kind != Tif16Layout::UInt16;
+  }
+  const float *floatRow();
+  float encode(float c, float m) const;
 
 public:
   TifReader();
@@ -207,6 +371,11 @@ public:
   int skipLines(int lineCount) override;
   void readLine(char *buffer, int x0, int x1, int shrink) override;
   void readLine(short *buffer, int x0, int x1, int shrink) override;
+  void readLine(float *buffer, int x0, int x1, int shrink) override;
+
+  void setColorSpaceGamma(const double gamma) override {
+    if (gamma > 0) m_colorSpaceGamma = (float)gamma;
+  }
 };
 
 //------------------------------------------------------------
@@ -224,7 +393,8 @@ TifReader::TifReader()
     , is16bitEnabled(true)
     , m_tmpRas(0)
     , m_native16(false)
-    , m_mirror16(false) {
+    , m_mirror16(false)
+    , m_colorSpaceGamma(2.2f) {
   TIFFSetWarningHandler(0);
 }
 
@@ -477,7 +647,13 @@ break;*/
   // labelled 16-bit above is read through libtiff's 8-bit RGBA interface.
   m_native16 = getTif16Layout(m_tiff, m_layout16);
   if (m_native16) {
-    m_info.m_bitsPerSample = 16;
+    // Half and float files report 32 bits so that they load as float
+    // rasters where the level allows it, like EXR files.
+    m_info.m_bitsPerSample = isFloat() ? 32 : 16;
+    if (isFloat())
+      prop->m_bitsPerPixel.setValue(m_info.m_samplePerPixel >= 4
+                                        ? L"64(RGBM)"
+                                        : L"48(RGB)");
     m_rowsPerStrip         = m_layout16.rowsPerBlock;
     m_rowLength            = m_info.m_lx;
     // libtiff's RGBA interface mirrored these orientations: keep doing so
@@ -573,6 +749,23 @@ void TifReader::readLine(short *buffer, int x0, int x1, int shrink) {
     return;
   }
 
+  if (isFloat()) {  // half or float file read into a 64-bit raster
+    const float *v = floatRow();
+    for (int i = 0, x = x0; i < width && x < m_info.m_lx; ++i, x += shrink) {
+      const float *s = v + 4 * (m_mirror16 ? m_info.m_lx - 1 - x : x);
+      auto us = [](float f) {
+        return (USHORT)(std::min(std::max(f, 0.0f), 1.0f) * 65535.0f + 0.5f);
+      };
+      float m   = s[3];
+      pix[x].r  = us(encode(s[0], m));
+      pix[x].g  = us(encode(s[1], m));
+      pix[x].b  = us(encode(s[2], m));
+      pix[x].m  = us(m);
+    }
+    m_row++;
+    return;
+  }
+
   int block = m_row / m_rowsPerStrip;
   if (m_stripIndex != block) {
     m_stripIndex = block;
@@ -590,6 +783,64 @@ void TifReader::readLine(short *buffer, int x0, int x1, int shrink) {
     pix[x].m        = s[3];
   }
 
+  m_row++;
+}
+
+//------------------------------------------------------------
+
+const float *TifReader::floatRow() {
+  int block = m_row / m_rowsPerStrip;
+  if (m_stripIndex != block) {
+    m_stripIndex = block;
+    if (!readTifFloatBlock(m_tiff, m_layout16, block, m_blockF))
+      m_blockF.assign((size_t)m_info.m_lx * m_rowsPerStrip * 4, 0.0f);
+  }
+  return m_blockF.data() + (size_t)(m_row % m_rowsPerStrip) * m_info.m_lx * 4;
+}
+
+//------------------------------------------------------------
+// Premultiplied color component as OpenToonz loads it: display encoded. Linear
+// files are encoded with the color space gamma, as EXR files are.
+
+float TifReader::encode(float c, float m) const {
+  if (!m_layout16.linear) return c;
+  if (m <= 0.0f) return 0.0f;
+  float v = c / m;
+  if (v > 0.0f) v = std::pow(v, 1.0f / m_colorSpaceGamma);
+  return v * m;
+}
+
+//------------------------------------------------------------
+
+void TifReader::readLine(float *buffer, int x0, int x1, int shrink) {
+  assert(shrink > 0);
+  TPixelF *pix = (TPixelF *)buffer;
+  int width =
+      (x1 < x0) ? (m_info.m_lx - 1) / shrink + 1 : (x1 - x0) / shrink + 1;
+
+  if (!isFloat()) {  // integer file read into a float raster
+    std::vector<TPixel64> line(m_info.m_lx);
+    readLine((short *)line.data(), x0, x1, shrink);
+    for (int i = 0, x = x0; i < width && x < m_info.m_lx; ++i, x += shrink)
+      pix[x] = PixelConverter<TPixelF>::from(line[x]);
+    return;
+  }
+
+  if (m_row < m_info.m_y0 || m_row > m_info.m_y1) {
+    memset(buffer, 0, (x1 - x0 + 1) * sizeof(TPixelF));
+    m_row++;
+    return;
+  }
+
+  const float *v = floatRow();
+  for (int i = 0, x = x0; i < width && x < m_info.m_lx; ++i, x += shrink) {
+    const float *s = v + 4 * (m_mirror16 ? m_info.m_lx - 1 - x : x);
+    float m        = s[3];
+    pix[x].r       = encode(s[0], m);
+    pix[x].g       = encode(s[1], m);
+    pix[x].b       = encode(s[2], m);
+    pix[x].m       = m;
+  }
   m_row++;
 }
 
