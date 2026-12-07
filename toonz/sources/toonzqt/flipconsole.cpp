@@ -1452,11 +1452,15 @@ bool FlipConsole::isChecked(UINT button) const {
 //-----------------------------------------------------------------------------
 
 void FlipConsole::pressLinkedConsoleButton(UINT button, FlipConsole *parent) {
-  if (!parent) return;  // guard against null parent
+  if (!parent) return;
 
   for (auto console : m_visibleConsoles) {
     if (console->m_isLinkable && console != parent) {
-      console->setChecked(button, parent ? parent->isChecked(button) : true);
+      console->setChecked(button, parent->isChecked(button));
+      if (button == ePause) {
+        console->setChecked(ePlay, false);
+        console->setChecked(eLoop, false);
+      }
       console->doButtonPressed(button);
     }
   }
@@ -1466,9 +1470,19 @@ void FlipConsole::pressLinkedConsoleButton(UINT button, FlipConsole *parent) {
 
 void FlipConsole::onButtonPressed(int button) {
   makeCurrent();
-  if (m_playbackExecutor.isRunning() &&
+  bool playing = m_playbackExecutor.isRunning() ||
+                 (m_areLinked && m_isLinkable && m_isLinkedPlaying);
+  if (playing &&
       (button == FlipConsole::ePlay || button == FlipConsole::eLoop)) {
-    pressButton(ePause);
+    // Play/Loop while playing (or following a linked playback) pauses. Pause here and in the linked consoles
+    // directly: forwarding Play/Loop to them below restarted their playback
+    // (#3299), and the Pause gadget may be hidden.
+    doButtonPressed(ePause);
+    setChecked(ePlay, false);
+    setChecked(eLoop, false);
+    setChecked(ePause, true);
+    if (m_areLinked) pressLinkedConsoleButton(ePause, this);
+    return;
   } else {
     // Sync playback state among all viewers & combo viewers.
     // Note that the property "m_isLinkable" is used for distinguishing the
