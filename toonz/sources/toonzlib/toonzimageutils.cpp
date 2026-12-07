@@ -39,11 +39,13 @@ TRect rasterizeStroke(TOfflineGL *&gl, const TRect &rasBounds, TStroke *stroke,
   gl->makeCurrent();
   gl->clear(TPixel32::White);
 
-  TPaletteP plt      = palette->clone();
-  int styleId        = stroke->getStyle();
-  TColorStyleP style = plt->getStyle(styleId);
-  assert(style);
-  style->setMainColor(TPixel32::Black);
+  // Only the coverage matters: draw with plain black whatever the style is.
+  // A texture (or any non solid) style would modulate the tone with its own
+  // brightness, giving fainter lines than the brush tool (#2250).
+  TPaletteP plt = palette->clone();
+  int styleId   = stroke->getStyle();
+  assert(plt->getStyle(styleId));
+  plt->setStyle(styleId, TPixel32::Black);
 
   TTranslation affine(-convert(rect.getP00()));
   TVectorRenderData rd(affine, gl->getBounds(), plt.getPointer(), 0, false,
