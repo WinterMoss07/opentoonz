@@ -1,14 +1,14 @@
 name: CodeQL alerts
 
-# Dismisses the open code scanning alerts matching the given rules and
-# paths, then copies the list of the remaining open alerts to the
+# Dismisses the open code scanning alerts matching the given alert numbers
+# or rules and paths, then copies the list of the remaining open alerts to the
 # "analysis-codeql-alerts" branch
 
 on:
   workflow_dispatch:
     inputs:
       dismiss:
-        description: 'JSON array of {"rule","path","reason","comment"} (reason: false positive / won''t fix / used in tests)'
+        description: 'JSON array of {"rule","path","reason","comment"} or {"numbers":[...],"reason","comment"} (reason: false positive / won''t fix / used in tests)'
         default: '[]'
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
           gh api --paginate "repos/${{ github.repository }}/code-scanning/alerts?state=open&per_page=100" > open.json
           jq -s 'add' open.json > all.json
           echo "$DISMISS" > dismiss.json
-          jq -c --slurpfile d dismiss.json '.[] as $a | $d[0][] as $x | select($x.rule == $a.rule.id and ($a.most_recent_instance.location.path | endswith($x.path))) | {number: $a.number, reason: $x.reason, comment: $x.comment}' all.json > todo.jsonl
+          jq -c --slurpfile d dismiss.json '.[] as $a | $d[0][] as $x | select(if $x.numbers then ($x.numbers | index($a.number)) != null else ($x.rule == $a.rule.id and ($a.most_recent_instance.location.path | endswith($x.path))) end) | {number: $a.number, reason: $x.reason, comment: $x.comment}' all.json > todo.jsonl
           echo "To dismiss: $(wc -l < todo.jsonl)"
           while read -r line; do
             n=$(jq -r .number <<< "$line")

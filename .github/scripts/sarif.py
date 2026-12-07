@@ -19,7 +19,7 @@ def relative(path, root):
     root = os.path.normpath(root).replace("\\", "/").rstrip("/") + "/"
     if path.lower().startswith(root.lower()):
         rel = path[len(root):]
-        if not rel.startswith("toonz/build/"):
+        if not rel.startswith(("toonz/build/", "thirdparty/")):
             return rel
     return None
 
