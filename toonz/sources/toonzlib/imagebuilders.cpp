@@ -348,7 +348,10 @@ TImageP ImageRasterizer::build(int imFlags, void *extData) {
 
   const std::string &srcImgId = data->m_sl->getImageId(data->m_fid);
 
-  TImageP img = ImageManager::instance()->getImage(srcImgId, imFlags, extData);
+  // Rebuilding the raster must not reload the source vector image: that one
+  // may hold unsaved edits and is invalidated separately when it changes.
+  TImageP img = ImageManager::instance()->getImage(
+      srcImgId, imFlags & ~ImageManager::forceRebuild, extData);
   if (img) {
     TVectorImageP vi = img;
     if (vi) {
