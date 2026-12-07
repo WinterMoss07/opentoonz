@@ -507,37 +507,45 @@ void FunctionViewer::toggleMode() {
     }
   } else if (m_toggleStart == Preferences::FunctionEditorToggle::
                                   ToggleBetweenGraphAndSpreadsheet) {
-    if (m_functionGraph->isVisible()) {
-      m_functionGraph->hide();
-      m_numericalColumns->show();
-      bool toolBarVisible =
-          Preferences::instance()->isShowXSheetToolbarEnabled() &&
-          Preferences::instance()->isExpandFunctionHeaderEnabled();
-      bool breadcrumbsVisible =
-          Preferences::instance()->isShowXsheetBreadcrumbsEnabled() &&
-          Preferences::instance()->isExpandFunctionHeaderEnabled();
-      if (QSpacerItem *spacer = m_leftLayout->itemAt(0)->spacerItem()) {
-        spacer->changeSize(1, m_spacing + ((toolBarVisible) ? 10 : 0) +
-                                  ((breadcrumbsVisible) ? 10 : 0),
-                           QSizePolicy::Fixed, QSizePolicy::Fixed);
-        spacer->invalidate();
-        m_numericalColumns->updateHeaderHeight();
-        m_leftLayout->setSpacing(0);
-      } else
-        m_leftLayout->setSpacing(m_spacing + ((toolBarVisible) ? 30 : 0) +
-                                 ((breadcrumbsVisible) ? 10 : 0));
-      updateGeometry();
-      m_toggleStatus = 0;
-    } else {
-      m_functionGraph->show();
-      m_numericalColumns->hide();
+    applyToggleStatus(m_functionGraph->isVisible() ? 0 : 1);
+  }
+}
+
+//-----------------------------------------------------------------------------
+// In "toggle between graph and spreadsheet" mode, shows the spreadsheet (0)
+// or the graph (1).
+
+void FunctionViewer::applyToggleStatus(int status) {
+  if (status == 0) {
+    m_functionGraph->hide();
+    m_numericalColumns->show();
+    bool toolBarVisible =
+        Preferences::instance()->isShowXSheetToolbarEnabled() &&
+        Preferences::instance()->isExpandFunctionHeaderEnabled();
+    bool breadcrumbsVisible =
+        Preferences::instance()->isShowXsheetBreadcrumbsEnabled() &&
+        Preferences::instance()->isExpandFunctionHeaderEnabled();
+    if (QSpacerItem *spacer = m_leftLayout->itemAt(0)->spacerItem()) {
+      spacer->changeSize(1, m_spacing + ((toolBarVisible) ? 10 : 0) +
+                                ((breadcrumbsVisible) ? 10 : 0),
+                         QSizePolicy::Fixed, QSizePolicy::Fixed);
+      spacer->invalidate();
+      m_numericalColumns->updateHeaderHeight();
       m_leftLayout->setSpacing(0);
-      if (QSpacerItem *spacer = m_leftLayout->itemAt(0)->spacerItem()) {
-        spacer->changeSize(0, 0);
-        spacer->invalidate();
-      }
-      m_toggleStatus = 1;
+    } else
+      m_leftLayout->setSpacing(m_spacing + ((toolBarVisible) ? 30 : 0) +
+                               ((breadcrumbsVisible) ? 10 : 0));
+    updateGeometry();
+    m_toggleStatus = 0;
+  } else {
+    m_functionGraph->show();
+    m_numericalColumns->hide();
+    m_leftLayout->setSpacing(0);
+    if (QSpacerItem *spacer = m_leftLayout->itemAt(0)->spacerItem()) {
+      spacer->changeSize(0, 0);
+      spacer->invalidate();
     }
+    m_toggleStatus = 1;
   }
 }
 
@@ -806,9 +814,14 @@ void FunctionViewer::save(QSettings &settings) const {
 //----------------------------------------------------------------------------
 
 void FunctionViewer::load(QSettings &settings) {
+  // The room stores which side was shown: apply it, not only remember it
+  // (#4538).
   QVariant toggleStatus = settings.value("toggleStatus");
   if (toggleStatus.canConvert(QVariant::Int)) {
     m_toggleStatus = toggleStatus.toInt();
+    if (m_toggleStart ==
+        Preferences::FunctionEditorToggle::ToggleBetweenGraphAndSpreadsheet)
+      applyToggleStatus(m_toggleStatus);
   }
 
   bool ibtwnVisible = settings

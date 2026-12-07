@@ -168,6 +168,7 @@ private:
   QVBoxLayout *m_leftLayout;
   int m_spacing;
   int m_toggleStatus = 0;
+  void applyToggleStatus(int status);
   Preferences::FunctionEditorToggle m_toggleStart;
   TFrameHandle
       m_localFrame;  //!< Internal timeline - which is attached to m_frameHandle
