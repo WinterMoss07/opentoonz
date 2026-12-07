@@ -1528,7 +1528,7 @@ void TAutocloser::exec(std::string id) {
   draw(segments);
 
   // Save to cache using the inline function
-  setSegmentCache(id, std::move(segments));
+  setSegmentCache(id, segments);
 }
 
 /*------------------------------------------------------------------------*/

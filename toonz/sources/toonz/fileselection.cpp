@@ -102,7 +102,7 @@ class PasteFilesUndo final : public TUndo {
 
 public:
   PasteFilesUndo(std::vector<TFilePath> files, TFilePath folder)
-      : m_newFiles(std::move(files)), m_folder(std::move(folder)) {}
+      : m_newFiles(std::move(files)), m_folder(folder) {}
 
   void undo() const override {
     for (const TFilePath &path : m_newFiles) {
@@ -372,8 +372,7 @@ void FileSelection::pasteFiles() {
   std::vector<TFilePath> newFiles;
   data->getFiles(folder, newFiles);
   FileBrowser::refreshFolder(folder);
-  TUndoManager::manager()->add(
-      new PasteFilesUndo(std::move(newFiles), std::move(folder)));
+  TUndoManager::manager()->add(new PasteFilesUndo(std::move(newFiles), folder));
 }
 
 //------------------------------------------------------------------------
