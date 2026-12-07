@@ -17,6 +17,12 @@ set(TP_CMAKE_ARGS
     -DBUILD_SHARED_LIBS=OFF
   )
 
+# Same instruction set as the rest of the build (see OT_SIMD). Passed as the
+# initial flags so that each project keeps its platform defaults.
+if(OT_SIMD_FLAGS)
+    list(APPEND TP_CMAKE_ARGS -DCMAKE_C_FLAGS_INIT=${OT_SIMD_FLAGS})
+endif()
+
 if(MSVC)
     set(TP_ZLIB_LIB ${TP_DIR}/zlib/libzs.lib)
     set(TP_JPEG_LIB ${TP_DIR}/jpeg/jpeg-static.lib)

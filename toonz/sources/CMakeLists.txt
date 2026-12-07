@@ -244,6 +244,30 @@ if(Qt5Core_VERSION VERSION_LESS QT_MINIMUM_VERSION)
 endif()
 unset(QT_MINIMUM_VERSION)
 
+# Instruction set of the whole build: OpenToonz and the third party libraries
+# built here. Chosen at compile time, so the program only runs on CPUs that
+# have it (AVX2: Intel Haswell 2013+, AMD Excavator 2015+; it includes
+# SSE4.2 and SSE4.1). SSE2 is the x64 baseline, for any 64-bit CPU.
+# libjpeg-turbo picks its SIMD code at run time whatever this is.
+set(OT_SIMD "AVX2" CACHE STRING "Instruction set of the build: AVX2 or SSE2")
+set_property(CACHE OT_SIMD PROPERTY STRINGS AVX2 SSE2)
+set(OT_SIMD_FLAGS "")
+if(OT_SIMD STREQUAL "AVX2")
+    if(MSVC)
+        set(OT_SIMD_FLAGS "/arch:AVX2")
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+        # AVX2, FMA, BMI1/2, MOVBE, SSE4.2 (x86-64-v3)
+        set(OT_SIMD_FLAGS "-march=x86-64-v3")
+    endif()
+elseif(NOT OT_SIMD STREQUAL "SSE2")
+    message(FATAL_ERROR "OT_SIMD must be AVX2 or SSE2, not ${OT_SIMD}")
+endif()
+if(OT_SIMD_FLAGS)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OT_SIMD_FLAGS}")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OT_SIMD_FLAGS}")
+endif()
+message(STATUS "Instruction set: ${OT_SIMD} ${OT_SIMD_FLAGS}")
+
 include(ThirdParty)
 
 
