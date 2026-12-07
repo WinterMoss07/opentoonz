@@ -69,7 +69,7 @@ std::string fidsToString(const std::vector<TFrameId> &fids) {
   std::string str;
   QList<int> numList;
 
-  for (const auto fid : fids) {
+  for (const auto &fid : fids) {
     int num = fid.getNumber();
     if (numList.isEmpty() || num == numList.last() + 1) {
       numList.push_back(num);

@@ -386,12 +386,13 @@ void TSceneProperties::saveData(TOStream &os) const {
 
   if (!hasDefaultCellMarks()) {
     os.openChild("cellMarks");
-    for (auto mark : m_cellMarks) os << mark.name.toStdString() << mark.color;
+    for (const auto &mark : m_cellMarks)
+      os << mark.name.toStdString() << mark.color;
     os.closeChild();
   }
   if (!hasDefaultColorFilters()) {
     os.openChild("colorFilters");
-    for (auto filter : m_colorFilters)
+    for (const auto &filter : m_colorFilters)
       os << filter.name.toStdString() << filter.color;
     os.closeChild();
   }

@@ -86,7 +86,7 @@ std::map<std::string, QTreeWidgetItem *> PluginLoader::create_menu_items(
     std::function<void(QTreeWidgetItem *)> &&l1_handler,
     std::function<void(QTreeWidgetItem *)> &&l2_handler) {
   std::map<std::string, QTreeWidgetItem *> vendors;
-  for (auto plugin : plugin_dict_) {
+  for (const auto &plugin : plugin_dict_) {
     PluginDescription *desc = plugin.second->desc_;
     if (vendors.count(desc->vendor_) == 0) {
       auto vendor = new QTreeWidgetItem(
@@ -719,7 +719,7 @@ bool RasterFxPluginHost::setParamStructure(int n, toonz_param_page_t *p,
             err |= TOONZ_PARAM_ERROR_NO_KEY;
           else {
             if (!validateKeyName(desc->key)) err |= TOONZ_PARAM_ERROR_KEY_NAME;
-            for (auto it : params_) {
+            for (const auto &it : params_) {
               if (it->name() == desc->key) {
                 err |= TOONZ_PARAM_ERROR_KEY_DUP;
                 break;
@@ -1432,7 +1432,7 @@ void Loader::doLoad(const QString &file) {
 
 void RasterFxPluginHost::createPortsByDesc() {
   if (pi_) {
-    for (auto pm : pi_->port_mapper_) {
+    for (const auto &pm : pi_->port_mapper_) {
       /* TRasterFxPort is a non-copyable smart pointer, so pass it as pointer */
       printf("createPortsByDesc: name:%s dir:%d type:%d\n", pm.first.c_str(),
              pm.second.input_, pm.second.type_);

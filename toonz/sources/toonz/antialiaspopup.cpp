@@ -401,7 +401,7 @@ void AntialiasPopup::apply() {
     if (simpleLevel) {
       std::set<TFrameId> fids = filmstripSelection->getSelectedFids();
       bool oneImageChanged    = false;
-      for (auto const fid : fids) {
+      for (auto const &fid : fids) {
         TImageP image = simpleLevel->getFrame(fid, true);
         if (!image) continue;
         TRasterP ras = image->raster();

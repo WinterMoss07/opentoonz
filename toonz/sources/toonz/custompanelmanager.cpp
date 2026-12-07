@@ -99,7 +99,7 @@ void CustomPanelManager::loadCustomPanelEntries() {
         TSystem::readDirectory(customPanelsFolder, false, true, false);
     if (!fileList.empty()) {
       QList<QString> fileNames;
-      for (auto file : fileList) {
+      for (const auto& file : fileList) {
         // accept only .ui files
         if (file.getType() != "ui") continue;
         fileNames.append(QString::fromStdString(file.getName()));
@@ -268,11 +268,11 @@ void CustomPanelManager::registerCustomPanelCommands() {
       TSystem::readDirectory(customPanelsFolder, false, true, false);
   
   QList<QString> currentPanels;
-  for (auto file : fileList) {
+  for (const auto& file : fileList) {
     if (file.getType() != "ui") continue;
     currentPanels.append(QString::fromStdString(file.getName()));
   }
-  
+
   m_registeredPanelIds.clear();
 
   MainWindow* mainWindow = dynamic_cast<MainWindow*>(TApp::instance()->getMainWindow());

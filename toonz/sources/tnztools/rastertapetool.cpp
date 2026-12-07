@@ -394,7 +394,7 @@ public:
     int m = fids.size();
 
     TUndoManager::manager()->beginBlock();
-    for (auto fid : fids) {
+    for (const auto &fid : fids) {
       TImageP img = m_level->getFrame(fid, true);
       applyAutoclose(img, fid);
     }

@@ -1091,7 +1091,7 @@ void PreferencesPopup::insertUI(PreferencesItemId id, QGridLayout* layout,
       layout->addWidget(widget, row, 1, 1, 2);
     else {
       bool isWideComboBox = false;
-      for (auto cbItem : comboItems) {
+      for (const auto& cbItem : comboItems) {
         if (widget->fontMetrics().horizontalAdvance(cbItem.first) > 100) {
           isWideComboBox = true;
           break;

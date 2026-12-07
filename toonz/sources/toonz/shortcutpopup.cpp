@@ -898,7 +898,7 @@ void ShortcutPopup::setPresetShortcuts(TFilePath fp) {
   preset.beginGroup("shortcuts");
   QStringList allIds = preset.allKeys();
   QAction *action;
-  for (QString id : allIds) {
+  for (const QString &id : allIds) {
     QByteArray ba      = id.toLatin1();
     const char *charId = ba.data();
     action = CommandManager::instance()->getAction((CommandId)charId);
@@ -1099,14 +1099,14 @@ void ShortcutPopup::buildPresets() {
   if (TSystem::doesExistFileOrLevel(presetDir)) {
     TFilePathSet fps = TSystem::readDirectory(presetDir, true, true, false);
     QStringList customPresets;
-    for (TFilePath fp : fps) {
+    for (const TFilePath &fp : fps) {
       if (fp.getType() == "ini") {
         customPresets << QString::fromStdString(fp.getName());
         std::string name = fp.getName();
       }
     }
     customPresets.sort();
-    for (auto customPreset : customPresets)
+    for (const auto &customPreset : customPresets)
       m_presetChoiceCB->addItem(customPreset, customPreset);
   }
   m_presetChoiceCB->addItem(tr("Load from file..."), QString("LoadFromFile"));

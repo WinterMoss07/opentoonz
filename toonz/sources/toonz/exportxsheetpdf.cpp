@@ -317,7 +317,7 @@ void refreshCellMarkComboItems(QComboBox* combo) {
                                                 ->getCellMarks();
   combo->addItem(QObject::tr("None", "XSheetPDF CellMark"), -1);
   int curId = 0;
-  for (auto mark : marks) {
+  for (const auto& mark : marks) {
     QString label = QString("%1: %2").arg(curId).arg(mark.name);
     combo->addItem(getColorChipIcon(mark.color), label, curId);
     curId++;
@@ -907,7 +907,7 @@ void XSheetPDFTemplate::drawInfoHeader(QPainter& painter) {
     painter.setFont(font);
     bool isLeftMost = true;
     // draw each info
-    for (auto info : m_p.array_Infos) {
+    for (const auto& info : m_p.array_Infos) {
       painter.setPen((isLeftMost) ? bodyOutlinePen : thinPen);
       isLeftMost = false;
       // vertical line
@@ -1698,14 +1698,14 @@ XSheetPDFTemplate_Custom::XSheetPDFTemplate_Custom(
 
     s.beginGroup("Number");
     {
-      for (auto key : s.childKeys())
+      for (const auto& key : s.childKeys())
         m_params.insert(key.toStdString(), s.value(key).toInt());
     }
     s.endGroup();
 
     s.beginGroup("Length");
     {
-      for (auto key : s.childKeys())
+      for (const auto& key : s.childKeys())
         m_params.insert(key.toStdString(), mm2px(s.value(key).toDouble()));
     }
     s.endGroup();
@@ -1730,7 +1730,7 @@ XSheetPDFTemplate_Custom::XSheetPDFTemplate_Custom(
 
     s.beginGroup("DataFields");
     {
-      for (auto key : s.childKeys()) {
+      for (const auto& key : s.childKeys()) {
         QString rectStr = s.value(key).toString();
         QStringList r = rectStr.split(QLatin1Char(','), Qt::SkipEmptyParts);
         assert(r.size() == 4);
@@ -2237,7 +2237,7 @@ void ExportXsheetPdfPopup::loadPresetItems() {
     return;
   }
 
-  for (auto fp : pathSet) {
+  for (const auto& fp : pathSet) {
     QSettings s(fp.getQString(), QSettings::IniFormat);
     if (!(s.childGroups().contains("XSheetPDFTemplate"))) continue;
     s.beginGroup("XSheetPDFTemplate");

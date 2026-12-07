@@ -464,7 +464,8 @@ bool TXshCellColumn::loadCellMarks(std::string tagName, TIStream &is) {
       if (is.getTagParam("id", id)) {
         is >> frameStr;
         QStringList frameStrList = frameStr.split(" ", Qt::SkipEmptyParts);
-        for (auto fStr : frameStrList) m_cellMarkIds.insert(fStr.toInt(), id);
+        for (const auto &fStr : frameStrList)
+          m_cellMarkIds.insert(fStr.toInt(), id);
       }
     }
     is.closeChild();

@@ -934,7 +934,7 @@ std::set<int> explode(TXsheet *xsh, TXsheet *subXsh, int index,
 
   // reset grammers for all parameters brought out to the parent xsheet
   TSyntax::Grammar *grammer = xsh->getStageObjectTree()->getGrammar();
-  for (auto id : objIds.values()) {
+  for (const auto &id : objIds.values()) {
     TStageObject *obj = xsh->getStageObject(id);
     for (int c = 0; c != TStageObject::T_ChannelCount; ++c)
       obj->getParam((TStageObject::Channel)c)->setGrammar(grammer);

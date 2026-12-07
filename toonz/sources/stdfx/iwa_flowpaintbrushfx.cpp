@@ -881,7 +881,7 @@ void Iwa_FlowPaintBrushFx::doCompute(TTile &tile, double frame,
 
   // テクスチャの確保
   std::vector<QOpenGLTexture *> brushTextures;
-  for (auto texRas : brushRasters) {
+  for (const auto &texRas : brushRasters) {
     QImage texImg(texRas->getRawData(), b_size.lx, b_size.ly,
                   QImage::Format_RGBA8888);
     // 横幅を3倍にする（左右にx1のマージン）
@@ -940,7 +940,7 @@ void Iwa_FlowPaintBrushFx::doCompute(TTile &tile, double frame,
 
     int first = 0;
 
-    for (auto stroke : brushStrokes) {
+    for (const auto &stroke : brushStrokes) {
       brushTextures[stroke.textureId]->bind();
 
       glColor4d(stroke.color.r, stroke.color.g, stroke.color.b, stroke.color.a);

@@ -1212,7 +1212,7 @@ std::vector<TStageObjectId> StageObjectsData::restoreObjects(
   // or they fails to refer to other parameters via expression
   // if they are pasted in different xsheet
   TSyntax::Grammar *grammer = xsh->getStageObjectTree()->getGrammar();
-  for (auto id : restoredIds) {
+  for (const auto &id : restoredIds) {
     TStageObject *obj = xsh->getStageObject(id);
     for (int c = 0; c != TStageObject::T_ChannelCount; ++c)
       obj->getParam((TStageObject::Channel)c)->setGrammar(grammer);

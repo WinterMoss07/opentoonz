@@ -184,13 +184,13 @@ namespace {
         data->setLevelFrames(in, frameIdsSet);
 
         // This is where the copying actually happens
-        for (auto id : frameIdsSet) {
-            TRasterCM32P raster(xres, yres);
-            raster->fill(TPixelCM32());
-            TToonzImageP firstImage(raster, TRect());
-            firstImage->setDpi(dpi, dpi);
-            out->setFrame(id, firstImage);
-            firstImage->setSavebox(TRect(0, 0, xres - 1, yres - 1));
+        for (const auto& id : frameIdsSet) {
+          TRasterCM32P raster(xres, yres);
+          raster->fill(TPixelCM32());
+          TToonzImageP firstImage(raster, TRect());
+          firstImage->setDpi(dpi, dpi);
+          out->setFrame(id, firstImage);
+          firstImage->setSavebox(TRect(0, 0, xres - 1, yres - 1));
         }
 
         bool keepOriginalPalette = false;

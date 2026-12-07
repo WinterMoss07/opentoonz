@@ -315,7 +315,7 @@ bool StylePickerTool::onPropertyChanged(std::string propertyName) {
       if (xl) {
         std::vector<TFrameId> fids;
         xl->getFids(fids);
-        for (TFrameId fid : fids)
+        for (const TFrameId& fid : fids)
           IconGenerator::instance()->invalidate(xl, fid);
       }
     }

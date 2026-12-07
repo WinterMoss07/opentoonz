@@ -704,7 +704,7 @@ bool XdtsIo::loadXdtsScene(ToonzScene* scene, const TFilePath& scenePath) {
         cellField.getColumnTrack(column, tick1, tick2, keyFrames, refFrames);
 
     int row = 0;
-    for (TFrameId fid : track) {
+    for (const TFrameId& fid : track) {
       if (fid.getNumber() == -1) {  // EMPTY cell
         ++row;
       } else {

@@ -2178,7 +2178,7 @@ bool ReplaceParentDirectoryPopup::execute() {
   // if some level path is replaced with subfolders or some level has skipped,
   // the result dialog appears.
   bool wasNormallyDone = true;
-  for (auto info : levelPathInfos) {
+  for (const auto &info : levelPathInfos) {
     if (info.depth != 0) {
       wasNormallyDone = false;
       break;
@@ -2192,7 +2192,7 @@ bool ReplaceParentDirectoryPopup::execute() {
               });
 
     QString msg = tr("The level paths have been replaced as follows:\n\n");
-    for (auto info : levelPathInfos) {
+    for (const auto &info : levelPathInfos) {
       if (info.depth == -1)
         msg += tr("%1 : No change was made.\n").arg(info.levelName);
       else

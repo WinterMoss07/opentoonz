@@ -704,7 +704,7 @@ bool loadSxfScene(ToonzScene* scene, const TFilePath& scenePath) {
 
   QMap<QString, TXshLevel*> levels;
   try {
-    for (QString name : levelNames) {
+    for (const QString& name : levelNames) {
       QString levelPath = popup.getLevelPath(name);
       TXshLevel* level  = nullptr;
       if (!levelPath.isEmpty())
@@ -860,7 +860,7 @@ void ExportXDTSCommand::execute() {
                                                   ->getCellMarks();
     combo->addItem(QObject::tr("None"), -1);
     int curId = 0;
-    for (auto mark : marks) {
+    for (const auto& mark : marks) {
       QString label = QString("%1: %2").arg(curId).arg(mark.name);
       combo->addItem(getColorChipIcon(mark.color), label, curId);
       curId++;

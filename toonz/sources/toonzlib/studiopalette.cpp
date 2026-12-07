@@ -671,7 +671,7 @@ void StudioPalette::notifyPaletteChange(const TFilePath &palette) {
 
 void StudioPalette::removeEntry(const std::wstring paletteId) {
   TFilePath rootFps[2] = {m_root, getProjectPalettesRoot()};
-  for (auto rootFp : rootFps) {
+  for (const auto &rootFp : rootFps) {
     if (rootFp.isEmpty()) continue;
     TFilePath tablePath = rootFp + pathTableFileName;
     if (!TFileStatus(tablePath).doesExist()) continue;
@@ -689,7 +689,7 @@ void StudioPalette::removeEntry(const std::wstring paletteId) {
 void StudioPalette::addEntry(const std::wstring paletteId,
                              const TFilePath &path) {
   TFilePath rootFps[2] = {m_root, getProjectPalettesRoot()};
-  for (auto rootFp : rootFps) {
+  for (const auto &rootFp : rootFps) {
     if (rootFp.isEmpty()) continue;
     if (!rootFp.isAncestorOf(path)) continue;
 
@@ -710,13 +710,13 @@ void StudioPalette::onProjectSwitched() {
   table_cached.clear();
   // load [global id] - [path] table file
   TFilePath rootFps[2] = {m_root, getProjectPalettesRoot()};
-  for (auto rootFp : rootFps) {
+  for (const auto &rootFp : rootFps) {
     if (rootFp.isEmpty()) continue;
     TFilePath tablePath = rootFp + pathTableFileName;
     if (!TFileStatus(tablePath).doesExist()) continue;
     QSettings tableSettings(QString::fromStdWString(tablePath.getWideString()),
                             QSettings::IniFormat);
-    for (auto key : tableSettings.allKeys())
+    for (const auto &key : tableSettings.allKeys())
       table_cached[key.toStdWString()] =
           rootFp + TFilePath(tableSettings.value(key, "").toString());
   }

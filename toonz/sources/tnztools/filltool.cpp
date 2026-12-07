@@ -2139,7 +2139,7 @@ void FillTool::computeRefImgsIfNeeded(const FillParameters &params) {
   bool fillOnlySavebox = Preferences::instance()->getFillOnlySavebox();
   //  TPointD cameraDpi =
   //      app->getCurrentScene()->getScene()->getCurrentCamera()->getDpi();
-  for (auto [sl, fid] : m_slFidsPairs) {
+  for (const auto &[sl, fid] : m_slFidsPairs) {
     if (sl->getType() != TXshLevelType::TZP_XSHLEVEL) continue;
 
     auto img        = sl->getFrame(fid, false);

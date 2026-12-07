@@ -267,7 +267,8 @@ void ParamsPage::setPageField(TIStream &is, const TFxP &fx, bool isVertical) {
           QStringList modeListStr =
               QString::fromStdString(is.getTagAttribute("mode"))
                   .split(',', Qt::SkipEmptyParts);
-          for (QString modeNum : modeListStr) modes.push_back(modeNum.toInt());
+          for (const QString &modeNum : modeListStr)
+            modes.push_back(modeNum.toInt());
           // find the mode combobox
           ModeChangerParamField *modeChanger = nullptr;
           for (int r = 0; r < m_mainLayout->rowCount(); r++) {
@@ -979,7 +980,7 @@ void ParamsPageSet::updateWarnings(const TFxP &currentFx, bool isFloat) {
   TMacroFx *currentFxMacro = dynamic_cast<TMacroFx *>(currentFx.getPointer());
   if (currentFxMacro) {
     const std::vector<TFxP> &currentFxMacroFxs = currentFxMacro->getFxs();
-    for (auto fxP : currentFxMacroFxs) {
+    for (const auto &fxP : currentFxMacroFxs) {
       TRasterFx *rasFx = dynamic_cast<TRasterFx *>(fxP.getPointer());
       if (rasFx) {
         isFloatSupported = isFloatSupported & rasFx->canComputeInFloat();

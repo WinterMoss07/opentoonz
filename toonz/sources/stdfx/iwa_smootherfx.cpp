@@ -101,7 +101,7 @@ void Iwa_SmootherFx::doDryCompute(TRectD& rect, double frame,
 
   LevelColumnAffineFxRenderData* levelColumnData;
   bool found = false;
-  for (auto data : ri.m_data) {
+  for (const auto& data : ri.m_data) {
     levelColumnData =
         dynamic_cast<LevelColumnAffineFxRenderData*>(data.getPointer());
     if (levelColumnData) {

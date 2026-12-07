@@ -224,7 +224,7 @@ void SchematicScenePanel::onDeleteFxs(const FxSelection *selection) {
   std::set<int> colIndices;
   std::set<TFx *> fxs;
   for (auto index : selection->getColumnIndexes()) colIndices.insert(index);
-  for (auto fx : selection->getFxs()) fxs.insert(fx.getPointer());
+  for (const auto &fx : selection->getFxs()) fxs.insert(fx.getPointer());
 
   if (!ColumnCmd::checkExpressionReferences(colIndices, fxs)) return;
 

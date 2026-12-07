@@ -147,7 +147,7 @@ void NaAffineFx::doDryCompute(TRectD &rect, double frame,
   // keep the level column dpi affine for an fx which need to be applied to the
   // full sampled image (see Iwa_SmootherFx)
   if (getName() == L"LevelColumn AffineFx") {
-    for (auto data : info.m_data) {
+    for (const auto &data : info.m_data) {
       LevelColumnAffineFxRenderData *levelColumnData =
           dynamic_cast<LevelColumnAffineFxRenderData *>(data.getPointer());
       if (levelColumnData && levelColumnData->m_isSet == false) {

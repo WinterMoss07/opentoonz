@@ -178,7 +178,7 @@ CellMarksPopup::CellMarksPopup(QWidget *parent) : QDialog(parent) {
   layout->setVerticalSpacing(10);
   {
     int id = 0;
-    for (auto mark : marks) {
+    for (const auto &mark : marks) {
       ColorField *colorF = new ColorField(this, false, mark.color, 20);
       colorF->hideChannelsFields(true);
       QLineEdit *nameF = new QLineEdit(mark.name, this);
@@ -210,7 +210,7 @@ void CellMarksPopup::update() {
                                                 ->getCellMarks();
   assert(marks.count() == m_fields.count());
   int id = 0;
-  for (auto mark : marks) {
+  for (const auto &mark : marks) {
     assert(m_fields[id].id == id);
     m_fields[id].colorField->setColor(mark.color);
     m_fields[id].nameField->setText(mark.name);
@@ -295,7 +295,7 @@ ColorFiltersPopup::ColorFiltersPopup(QWidget *parent) : QDialog(parent) {
   layout->setVerticalSpacing(10);
   {
     int id = 0;
-    for (auto filter : filters) {
+    for (const auto &filter : filters) {
       // skip filter#0 (None)
       if (id == 0) {
         id++;

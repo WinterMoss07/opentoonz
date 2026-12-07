@@ -46,7 +46,7 @@ TFilePathSet ToonzFolder::getProjectsFolders() {
   TFilePathSet tempFps =
       getSystemVarPathSetValue(getSystemVarPrefix() + "PROJECTS");
   if (stuff) {
-    for (TFilePath tempPath : tempFps) {
+    for (const TFilePath &tempPath : tempFps) {
       if (TSystem::doesExistFileOrLevel(TFilePath(tempPath))) {
         fps.push_back(TFilePath(tempPath));
       }
@@ -69,7 +69,7 @@ TFilePathSet ToonzFolder::getProjectsFolders() {
   }
   if (custom) {
     QStringList paths = path.split("**");
-    for (QString tempPath : paths) {
+    for (const QString &tempPath : paths) {
       if (TSystem::doesExistFileOrLevel(TFilePath(tempPath))) {
         fps.push_back(TFilePath(tempPath));
       }

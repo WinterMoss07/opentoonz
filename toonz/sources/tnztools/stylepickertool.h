@@ -161,7 +161,7 @@ class ReplaceStyleUndo final : public TUndo {
       m_levelHandle->notifyLevelChange();
       std::vector<TFrameId> fids;
       m_level->getFids(fids);
-      for (TFrameId fid : fids)
+      for (const TFrameId &fid : fids)
         IconGenerator::instance()->invalidate(m_level, fid);
     }
   };
@@ -230,7 +230,7 @@ public:
     if (!m_level) return;
 
     if (m_levelType == 1)
-      for (auto const [fid, tileSet] : m_tileSets) {
+      for (auto const &[fid, tileSet] : m_tileSets) {
         auto it = m_tileSets.find(fid);
         if (it == m_tileSets.end()) continue;
 
@@ -243,7 +243,7 @@ public:
         replaceStyle(ras, m_styleId, m_oldStyleId, nullptr);
       }
     else
-      for (auto const [fid, pair] : m_modifiedStrokeRegions) {
+      for (auto const &[fid, pair] : m_modifiedStrokeRegions) {
         TVectorImageP vi = m_level->getFrame(fid, true);
         if (!vi) continue;
         replaceStyle(vi, m_styleId, m_oldStyleId, nullptr, nullptr);
@@ -259,7 +259,7 @@ public:
     if (!m_level) return;
 
     if (m_levelType == 1)
-      for (auto const [fid, tileSet] : m_tileSets) {
+      for (auto const &[fid, tileSet] : m_tileSets) {
         TToonzImageP img = m_level->getFrame(fid, true);
         if (img && tileSet) {
           ToonzImageUtils::paste(img, tileSet);
@@ -267,7 +267,7 @@ public:
         }
       }
     else
-      for (auto const [fid, pair] : m_modifiedStrokeRegions) {
+      for (auto const &[fid, pair] : m_modifiedStrokeRegions) {
         TVectorImageP vi = m_level->getFrame(fid, true);
         if (!vi) continue;
         std::vector<int> indexs;

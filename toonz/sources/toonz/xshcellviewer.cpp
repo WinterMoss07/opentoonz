@@ -2575,7 +2575,7 @@ void CellArea::drawSoundTextColumn(QPainter &p, int r0, int r1, int col) {
         p.setFont(font);
         // arrange text from the top cell and elide at the last cell
         int textPos = 0;
-        for (auto info : infoList) {
+        for (const auto &info : infoList) {
           // add letter and check if the text can be inside the cell
           int len = 1;
           while (textPos + len < textCount &&
@@ -4052,7 +4052,7 @@ void CellArea::createCellMenu(QMenu &menu, bool isCellSelected, TXshCell cell,
                                                   ->getProperties()
                                                   ->getCellMarks();
     int curId = 0;
-    for (auto mark : marks) {
+    for (const auto &mark : marks) {
       QString label = QString("%1: %2").arg(curId).arg(mark.name);
       markAction    = marksMenu->addAction(getColorChipIcon(mark.color), label);
       markAction->setCheckable(true);

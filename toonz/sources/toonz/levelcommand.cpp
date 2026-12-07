@@ -532,7 +532,7 @@ void LevelCmd::addMissingLevelsToCast(const QList<TXshColumnP> &columns) {
   // obtain level set contained in the specified columns
   // it is used for checking and updating the scene cast when pasting
   // based on TXsheet::getUsedLevels
-  for (auto column : columns) {
+  for (const auto &column : columns) {
     if (!column) continue;
 
     TXshCellColumn *cellColumn = column->getCellColumn();

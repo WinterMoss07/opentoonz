@@ -355,11 +355,10 @@ int BinarizePopup::getSelectedFrames() {
           auto sl = level->getSimpleLevel();
           std::vector<TFrameId> ids;
           sl->getFids(ids);
-          for (auto id : ids) {
-              m_frames.push_back(std::make_pair(sl, id));
-              count++;
+          for (const auto &id : ids) {
+            m_frames.push_back(std::make_pair(sl, id));
+            count++;
           }
-
       }
   }
   m_frameIndex = 0;

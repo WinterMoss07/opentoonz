@@ -1338,7 +1338,7 @@ bool ColumnCmd::checkExpressionReferences(
 
   // store column fxs to be deleted
   std::set<TFx *> leaves;
-  for (auto objId : objects) {
+  for (const auto &objId : objects) {
     if (objId.isColumn()) {
       int index = objId.getIndex();
       if (index < 0) continue;

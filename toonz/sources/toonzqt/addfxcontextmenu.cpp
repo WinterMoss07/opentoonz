@@ -298,7 +298,7 @@ void AddFxContextMenu::loadFxPlugins(QMenu *insertFxGroup, QMenu *addFxGroup,
   std::map<std::string, QMenu *> insVendors;
   std::map<std::string, QMenu *> addVendors;
   std::map<std::string, QMenu *> repVendors;
-  for (std::string vendor : vendors) {
+  for (const std::string &vendor : vendors) {
     std::map<std::string, QMenu *>::iterator v = insVendors.find(vendor);
     if (v == insVendors.end()) {
       QString vendorQStr = QString::fromStdString(vendor);
