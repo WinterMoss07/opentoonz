@@ -2236,16 +2236,6 @@ FlipBook *viewFile(const TFilePath &path, int from, int to, int step,
   // Windows Screen Saver - avoid
   if (path.getType() == "scr") return NULL;
 
-  // Avi and movs may be viewed by an external viewer, depending on preferences
-  if ((path.getType() == "mov" || path.getType() == "avi") && !flipbook) {
-    QString str;
-    QSettings().value("generatedMovieViewEnabled", str);
-    if (str.toInt() != 0) {
-      TSystem::showDocument(path);
-      return NULL;
-    }
-  }
-
   // Retrieve a blank flipbook
   if (!flipbook)
     flipbook = FlipBookPool::instance()->pop();
