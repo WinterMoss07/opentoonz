@@ -43,6 +43,11 @@
 #include "toonz/scenefx.h"
 #include "toonz/preferences.h"
 #include "toonz/navigationtags.h"
+#include "toonz/fxdag.h"
+#include "toonz/tcolumnfxset.h"
+#include "toonz/tcolumnfx.h"
+#include "tdoubleparam.h"
+#include "tparamset.h"
 
 // TnzQt includes
 #include "toonzqt/tselectionhandle.h"
@@ -118,6 +123,42 @@ bool isKeyframe(int r, int c) {
 //    InsertSceneFrame  command
 //*****************************************************************************
 
+namespace {
+
+template <typename ParamCont>
+void collectDoubleParams(const ParamCont *cont,
+                         std::set<TDoubleParam *> &params) {
+  for (int p = 0; p != cont->getParamCount(); ++p) {
+    TParam &param = *cont->getParam(p);
+    if (TDoubleParam *dp = dynamic_cast<TDoubleParam *>(&param))
+      params.insert(dp);
+    else if (TParamSet *paramSet = dynamic_cast<TParamSet *>(&param))
+      collectDoubleParams(paramSet, params);
+  }
+}
+
+//! The animatable values of the fxs of the xsheet (columns included), each
+//! once: macros share the params of their inner fxs.
+std::set<TDoubleParam *> getFxDoubleParams(TXsheet *xsh) {
+  std::set<TFx *> fxs;
+  xsh->getFxDag()->getInternalFxs()->getFxs(fxs);
+  for (int c = 0; c < xsh->getColumnCount(); ++c)
+    if (TXshColumn *column = xsh->getColumn(c))
+      if (TFx *fx = column->getFx()) {
+        fxs.insert(fx);
+        if (TZeraryColumnFx *zcfx = dynamic_cast<TZeraryColumnFx *>(fx))
+          if (zcfx->getZeraryFx()) fxs.insert(zcfx->getZeraryFx());
+      }
+
+  std::set<TDoubleParam *> params;
+  for (TFx *fx : fxs) collectDoubleParams(fx->getParams(), params);
+  return params;
+}
+
+}  // namespace
+
+//-----------------------------------------------------------------------------
+
 namespace XshCmd {
 
 class InsertSceneFrameUndo : public TUndo {
@@ -178,6 +219,9 @@ void InsertSceneFrameUndo::doInsertSceneFrame(int frame) {
       insertFrame(obj, frame);
   }
 
+  // The fx keyframes follow the frames, as those of the columns do
+  for (TDoubleParam *param : getFxDoubleParams(xsh)) insertFrame(param, frame);
+
   xsh->getNavigationTags()->shiftTags(frame, 1);
 }
 
@@ -202,6 +246,8 @@ void InsertSceneFrameUndo::doRemoveSceneFrame(int frame) {
     if (TStageObject *pegbar = xsh->getStageObject(objectId))
       removeFrame(pegbar, frame);
   }
+
+  for (TDoubleParam *param : getFxDoubleParams(xsh)) removeFrame(param, frame);
 
   if (xsh->isFrameTagged(frame)) xsh->getNavigationTags()->removeTag(frame);
   xsh->getNavigationTags()->shiftTags(frame, -1);
@@ -248,6 +294,7 @@ public:
 class RemoveSceneFrameUndo final : public InsertSceneFrameUndo {
   std::vector<TXshCell> m_cells;
   std::vector<TStageObject::Keyframe> m_keyframes;
+  std::vector<std::pair<TDoubleParamP, TDoubleKeyframe>> m_fxKeyframes;
   NavigationTags::Tag m_tag;
 
 public:
@@ -275,6 +322,11 @@ public:
       TStageObject *obj = xsh->getStageObject(TStageObjectId::ColumnId(c));
       if (obj->isKeyframe(m_frame)) m_keyframes[c] = obj->getKeyframe(m_frame);
     }
+
+    // Store the fx keyframes that will be removed
+    for (TDoubleParam *param : getFxDoubleParams(xsh))
+      if (param->isKeyframe(m_frame))
+        m_fxKeyframes.emplace_back(param, param->getKeyframeAt(m_frame));
   }
 
   void redo() const override { InsertSceneFrameUndo::undo(); }
@@ -303,6 +355,9 @@ public:
         obj->setKeyframeWithoutUndo(m_frame, m_keyframes[c]);
       }
     }
+
+    for (const auto &fxKeyframe : m_fxKeyframes)
+      fxKeyframe.first->setKeyframe(fxKeyframe.second);
 
     // Restore tag if there was one
     if (m_tag.m_frame != -1)
