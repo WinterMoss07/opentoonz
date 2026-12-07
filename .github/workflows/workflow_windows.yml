@@ -97,18 +97,19 @@ jobs:
           cd toonz\build
           call thirdparty_paths.bat
           set FF=%FFMPEG_DIR%\bin
+          set IN=-loop 1 -framerate 24 -t 1 -i ..\..\testimages\ref8.tif
           mkdir fftest
           "%FF%\ffmpeg.exe" -hide_banner -version || exit /b 1
-          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -f lavfi -i testsrc2=s=320x240:d=1:r=24 -c:v libx264 -pix_fmt yuv420p fftest\t.mp4 || exit /b 1
-          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -f lavfi -i testsrc2=s=320x240:d=1:r=24 -c:v libvpx-vp9 -pix_fmt yuva420p fftest\t.webm || exit /b 1
-          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -f lavfi -i testsrc2=s=320x240:d=1:r=24 -c:v prores_ks fftest\t.mov || exit /b 1
-          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -f lavfi -i testsrc2=s=320x240:d=1:r=24 fftest\t.gif || exit /b 1
-          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -hwaccel auto -i fftest\t.mp4 -y fftest\h264_%%03d.png || exit /b 1
-          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -vcodec libvpx-vp9 -i fftest\t.webm -y fftest\vp9_%%03d.png || exit /b 1
-          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -i fftest\t.mov -y fftest\prores_%%03d.png || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error %IN% -c:v libx264 -pix_fmt yuv420p fftest\t.mp4 || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error %IN% -c:v libvpx-vp9 -pix_fmt yuva420p fftest\t.webm || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error %IN% -c:v prores_ks fftest\t.mov || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error %IN% fftest\t.gif || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -i fftest\t.mp4 fftest\h264_%%03d.png || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -vcodec libvpx-vp9 -i fftest\t.webm fftest\vp9_%%03d.png || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -i fftest\t.mov fftest\prores_%%03d.png || exit /b 1
           "%FF%\ffprobe.exe" -v error -show_entries stream=codec_name,nb_frames -of compact fftest\t.mp4 || exit /b 1
           "%FF%\ffmpeg.exe" -hide_banner -decoders | findstr /C:"libdav1d" || exit /b 1
-          dir /b fftest | find /c ".png"
+          dir /b fftest\*.png | find /c ".png"
         shell: cmd
 
       # Defined (SECT) and referenced (UNDEF) external symbols of every object
