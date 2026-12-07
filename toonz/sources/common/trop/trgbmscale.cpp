@@ -38,9 +38,10 @@ void do_greyScale_lut(TRasterPT<T> rout, TRasterPT<T> rin, double a, double k,
   typedef typename T::Channel Channel;
   int chanValuesCount = T::maxChannelValue + 1;
 
-  int fac = chanValuesCount / 256;
+  int fac = T::maxChannelValue / 255;
   out0    = std::max(fac * out0, 0),
   out1    = std::min(fac * out1, T::maxChannelValue);
+  a *= fac;
 
   // Build lut
   Channel *lut = new Channel[chanValuesCount];
@@ -84,7 +85,7 @@ void do_rgbmScale_lut(TRasterPT<T> rout, TRasterPT<T> rin, const double *a,
   typedef typename T::Channel Channel;
   int m, max = T::maxChannelValue, chanValuesCount = max + 1;
 
-  int fac   = chanValuesCount / 256;
+  int fac   = max / 255;
   int out0R = std::max(fac * out0[0], 0),
       out1R = std::min(fac * out1[0], T::maxChannelValue);
   int out0G = std::max(fac * out0[1], 0),
@@ -147,9 +148,9 @@ void do_rgbmScale(TRasterPT<T> rout, TRasterPT<T> rin, const double *a,
   assert(rout->getSize() == rin->getSize());
 
   typedef typename T::Channel Channel;
-  int m, chanValuesCount = T::maxChannelValue + 1;
+  int m;
 
-  int fac = chanValuesCount / 256;
+  int fac = T::maxChannelValue / 255;
 
   int out0R = std::max(fac * out0[0], 0),
       out1R = std::min(fac * out1[0], T::maxChannelValue);
