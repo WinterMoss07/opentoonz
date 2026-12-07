@@ -490,7 +490,6 @@ void nsvg__addShape(struct NSVGParser *p) {
 void nsvg__addPath(struct NSVGParser *p, char closed) {
   struct NSVGAttrib *attr = nsvg__getAttr(p);
   struct NSVGpath *path   = NULL;
-  int i;
 
   if (p->npts == 0) return;
 
@@ -1383,7 +1382,6 @@ void nsvg__parsePath(struct NSVGParser *p, const char **attr) {
   int i;
   char item[64];
   float prev_m_cpx, prev_m_cpy;
-  bool prev_m_exists;
 
   for (i = 0; attr[i]; i += 2) {
     if (strcmp(attr[i], "d") == 0) {

@@ -3,13 +3,11 @@ set(MOC_HEADERS
     edittoolgadgets.h
     filltool.h
     fullcolorbrushtool.h
-    fullcolorfilltool.h
     tooloptionscontrols.h
     toonzrasterbrushtool.h
     viewtools.h
     selectiontool.h
     edittool.h
-    controlpointeditortool.h
     geometrictool.h
     ../include/tools/imagegrouping.h
     ../include/tools/screenpicker.h
@@ -19,6 +17,8 @@ set(MOC_HEADERS
 
 set(HEADERS
     ${MOC_HEADERS}
+    controlpointeditortool.h
+    fullcolorfilltool.h
     autofill.h
     bluredbrush.h
     mypainttoonzbrush.h

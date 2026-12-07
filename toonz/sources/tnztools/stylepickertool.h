@@ -77,7 +77,7 @@ void replaceStyle(const TVectorImageP &vi, int styleId, int oldStyleId,
                   std::vector<IntPair> *modifiedRegions) {
   std::vector<int> indexs;
 
-  for (int i = 0; i < vi->getStrokeCount(); ++i) {
+  for (int i = 0; i < (int)vi->getStrokeCount(); ++i) {
     TStroke *stroke = vi->getStroke(i);
     if (stroke->getStyle() == oldStyleId) {
       if (modifiedStrokes) modifiedStrokes->emplace_back(i, oldStyleId);
@@ -86,7 +86,7 @@ void replaceStyle(const TVectorImageP &vi, int styleId, int oldStyleId,
     }
   }
   // vi->notifyChangedStrokes(indexs, {});
-  for (int i = 0; i < vi->getRegionCount(); ++i) {
+  for (int i = 0; i < (int)vi->getRegionCount(); ++i) {
     TRegion *region = vi->getRegion(i);
     if (region->getStyle() == oldStyleId) {
       if (modifiedRegions) modifiedRegions->emplace_back(i, oldStyleId);
