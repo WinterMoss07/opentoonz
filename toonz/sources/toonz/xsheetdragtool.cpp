@@ -2077,8 +2077,49 @@ public:
 
 enum CellMovementType { NO_MOVEMENT, INSERT_CELLS, OVERWRITE_CELLS };
 
+// Undo of a sound level of the Scene Cast dropped on the xsheet: the sound
+// gets a new column at the drop position.
+class DropSoundLevelUndo final : public TUndo {
+  TXshSoundLevelP m_level;
+  int m_row, m_col;
+
+public:
+  DropSoundLevelUndo(TXshSoundLevel *level, int row, int col)
+      : m_level(level), m_row(row), m_col(col) {}
+
+  void redo() const override {
+    TXsheet *xsh = TApp::instance()->getCurrentXsheet()->getXsheet();
+    xsh->insertColumn(m_col);
+    std::vector<TFrameId> fids;
+    m_level->getFids(fids);
+    int row = m_row;
+    for (const TFrameId &fid : fids)
+      xsh->setCell(row++, m_col, TXshCell(m_level.getPointer(), fid));
+    notify();
+  }
+  void undo() const override {
+    TApp::instance()->getCurrentXsheet()->getXsheet()->removeColumn(m_col);
+    notify();
+  }
+  static void notify() {
+    TApp *app = TApp::instance();
+    app->getCurrentXsheet()->notifyXsheetChanged();
+    app->getCurrentXsheet()->notifyXsheetSoundChanged();
+    app->getCurrentScene()->setDirtyFlag(true);
+  }
+  int getSize() const override { return sizeof(*this); }
+  QString getHistoryString() override {
+    return QObject::tr("Expose Sound  : %1")
+        .arg(QString::fromStdWString(m_level->getName()));
+  }
+  int getHistoryType() override { return HistoryType::Xsheet; }
+};
+
+//-----------------------------------------------------------------------------
+
 class DataDragTool final : public XsheetGUI::DragTool {
   DragAndDropData *m_data;
+  std::vector<TXshSoundLevelP> m_soundLevels;  //!< Dropped from the cast.
   bool m_valid;
   TPoint m_curPos;  // screen xy of drag begin
   CellMovementType m_type;
@@ -2116,7 +2157,11 @@ public:
       for (i = 0; i < cast->getItemCount(); i++) {
         CastItem *item      = cast->getItem(i);
         TXshSimpleLevel *sl = item->getSimpleLevel();
-        if (!sl) continue;
+        if (!sl) {
+          if (TXshSoundLevel *sound = item->getSoundLevel())
+            m_soundLevels.push_back(sound);
+          continue;
+        }
         std::vector<TFrameId> fids;
         sl->getFids(fids);
         m_data->addSimpleLevel(std::make_pair(sl, fids));
@@ -2195,6 +2240,20 @@ public:
           if (!sl || fids.empty()) continue;
           IoCmd::exposeLevel(sl, row, col, fids, insert, overWrite);
         }
+    }
+
+    if (!m_soundLevels.empty()) {
+      // Each sound gets a column of its own, inserted at the drop position
+      // (after the column of the levels dropped with it).
+      TUndoManager::manager()->beginBlock();
+      int c = std::max(col, 0) + (m_data->m_levels.empty() ? 0 : 1);
+      for (const TXshSoundLevelP &sound : m_soundLevels) {
+        DropSoundLevelUndo *undo =
+            new DropSoundLevelUndo(sound.getPointer(), std::max(row, 0), c++);
+        undo->redo();
+        TUndoManager::manager()->add(undo);
+      }
+      TUndoManager::manager()->endBlock();
     }
     refreshCellsArea();
   }
