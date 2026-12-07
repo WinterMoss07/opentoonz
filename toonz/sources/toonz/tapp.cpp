@@ -451,6 +451,9 @@ void TApp::onXsheetSwitched() {
 //-----------------------------------------------------------------------------
 
 void TApp::onXsheetChanged() {
+  // Cell edits (delete, move, paste...) can change the sound columns without
+  // notifying it: drop the mixed sound, it is only rebuilt when played.
+  if (TXsheet *xsh = m_currentXsheet->getXsheet()) xsh->invalidateSound();
   updateXshLevel();
   updateCurrentFrame();
   // update current tool
