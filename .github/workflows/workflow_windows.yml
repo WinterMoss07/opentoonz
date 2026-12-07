@@ -79,6 +79,38 @@ jobs:
           ninja || exit /b 1
         shell: cmd
 
+      # Image readers and writers on files like Krita's exports
+      - name: Test image files
+        run: |
+          python -m pip install --quiet tifffile numpy || exit /b 1
+          python toonz\sources\tests\make_test_images.py testimages || exit /b 1
+          cd toonz\build
+          call thirdparty_paths.bat
+          set PATH=%CD%;%QT_PATH%\bin;%PATH%
+          set T=..\..\testimages
+          tests\imageio_test.exe testout %T%\ref8.tif %T%\u16.tif %T%\half.tif %T%\float.tif || exit /b 1
+        shell: cmd
+
+      # The shipped FFmpeg: starts, has OpenToonz's codecs, encodes and decodes
+      - name: Test FFmpeg
+        run: |
+          cd toonz\build
+          call thirdparty_paths.bat
+          set FF=%FFMPEG_DIR%\bin
+          mkdir fftest
+          "%FF%\ffmpeg.exe" -hide_banner -version || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -f lavfi -i testsrc2=s=320x240:d=1:r=24 -c:v libx264 -pix_fmt yuv420p fftest\t.mp4 || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -f lavfi -i testsrc2=s=320x240:d=1:r=24 -c:v libvpx-vp9 -pix_fmt yuva420p fftest\t.webm || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -f lavfi -i testsrc2=s=320x240:d=1:r=24 -c:v prores_ks fftest\t.mov || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -f lavfi -i testsrc2=s=320x240:d=1:r=24 fftest\t.gif || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -hwaccel auto -i fftest\t.mp4 -y fftest\h264_%%03d.png || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -vcodec libvpx-vp9 -i fftest\t.webm -y fftest\vp9_%%03d.png || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -loglevel error -i fftest\t.mov -y fftest\prores_%%03d.png || exit /b 1
+          "%FF%\ffprobe.exe" -v error -show_entries stream=codec_name,nb_frames -of compact fftest\t.mp4 || exit /b 1
+          "%FF%\ffmpeg.exe" -hide_banner -decoders | findstr /C:"libdav1d" || exit /b 1
+          dir /b fftest | find /c ".png"
+        shell: cmd
+
       # Defined (SECT) and referenced (UNDEF) external symbols of every object
       # file, for the dead code analysis
       - name: Dump object symbols
