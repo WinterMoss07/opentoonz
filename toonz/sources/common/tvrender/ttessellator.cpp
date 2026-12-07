@@ -9,6 +9,7 @@
 #include "tthread.h"
 #include "tcg/tcg_numeric_ops.h"
 #include "trop.h"
+#include "tstencilcontrol.h"
 
 //#include "tlevel_io.h"
 
@@ -301,6 +302,18 @@ void TglTessellator::tessellate(const TColorFunction *cf,
     tglEnableLineSmooth();
   }
 
+  bool drawOutline = antiAliasing && outline.m_doAntialiasing;
+
+  // A semi-transparent fill must not get its antialiased outline drawn over
+  // the fill itself: the overlap doubles the alpha and leaves a visible
+  // border where no stroke covers the edge (zero-thickness or transparent
+  // lines, #3830). Same approach as TSolidColorStyle::doDrawStroke.
+  TStencilControl *stencil = 0;
+  if (transparencyFlag && drawOutline) {
+    stencil = TStencilControl::instance();
+    stencil->beginMask(TStencilControl::DRAW_ON_SCREEN_ONLY_ONCE);
+  }
+
   TglTessellator::GLTess glTess;
   gluTessCallback(glTess.m_tess, GLU_TESS_VERTEX, (GluCallback)glVertex3dv);
 
@@ -308,7 +321,12 @@ void TglTessellator::tessellate(const TColorFunction *cf,
   doTessellate(glTess, cf, antiAliasing, outline);
   //------------------------//
 
-  if (antiAliasing && outline.m_doAntialiasing) {
+  if (stencil) {
+    stencil->endMask();
+    stencil->enableMask(TStencilControl::SHOW_OUTSIDE);
+  }
+
+  if (drawOutline) {
     tglEnableLineSmooth();
 
     for (TRegionOutline::Boundary::iterator poly_it =
@@ -352,6 +370,8 @@ void TglTessellator::tessellate(const TColorFunction *cf,
       glDisableClientState(GL_VERTEX_ARRAY);
     }
   }
+
+  if (stencil) stencil->disableMask();
 }
 
 //------------------------------------------------------------------
