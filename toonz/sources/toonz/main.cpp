@@ -426,10 +426,12 @@ int main(int argc, char *argv[]) {
   // Enable to render smooth icons on high dpi monitors
   a.setAttribute(Qt::AA_UseHighDpiPixmaps);
 #if defined(_WIN32)
-  // Compress tablet events with application attributes instead of implementing
-  // the delay-timer by ourselves
+  // Compress mouse moves. Tablet events are not compressed: while the GUI
+  // thread is busy painting, Qt keeps only the last of the pending tablet
+  // moves, and fast strokes lost their samples and became angular (#5339).
+  // Tools too slow for every tablet event (raster selection deformation,
+  // control point editor) skip them with TMouseEvent::isHighFrequent().
   a.setAttribute(Qt::AA_CompressHighFrequencyEvents);
-  a.setAttribute(Qt::AA_CompressTabletEvents);
 #endif
 
 #ifdef _WIN32
