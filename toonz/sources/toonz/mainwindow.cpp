@@ -1916,10 +1916,6 @@ void MainWindow::defineActions() {
       MI_ImportOCA,
       QT_TRANSLATE_NOOP("MainWindow", "Import Open Cel Animation (OCA)"), "",
       "import_oca");
-  createMenuFileAction("MI_RunScript", QT_TR_NOOP("Run Script..."), "",
-                       "run_script");
-  createMenuFileAction("MI_OpenScriptConsole",
-                       QT_TR_NOOP("Open Script Console..."), "", "console");
   createMenuFileAction(MI_Quit, QT_TR_NOOP("&Quit"), "Ctrl+Q", "quit");
 #ifndef NDEBUG
   createMenuFileAction("MI_ReloadStyle", QT_TR_NOOP("Reload qss"), "");

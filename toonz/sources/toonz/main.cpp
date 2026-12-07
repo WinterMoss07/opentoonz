@@ -36,7 +36,6 @@
 #include "toonz/tscenehandle.h"
 #include "toonz/txshsimplelevel.h"
 #include "toonz/tproject.h"
-#include "toonz/scriptengine.h"
 
 // TnzSound includes
 #include "tnzsound.h"
@@ -287,18 +286,6 @@ public:
 
 //-----------------------------------------------------------------------------
 
-static void script_output(int type, const QString &value) {
-  if (type == ScriptEngine::ExecutionError ||
-      type == ScriptEngine::SyntaxError ||
-      type == ScriptEngine::UndefinedEvaluationResult ||
-      type == ScriptEngine::Warning)
-    std::cerr << value.toStdString() << std::endl;
-  else
-    std::cout << value.toStdString() << std::endl;
-}
-
-//-----------------------------------------------------------------------------
-
 int main(int argc, char *argv[]) {
 #ifdef Q_OS_WIN
   // Enable standard input/output on Windows Platform for debug
@@ -325,7 +312,7 @@ int main(int argc, char *argv[]) {
     TCli::Usage usage(argv[0]);
     TCli::UsageLine usageLine;
     TCli::FilePathArgument loadFileArg(
-        "filePath", "Source scene file to open or script file to run");
+        "filePath", "Source scene file to open");
     TCli::StringQualifier layoutFileQual(
         "-layout filename",
         "Custom layout file to be used, it should be saved in "
@@ -505,10 +492,8 @@ int main(int argc, char *argv[]) {
 
   TMessageRepository::instance();
 
-  bool isRunScript = (loadFilePath.getType() == "toonzscript");
-
   QSplashScreen splash(splashPixmap);
-  if (!isRunScript) splash.show();
+  splash.show();
   a.processEvents();
 
   splash.showMessage(offsetStr + "Initializing QGLFormat...", Qt::AlignCenter,
@@ -694,46 +679,6 @@ int main(int argc, char *argv[]) {
   MainWindow w(argumentLayoutFileName);
   CrashHandler::attachParentWindow(&w);
   CrashHandler::reportProjectInfo(true);
-
-  if (isRunScript) {
-    // load script
-    if (TFileStatus(loadFilePath).doesExist()) {
-      // find project for this script file
-      TProjectManager *pm = TProjectManager::instance();
-      auto sceneProject   = pm->loadSceneProject(loadFilePath);
-      TFilePath oldProjectPath;
-      if (!sceneProject) {
-        std::cerr << QObject::tr(
-                         "It is not possible to load the scene %1 because it "
-                         "does not "
-                         "belong to any project.")
-                         .arg(loadFilePath.getQString())
-                         .toStdString()
-                  << std::endl;
-        return 1;
-      }
-      if (sceneProject && !sceneProject->isCurrent()) {
-        oldProjectPath = pm->getCurrentProjectPath();
-        pm->setCurrentProjectPath(sceneProject->getProjectPath());
-      }
-      ScriptEngine engine;
-      QObject::connect(&engine, &ScriptEngine::output, script_output);
-      QString s = QString::fromStdWString(loadFilePath.getWideString())
-                      .replace("\\", "\\\\")
-                      .replace("\"", "\\\"");
-      QString cmd = QString("run(\"%1\")").arg(s);
-      engine.evaluate(cmd);
-      engine.wait();
-      if (!oldProjectPath.isEmpty()) pm->setCurrentProjectPath(oldProjectPath);
-      return 1;
-    } else {
-      std::cerr << QObject::tr("Script file %1 does not exists.")
-                       .arg(loadFilePath.getQString())
-                       .toStdString()
-                << std::endl;
-      return 1;
-    }
-  }
 
 #ifdef _WIN32
   // http://doc.qt.io/qt-5/windows-issues.html#fullscreen-opengl-based-windows

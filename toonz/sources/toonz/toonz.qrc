@@ -499,8 +499,6 @@
 		<file>icons/dark/actions/16x16/help.svg</file>
 		<file>icons/dark/actions/16x16/info.svg</file>
 		<file>icons/dark/actions/16x16/notice.svg</file>
-		<file>icons/dark/actions/16x16/run_script.svg</file>
-		<file>icons/dark/actions/16x16/console.svg</file>
 		<file>icons/dark/actions/16x16/pickscreen.svg</file>
 		<file>icons/dark/actions/16x16/toggle_fullscreen.svg</file>
 		<file>icons/dark/actions/16x16/toggle_seethroughwin_on.svg</file>

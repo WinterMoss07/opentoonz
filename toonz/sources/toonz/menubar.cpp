@@ -479,8 +479,6 @@ QMenuBar *StackedMenuBar::createCleanupMenuBar() {
   customizeMenu->addSeparator();
   addMenuItem(customizeMenu, MI_DockingCheck);
   customizeMenu->addSeparator();
-  addMenuItem(customizeMenu, "MI_RunScript");
-  addMenuItem(customizeMenu, "MI_OpenScriptConsole");
 #ifndef NDEBUG
   addMenuItem(customizeMenu, "MI_ReloadStyle");
 #endif
@@ -635,8 +633,6 @@ QMenuBar *StackedMenuBar::createPltEditMenuBar() {
   customizeMenu->addSeparator();
   addMenuItem(customizeMenu, MI_DockingCheck);
   customizeMenu->addSeparator();
-  addMenuItem(customizeMenu, "MI_RunScript");
-  addMenuItem(customizeMenu, "MI_OpenScriptConsole");
 #ifndef NDEBUG
   addMenuItem(customizeMenu, "MI_ReloadStyle");
 #endif
@@ -801,8 +797,6 @@ QMenuBar *StackedMenuBar::createInknPaintMenuBar() {
   customizeMenu->addSeparator();
   addMenuItem(customizeMenu, MI_DockingCheck);
   customizeMenu->addSeparator();
-  addMenuItem(customizeMenu, "MI_RunScript");
-  addMenuItem(customizeMenu, "MI_OpenScriptConsole");
 #ifndef NDEBUG
   addMenuItem(customizeMenu, "MI_ReloadStyle");
 #endif
@@ -983,8 +977,6 @@ QMenuBar *StackedMenuBar::createXsheetMenuBar() {
   customizeMenu->addSeparator();
   addMenuItem(customizeMenu, MI_DockingCheck);
   customizeMenu->addSeparator();
-  addMenuItem(customizeMenu, "MI_RunScript");
-  addMenuItem(customizeMenu, "MI_OpenScriptConsole");
 #ifndef NDEBUG
   addMenuItem(customizeMenu, "MI_ReloadStyle");
 #endif
@@ -1017,8 +1009,6 @@ QMenuBar *StackedMenuBar::createBatchesMenuBar() {
   customizeMenu->addSeparator();
   addMenuItem(customizeMenu, MI_DockingCheck);
   customizeMenu->addSeparator();
-  addMenuItem(customizeMenu, "MI_RunScript");
-  addMenuItem(customizeMenu, "MI_OpenScriptConsole");
 #ifndef NDEBUG
   addMenuItem(customizeMenu, "MI_ReloadStyle");
 #endif
@@ -1050,8 +1040,6 @@ QMenuBar *StackedMenuBar::createBrowserMenuBar() {
   customizeMenu->addSeparator();
   addMenuItem(customizeMenu, MI_DockingCheck);
   customizeMenu->addSeparator();
-  addMenuItem(customizeMenu, "MI_RunScript");
-  addMenuItem(customizeMenu, "MI_OpenScriptConsole");
 #ifndef NDEBUG
   addMenuItem(customizeMenu, "MI_ReloadStyle");
 #endif
@@ -1112,12 +1100,6 @@ QMenuBar *StackedMenuBar::createFullMenuBar() {
   fileMenu->addSeparator();
   addMenuItem(fileMenu, MI_PrintXsheet);
   addMenuItem(fileMenu, MI_Export);
-  fileMenu->addSeparator();
-  QMenu *scriptMenu = fileMenu->addMenu(tr("Script"));
-  {
-    addMenuItem(scriptMenu, "MI_RunScript");
-    addMenuItem(scriptMenu, "MI_OpenScriptConsole");
-  }
   fileMenu->addSeparator();
   addMenuItem(fileMenu, MI_Preferences);
   addMenuItem(fileMenu, MI_ShortcutPopup);

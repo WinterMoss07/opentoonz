@@ -2042,21 +2042,6 @@ ProjectPopup QLabel {
   border-color: rgba(81, 81, 194, 0.82);
 }
 /* -----------------------------------------------------------------------------
-   Script Console
------------------------------------------------------------------------------ */
-#ScriptConsole {
-  font-family: 'Courier New', Courier, monospace;
-  border: 0;
-  color: #000;
-  padding: 3;
-}
-#ScriptConsole QFrame {
-  background-color: #dcdcdc;
-}
-#ScriptConsole TPanelTitleBar {
-  background-color: #c2c2c2;
-}
-/* -----------------------------------------------------------------------------
    Tool Options - Override DvScroll Widget
 ----------------------------------------------------------------------------- */
 #toolOptionsPanel QPushButton {

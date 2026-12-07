@@ -225,7 +225,6 @@ find_package(Qt5 REQUIRED
     OpenGL
     Svg
     Xml
-    Script
     Widgets
     LinguistTools
     Multimedia

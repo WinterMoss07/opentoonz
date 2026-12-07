@@ -4,18 +4,6 @@ set(MOC_HEADERS
     ../include/toonz/multimediarenderer.h
     ../include/toonz/palettecontroller.h
     ../include/toonz/preferences.h
-    ../include/toonz/scriptbinding.h
-    ../include/toonz/scriptbinding_centerline_vectorizer.h
-    ../include/toonz/scriptbinding_files.h
-    ../include/toonz/scriptbinding_image.h
-    ../include/toonz/scriptbinding_image_builder.h
-    ../include/toonz/scriptbinding_level.h
-    ../include/toonz/scriptbinding_outline_vectorizer.h
-    ../include/toonz/scriptbinding_rasterizer.h
-    ../include/toonz/scriptbinding_renderer.h
-    ../include/toonz/scriptbinding_scene.h
-    ../include/toonz/scriptbinding_toonz_raster_converter.h
-    ../include/toonz/scriptengine.h
     ../include/toonz/stylemanager.h
     ../include/toonz/tcenterlinevectorizer.h
     ../include/toonz/tcolumnhandle.h
@@ -189,18 +177,6 @@ set(SOURCES
     scenefx.cpp
     sceneproperties.cpp
     sceneresources.cpp
-    scriptbinding.cpp
-    scriptbinding_centerline_vectorizer.cpp
-    scriptbinding_files.cpp
-    scriptbinding_image.cpp
-    scriptbinding_image_builder.cpp
-    scriptbinding_level.cpp
-    scriptbinding_outline_vectorizer.cpp
-    scriptbinding_rasterizer.cpp
-    scriptbinding_renderer.cpp
-    scriptbinding_scene.cpp
-    scriptbinding_toonz_raster_converter.cpp
-    scriptengine.cpp
     skeletonlut.cpp
     stage.cpp
     stage2.cpp
@@ -323,7 +299,7 @@ include_directories(
 
 if(BUILD_ENV_MSVC)
     target_link_libraries(toonzlib
-        Qt5::Core Qt5::Gui Qt5::OpenGL Qt5::Script Qt5::Multimedia
+        Qt5::Core Qt5::Gui Qt5::OpenGL Qt5::Multimedia
         ${GL_LIB} ${MYPAINT_LIB_LDFLAGS} vfw32.lib
         tnzcore tnzbase
     )
@@ -334,7 +310,7 @@ elseif(BUILD_ENV_APPLE)
         ${MYPAINT_LIB_LDFLAGS}
     )
 
-    target_link_libraries(toonzlib Qt5::Core Qt5::Gui Qt5::OpenGL Qt5::Script Qt5::Multimedia ${GL_LIB} ${EXTRA_LIBS})
+    target_link_libraries(toonzlib Qt5::Core Qt5::Gui Qt5::OpenGL Qt5::Multimedia ${GL_LIB} ${EXTRA_LIBS})
 elseif(BUILD_ENV_UNIXLIKE)
     _find_toonz_library(EXTRA_LIBS "tnzcore;tnzbase")
 
@@ -342,5 +318,5 @@ elseif(BUILD_ENV_UNIXLIKE)
         set(EXTRA_LIBS ${EXTRA_LIBS} -lvfw32)
     endif()
 
-    target_link_libraries(toonzlib Qt5::Core Qt5::Gui Qt5::OpenGL Qt5::Script Qt5::Multimedia ${GL_LIB} ${EXTRA_LIBS} ${MYPAINT_LIB_LDFLAGS})
+    target_link_libraries(toonzlib Qt5::Core Qt5::Gui Qt5::OpenGL Qt5::Multimedia ${GL_LIB} ${EXTRA_LIBS} ${MYPAINT_LIB_LDFLAGS})
 endif()

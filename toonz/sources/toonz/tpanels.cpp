@@ -5,7 +5,6 @@
 // Tnz6 includes
 #include "pane.h"
 #include "viewerpane.h"
-#include "scriptconsolepanel.h"
 
 #include "floatingpanelcommand.h"
 #include "subscenecommand.h"
@@ -52,7 +51,6 @@
 #include "toonzqt/functionviewer.h"
 #include "toonzqt/tselectionhandle.h"
 #include "toonzqt/tmessageviewer.h"
-#include "toonzqt/scriptconsole.h"
 #include "toonzqt/fxsettings.h"
 #include "toonzqt/fxselection.h"
 #include "stageobjectselection.h"
@@ -1289,28 +1287,6 @@ public:
 
 OpenFloatingPanel openTMessageCommand(MI_OpenTMessage, "TMessage",
                                       QObject::tr("Message Center"));
-
-//=============================================================================
-// ScriptConsolePanelFactory
-//-----------------------------------------------------------------------------
-
-class ScriptConsolePanelFactory final : public TPanelFactory {
-public:
-  ScriptConsolePanelFactory() : TPanelFactory("ScriptConsole") {}
-
-  TPanel *createPanel(QWidget *parent) override {
-    ScriptConsolePanel *panel = new ScriptConsolePanel(parent);
-    panel->setObjectName(getPanelType());
-
-    return panel;
-  }
-
-  void initialize(TPanel *panel) override { assert(0); }
-} scriptConsolePanelFactory;
-
-OpenFloatingPanel openTScriptConsoleCommand("MI_OpenScriptConsole",
-                                            "ScriptConsole",
-                                            QObject::tr("Script Console"));
 
 //=============================================================================
 // ComboViewer : Viewer + Toolbar + Tool Options
