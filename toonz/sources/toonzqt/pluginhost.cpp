@@ -1374,6 +1374,7 @@ void Loader::doLoad(const QString &file) {
         emit load_finished(pi);
 
         if (pi) {
+          bool initFailed = false;
           try {
             if (pi->ini_) {
               /* interface is allocated per plugin instance to avoid affecting
@@ -1385,8 +1386,11 @@ void Loader::doLoad(const QString &file) {
               host->release_interface = release_interface;
               int ret                 = pi->ini_(host);
               if (ret) {
+                // The error was built but never thrown: host_ kept the deleted
+                // interface and the failed plugin was declared and set up.
                 delete host;
-                std::domain_error(
+                initFailed = true;
+                throw std::domain_error(
                     "failed initialized: error on _toonz_plugin_init");
               }
               pi->host_ = host;
@@ -1400,7 +1404,7 @@ void Loader::doLoad(const QString &file) {
             printf("Exception occurred after plugin loading: %s\n", e.what());
           }
 
-          if (pi->handler_ && pi->handler_->setup) {
+          if (!initFailed && pi->handler_ && pi->handler_->setup) {
             PluginSetupMessage(pi).sendBlocking();
           }
 
