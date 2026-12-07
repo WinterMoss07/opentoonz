@@ -1164,9 +1164,21 @@ QPixmap SvgIconEngine::pixmap(const QSize &size, QIcon::Mode mode,
   QSize requestSize = !m_iconSize.isEmpty() ? (m_iconSize * m_dpr) : size;
 
   // Early out for hidden menu icons
+  // Menu requests are told apart by their size (16 x dpr). With screens of
+  // different scales, a toolbar request (20 x the other screen's dpr) can
+  // have the same size, e.g. 16 x 125% = 20 x 100%: never hide those, or the
+  // Command Bar / Xsheet toolbar icons vanish on that screen (#4316).
   bool hideIcon = shouldHideIcon(m_isForMenuItem);
   if (hideIcon && size == QSize(16 * dpr, 16 * dpr)) {
-    static QPixmap emptyPm(size);
+    for (const QScreen *screen : QGuiApplication::screens()) {
+      if ((QSizeF(20, 20) * screen->devicePixelRatio()).toSize() == size) {
+        hideIcon = false;
+        break;
+      }
+    }
+  }
+  if (hideIcon && size == QSize(16 * dpr, 16 * dpr)) {
+    QPixmap emptyPm(size);  // not static: the size depends on the screen
     emptyPm.fill(Qt::transparent);
     return emptyPm;
   }
