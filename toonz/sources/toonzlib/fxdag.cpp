@@ -211,7 +211,13 @@ bool FxDag::isControl(TFx *fx) const {
     TFxPort *port = fx->getOutputConnection(i);
     TFx *outFx    = port->getOwnerFx();
     if (outFx) {
-      if (outFx->getInputPort(0) != port) return true;
+      // Ports after the first one are controls, except for those of the
+      // first port's dynamic group (Source2, Source3... of Add, Over...).
+      TFxPort *firstPort = outFx->getInputPort(0);
+      if (firstPort != port &&
+          (port->getGroupIndex() < 0 ||
+           port->getGroupIndex() != firstPort->getGroupIndex()))
+        return true;
       if (isControl(outFx)) return true;
     }
   }

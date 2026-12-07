@@ -549,67 +549,19 @@ bool TXshColumn::canBeParent() const {
 
 //-----------------------------------------------------------------------------
 bool TXshColumn::isRendered() const {
-  //  if (!getXsheet() || !getFx()) return false;
-  //  if (!isPreviewVisible()) return false;
   if (!getXsheet() || !isPreviewVisible()) return false;
   if (getColumnType() == eSoundType) return true;
   if (!getFx()) return false;
   return getXsheet()->getFxDag()->isRendered(getFx());
 }
 
-/*
-bool TXshColumn::isReference() const
-{
-  if(!getXsheet() || !getFx()) return true;
-  if(getXsheet()->getFxDag()->getTerminalFxs()->containsFx(getFx())) return
-false;
-  return getFx()->getOutputConnectionCount()==0;
-}
-*/
-
 //-----------------------------------------------------------------------------
 
 bool TXshColumn::isControl() const {
   if (!getXsheet() || !getFx()) return false;
   return getXsheet()->getFxDag()->isControl(getFx());
-  /*
-TFx *fx = getFx();
-if(!fx) return false;
-if(!getXsheet()) return false;
-if(getXsheet()->getFxDag()->getTerminalFxs()->containsFx(getFx())) return false;
-for(int i=0;i<fx->getOutputConnectionCount();i++)
-{
-TFxPort *port = fx->getOutputConnection(i);
-if(port->getOwnerFx()->getInputPort(0) != port)
-return true;
-}
-return false;
-*/
 }
 
-//-----------------------------------------------------------------------------
-#ifdef LEVO
-void TXshColumn::setCamstandNextState() {
-  setCamstandVisible(!isCamstandVisible());
-
-  if (Preferences::instance()->isCamStandOpacityEnabled()) {
-    // camera stand, 3-state-toggle: notvisible -> visible+nottransparent ->
-    // visible+transparent
-    if (isCamstandVisible()) {
-      if (isCamstandTransparent())
-        setCamstandVisible(false);
-      else
-        setCamstandTransparent(true);
-    } else {
-      setCamstandVisible(true);
-      setCamstandTransparent(false);
-    }
-  } else {
-    setCamstandTransparent(false);
-    setCamstandVisible(!isCamstandVisible());
-  }
-}
-#endif
 //-----------------------------------------------------------------------------
 
 bool TXshColumn::isCamstandVisible() const {
