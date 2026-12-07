@@ -213,6 +213,7 @@ protected:
 private:
   int pos2value(int x) const;
   int value2pos(int v) const;
+  void setSliderPos(int value);
 
 protected slots:
   /*! Set to value the text field. If text field value is different from \b

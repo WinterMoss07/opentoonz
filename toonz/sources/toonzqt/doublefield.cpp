@@ -343,18 +343,23 @@ void DoubleValueField::onSliderChanged(int sliderPos) {
 
 void DoubleValueField::onLineEditValueChanged() {
   double value = m_lineEdit->getValue();
-  int decimal  = m_lineEdit->getDecimals();
 
-  // Control necessary to prevent the change signal from being emitted more than
-  // once.
-  if ((qFuzzyCompare(pos2value(m_slider->value()) + 1.0, value + 1.0) &&
-       m_slider->isVisible()) ||
-      (qFuzzyCompare(m_roller->getValue() + 1.0, value + 1.0) &&
-       m_roller->isVisible()))
-    return;
-  m_slider->setValue(value2pos(value));
+  // The roller always holds the current value, shown or not: unchanged value,
+  // no change signal.
+  if (qFuzzyCompare(m_roller->getValue() + 1.0, value + 1.0)) return;
+  setSliderPos(value);
   m_roller->setValue(value);
   emit valueChanged(false);
+}
+
+//-----------------------------------------------------------------------------
+
+void DoubleValueField::setSliderPos(double value) {
+  // A nonlinear slider position stands for a rounded value: the slider must
+  // not write it back over the exact value typed or rolled.
+  bool signalsBlocked = m_slider->blockSignals(true);
+  m_slider->setValue(value2pos(value));
+  m_slider->blockSignals(signalsBlocked);
 }
 
 //-----------------------------------------------------------------------------
@@ -363,14 +368,12 @@ void DoubleValueField::onRollerValueChanged(bool isDragging) {
   double value = m_roller->getValue();
 
   if (qFuzzyCompare(value + 1.0, m_lineEdit->getValue() + 1.0)) {
-    assert(qFuzzyCompare(pos2value(m_slider->value()) + 1.0, value + 1.0) ||
-           !m_slider->isVisible());
     // If isDragging is false, it's right that the change notification is
     // emitted.
     if (!isDragging) emit valueChanged(isDragging);
     return;
   }
-  m_slider->setValue(value2pos(value));
+  setSliderPos(value);
   m_lineEdit->setValue(value);
 
   // Make the cursor on the first digit, so if the string to display

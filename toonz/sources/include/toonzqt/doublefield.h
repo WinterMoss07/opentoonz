@@ -117,6 +117,7 @@ protected:
 private:
   double pos2value(int x) const;
   int value2pos(double v) const;
+  void setSliderPos(double value);
 
 public:
   DoubleValueField(QWidget *parent, DoubleValueLineEdit *lineEdit);

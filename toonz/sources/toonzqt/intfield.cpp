@@ -508,15 +508,23 @@ void IntField::onDecClicked() {
 //-----------------------------------------------------------------------------
 
 void IntField::onEditingFinished() {
-  double value = m_lineEdit->getValue();
-  // Controllo necessario per evitare che il segnale di cambiamento venga emesso
-  // piu' volte.
-  if ((pos2value(m_slider->value()) == value && m_slider->isVisible()) ||
-      ((int)m_roller->getValue() == value && m_roller->isVisible()))
-    return;
-  m_slider->setValue(value2pos(value));
+  int value = m_lineEdit->getValue();
+  // The roller always holds the current value, shown or not: unchanged value,
+  // no change signal.
+  if ((int)m_roller->getValue() == value) return;
+  setSliderPos(value);
   m_roller->setValue((double)value);
   emit valueChanged(false);
+}
+
+//-----------------------------------------------------------------------------
+
+void IntField::setSliderPos(int value) {
+  // A nonlinear slider position stands for a rounded value: the slider must
+  // not write it back over the exact value typed or rolled.
+  bool signalsBlocked = m_slider->blockSignals(true);
+  m_slider->setValue(value2pos(value));
+  m_slider->blockSignals(signalsBlocked);
 }
 
 //-----------------------------------------------------------------------------
@@ -524,13 +532,12 @@ void IntField::onEditingFinished() {
 void IntField::onRollerValueChanged(bool isDragging) {
   int value = m_roller->getValue();
   if (value == m_lineEdit->getValue()) {
-    assert(pos2value(m_slider->value()) == value || !m_slider->isVisible());
     // Se isDragging e' falso e' giusto che venga emessa la notifica di
     // cambiamento.
     if (!isDragging) emit valueChanged(isDragging);
     return;
   }
-  m_slider->setValue(value2pos(value));
+  setSliderPos(value);
   m_lineEdit->setValue(value);
 
   // Faccio in modo che il cursore sia sulla prima cifra, cosi' se la stringa
