@@ -288,10 +288,8 @@ class InbetweenDialog final : public DVGui::Dialog {
 public:
   InbetweenDialog(QWidget *parent);
 
-  void setValue(const QString &value);
-  QString getValue();
-
-  int getIndex(const QString &text);
+  void setIndex(int index);
+  int getIndex() const;
 };
 
 #endif  // FILMSTRIP_H

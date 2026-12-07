@@ -45,6 +45,8 @@
 #include <QComboBox>
 #include <QPushButton>
 #include <QSettings>
+
+#include "tenv.h"
 #include <QApplication>
 #include <QMainWindow>
 #include <QMimeData>
@@ -89,6 +91,9 @@ QString fidToFrameNumberWithLetter(int f) {
   return str;
 }
 }  // namespace
+
+TEnv::IntVar FilmstripInbetweenInterpolation("FilmstripInbetweenInterpolation",
+                                              0);
 
 //=============================================================================
 // Filmstrip
@@ -1472,29 +1477,16 @@ void FilmstripFrames::inbetween() {
   TFilmstripSelection::InbetweenRange range = m_selection->getInbetweenRange();
   if (range.first >= range.second || !getLevel()) return;
 
-  QSettings settings;
-  QString keyName("InbetweenInterpolation");
-  QString currentItem = settings.value(keyName, tr("Linear")).toString();
-  int index;
+  if (!m_inbetweenDialog) m_inbetweenDialog = new InbetweenDialog(this);
 
-  {
-    if (!m_inbetweenDialog) m_inbetweenDialog = new InbetweenDialog(this);
+  // Default: the last interpolation used, kept in the env files (portable
+  // stuff) rather than in the Windows registry.
+  m_inbetweenDialog->setIndex(FilmstripInbetweenInterpolation);
+  if (!m_inbetweenDialog->exec()) return;
 
-    // Default -> l'ultimo valore usato
-
-    m_inbetweenDialog->setValue(currentItem);
-
-    int ret = m_inbetweenDialog->exec();
-    if (!ret) return;
-
-    currentItem = m_inbetweenDialog->getValue();
-    if (currentItem.isEmpty()) return;
-    index = m_inbetweenDialog->getIndex(currentItem);
-    if (index < 0) return;
-
-    // registro il nuovo valore
-  }
-  settings.setValue(keyName, currentItem);
+  int index = m_inbetweenDialog->getIndex();
+  if (index < 0 || index > 3) return;
+  FilmstripInbetweenInterpolation = index;
 
   // lo converto nella notazione di FilmstripCmd
   const FilmstripCmd::InbetweenInterpolation codes[] = {
@@ -2042,21 +2034,14 @@ InbetweenDialog::InbetweenDialog(QWidget *parent)
 
 //-----------------------------------------------------------------------------
 
-QString InbetweenDialog::getValue() { return m_comboBox->currentText(); }
-
-//-----------------------------------------------------------------------------
-
-void InbetweenDialog::setValue(const QString &value) {
-  int currentIndex = m_comboBox->findText(value);
-  if (currentIndex < 0) currentIndex = 0;
-  m_comboBox->setCurrentIndex(currentIndex);
+void InbetweenDialog::setIndex(int index) {
+  if (index < 0 || index >= m_comboBox->count()) index = 0;
+  m_comboBox->setCurrentIndex(index);
 }
 
 //-----------------------------------------------------------------------------
 
-int InbetweenDialog::getIndex(const QString &text) {
-  return m_comboBox->findText(text);
-}
+int InbetweenDialog::getIndex() const { return m_comboBox->currentIndex(); }
 
 //=============================================================================
 
