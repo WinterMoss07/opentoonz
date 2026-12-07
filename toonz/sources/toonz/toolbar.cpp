@@ -19,6 +19,7 @@
 #include "toonz/tcolumnhandle.h"
 #include "toonz/preferences.h"
 #include "toonz/tscenehandle.h"
+#include "toonz/tobjecthandle.h"
 
 // TnzBase includes
 #include "tenv.h"
@@ -159,8 +160,15 @@ void Toolbar::updateToolbar() {
   bool actionEnabled     = false;
   ToolHandle *toolHandle = TApp::instance()->getCurrentTool();
 
+  // A selected motion path is edited by the tools working on splines,
+  // whatever the level of the current column.
+  bool spline = app->getCurrentObject()->isSpline();
+
   for (int idx = 0; buttonLayout[idx].toolName; idx++) {
-    TTool *tool = TTool::getTool(buttonLayout[idx].toolName, targetType);
+    TTool *tool = spline ? TTool::getTool(buttonLayout[idx].toolName,
+                                          TTool::Splines)
+                         : 0;
+    if (!tool) tool = TTool::getTool(buttonLayout[idx].toolName, targetType);
     if (tool) tool->updateEnabled(rowIndex, colIndex);
     bool isSeparator = !strncmp(buttonLayout[idx].toolName, "Separator", 9);
     bool enable =
@@ -242,6 +250,9 @@ void Toolbar::showEvent(QShowEvent *e) {
   connect(levelHandle, SIGNAL(xshLevelSwitched(TXshLevel *)), this,
           SLOT(updateToolbar()));
 
+  connect(TApp::instance()->getCurrentObject(), SIGNAL(objectSwitched()), this,
+          SLOT(updateToolbar()));
+
   connect(TApp::instance()->getCurrentScene(),
           SIGNAL(preferenceChanged(const QString &)), this,
           SLOT(onPreferenceChanged(const QString &)));
@@ -256,6 +267,8 @@ void Toolbar::showEvent(QShowEvent *e) {
 
 void Toolbar::hideEvent(QHideEvent *e) {
   disconnect(TApp::instance()->getCurrentLevel(), 0, this, 0);
+  disconnect(TApp::instance()->getCurrentObject(), SIGNAL(objectSwitched()),
+             this, SLOT(updateToolbar()));
   disconnect(TApp::instance()->getCurrentTool(), SIGNAL(toolSwitched()), this,
              SLOT(onToolChanged()));
 
