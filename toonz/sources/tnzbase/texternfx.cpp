@@ -290,14 +290,14 @@ void TExternalProgramFx::doCompute(TTile &tile, double frame,
       &pinfo                                    // process information
       );
 
-  if (!ret) DWORD err = GetLastError();
-
-  // aspetta che il processo termini
-  WaitForSingleObject(pinfo.hProcess, INFINITE);
-
-  DWORD exitCode;
-  ret = GetExitCodeProcess(pinfo.hProcess,  // handle to the process
-                           &exitCode);      // termination status
+  // Wait for the process only if it started: pinfo is not filled on
+  // failure and waiting on its garbage handle could block forever. Both
+  // handles returned by CreateProcess must be closed.
+  if (ret) {
+    WaitForSingleObject(pinfo.hProcess, INFINITE);
+    CloseHandle(pinfo.hThread);
+    CloseHandle(pinfo.hProcess);
+  }
 
 #else
   std::string cmdline = executablePath + buffer;
@@ -475,14 +475,14 @@ void ExternalProgramFx::doCompute(TTile &tile, double frame,
                     &pinfo  // process information
                     );
 
-  if (!ret) DWORD err = GetLastError();
-
-  // aspetta che il processo termini
-  WaitForSingleObject(pinfo.hProcess, INFINITE);
-
-  DWORD exitCode;
-  ret = GetExitCodeProcess(pinfo.hProcess,  // handle to the process
-                           &exitCode);      // termination status
+  // Wait for the process only if it started: pinfo is not filled on
+  // failure and waiting on its garbage handle could block forever. Both
+  // handles returned by CreateProcess must be closed.
+  if (ret) {
+    WaitForSingleObject(pinfo.hProcess, INFINITE);
+    CloseHandle(pinfo.hThread);
+    CloseHandle(pinfo.hProcess);
+  }
 
 #else
   int exitCode = system(cmdline.c_str());
