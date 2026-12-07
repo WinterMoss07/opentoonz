@@ -893,7 +893,7 @@ void ShortcutPopup::clearAllShortcuts(bool warning) {
 
 //-----------------------------------------------------------------------------
 
-void ShortcutPopup::setPresetShortcuts(TFilePath fp) {
+void ShortcutPopup::setPresetShortcuts(const TFilePath &fp) {
   QSettings preset(toQString(fp), QSettings::IniFormat);
   preset.beginGroup("shortcuts");
   QStringList allIds = preset.allKeys();
@@ -928,7 +928,7 @@ bool ShortcutPopup::showConfirmDialog() {
 
 //-----------------------------------------------------------------------------
 
-bool ShortcutPopup::showOverwriteDialog(QString name) {
+bool ShortcutPopup::showOverwriteDialog(const QString &name) {
   QString question(tr("A file named ") + name +
                    tr(" already exists.  Do you want to replace it?"));
   int ret = DVGui::MsgBox(question, QObject::tr("Yes"), QObject::tr("No"), 0);
@@ -941,7 +941,7 @@ bool ShortcutPopup::showOverwriteDialog(QString name) {
 
 //-----------------------------------------------------------------------------
 
-void ShortcutPopup::showDialog(QString text) {
+void ShortcutPopup::showDialog(const QString &text) {
   if (m_dialog == NULL) {
     m_dialogLabel = new QLabel("", this);
     m_dialog      = new DVGui::Dialog(this, false, false);
@@ -1194,7 +1194,7 @@ void ShortcutPopup::hideEvent(QHideEvent *he) {
 
 //-----------------------------------------------------------------------------
 
-void ShortcutPopup::setCurrentPresetPref(QString name) {
+void ShortcutPopup::setCurrentPresetPref(const QString &name) {
   Preferences::instance()->setValue(shortcutPreset, name);
   getCurrentPresetPref();
 }

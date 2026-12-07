@@ -66,7 +66,7 @@ TLevelReaderPsd::~TLevelReaderPsd() { delete m_psdreader; }
 //------------------------------------------------
 
 void TLevelReaderPsd::load(TRasterImageP &rasP, int shrinkX, int shrinkY,
-                           TRect region) {
+                           const TRect &region) {
   QMutexLocker sl(&m_mutex);
   TRasterImageP img;
   m_psdreader->setShrink(shrinkX, shrinkY);

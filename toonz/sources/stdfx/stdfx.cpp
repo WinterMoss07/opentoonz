@@ -128,9 +128,9 @@ TPixel32 colors[] = {
 
 namespace {
 template <class T>
-void doComputeT(TRasterPT<T> raster, TPointD posTrasf, const TAffine &aff,
-                const TSpectrumT<T> &spectrum, double freq, double phase,
-                bool isLogarithmic) {
+void doComputeT(const TRasterPT<T> &raster, TPointD posTrasf,
+                const TAffine &aff, const TSpectrumT<T> &spectrum, double freq,
+                double phase, bool isLogarithmic) {
   raster->lock();
   for (int y = 0; y < raster->getLy(); y++) {
     TPointD posAux = posTrasf;
@@ -661,8 +661,9 @@ m_color->setDefaultValue(TPixel::Magenta);
 
 namespace {
 template <class T>
-void doComputeT(TRasterPT<T> raster, TPointD posTrasf, const TAffine &aff,
-                const T &pixelColor, double softness, double a, double b) {
+void doComputeT(const TRasterPT<T> &raster, TPointD posTrasf,
+                const TAffine &aff, const T &pixelColor, double softness,
+                double a, double b) {
   double aa     = a * a;
   double bb     = b * b;
   double invaa  = 1 / aa;

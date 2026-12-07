@@ -43,10 +43,10 @@ protected:
                   -*/
   TDoubleParamP m_sampling_size;
 
-  void get_render_real_hv(const double frame, const TAffine affine,
+  void get_render_real_hv(const double frame, const TAffine &affine,
                           double &h_maxlen, double &v_maxlen);
 
-  void get_render_enlarge(const double frame, const TAffine affine,
+  void get_render_enlarge(const double frame, const TAffine &affine,
                           TRectD &bBox);
 
   /*- タイルの画像を０〜１に正規化してホストメモリに読み込む -*/

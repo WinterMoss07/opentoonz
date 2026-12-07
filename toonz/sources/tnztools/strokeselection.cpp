@@ -42,6 +42,7 @@
 // Qt includes
 #include <QApplication>
 #include <QClipboard>
+#include <utility>
 
 //=============================================================================
 namespace {
@@ -93,13 +94,14 @@ void vectorizeToonzImageData(const TVectorImageP &image,
 void copyStrokesWithoutUndo(TVectorImageP image, std::set<int> &indexes) {
   QClipboard *clipboard = QApplication::clipboard();
   StrokesData *data     = new StrokesData();
-  data->setImage(image, indexes);
+  data->setImage(std::move(image), indexes);
   clipboard->setMimeData(data, QClipboard::Clipboard);
 }
 
 //-----------------------------------------------------------------------------
 
-bool pasteStrokesWithoutUndo(TVectorImageP image, std::set<int> &outIndexes,
+bool pasteStrokesWithoutUndo(const TVectorImageP &image,
+                             std::set<int> &outIndexes,
                              TSceneHandle *sceneHandle, bool insert = true) {
   QMutexLocker lock(image->getMutex());
   QClipboard *clipboard = QApplication::clipboard();
@@ -141,7 +143,8 @@ bool pasteStrokesWithoutUndo(TVectorImageP image, std::set<int> &outIndexes,
 
 //-----------------------------------------------------------------------------
 
-void deleteStrokesWithoutUndo(TVectorImageP image, std::set<int> &indexes) {
+void deleteStrokesWithoutUndo(const TVectorImageP &image,
+                              std::set<int> &indexes) {
   QMutexLocker lock(image->getMutex());
   std::vector<int> indexesV(indexes.begin(), indexes.end());
   TRectD bbox;
@@ -164,7 +167,7 @@ void deleteStrokesWithoutUndo(TVectorImageP image, std::set<int> &indexes) {
 
 //-----------------------------------------------------------------------------
 
-void cutStrokesWithoutUndo(TVectorImageP image, std::set<int> &indexes) {
+void cutStrokesWithoutUndo(const TVectorImageP &image, std::set<int> &indexes) {
   copyStrokesWithoutUndo(image, indexes);
   deleteStrokesWithoutUndo(image, indexes);
 }
@@ -205,7 +208,7 @@ class PasteStrokesUndo final : public ToolUtils::TToolUndo {
 
 public:
   PasteStrokesUndo(TXshSimpleLevel *level, const TFrameId &frameId,
-                   std::set<int> &indexes, TPaletteP oldPalette,
+                   std::set<int> &indexes, const TPaletteP &oldPalette,
                    TSceneHandle *sceneHandle, bool createdFrame,
                    bool createdLevel)
       : TToolUndo(level, frameId, createdFrame, createdLevel, oldPalette)
@@ -270,7 +273,7 @@ public:
                       std::vector<UndoVectorData> strokes)
       : m_level(level)
       , m_frameId(frameId)
-      , m_strokes(strokes)
+      , m_strokes(std::move(strokes))
 
   {}
 
@@ -325,7 +328,7 @@ public:
                     TSceneHandle *sceneHandle)
       : m_level(level)
       , m_frameId(frameId)
-      , m_indexes(indexes)
+      , m_indexes(std::move(indexes))
       , m_data(data)
       , m_sceneHandle(sceneHandle) {}
 
@@ -361,12 +364,12 @@ protected:
   std::vector<int> m_newIndexes;
 
 public:
-  OrderStrokesUndo(TXshSimpleLevelP level, TFrameId frameId,
+  OrderStrokesUndo(TXshSimpleLevelP level, const TFrameId &frameId,
                    std::vector<int> oldIndexes, std::vector<int> newIndexes)
-      : m_level(level)
+      : m_level(std::move(level))
       , m_frameId(frameId)
-      , m_oldIndexes(oldIndexes)
-      , m_newIndexes(newIndexes) {}
+      , m_oldIndexes(std::move(oldIndexes))
+      , m_newIndexes(std::move(newIndexes)) {}
 
   ~OrderStrokesUndo() {}
 
@@ -403,7 +406,8 @@ public:
   CutStrokesUndo(TXshSimpleLevel *level, const TFrameId &frameId,
                  std::set<int> indexes, QMimeData *data,
                  TSceneHandle *sceneHandle)
-      : DeleteStrokesUndo(level, frameId, indexes, data, sceneHandle) {}
+      : DeleteStrokesUndo(level, frameId, std::move(indexes), data,
+                          sceneHandle) {}
 
   ~CutStrokesUndo() {}
 
@@ -415,7 +419,7 @@ public:
 };
 
 // With palette Order
-void sortStylesIds(QVector<int> &styles, TPaletteP palette) {
+void sortStylesIds(QVector<int> &styles, const TPaletteP &palette) {
   if (!palette) return;
   QVector<int> tmpStyles = styles;
   styles.clear();
@@ -817,7 +821,7 @@ class UndoSetStrokeStyle final : public TUndo {
 
 public:
   UndoSetStrokeStyle(TVectorImageP image, int newStyle)
-      : m_image(image), m_newStyle(newStyle) {}
+      : m_image(std::move(image)), m_newStyle(newStyle) {}
 
   void addStroke(TStroke *stroke) {
     m_strokeIndexes.push_back(m_image->getStrokeIndex(stroke));

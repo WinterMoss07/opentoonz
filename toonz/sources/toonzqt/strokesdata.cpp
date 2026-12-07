@@ -58,7 +58,7 @@ TAffine findOffset(const TVectorImageP &srcImg, const TVectorImageP &img) {
 
 //-----------------------------------------------------------------------------
 
-TStroke getStrokeByRect(TRectD r) {
+TStroke getStrokeByRect(const TRectD &r) {
   TStroke stroke;
   if (r.isEmpty()) return stroke;
   vector<TThickPoint> points;
@@ -84,7 +84,8 @@ TStroke getStrokeByRect(TRectD r) {
 // StrokesData
 //-----------------------------------------------------------------------------
 
-void StrokesData::setImage(TVectorImageP image, const std::set<int> &indices) {
+void StrokesData::setImage(const TVectorImageP &image,
+                           const std::set<int> &indices) {
   if (!image) return;
   if (indices.empty()) return;
 
@@ -100,7 +101,7 @@ void StrokesData::setImage(TVectorImageP image, const std::set<int> &indices) {
 
 //-----------------------------------------------------------------------------
 
-void StrokesData::getImage(TVectorImageP image, std::set<int> &indices,
+void StrokesData::getImage(const TVectorImageP &image, std::set<int> &indices,
                            bool insert) const {
   if (!m_image) return;
 

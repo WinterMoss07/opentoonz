@@ -52,13 +52,13 @@ public:
 private:
   TFx *createFx();
 
-  void makeItem(QTreeWidgetItem *parent, std::string fxid);
+  void makeItem(QTreeWidgetItem *parent, const std::string &fxid);
 
   void loadFolder(QTreeWidgetItem *parent);
   /*!Return true if preset is loaded.*/
   bool loadPreset(QTreeWidgetItem *item);
 
-  bool loadFx(TFilePath fp);
+  bool loadFx(const TFilePath &fp);
   void loadMacro();
 
 public slots:

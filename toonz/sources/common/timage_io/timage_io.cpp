@@ -737,7 +737,7 @@ bool TImageReader::load(const TFilePath &path, TImageP &image) {
 
 //-----------------------------------------------------------
 
-void TImageWriter::save(const TFilePath &path, TRasterP raster) {
+void TImageWriter::save(const TFilePath &path, const TRasterP &raster) {
   TRasterImageP rasImage(raster);
   TImageWriterP(path)->save(TImageP(rasImage));
 }
@@ -754,7 +754,7 @@ void TImageWriter::save(const TFilePath &path, const TImageP &image) {
 
 TPixel32 TImageWriter::m_backgroundColor;
 
-void TImageWriter::setBackgroundColor(TPixel32 color) {
+void TImageWriter::setBackgroundColor(const TPixel32 &color) {
   m_backgroundColor = color;
 }
 
@@ -766,14 +766,15 @@ TPixel32 TImageWriter::getBackgroundColor() { return m_backgroundColor; }
 //
 //===========================================================
 
-void TImageReader::define(QString extension, TImageReaderCreateProc *proc) {
+void TImageReader::define(const QString &extension,
+                          TImageReaderCreateProc *proc) {
   ImageReaderTable[extension] = proc;
 }
 
 //-----------------------------------------------------------
 
-void TImageWriter::define(QString extension, TImageWriterCreateProc *proc,
-                          bool isRenderFormat) {
+void TImageWriter::define(const QString &extension,
+                          TImageWriterCreateProc *proc, bool isRenderFormat) {
   ImageWriterTable[extension] =
       std::pair<TImageWriterCreateProc *, bool>(proc, isRenderFormat);
 }

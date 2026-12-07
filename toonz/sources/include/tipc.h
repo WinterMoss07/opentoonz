@@ -197,10 +197,10 @@ static QPointer<QProcess> s_processPtr;
 DVAPI void terminateCurrentBackgroundProcess();
 #endif
 
-DVAPI bool startBackgroundProcess(QString cmdlineProgram,
-                                  QStringList cmdlineArguments);
+DVAPI bool startBackgroundProcess(const QString &cmdlineProgram,
+                                  const QStringList &cmdlineArguments);
 
-DVAPI bool startSlaveServer(QString srvName, QString cmdlineProgram,
+DVAPI bool startSlaveServer(const QString &srvName, QString cmdlineProgram,
                             QStringList cmdlineArguments);
 
 DVAPI QString readMessage(Stream &stream, Message &msg, int msecs = -1);

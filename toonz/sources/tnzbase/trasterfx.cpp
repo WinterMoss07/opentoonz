@@ -2,6 +2,8 @@
 
 #include "trasterfx.h"
 
+#include <utility>
+
 // Core-system includes
 #include "tsystem.h"
 #include "tthreadmessage.h"
@@ -185,7 +187,7 @@ inline std::string traduce(const TAffine &aff) {
 
 //! Declares an image to be kept in cache until the render ends or is canceled.
 void addRenderCache(const std::string &alias, TImageP image) {
-  TFxCacheManager::instance()->add(alias, image);
+  TFxCacheManager::instance()->add(alias, std::move(image));
 }
 
 //------------------------------------------------------------------------------

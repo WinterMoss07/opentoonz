@@ -222,8 +222,8 @@ void doConvolve_cm32_row_i(PIXOUT *pixout, int n, TPixelCM32 *pixarr[],
 //------------------------------------------------------------------------------
 
 template <class PIXOUT, class PIXIN>
-void doConvolve_3_i(TRasterPT<PIXOUT> rout, TRasterPT<PIXIN> rin, int dx,
-                    int dy, double conv[]) {
+void doConvolve_3_i(const TRasterPT<PIXOUT> &rout, const TRasterPT<PIXIN> &rin,
+                    int dx, int dy, double conv[]) {
   PIXIN *bufferin;
   PIXOUT *bufferout;
   PIXIN *pixin;
@@ -292,8 +292,8 @@ void doConvolve_3_i(TRasterPT<PIXOUT> rout, TRasterPT<PIXIN> rin, int dx,
 //------------------------------------------------------------------------------
 
 template <class PIXOUT, class PIXIN>
-void doConvolve_i(TRasterPT<PIXOUT> rout, TRasterPT<PIXIN> rin, int dx, int dy,
-                  double conv[], int radius) {
+void doConvolve_i(const TRasterPT<PIXOUT> &rout, const TRasterPT<PIXIN> &rin,
+                  int dx, int dy, double conv[], int radius) {
   PIXIN *bufferin;
   PIXOUT *bufferout;
   PIXIN *pixin;
@@ -366,7 +366,7 @@ void doConvolve_i(TRasterPT<PIXOUT> rout, TRasterPT<PIXIN> rin, int dx, int dy,
 //------------------------------------------------------------------------------
 
 template <class PIXOUT>
-void doConvolve_cm32_3_i(TRasterPT<PIXOUT> rout, TRasterCM32P rin,
+void doConvolve_cm32_3_i(const TRasterPT<PIXOUT> &rout, const TRasterCM32P &rin,
                          const TPaletteP &palette, int dx, int dy,
                          double conv[]) {
   TPixelCM32 *pixin;
@@ -444,7 +444,7 @@ void doConvolve_cm32_3_i(TRasterPT<PIXOUT> rout, TRasterCM32P rin,
 //------------------------------------------------------------------------------
 
 template <class PIXOUT>
-void doConvolve_cm32_i(TRasterPT<PIXOUT> rout, TRasterCM32P rin,
+void doConvolve_cm32_i(const TRasterPT<PIXOUT> &rout, const TRasterCM32P &rin,
                        const TPaletteP &palette, int dx, int dy, double conv[],
                        int radius) {
   TPixelCM32 *pixin;
@@ -528,8 +528,8 @@ void doConvolve_cm32_i(TRasterPT<PIXOUT> rout, TRasterCM32P rin,
 
 //------------------------------------------------------------------------------
 
-void TRop::convolve_3_i(TRasterP rout, TRasterP rin, int dx, int dy,
-                        double conv[]) {
+void TRop::convolve_3_i(const TRasterP &rout, const TRasterP &rin, int dx,
+                        int dy, double conv[]) {
   TRaster32P rin32 = rin;
 
   if (rin32) {
@@ -566,7 +566,7 @@ void TRop::convolve_3_i(TRasterP rout, TRasterP rin, int dx, int dy,
 
 //------------------------------------------------------------------------------
 
-void TRop::convolve_3_i(TRasterP rout, TRasterCM32P rin,
+void TRop::convolve_3_i(const TRasterP &rout, const TRasterCM32P &rin,
                         const TPaletteP &palette, int dx, int dy,
                         double conv[]) {
   TRaster32P rout32 = rout;
@@ -587,7 +587,7 @@ void TRop::convolve_3_i(TRasterP rout, TRasterCM32P rin,
 
 //------------------------------------------------------------------------------
 
-void TRop::convolve_i(TRasterP rout, TRasterP rin, int dx, int dy,
+void TRop::convolve_i(const TRasterP &rout, const TRasterP &rin, int dx, int dy,
                       double conv[], int radius) {
   TRaster32P rin32 = rin;
 
@@ -625,8 +625,9 @@ void TRop::convolve_i(TRasterP rout, TRasterP rin, int dx, int dy,
 
 //------------------------------------------------------------------------------
 
-void TRop::convolve_i(TRasterP rout, TRasterCM32P rin, const TPaletteP &palette,
-                      int dx, int dy, double conv[], int radius) {
+void TRop::convolve_i(const TRasterP &rout, const TRasterCM32P &rin,
+                      const TPaletteP &palette, int dx, int dy, double conv[],
+                      int radius) {
   TRaster32P rout32 = rout;
 
   if (rout32) {

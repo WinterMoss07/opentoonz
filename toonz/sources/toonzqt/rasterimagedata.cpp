@@ -17,7 +17,7 @@
 namespace {
 TVectorImageP vectorize(const TImageP &source, const TRectD &rect,
                         const VectorizerConfiguration &config,
-                        TAffine transform) {
+                        const TAffine &transform) {
   VectorizerCore vc;
   TVectorImageP vi =
       vc.vectorize(source.getPointer(), config, source->getPalette());

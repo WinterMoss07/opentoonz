@@ -39,7 +39,8 @@ class DVAPI SpectrumBar final : public QWidget {
   TSpectrum m_spectrum;
 
 public:
-  SpectrumBar(QWidget *parent = 0, TPixel32 color = TPixel32(0, 0, 0, 255));
+  SpectrumBar(QWidget *parent       = 0,
+              const TPixel32 &color = TPixel32(0, 0, 0, 255));
 
   ~SpectrumBar();
 
@@ -99,7 +100,8 @@ class DVAPI SpectrumField final : public QWidget {
   SpectrumBar *m_spectrumbar;
 
 public:
-  SpectrumField(QWidget *parent = 0, TPixel32 color = TPixel32(0, 0, 0, 255));
+  SpectrumField(QWidget *parent       = 0,
+                const TPixel32 &color = TPixel32(0, 0, 0, 255));
 
   ~SpectrumField();
 

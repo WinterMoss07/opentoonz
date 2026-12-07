@@ -22,16 +22,16 @@ DVAPI bool isInt(std::string s);
 DVAPI bool isDouble(std::string s);
 
 DVAPI std::string to_string(double v, int prec);
-DVAPI std::string to_string(std::wstring s);
+DVAPI std::string to_string(const std::wstring& s);
 DVAPI std::string to_string(const TFilePath &fp);
 DVAPI std::string to_string(void *p);
 
 DVAPI bool isInt(std::wstring s);
 DVAPI bool isDouble(std::wstring s);
 
-DVAPI std::wstring to_wstring(std::string s);
+DVAPI std::wstring to_wstring(const std::string& s);
 
-inline bool fromStr(int &v, std::string s) {
+inline bool fromStr(int& v, const std::string& s) {
   if (isInt(s)) {
     v = std::stoi(s);
     return true;
@@ -39,7 +39,7 @@ inline bool fromStr(int &v, std::string s) {
     return false;
 }
 
-inline bool fromStr(double &v, std::string s) {
+inline bool fromStr(double& v, const std::string& s) {
   if (isDouble(s)) {
     v = std::stod(s);
     return true;
@@ -48,26 +48,27 @@ inline bool fromStr(double &v, std::string s) {
 }
 
 inline bool fromStr(std::string &out, std::string s) {
-  out = s;
+  out = std::move(s);
   return true;
 }
 
-DVAPI std::string toUpper(std::string a);
-DVAPI std::string toLower(std::string a);
+DVAPI std::string toUpper(const std::string& a);
+DVAPI std::string toLower(const std::string& a);
 
-DVAPI std::wstring toUpper(std::wstring a);
-DVAPI std::wstring toLower(std::wstring a);
+DVAPI std::wstring toUpper(const std::wstring& a);
+DVAPI std::wstring toLower(const std::wstring& a);
 
 #ifndef TNZCORE_LIGHT
 #include <QString>
+#include <utility>
 
-inline bool fromStr(int &v, QString s) {
+inline bool fromStr(int& v, const QString& s) {
   bool ret;
   v = s.toInt(&ret);
   return ret;
 }
 
-inline bool fromStr(double &v, QString s) {
+inline bool fromStr(double& v, const QString& s) {
   bool ret;
   v = s.toDouble(&ret);
   return ret;

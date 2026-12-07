@@ -380,7 +380,7 @@ MeasuredDoublePairField::MeasuredDoublePairField(QWidget *parent,
 
 //-----------------------------------------------------------------------------
 
-void MeasuredDoublePairField::setMeasure(std::string measureName) {
+void MeasuredDoublePairField::setMeasure(const std::string &measureName) {
   MeasuredDoubleLineEdit *leftLineEdit =
       dynamic_cast<MeasuredDoubleLineEdit *>(m_leftLineEdit);
   assert(leftLineEdit);

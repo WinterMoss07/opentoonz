@@ -191,7 +191,7 @@ protected:
 public:
   enum Flags { eDontKeepFilesOpened = 0x1 };
 
-  FlipBook(QWidget *parent = 0, QString viewerTitle = QString(),
+  FlipBook(QWidget *parent = 0, const QString &viewerTitle = QString(),
            std::vector<int> flipConsoleButtonMask =
                {FlipConsole::eFilledRaster, FlipConsole::eDefineSubCamera,
                 FlipConsole::eLocator, FlipConsole::eZoomIn,

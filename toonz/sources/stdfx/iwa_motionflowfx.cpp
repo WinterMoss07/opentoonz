@@ -7,7 +7,7 @@
 #include "trop.h"
 
 namespace {
-double getSizePixelAmount(const double val, const TAffine affine) {
+double getSizePixelAmount(const double val, const TAffine& affine) {
   /*--- Convert to vector --- */
   TPointD vect;
   vect.x = val;

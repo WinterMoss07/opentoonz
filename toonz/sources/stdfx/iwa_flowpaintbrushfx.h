@@ -154,7 +154,7 @@ private:
                             FlowPaintBrushFxParam &p, TTile &tile, double frame,
                             const TRenderSettings &ri);
 
-  double getSizePixelAmount(const double val, const TAffine affine);
+  double getSizePixelAmount(const double val, const TAffine &affine);
   FlowPaintBrushFxParam getParam(TTile &tile, double frame,
                                  const TRenderSettings &ri);
 

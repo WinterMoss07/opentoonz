@@ -7,7 +7,7 @@
 //*****************************************************************************
 
 TDoubleParamRelayProperty::TDoubleParamRelayProperty(const std::string &name,
-                                                     TDoubleParamP param)
+                                                     const TDoubleParamP &param)
     : TProperty(name), m_frame() {
   if (param) setParam(param);
 }

@@ -321,7 +321,7 @@ class MoveCenterTool final : public DragTool {
 public:
   MoveCenterTool(SelectionTool *tool)
       : DragTool(tool), m_startPos(), m_transform() {}
-  void translateCenter(TAffine aff) {
+  void translateCenter(const TAffine &aff) {
     getTool()->setCenter(aff * getTool()->getCenter());
     m_transform *= aff;
     getTool()->invalidate();

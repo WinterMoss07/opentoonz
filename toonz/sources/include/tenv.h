@@ -96,7 +96,7 @@ DVAPI std::string getApplicationVersion();
 // This are for the case where the file name of application changes and doesn't
 // match actual application name and we want to keep both. We will need that for
 // some stuff
-DVAPI void setApplicationFileName(std::string appFileName);
+DVAPI void setApplicationFileName(const std::string &appFileName);
 DVAPI std::string getApplicationFileName();
 
 DVAPI bool getIsPortable();
@@ -128,7 +128,7 @@ DVAPI std::string getSystemVarPrefix();
 DVAPI TFilePath getRootVarPath();
 
 DVAPI TFilePath getSystemVarPathValue(std::string varName);
-DVAPI TFilePathSet getSystemVarPathSetValue(std::string varName);
+DVAPI TFilePathSet getSystemVarPathSetValue(const std::string &varName);
 
 DVAPI TFilePath getStuffDir();
 DVAPI TFilePath getConfigDir();
@@ -142,7 +142,7 @@ DVAPI void saveAllEnvVariables();
 
 // register command line argument paths.
 // returns true on success
-DVAPI bool setArgPathValue(std::string key, std::string value);
+DVAPI bool setArgPathValue(const std::string &key, const std::string &value);
 
 DVAPI const std::map<std::string, std::string> &getSystemPathMap();
 

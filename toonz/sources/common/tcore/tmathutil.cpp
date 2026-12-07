@@ -6,10 +6,12 @@
 #include <iterator>
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 using TConsts::epsilon;
 
-TMathException::TMathException(std::string msg) : m_msg(::to_wstring(msg)) {}
+TMathException::TMathException(std::string msg)
+    : m_msg(::to_wstring(std::move(msg))) {}
 
 namespace {
 

@@ -153,7 +153,7 @@ void FxDag::assignUniqueId(TFx *fx) {
 
 //-------------------------------------------------------------------
 
-TFx *FxDag::getFxById(std::wstring id) const {
+TFx *FxDag::getFxById(const std::wstring &id) const {
   std::map<std::wstring, TFx *>::const_iterator it = m_idTable.find(id);
   if (it == m_idTable.end())
     return 0;

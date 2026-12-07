@@ -355,7 +355,7 @@ void Particle::modify_colors(TPixel32 &color, double &intensity) {
 /*- do_render から呼ばれる。各粒子の描画の直前に色を決める -*/
 void Particle::modify_colors_and_opacity(const particles_values &values,
                                          float curr_opacity, int dist_frame,
-                                         TRaster32P raster32) {
+                                         const TRaster32P &raster32) {
   double intensity = 0;
   TPixel32 col;
   if (gencol.fadecol || fincol.fadecol || foutcol.fadecol) {

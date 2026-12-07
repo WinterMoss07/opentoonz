@@ -71,7 +71,7 @@ namespace {
 //
 //===================================================================
 
-TFilePath makeRelative(TFilePath ref, TFilePath fp) {
+TFilePath makeRelative(TFilePath ref, const TFilePath &fp) {
   if (!fp.isAbsolute()) return fp;
   TFilePath dots;
   for (;;) {
@@ -166,7 +166,7 @@ TFilePath getLatestVersionProjectPath(const TFilePath &path) {
    version path;
                 otherwise return 6.0 version project path.
 */
-TFilePath searchProjectPath(TFilePath folder) {
+TFilePath searchProjectPath(const TFilePath &folder) {
   assert(folder.isAbsolute());
   wstring projectName = folder.getWideName();
 
@@ -312,7 +312,7 @@ TProject::~TProject() {
         Every association between names and paths is contained in a mapping.
         \note Not absolute path are thought relative to the project folder.
 */
-void TProject::setFolder(string name, TFilePath path) {
+void TProject::setFolder(const string &name, const TFilePath &path) {
   std::map<std::string, TFilePath>::iterator it;
   it = m_folders.find(name);
   if (it == m_folders.end()) {
@@ -330,7 +330,9 @@ void TProject::setFolder(string name, TFilePath path) {
    setFolder(TProject::Drawings, TFilePath("drawings"))\n
         The resulting is "..\\projectFolder\\drawings"
 */
-void TProject::setFolder(string name) { setFolder(name, TFilePath(name)); }
+void TProject::setFolder(const string &name) {
+  setFolder(name, TFilePath(name));
+}
 
 //-------------------------------------------------------------------
 /*! Returns the path of the folder named with \b name.\n
@@ -338,7 +340,7 @@ void TProject::setFolder(string name) { setFolder(name, TFilePath(name)); }
         \note The returned path could be a relative path if \b absolute is
    false.
 */
-TFilePath TProject::getFolder(string name, bool absolute) const {
+TFilePath TProject::getFolder(const string &name, bool absolute) const {
   std::map<std::string, TFilePath>::const_iterator it;
   it = m_folders.find(name);
   if (it != m_folders.end())
@@ -397,7 +399,7 @@ string TProject::getFolderName(int index) const {
 /*! Returns the index of the folder named with \b folderName.\n
         If a folder named with \b folderName doesn't exist, return -1.
 */
-int TProject::getFolderIndex(string name) const {
+int TProject::getFolderIndex(const string &name) const {
   std::vector<std::string>::const_iterator it;
   it = std::find(m_folderNames.begin(), m_folderNames.end(), name);
   if (it == m_folderNames.end()) return -1;
@@ -444,13 +446,13 @@ TFilePath TProject::decode(TFilePath fp) const {
 
 //-------------------------------------------------------------------
 
-void TProject::setUseScenePath(string folderName, bool on) {
+void TProject::setUseScenePath(const string &folderName, bool on) {
   m_useScenePathFlags[folderName] = on;
 }
 
 //-------------------------------------------------------------------
 
-bool TProject::getUseScenePath(string folderName) const {
+bool TProject::getUseScenePath(const string &folderName) const {
   std::map<std::string, bool>::const_iterator it;
   it = m_useScenePathFlags.find(folderName);
   return it != m_useScenePathFlags.end() ? it->second : false;

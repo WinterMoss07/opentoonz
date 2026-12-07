@@ -47,7 +47,8 @@ public:
   static bool load(const TFilePath &, TSoundTrackP &);
 
   static void getSupportedFormats(QStringList &names);
-  static void define(QString extension, TSoundTrackReaderCreateProc *proc);
+  static void define(const QString &extension,
+                     TSoundTrackReaderCreateProc *proc);
 };
 
 #ifdef _WIN32
@@ -87,7 +88,8 @@ public:
 
   static void getSupportedFormats(QStringList &names);
 
-  static void define(QString extension, TSoundTrackWriterCreateProc *proc);
+  static void define(const QString &extension,
+                     TSoundTrackWriterCreateProc *proc);
 };
 
 #ifdef _WIN32

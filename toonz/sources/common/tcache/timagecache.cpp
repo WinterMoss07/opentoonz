@@ -47,6 +47,7 @@
 
 // Qt includes
 #include <QThreadStorage>
+#include <utility>
 
 //------------------------------------------------------------------------------
 
@@ -727,11 +728,11 @@ public:
   }
 
   void doCompress();
-  void doCompress(std::string id);
+  void doCompress(const std::string &id);
   UCHAR *compressAndMalloc(TUINT32 requestedSize);  // compress in the cache
                                                     // till it can nallocate the
                                                     // requested memory
-  void outputMap(UINT chunkRequested, std::string filename);
+  void outputMap(UINT chunkRequested, const std::string &filename);
   void remove(const std::string &id);
   void remap(const std::string &dstId, const std::string &srcId);
   TImageP get(const std::string &id, bool toBeModified);
@@ -893,7 +894,7 @@ void TImageCache::Imp::doCompress() {
 
 //------------------------------------------------------------------------------
 
-void TImageCache::Imp::doCompress(std::string id) {
+void TImageCache::Imp::doCompress(const std::string &id) {
   TThread::MutexLocker sl(&m_mutex);
 
   // search id in m_uncompressedItems
@@ -1758,7 +1759,7 @@ namespace {
 
 class AccumulateMemUsage {
 public:
-  int operator()(int oldValue, std::pair<std::string, CacheItemP> item) {
+  int operator()(int oldValue, const std::pair<std::string, CacheItemP> &item) {
     return oldValue + item.second->getSize();
   }
 };
@@ -1821,12 +1822,13 @@ void TImageCache::dump(std::ostream &os) const {
 //------------------------------------------------------------------------------
 
 void TImageCache::outputMap(UINT chunkRequested, std::string filename) {
-  m_imp->outputMap(chunkRequested, filename);
+  m_imp->outputMap(chunkRequested, std::move(filename));
 }
 
 //------------------------------------------------------------------------------
 
-void TImageCache::Imp::outputMap(UINT chunkRequested, std::string filename) {
+void TImageCache::Imp::outputMap(UINT chunkRequested,
+                                 const std::string &filename) {
   TThread::MutexLocker sl(&m_mutex);
   // #ifdef _DEBUG
   //  static int Count = 0;

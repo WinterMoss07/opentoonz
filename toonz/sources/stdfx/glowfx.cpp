@@ -61,7 +61,8 @@ void makeRectCoherent(TRectD &rect, const TPointD &pos) {
 
 namespace {
 template <typename T>
-void fade(TRasterPT<T> ras, double fade, T color)  // Why it is not in TRop..??
+void fade(const TRasterPT<T> &ras, double fade,
+          const T &color)  // Why it is not in TRop..??
 {
   if (fade <= 0.0) return;
 

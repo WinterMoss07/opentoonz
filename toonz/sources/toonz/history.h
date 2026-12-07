@@ -35,7 +35,7 @@ public:
   int getDayCount() const { return m_days.size(); };
   const Day *getDay(int i) const;
   const Day *getDay(const QDate &time) const;
-  const Day *getDay(std::string dateString)
+  const Day *getDay(const std::string &dateString)
       const;  // getDay(dateString)->getDate() == dateString
 
   // nota. ritorna il giorno (se c'e') che ha un timeStamp IDENTICO a time

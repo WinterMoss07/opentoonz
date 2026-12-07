@@ -453,7 +453,7 @@ void FreeDistortBaseFx::getParamUIs(TParamUIConcept *&concepts, int &length) {
 namespace {
 
 template <typename PIX>
-void doFade(TRasterPT<PIX> &ras, PIX col, double intensity) {
+void doFade(TRasterPT<PIX> &ras, const PIX &col, double intensity) {
   double maxChannelValueD = PIX::maxChannelValue;
 
   int j;

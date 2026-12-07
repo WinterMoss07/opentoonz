@@ -14,7 +14,7 @@ public:
   std::string getAppName(void) { return applicationName; }
   std::string getSystemVarPrefix(void) { return systemVarPrefix; }
   std::string getAppVersionString(void) { return applicationVersion; }
-  std::string getAppVersionInfo(std::string msg) {
+  std::string getAppVersionInfo(const std::string &msg) {
     return std::string(applicationName) + " " + msg + " v" +
            applicationVersion;
   }

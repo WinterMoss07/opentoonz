@@ -17,6 +17,7 @@
 #endif
 
 #include <QString>
+#include <utility>
 
 //-----------------------------------------------------------------------------
 /*
@@ -56,7 +57,10 @@ public:
     m_letter = (c == '\0') ? QString() : QString(1, QChar(c));
   }
   TFrameId(int f, QString str, int p = 4, char s = '.')
-      : m_frame(f), m_letter(str), m_zeroPadding(p), m_startSeqInd(s) {}
+      : m_frame(f)
+      , m_letter(std::move(str))
+      , m_zeroPadding(p)
+      , m_startSeqInd(s) {}
   explicit TFrameId(const std::string &str, char s = '.');
   explicit TFrameId(const std::wstring &wstr, char s = '.');
 

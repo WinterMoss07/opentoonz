@@ -1,6 +1,7 @@
 
 
 #include <cstring>
+#include <utility>
 
 #include "tsop.h"
 #include "tsound_t.h"
@@ -503,7 +504,7 @@ public:
 
 //==============================================================================
 
-TSoundTrackP TSop::resample(TSoundTrackP src, TINT32 sampleRate) {
+TSoundTrackP TSop::resample(const TSoundTrackP &src, TINT32 sampleRate) {
   TSoundTrackResample *resample =
       new TSoundTrackResample(sampleRate, FLT_HAMMING3);
   TSoundTrackP dst = src->apply(resample);
@@ -898,7 +899,7 @@ public:
 
 //==============================================================================
 
-TSoundTrackP TSop::reverb(TSoundTrackP src, double delayTime,
+TSoundTrackP TSop::reverb(const TSoundTrackP &src, double delayTime,
                           double decayFactor, double extendTime) {
   TSoundReverb *reverb = new TSoundReverb(delayTime, decayFactor, extendTime);
   assert(reverb);
@@ -1015,8 +1016,8 @@ public:
 
 //==============================================================================
 
-TSoundTrackP TSop::gate(TSoundTrackP src, double threshold, double holdTime,
-                        double releaseTime) {
+TSoundTrackP TSop::gate(const TSoundTrackP &src, double threshold,
+                        double holdTime, double releaseTime) {
   TSoundGate *gate = new TSoundGate(threshold, holdTime, releaseTime);
   assert(gate);
   if (!gate) return TSoundTrackP();
@@ -1027,7 +1028,7 @@ TSoundTrackP TSop::gate(TSoundTrackP src, double threshold, double holdTime,
 
 //==============================================================================
 
-TSoundTrackP TSop::timeStretch(TSoundTrackP src, double ratio) {
+TSoundTrackP TSop::timeStretch(const TSoundTrackP &src, double ratio) {
   TINT32 sampleRate = (TINT32)(src->getSampleRate() * ratio);
 
   if (sampleRate > 100000) sampleRate = 100000;
@@ -1219,7 +1220,7 @@ TSoundTrackP TSop::insertBlank(TSoundTrackP src, TINT32 s0, TINT32 len) {
 
 //------------------------------------------------------------------------------
 
-TSoundTrackP TSop::insertBlank(TSoundTrackP src, double t0, double len) {
+TSoundTrackP TSop::insertBlank(const TSoundTrackP &src, double t0, double len) {
   return insertBlank(src, src->secondsToSamples(t0),
                      src->secondsToSamples(len));
 }
@@ -1258,7 +1259,7 @@ TSoundTrackP TSop::remove(TSoundTrackP src, TINT32 s0, TINT32 s1,
 
 //------------------------------------------------------------------------------
 
-TSoundTrackP TSop::remove(TSoundTrackP src, double t0, double t1,
+TSoundTrackP TSop::remove(const TSoundTrackP &src, double t0, double t1,
                           TSoundTrackP &paste) {
   return remove(src, src->secondsToSamples(t0), src->secondsToSamples(t1),
                 paste);
@@ -1538,7 +1539,7 @@ TSoundTrackP TSoundTrackFaderIn::compute(
 
 //------------------------------------------------------------------------------
 
-TSoundTrackP TSop::fadeIn(const TSoundTrackP src, double riseFactor) {
+TSoundTrackP TSop::fadeIn(const TSoundTrackP &src, double riseFactor) {
   TSoundTrackFaderIn *fader = new TSoundTrackFaderIn(riseFactor);
   TSoundTrackP out          = src->apply(fader);
   delete fader;
@@ -1676,7 +1677,7 @@ TSoundTrackP TSoundTrackFaderOut::compute(
 
 //------------------------------------------------------------------------------
 
-TSoundTrackP TSop::fadeOut(const TSoundTrackP src, double decayFactor) {
+TSoundTrackP TSop::fadeOut(const TSoundTrackP &src, double decayFactor) {
   TSoundTrackFaderOut *fader = new TSoundTrackFaderOut(decayFactor);
   TSoundTrackP out           = src->apply(fader);
   delete fader;
@@ -1743,7 +1744,7 @@ TSoundTrackP doCrossFade(const TSoundTrackT<T> &track1, TSoundTrackT<T> *track2,
 class TSoundTrackCrossFader final : public TSoundTransform {
 public:
   TSoundTrackCrossFader(TSoundTrackP src, double crossFactor)
-      : TSoundTransform(), m_st(src), m_crossFactor(crossFactor) {}
+      : TSoundTransform(), m_st(std::move(src)), m_crossFactor(crossFactor) {}
 
   TSoundTrackP compute(const TSoundTrackMono8Signed &) override;
   TSoundTrackP compute(const TSoundTrackStereo8Signed &) override;
@@ -1854,7 +1855,7 @@ TSoundTrackP TSoundTrackCrossFader::compute(
 
 //------------------------------------------------------------------------------
 
-TSoundTrackP TSop::crossFade(const TSoundTrackP src1, const TSoundTrackP src2,
+TSoundTrackP TSop::crossFade(const TSoundTrackP &src1, const TSoundTrackP &src2,
                              double crossFactor) {
   TSoundTrackCrossFader *fader = new TSoundTrackCrossFader(src2, crossFactor);
   TSoundTrackP out             = src1->apply(fader);
@@ -1930,7 +1931,7 @@ TSoundTrackP doCrossFadeOverWrite(const TSoundTrackT<T> &track1,
 class TSoundTrackCrossFaderOverWrite final : public TSoundTransform {
 public:
   TSoundTrackCrossFaderOverWrite(TSoundTrackP src, double crossFactor)
-      : TSoundTransform(), m_st(src), m_crossFactor(crossFactor) {}
+      : TSoundTransform(), m_st(std::move(src)), m_crossFactor(crossFactor) {}
 
   TSoundTrackP compute(const TSoundTrackMono8Signed &) override;
   TSoundTrackP compute(const TSoundTrackStereo8Signed &) override;
@@ -2047,8 +2048,8 @@ TSoundTrackP TSoundTrackCrossFaderOverWrite::compute(
 
 //------------------------------------------------------------------------------
 
-TSoundTrackP TSop::crossFade(double crossFactor, const TSoundTrackP src1,
-                             const TSoundTrackP src2) {
+TSoundTrackP TSop::crossFade(double crossFactor, const TSoundTrackP &src1,
+                             const TSoundTrackP &src2) {
   TSoundTrackCrossFaderOverWrite *fader =
       new TSoundTrackCrossFaderOverWrite(src2, crossFactor);
   TSoundTrackP out = src1->apply(fader);

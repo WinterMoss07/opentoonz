@@ -1103,7 +1103,8 @@ void drawZArrow() {
 
 //-----------------------------------------------------------------------------
 
-void EditTool::drawText(const TPointD &p, double unit, std::string text) {
+void EditTool::drawText(const TPointD &p, double unit,
+                        const std::string &text) {
   glPushMatrix();
   glTranslated(p.x, p.y, 0.0);
   double sc = unit * 1.6;

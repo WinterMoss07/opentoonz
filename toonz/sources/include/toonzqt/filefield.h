@@ -76,7 +76,7 @@ public:
 
   static BrowserPopupController *m_browserPopupController;
 
-  FileField(QWidget *parent = 0, QString path = QString(),
+  FileField(QWidget *parent = 0, const QString &path = QString(),
             bool readOnly = false, bool doNotBrowseInitialPath = false,
             bool codePath = true);
   ~FileField() {}

@@ -72,6 +72,7 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QRegularExpression>
+#include <utility>
 
 namespace {
 
@@ -392,7 +393,7 @@ bool isGlobalKeyFrameWithSameTypeDiffFromLinear(TStageObject *stageObject,
 
 //-----------------------------------------------------------------------------
 
-bool rectContainsPos(QList<QRect> rects, QPoint pos) {
+bool rectContainsPos(const QList<QRect> &rects, QPoint pos) {
   int i;
   for (i = 0; i < rects.size(); i++)
     if (rects.at(i).contains(pos)) return true;
@@ -447,7 +448,7 @@ bool isGlobalKeyFrameWithSamePrevTypeDiffFromLinear(TStageObject *stageObject,
 
 //-----------------------------------------------------------------------------
 
-QIcon getColorChipIcon(TPixel32 color) {
+QIcon getColorChipIcon(const TPixel32 &color) {
   QPixmap pm(15, 15);
   pm.fill(QColor(color.r, color.g, color.b));
   return QIcon(pm);
@@ -472,10 +473,11 @@ class RenameCellUndo final : public TUndo {
 
 public:
   // indices are the inserted columns
-  RenameCellUndo(int row, int col, TXshCell oldCell, TXshCell newCell)
+  RenameCellUndo(int row, int col, const TXshCell &oldCell,
+                 const TXshCell &newCell)
       : m_row(row), m_col(col), m_oldCell(oldCell), m_newCell(newCell) {}
 
-  void setcell(const TXshCell cell) const {
+  void setcell(const TXshCell &cell) const {
     TApp *app    = TApp::instance();
     TXsheet *xsh = app->getCurrentXsheet()->getXsheet();
     assert(xsh);
@@ -511,18 +513,18 @@ class RenameTextCellUndo final : public TUndo {
   TXshSoundTextLevel *m_level;
 
 public:
-  RenameTextCellUndo(int row, int col, TXshCell oldCell, TXshCell newCell,
-                     QString oldText, QString newText,
+  RenameTextCellUndo(int row, int col, const TXshCell &oldCell,
+                     const TXshCell &newCell, QString oldText, QString newText,
                      TXshSoundTextLevel *level)
       : m_row(row)
       , m_col(col)
       , m_oldCell(oldCell)
       , m_newCell(newCell)
-      , m_oldText(oldText)
-      , m_newText(newText)
+      , m_oldText(std::move(oldText))
+      , m_newText(std::move(newText))
       , m_level(level) {}
 
-  void setcell(const TXshCell cell, QString text = "") const {
+  void setcell(const TXshCell &cell, QString text = "") const {
     TApp *app    = TApp::instance();
     TXsheet *xsh = app->getCurrentXsheet()->getXsheet();
     assert(xsh);
@@ -530,7 +532,7 @@ public:
       xsh->clearCells(m_row, m_col);
     else {
       xsh->setCell(m_row, m_col, cell);
-      m_level->setFrameText(cell.getFrameId().getNumber() - 1, text);
+      m_level->setFrameText(cell.getFrameId().getNumber() - 1, std::move(text));
     }
     app->getCurrentXsheet()->notifyXsheetChanged();
   }
@@ -628,7 +630,7 @@ RenameCellField::RenameCellField(QWidget *parent, XsheetViewer *viewer)
 
 void RenameCellField::showInRowCol(int row, int col, bool multiColumnSelected) {
   // keep the initial text when showing the field
-  auto setInitialText = [this](const QString text) {
+  auto setInitialText = [this](const QString &text) {
     setText(text);
     m_initialText = text;
   };
@@ -1827,8 +1829,9 @@ void CellArea::drawCurrentTimeIndicator(QPainter &p, const QPoint &xy, int col,
   }
 }
 
-void CellArea::drawFrameMarker(QPainter &p, const QPoint &xy, QColor color,
-                               bool isKeyFrame, bool isCamera) {
+void CellArea::drawFrameMarker(QPainter &p, const QPoint &xy,
+                               const QColor &color, bool isKeyFrame,
+                               bool isCamera) {
   QColor outlineColor = Qt::black;
   QPoint frameAdj     = m_viewer->getFrameZoomAdjustment();
   QRect dotRect       = (isCamera)
@@ -3824,8 +3827,8 @@ void CellArea::onNumberPressed(int number) {
 
 //-----------------------------------------------------------------------------
 
-void CellArea::createCellMenu(QMenu &menu, bool isCellSelected, TXshCell cell,
-                              int row, int col) {
+void CellArea::createCellMenu(QMenu &menu, bool isCellSelected,
+                              const TXshCell &cell, int row, int col) {
   CommandManager *cmdManager = CommandManager::instance();
 
   bool soundCellsSelected     = m_viewer->areSoundCellsSelected();

@@ -62,7 +62,7 @@ class DVAPI ChennelCurveEditor final : public QWidget {
 public:
   ChennelCurveEditor(QWidget *parent = 0, HistogramView *histogramView = 0);
 
-  void setPoints(QList<TPointD> points);
+  void setPoints(const QList<TPointD> &points);
   QList<TPointD> getPoints();
 
   void setCurrentControlPointIndex(int index) {

@@ -1234,7 +1234,7 @@ void TXshSimpleLevel::save() {
 
 //-----------------------------------------------------------------------------
 
-static void saveBackup(TFilePath path) {
+static void saveBackup(const TFilePath& path) {
   if (path.isLevelName()) {
     TFilePathSet files =
         TSystem::readDirectory(path.getParentDir(), false, true);
@@ -1996,7 +1996,7 @@ TRectD TXshSimpleLevel::getBBox(const TFrameId& fid) const {
 
 //-----------------------------------------------------------------------------
 
-bool TXshSimpleLevel::isFrameReadOnly(TFrameId fid) {
+bool TXshSimpleLevel::isFrameReadOnly(const TFrameId& fid) {
   if (getType() == OVL_XSHLEVEL || getType() == TZI_XSHLEVEL) {
     TFilePath fullPath = getScene()->decodeFilePath(m_path);
     if (fullPath.isUneditable()) return true;

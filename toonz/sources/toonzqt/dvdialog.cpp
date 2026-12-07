@@ -33,6 +33,7 @@
 #include <QGuiApplication>
 
 #include <algorithm>
+#include <utility>
 
 using namespace DVGui;
 
@@ -103,7 +104,7 @@ QString getMsgBoxTitle(MsgType type) {
 //-----------------------------------------------------------------------------
 
 Separator::Separator(QString name, QWidget *parent, bool isHorizontal)
-    : QFrame(parent), m_name(name), m_isHorizontal(isHorizontal) {
+    : QFrame(parent), m_name(std::move(name)), m_isHorizontal(isHorizontal) {
   setMinimumSize(1, 15);
 }
 
@@ -523,7 +524,7 @@ void Dialog::addWidgets(QWidget *firstW, QWidget *secondW) {
                 \b QString \b nameLabel.
 \n	Recall \b addWidgets(QWdiget* firstW, QWdiget* secondW).
 */
-void Dialog::addWidget(QString labelName, QWidget *widget) {
+void Dialog::addWidget(const QString &labelName, QWidget *widget) {
   QLabel *label = new QLabel(labelName);
   m_labelList.push_back(label);
   label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
@@ -603,7 +604,7 @@ void Dialog::addWidgetLayout(QWidget *widget, QLayout *layout) {
                 \b QString \b nameLabel.
 \n	Recall \b addWidgetLayout(QWdiget* widget, QWdiget* layout).
 */
-void Dialog::addLayout(QString labelName, QLayout *layout) {
+void Dialog::addLayout(const QString &labelName, QLayout *layout) {
   QLabel *label = new QLabel(labelName);
   m_labelList.push_back(label);
   label->setFixedWidth(m_labelWidth);
@@ -636,7 +637,7 @@ void Dialog::addSpacing(int spacing) {
                 If horizontal layout is initialized add a vertical separator.
 */
 void Dialog::addSeparator(QString name) {
-  Separator *separator = new Separator(name);
+  Separator *separator = new Separator(std::move(name));
   if (m_isMainVLayout) {
     if (!m_leftVLayout || !m_rightVLayout) return;
     endVLayout();
@@ -1332,7 +1333,8 @@ int DVGui::eraseStylesInDemand(TPalette *palette,
 
 //-----------------------------------------------------------------------------
 
-int DVGui::eraseStylesInDemand(TPalette *palette, std::vector<int> styleIds,
+int DVGui::eraseStylesInDemand(TPalette *palette,
+                               const std::vector<int> &styleIds,
                                const TXsheetHandle *xsheetHandle) {
   struct locals {
     static bool isRasterLevel(const TXshSimpleLevel *level) {

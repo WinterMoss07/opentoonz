@@ -65,7 +65,8 @@ public:
 
 public:
   FileBrowserPopup(const QString &windowTitle, Options options = STANDARD,
-                   QString applyButtonTxt = "", QWidget *customWidget = 0);
+                   const QString &applyButtonTxt = "",
+                   QWidget *customWidget         = 0);
   virtual ~FileBrowserPopup() {}
 
   void setOkText(const QString &text);
@@ -328,7 +329,7 @@ private:
   void updateBottomGUI(void);
   // if some option in the preferences is selected, load the level with removing
   // six letters of the scene name from the level name
-  QString getLevelNameWithoutSceneNumber(std::string orgName);
+  QString getLevelNameWithoutSceneNumber(const std::string &orgName);
 
   void setLevelProperties(LevelOptions &options);
   void getLevelProperties(LevelOptions &options);

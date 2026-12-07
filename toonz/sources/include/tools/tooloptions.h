@@ -121,8 +121,8 @@ public:
 
   ToolOptionControl *control(const std::string &controlName) const;
 
-  QLabel *addLabel(QString name);
-  void addLabel(std::string propName, QLabel *label);
+  QLabel *addLabel(const QString &name);
+  void addLabel(const std::string &propName, QLabel *label);
   void addSeparator();
 };
 

@@ -60,7 +60,7 @@ FX_PLUGIN_IDENTIFIER(ino_level_auto, "inoLevelAutoFx");
 //------------------------------------------------------------
 #include "igs_level_auto_in_camera.h"
 namespace {
-void fx_(TRasterP in_ras, bool *act_sw, double *in_min_shift,
+void fx_(const TRasterP &in_ras, bool *act_sw, double *in_min_shift,
          double *in_max_shift, double *out_min, double *out_max, double *gamma,
          const int camera_x, const int camera_y, const int camera_w,
          const int camera_h) {

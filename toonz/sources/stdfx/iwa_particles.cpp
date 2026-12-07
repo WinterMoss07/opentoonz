@@ -341,7 +341,7 @@ void Iwa_Particle::modify_colors(TPixel32 &color, double &intensity) {
 /*- Called from do_render to compute particle colors before rendering-*/
 void Iwa_Particle::modify_colors_and_opacity(const particles_values &values,
                                              float curr_opacity, int dist_frame,
-                                             TRaster32P raster32) {
+                                             const TRaster32P &raster32) {
   double intensity = 0;
   TPixel32 col;
   if (gencol.fadecol || fincol.fadecol || foutcol.fadecol) {
@@ -729,7 +729,7 @@ void Iwa_Particle::get_image_reference(TTile *ctrl1,
 
 void Iwa_Particle::get_base_image_texture(TTile *ctrl1,
                                           const particles_values &values,
-                                          TRasterP texRaster,
+                                          const TRasterP &texRaster,
                                           const TRectD &texBBox,
                                           const TRenderSettings &ri) {
   /*- Move base image according to particle's initial position -*/
@@ -811,7 +811,7 @@ void Iwa_Particle::get_base_image_texture(TTile *ctrl1,
 
 void Iwa_Particle::get_base_image_color(TTile *ctrl1,
                                         const particles_values &values,
-                                        TRasterP texRaster,
+                                        const TRasterP &texRaster,
                                         const TRectD &texBBox,
                                         const TRenderSettings &ri) {
   /*- First, pick color -*/
@@ -875,7 +875,7 @@ void Iwa_Particle::get_base_image_color(TTile *ctrl1,
 /*-----------------------------------------------------------------*/
 /*- In illumination mode, store brightness in color -*/
 void Iwa_Particle::set_illuminated_colors(float illuminant,
-                                          TRasterP texRaster) {
+                                          const TRasterP &texRaster) {
   TRaster32P texRas32 = texRaster;
   TRaster64P texRas64 = texRaster;
   if (texRas32) {

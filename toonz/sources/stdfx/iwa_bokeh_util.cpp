@@ -9,6 +9,7 @@
 #include <QSet>
 #include <QMap>
 #include <QReadWriteLock>
+#include <utility>
 
 namespace {
 QReadWriteLock lock;
@@ -42,7 +43,7 @@ inline double clamp01(double val) {
 }
 
 template <typename T>
-TRasterGR8P allocateRasterAndLock(T** buf, TDimensionI dim) {
+TRasterGR8P allocateRasterAndLock(T** buf, const TDimensionI& dim) {
   TRasterGR8P ras(dim.lx * sizeof(T), dim.ly);
   ras->lock();
   *buf = (T*)ras->getRawData();
@@ -66,7 +67,7 @@ BokehUtils::MyThread::MyThread(Channel channel, TRasterP layerTileRas,
                                kiss_fft_cpx* kissfft_comp_iris,
                                double layerGamma, double masterGamma)
     : m_channel(channel)
-    , m_layerTileRas(layerTileRas)
+    , m_layerTileRas(std::move(layerTileRas))
     , m_result(result)
     , m_alpha_bokeh(alpha_bokeh)
     , m_kissfft_comp_iris(kissfft_comp_iris)
@@ -156,9 +157,9 @@ bool BokehUtils::MyThread::init() {
 // set to kiss_fft_cpx
 
 template <typename RASTER, typename PIXEL>
-void BokehUtils::MyThread::setLayerRaster(const RASTER srcRas,
+void BokehUtils::MyThread::setLayerRaster(const RASTER& srcRas,
                                           kiss_fft_cpx* dstMem,
-                                          TDimensionI dim) {
+                                          const TDimensionI& dim) {
   for (int j = 0; j < dim.ly; j++) {
     PIXEL* pix = srcRas->pixels(j);
     for (int i = 0; i < dim.lx; i++, pix++) {
@@ -421,15 +422,15 @@ void BokehUtils::BokehRefThread::run() {
 // returns true if the source is (seems to be) premultiplied
 //------------------------------------------------------------
 template void BokehUtils::setSourceRaster<TRaster32P, TPixel32>(
-    const TRaster32P srcRas, double4* dstMem, TDimensionI dim);
+    const TRaster32P& srcRas, double4* dstMem, const TDimensionI& dim);
 template void BokehUtils::setSourceRaster<TRaster64P, TPixel64>(
-    const TRaster64P srcRas, double4* dstMem, TDimensionI dim);
+    const TRaster64P& srcRas, double4* dstMem, const TDimensionI& dim);
 template void BokehUtils::setSourceRaster<TRasterFP, TPixelF>(
-    const TRasterFP srcRas, double4* dstMem, TDimensionI dim);
+    const TRasterFP& srcRas, double4* dstMem, const TDimensionI& dim);
 
 template <typename RASTER, typename PIXEL>
-void BokehUtils::setSourceRaster(const RASTER srcRas, double4* dstMem,
-                                 TDimensionI dim) {
+void BokehUtils::setSourceRaster(const RASTER& srcRas, double4* dstMem,
+                                 const TDimensionI& dim) {
   double4* chann_p = dstMem;
   for (int j = 0; j < dim.ly; j++) {
     PIXEL* pix = srcRas->pixels(j);
@@ -447,15 +448,15 @@ void BokehUtils::setSourceRaster(const RASTER srcRas, double4* dstMem,
 // and store into detMem
 //------------------------------------------------------------
 template void BokehUtils::setDepthRaster<TRaster32P, TPixel32>(
-    const TRaster32P srcRas, unsigned char* dstMem, TDimensionI dim);
+    const TRaster32P& srcRas, unsigned char* dstMem, const TDimensionI& dim);
 template void BokehUtils::setDepthRaster<TRaster64P, TPixel64>(
-    const TRaster64P srcRas, unsigned char* dstMem, TDimensionI dim);
+    const TRaster64P& srcRas, unsigned char* dstMem, const TDimensionI& dim);
 template void BokehUtils::setDepthRaster<TRasterFP, TPixelF>(
-    const TRasterFP srcRas, unsigned char* dstMem, TDimensionI dim);
+    const TRasterFP& srcRas, unsigned char* dstMem, const TDimensionI& dim);
 
 template <typename RASTER, typename PIXEL>
-void BokehUtils::setDepthRaster(const RASTER srcRas, unsigned char* dstMem,
-                                TDimensionI dim) {
+void BokehUtils::setDepthRaster(const RASTER& srcRas, unsigned char* dstMem,
+                                const TDimensionI& dim) {
   unsigned char* depth_p = dstMem;
   for (int j = 0; j < dim.ly; j++) {
     PIXEL* pix = srcRas->pixels(j);
@@ -1298,12 +1299,12 @@ void BokehUtils::calcAlfaChannelBokeh(kiss_fft_cpx* kissfft_comp_iris,
 // convert to channel value and set to output
 
 template void BokehUtils::setOutputRaster<TRaster32P, TPixel32>(
-    double4* src, const TRaster32P dstRas, TDimensionI& dim, int2 margin);
+    double4* src, const TRaster32P& dstRas, TDimensionI& dim, int2 margin);
 template void BokehUtils::setOutputRaster<TRaster64P, TPixel64>(
-    double4* src, const TRaster64P dstRas, TDimensionI& dim, int2 margin);
+    double4* src, const TRaster64P& dstRas, TDimensionI& dim, int2 margin);
 
 template <typename RASTER, typename PIXEL>
-void BokehUtils::setOutputRaster(double4* src, const RASTER dstRas,
+void BokehUtils::setOutputRaster(double4* src, const RASTER& dstRas,
                                  TDimensionI& dim, int2 margin) {
   double4* src_p = src + (margin.y * dim.lx);
 
@@ -1343,7 +1344,7 @@ void BokehUtils::setOutputRaster(double4* src, const RASTER dstRas,
 
 template <>
 void BokehUtils::setOutputRaster<TRasterFP, TPixelF>(double4* src,
-                                                     const TRasterFP dstRas,
+                                                     const TRasterFP& dstRas,
                                                      TDimensionI& dim,
                                                      int2 margin) {
   double4* src_p = src + (margin.y * dim.lx);
@@ -1370,7 +1371,7 @@ void BokehUtils::setOutputRaster<TRasterFP, TPixelF>(double4* src,
 //-----------------------------------------------------
 // Get the pixel size of bokehAmount ( referenced ino_blur.cpp )
 double BokehUtils::getBokehPixelAmount(const double bokehAmount,
-                                       const TAffine affine) {
+                                       const TAffine& affine) {
   /*--- Convert to vector --- */
   TPointD vect(bokehAmount, 0.0);
   /*--- Apply geometrical transformation ---*/

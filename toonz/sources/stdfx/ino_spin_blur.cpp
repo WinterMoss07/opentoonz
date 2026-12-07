@@ -69,7 +69,7 @@ public:
   }
   //------------------------------------------------------------
   TPointD get_render_center(const double frame, const TPointD &pos,
-                            const TAffine affine) {
+                            const TAffine &affine) {
     /*--- 表示画像の中心をゼロとしたミリメートル単位の位置 ---*/
     TPointD center = this->m_center->getValue(frame);
     /*--- 単位変換(mm --> render用pixel) ---*/
@@ -80,7 +80,7 @@ public:
     return center - pos;
   }
   int get_render_int_margin(const double frame, const TRectD &bBox,
-                            const TAffine affine, TPointD center) {
+                            const TAffine &affine, TPointD center) {
     /*--- 単位変換(mm-->render用pixel)と長さ(scale)変換 ---*/
     const double scale = ino::pixel_per_mm() * sqrt(fabs(affine.det()));
     /*--- margin計算...Twist時正確でない ---*/
@@ -91,7 +91,7 @@ public:
         bBox.getLy() / 2.0, this->m_type->getValue(),
         this->m_ellipse_aspect_ratio->getValue(frame));
   }
-  void get_render_enlarge(const double frame, const TAffine affine,
+  void get_render_enlarge(const double frame, const TAffine &affine,
                           TRectD &bBox) {
     TPointD center(this->get_render_center(frame, bBox.getP00(), affine));
     int margin = this->get_render_int_margin(frame, bBox, affine, center);
@@ -158,11 +158,11 @@ public:
 FX_PLUGIN_IDENTIFIER(ino_spin_blur, "inoSpinBlurFx");
 //--------------------------------------------------------------------
 namespace {
-void fx_(const TRasterP in_ras,  // with margin
+void fx_(const TRasterP &in_ras,  // with margin
          const int margin, /* ここではinとrefは同サイズで使用している */
-         const TRasterP refer_ras,  // no margin
+         const TRasterP &refer_ras,  // no margin
          const int refer_mode,
-         TRasterP out_ras,  // no margin
+         const TRasterP &out_ras,  // no margin
          const TPointD center, const int type, const double blur,
          const double radius, const bool alpha_rendering_sw,
          const bool anti_alias_sw, const double ellipse_aspect_ratio,

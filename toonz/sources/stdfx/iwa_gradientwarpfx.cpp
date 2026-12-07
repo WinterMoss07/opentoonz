@@ -396,7 +396,7 @@ bool Iwa_GradientWarpFx::canHandle(const TRenderSettings &info, double frame) {
 //------------------------------------
 
 void Iwa_GradientWarpFx::get_render_real_hv(const double frame,
-                                            const TAffine affine,
+                                            const TAffine &affine,
                                             double &h_maxlen,
                                             double &v_maxlen) {
   /*--- ベクトルにする(プラス値) --- */
@@ -413,7 +413,7 @@ void Iwa_GradientWarpFx::get_render_real_hv(const double frame,
 //------------------------------------
 
 void Iwa_GradientWarpFx::get_render_enlarge(const double frame,
-                                            const TAffine affine,
+                                            const TAffine &affine,
                                             TRectD &bBox) {
   double h_maxlen = 0.0;
   double v_maxlen = 0.0;

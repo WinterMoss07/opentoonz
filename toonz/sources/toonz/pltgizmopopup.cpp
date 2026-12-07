@@ -38,7 +38,8 @@ using namespace DVGui;
 //-----------------------------------------------------------------------------
 
 static void getStyles(std::vector<TColorStyle *> &styles,
-                      const TStyleSelection &selection, TPaletteP palette) {
+                      const TStyleSelection &selection,
+                      const TPaletteP &palette) {
   styles.clear();
   int pageIndex        = selection.getPageIndex();
   TPalette::Page *page = palette->getPage(pageIndex);
@@ -343,7 +344,8 @@ class FadeModifier {
   int m_delta;
 
 public:
-  FadeModifier(TPixel32 target, int delta) : m_target(target), m_delta(delta) {}
+  FadeModifier(const TPixel32 &target, int delta)
+      : m_target(target), m_delta(delta) {}
   TPixel32 f(TPixel32 color) const {
     color.r =
         tcrop((m_target.r * m_delta + color.r * (100 - m_delta)) / 100, 0, 255);
@@ -548,7 +550,8 @@ void ValueShifter::onClickedMinus() {
 // ColorFader
 //-----------------------------------------------------------------------------
 
-ColorFader::ColorFader(QString name, QWidget *parent, Qt::WindowFlags flags)
+ColorFader::ColorFader(const QString &name, QWidget *parent,
+                       Qt::WindowFlags flags)
     : QWidget(parent) {
   QHBoxLayout *layout = new QHBoxLayout(this);
   layout->setContentsMargins(0, 0, 0, 0);

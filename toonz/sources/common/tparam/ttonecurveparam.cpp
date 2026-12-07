@@ -50,7 +50,7 @@ TToneCurveParam::TToneCurveParam() : TParam() {
 
 //---------------------------------------------------------
 
-static TParamSetP getClonedParamSet(TParamSetP srcParamSet) {
+static TParamSetP getClonedParamSet(const TParamSetP &srcParamSet) {
   TParamSetP dstParamSet = new TParamSet(srcParamSet->getName());
   int i;
   for (i = 0; i < srcParamSet->getParamCount(); i++) {
@@ -151,8 +151,9 @@ QList<TPointD> TToneCurveParam::getValue(double frame) const {
   // compute the handle angle and length
   // in case the handle length is 0 on one side, take the oppositte handle to
   // calculate the angle
-  auto handleAngleLength = [](TPointParamP handle, TPointParamP cp,
-                              TPointParamP opposite, double f,
+  auto handleAngleLength = [](const TPointParamP &handle,
+                              const TPointParamP &cp,
+                              const TPointParamP &opposite, double f,
                               bool isLeft = true) {
     TPointD vec_h_cp = handle->getValue(f) - cp->getValue(f);
     double angle;

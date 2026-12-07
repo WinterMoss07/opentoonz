@@ -55,7 +55,7 @@ public:
 
     enableComputeInFloat(true);
   }
-  void get_render_real_hv(const double frame, const TAffine affine,
+  void get_render_real_hv(const double frame, const TAffine &affine,
                           double &h_maxlen, double &v_maxlen) {
     /*--- ベクトルにする(プラス値) --- */
     TPointD rend_vect;
@@ -69,7 +69,7 @@ public:
     h_maxlen = rend_vect.x;
     v_maxlen = rend_vect.y;
   }
-  void get_render_enlarge(const double frame, const TAffine affine,
+  void get_render_enlarge(const double frame, const TAffine &affine,
                           TRectD &bBox) {
     double h_maxlen = 0.0;
     double v_maxlen = 0.0;
@@ -114,9 +114,10 @@ FX_PLUGIN_IDENTIFIER(ino_warp_hv, "inoWarphvFx");
 //--------------------------------------------------------------------
 namespace {
 template <class T>
-void data_set_template_(const TRasterPT<T> in_ras  // with margin
+void data_set_template_(const TRasterPT<T> &in_ras  // with margin
                         ,
-                        const int margin, TRasterPT<T> out_ras  // no margin
+                        const int margin,
+                        const TRasterPT<T> &out_ras  // no margin
 ) {
   for (int yy = 0; yy < out_ras->getLy(); ++yy) {
     const T *in_ras_sl = in_ras->pixels(yy + margin);
@@ -129,13 +130,13 @@ void data_set_template_(const TRasterPT<T> in_ras  // with margin
     }
   }
 }
-void fx_(TRasterP in_ras  // with margin
+void fx_(const TRasterP &in_ras  // with margin
          ,
-         const TRasterP hori_ras  // with margin
+         const TRasterP &hori_ras  // with margin
          ,
-         const TRasterP vert_ras  // with margin
+         const TRasterP &vert_ras  // with margin
          ,
-         const int margin, TRasterP out_ras  // no margin
+         const int margin, const TRasterP &out_ras  // no margin
 
          ,
          const double h_maxlen, const double v_maxlen, const int h_ref_mode,

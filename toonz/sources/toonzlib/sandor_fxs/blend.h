@@ -22,7 +22,7 @@ struct BlendParam {
 //------------------------------------------------------------------------------------------
 
 template <typename PIXEL>
-void blend(TToonzImageP ti, TRasterPT<PIXEL> rasOut,
+void blend(const TToonzImageP &ti, const TRasterPT<PIXEL> &rasOut,
            const std::vector<BlendParam> &params);
 
 #endif  // BLEND_INCLUDE

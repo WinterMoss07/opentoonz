@@ -89,7 +89,7 @@ protected:
   double m_outlinePixelSize;
 
 public:
-  OutlineStrokeProp(const TStroke *stroke, TOutlineStyleP style);
+  OutlineStrokeProp(const TStroke *stroke, const TOutlineStyleP &style);
 
   const TColorStyle *getColorStyle() const override;
 

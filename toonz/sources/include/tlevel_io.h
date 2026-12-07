@@ -13,6 +13,7 @@
 #pragma warning(disable : 4251)
 
 #include <typeinfo>
+#include <utility>
 namespace std {
 using ::type_info;
 }
@@ -82,14 +83,14 @@ public:
 
   static FormatType getFormatType(std::string extension);
 
-  static void define(QString extension, int reader,
+  static void define(const QString &extension, int reader,
                      // nel caso in cui ci siano piu' lettori per lo stesso
                      // formato (es. flash)
 
                      TLevelReaderCreateProc *proc);
 
   static inline void define(QString extension, TLevelReaderCreateProc *proc) {
-    define(extension, 0, proc);
+    define(std::move(extension), 0, proc);
   }
 
   //! TLevelReader keeps the ownership of TContentHistory. Don't delete it
@@ -203,7 +204,7 @@ public:
   // note. set the content history first
   void setContentHistory(TContentHistory *contentHistory);
 
-  static void define(QString extension, TLevelWriterCreateProc *proc,
+  static void define(const QString &extension, TLevelWriterCreateProc *proc,
                      bool isRenderFormat);
 
   void setFrameFormatTemplateFId(const TFrameId &tmplFId) {
@@ -231,7 +232,7 @@ public:
 
 //  Some useful utility inlines
 
-inline bool isMovieType(std::string type) {
+inline bool isMovieType(const std::string &type) {
   return (type == "mov" || type == "avi" || type == "3gp" || type == "webm" ||
           type == "mp4" || type == "apng");
 }
@@ -245,7 +246,7 @@ inline bool isMovieType(const TFilePath &fp) {
 
 //-----------------------------------------------------------
 
-inline bool isMovieTypeOpaque(std::string type) {
+inline bool isMovieTypeOpaque(const std::string &type) {
   return (type == "avi" || type == "3gp" || type == "mp4");
 }
 
@@ -258,7 +259,7 @@ inline bool isMovieTypeOpaque(const TFilePath &fp) {
 
 //-----------------------------------------------------------
 
-inline bool isSequencialRequired(std::string type) {
+inline bool isSequencialRequired(const std::string &type) {
   return (type == "mov" || type == "avi" || type == "3gp");
 }
 
@@ -271,7 +272,7 @@ inline bool isSequencialRequired(const TFilePath &fp) {
 
 //-----------------------------------------------------------
 
-inline bool isMultipleFrameType(std::string type) {
+inline bool isMultipleFrameType(const std::string &type) {
   return (type == "tlv" || type == "pli" || type == "mov" ||
           type == "avi" || type == "3gp" || type == "gif" || type == "mp4" ||
           type == "webm" || type == "apng");

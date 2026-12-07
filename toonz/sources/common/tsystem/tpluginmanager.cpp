@@ -7,6 +7,8 @@
 
 #ifdef _WIN32
 #include <windows.h>
+
+#include <utility>
 #else
 
 // QUALE DI QUESTI SERVE VERAMENTE??
@@ -90,7 +92,7 @@ TPluginManager *TPluginManager::instance() {
 //-----------------------------------------------------------------------------
 
 bool TPluginManager::isIgnored(std::string name) const {
-  return m_ignoreList.count(toLower(name)) > 0;
+  return m_ignoreList.count(toLower(std::move(name))) > 0;
 }
 
 //-----------------------------------------------------------------------------

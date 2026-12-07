@@ -50,7 +50,7 @@ using namespace DVGui;
 
 namespace {
 
-TFxP getCurrentFx(const TFxP &currentFx, std::wstring actualId) {
+TFxP getCurrentFx(const TFxP &currentFx, const std::wstring &actualId) {
   if (currentFx->getFxId() == actualId) return currentFx;
   int i;
   for (i = 0; i < currentFx->getInputPortCount(); i++) {
@@ -67,7 +67,7 @@ bool hasEmptyInputPort(const TFxP &currentFx) {
 }
 
 // find the field by parameter name and register the field and its label widget
-bool findItemByParamName(QLayout *layout, std::string name,
+bool findItemByParamName(QLayout *layout, const std::string &name,
                          QList<QWidget *> &ret) {
   for (int i = 0; i < layout->count(); i++) {
     QLayoutItem *item = layout->itemAt(i);

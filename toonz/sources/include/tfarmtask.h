@@ -137,7 +137,7 @@ public:
   QString getCommandLineArguments() const;
   QStringList getCommandLineArgumentsList() const;
   QString getCommandLine(bool isFarmTask = false) const;
-  void parseCommandLine(QString commandLine);
+  void parseCommandLine(const QString &commandLine);
 
   // TPersist
   void loadData(TIStream &is) override;

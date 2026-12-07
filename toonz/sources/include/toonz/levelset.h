@@ -96,7 +96,7 @@ public:
                   const TFilePath &parentFolder) const;
 
   TFilePath getDefaultFolder() const { return m_defaultFolder; }
-  void setDefaultFolder(TFilePath folder);
+  void setDefaultFolder(const TFilePath &folder);
 
   TFilePath createFolder(const TFilePath &parent, const std::wstring &newName);
   TFilePath renameFolder(const TFilePath &folder, const std::wstring &newName);
@@ -121,8 +121,8 @@ private:
   TLevelSet(const TLevelSet &);
   TLevelSet &operator=(const TLevelSet &);
 
-  void saveFolder(TOStream &os, TFilePath folder);
-  void loadFolder(TIStream &is, TFilePath folder);
+  void saveFolder(TOStream &os, const TFilePath &folder);
+  void loadFolder(TIStream &is, const TFilePath &folder);
 };
 
 #endif  // LEVELSET_INCLUDED

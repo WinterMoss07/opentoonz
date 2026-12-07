@@ -86,7 +86,7 @@ void FxHistogramRender::setHistograms(Histograms *histograms) {
 
 //-----------------------------------------------------------------------------
 
-void FxHistogramRender::computeHistogram(TFxP fx, int frame) {
+void FxHistogramRender::computeHistogram(const TFxP &fx, int frame) {
   if (!m_histograms || !m_scene) return;
   if (!fx.getPointer()) {
     m_computeTimer->stop();

@@ -186,7 +186,7 @@ protected:
 protected slots:
   void onShowPreview(TFxP fx);
   void onCollapse(const QList<TFxP> &);
-  void onCollapse(QList<TStageObjectId>);
+  void onCollapse(const QList<TStageObjectId> &);
   void onExplodeChild(const QList<TFxP> &);
   void onExplodeChild(QList<TStageObjectId>);
   void onEditObject();

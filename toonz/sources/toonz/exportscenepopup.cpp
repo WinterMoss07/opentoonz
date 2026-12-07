@@ -33,6 +33,7 @@
 #include <QMainWindow>
 #include <QStandardPaths>
 
+#include <utility>
 #include <vector>
 
 using namespace DVGui;
@@ -47,7 +48,7 @@ TFilePath getStdDocumentsPath() {
 namespace {
 //------------------------------------------------------------------------
 
-TFilePath loadSceneToProject(TFilePath scenePath, ToonzScene &scene) {
+TFilePath loadSceneToProject(const TFilePath &scenePath, ToonzScene &scene) {
   bool ret;
   try {
     ret = IoCmd::loadScene(scene, scenePath, true);
@@ -185,7 +186,7 @@ ExportSceneDvDirModelRootNode::ExportSceneDvDirModelRootNode()
 void ExportSceneDvDirModelRootNode::add(std::wstring name,
                                         const TFilePath &path) {
   DvDirModelNode *child =
-      new ExportSceneDvDirModelFileFolderNode(this, name, path);
+      new ExportSceneDvDirModelFileFolderNode(this, std::move(name), path);
   child->setRow((int)m_children.size());
   m_children.push_back(child);
 }
@@ -527,7 +528,7 @@ void ExportSceneTreeView::focusInEvent(QFocusEvent *event) {
 
 ExportScenePopup::ExportScenePopup(std::vector<TFilePath> scenes)
     : Dialog(TApp::instance()->getMainWindow(), true, false, "ExportScene")
-    , m_scenes(scenes)
+    , m_scenes(std::move(scenes))
     , m_mode(0) {
   setWindowTitle(tr("Export Scene"));
 

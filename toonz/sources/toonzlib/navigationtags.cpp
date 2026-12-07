@@ -1,3 +1,5 @@
+#include <utility>
+
 #include "toonz/navigationtags.h"
 
 #include "tstream.h"
@@ -38,7 +40,7 @@ NavigationTags::Tag NavigationTags::getTag(int frame) {
 void NavigationTags::addTag(int frame, QString label) {
   if (frame < 0 || isTagged(frame)) return;
 
-  m_tags.push_back(Tag(frame, label, m_lastTagColorUsed));
+  m_tags.push_back(Tag(frame, std::move(label), m_lastTagColorUsed));
 
   std::sort(m_tags.begin(), m_tags.end());
 }
@@ -141,7 +143,7 @@ QString NavigationTags::getTagLabel(int frame) {
 
 //-----------------------------------------------------------------------------
 
-void NavigationTags::setTagLabel(int frame, QString label) {
+void NavigationTags::setTagLabel(int frame, const QString& label) {
   if (frame < 0) return;
 
   for (int i = 0; i < m_tags.size(); i++)
@@ -161,7 +163,7 @@ QColor NavigationTags::getTagColor(int frame) {
 
 //-----------------------------------------------------------------------------
 
-void NavigationTags::setTagColor(int frame, QColor color) {
+void NavigationTags::setTagColor(int frame, const QColor& color) {
   if (frame < 0) return;
 
   for (int i = 0; i < m_tags.size(); i++)

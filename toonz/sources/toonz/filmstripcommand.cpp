@@ -59,6 +59,7 @@
 // C++ includes
 #include <memory>
 #include <algorithm>
+#include <utility>
 
 //=============================================================================
 
@@ -88,8 +89,8 @@ static void updateXSheet(TXshSimpleLevel *sl, std::vector<TFrameId> oldFids,
   std::vector<TXshChildLevel *> childLevels;
   TXsheet *xsh =
       TApp::instance()->getCurrentScene()->getScene()->getTopXsheet();
-  bool changed =
-      ToolUtils::doUpdateXSheet(sl, oldFids, newFids, xsh, childLevels);
+  bool changed = ToolUtils::doUpdateXSheet(
+      sl, std::move(oldFids), std::move(newFids), xsh, childLevels);
   if (changed) TApp::instance()->getCurrentXsheet()->notifyXsheetChanged();
 }
 
@@ -751,12 +752,11 @@ public:
   PasteFramesUndo(TXshSimpleLevel *sl, const std::set<TFrameId> &frames,
                   const std::vector<TFrameId> &oldLevelFrameId,
                   TPaletteP oldPalette, DrawingData::ImageSetType setType,
-                  bool keepOriginalPalette,
-                  DrawingData *oldData = nullptr)
+                  bool keepOriginalPalette, DrawingData *oldData = nullptr)
       : m_sl(sl)
       , m_frames(frames)
       , m_oldLevelFrameId(oldLevelFrameId)
-      , m_oldPalette(oldPalette)
+      , m_oldPalette(std::move(oldPalette))
       , m_oldData(oldData)
       , m_setType(setType)
       , m_keepOriginalPalette(keepOriginalPalette) {
@@ -1140,7 +1140,7 @@ public:
         forceCallUpdateXSheet;
   }
 
-  void renumber(std::vector<TFrameId> fids) const {
+  void renumber(const std::vector<TFrameId> &fids) const {
     if (m_updateXSheet) {
       std::vector<TFrameId> oldFrames;
       m_level->getFids(oldFrames);
@@ -2098,8 +2098,8 @@ private:
 //-----------------------------------------------------------------------------
 
 void FilmstripCmd::duplicateFrameWithoutUndo(TXshSimpleLevel *sl,
-                                             TFrameId srcFrame,
-                                             TFrameId targetFrame) {
+                                             const TFrameId &srcFrame,
+                                             const TFrameId &targetFrame) {
   if (srcFrame.isNoFrame() || targetFrame.isNoFrame()) return;
   if (srcFrame.isEmptyFrame()) return;
 

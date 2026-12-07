@@ -156,7 +156,7 @@ bool TLevelSet::insertLevel(TXshLevel *xl) {
 
 //-----------------------------------------------------------------------------
 
-void TLevelSet::setDefaultFolder(TFilePath folder) {
+void TLevelSet::setDefaultFolder(const TFilePath &folder) {
   assert(std::find(m_folders.begin(), m_folders.end(), folder) !=
          m_folders.end());
   m_defaultFolder = folder;
@@ -259,7 +259,7 @@ void TLevelSet::moveLevelToFolder(const TFilePath &fp, TXshLevel *level) {
 
 //-----------------------------------------------------------------------------
 
-void TLevelSet::saveFolder(TOStream &os, TFilePath folder) {
+void TLevelSet::saveFolder(TOStream &os, const TFilePath &folder) {
   std::map<std::string, std::string> attr;
   attr["name"]                                   = folder.getName();
   if (folder == getDefaultFolder()) attr["type"] = "default";
@@ -282,7 +282,7 @@ void TLevelSet::saveFolder(TOStream &os, TFilePath folder) {
 
 //-----------------------------------------------------------------------------
 
-void TLevelSet::loadFolder(TIStream &is, TFilePath folder) {
+void TLevelSet::loadFolder(TIStream &is, const TFilePath &folder) {
   std::string s;
   is.getTagParam("type", s);
   if (s == "default") setDefaultFolder(folder);

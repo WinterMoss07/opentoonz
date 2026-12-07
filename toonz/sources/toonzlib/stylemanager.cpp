@@ -31,6 +31,7 @@
 #include "toonz/stylemanager.h"
 
 #include <QVector>
+#include <utility>
 
 //********************************************************************************
 //    Local namespace stuff
@@ -38,7 +39,7 @@
 
 namespace {
 
-void convertRaster32ToImage(TRaster32P ras, QImage *image) {
+void convertRaster32ToImage(const TRaster32P &ras, QImage *image) {
   int lx = ras->getLx();
   int ly = ras->getLy();
   int i, j;
@@ -142,13 +143,13 @@ void FavoritesManager::savePinsToTop() {
 
 //-----------------------------------------------------------------------------
 
-bool FavoritesManager::getPinToTop(std::string idname) const {
+bool FavoritesManager::getPinToTop(const std::string &idname) const {
   return m_pinsToTop.contains(idname);
 }
 
 //-----------------------------------------------------------------------------
 
-void FavoritesManager::setPinToTop(std::string idname, bool state) {
+void FavoritesManager::setPinToTop(const std::string &idname, bool state) {
   int index = m_pinsToTop.indexOf(idname);
   if (state && index == -1) {
     m_xxPinsToTop = true;
@@ -161,7 +162,7 @@ void FavoritesManager::setPinToTop(std::string idname, bool state) {
 
 //-----------------------------------------------------------------------------
 
-void FavoritesManager::togglePinToTop(std::string idname) {
+void FavoritesManager::togglePinToTop(const std::string &idname) {
   int index = m_pinsToTop.indexOf(idname);
   if (index != -1)
     m_pinsToTop.removeAt(index);
@@ -180,7 +181,7 @@ BaseStyleManager::ChipData BaseStyleManager::s_emptyChipData;
 BaseStyleManager::BaseStyleManager(const TFilePath &stylesFolder,
                                    QString filters, QSize chipSize)
     : m_stylesFolder(stylesFolder)
-    , m_filters(filters)
+    , m_filters(std::move(filters))
     , m_chipSize(chipSize)
     , m_loaded(false)
     , m_isIndexed(false) {}
@@ -293,10 +294,10 @@ CustomStyleManager::CustomStyleManager(std::string rasterIdName,
                                        std::string vectorIdName,
                                        const TFilePath &stylesFolder,
                                        QString filters, QSize chipSize)
-    : BaseStyleManager(stylesFolder, filters, chipSize)
+    : BaseStyleManager(stylesFolder, std::move(filters), chipSize)
     , m_started(false)
-    , m_rasterIdName(rasterIdName)
-    , m_vectorIdName(vectorIdName) {
+    , m_rasterIdName(std::move(rasterIdName))
+    , m_vectorIdName(std::move(vectorIdName)) {
   m_executor.setMaxActiveTasks(1);
 }
 
@@ -347,7 +348,7 @@ void CustomStyleManager::loadItems() {
 
 QImage CustomStyleManager::makeIcon(
     const TFilePath &path, const QSize &qChipSize,
-    std::shared_ptr<QOffscreenSurface> offsurf) {
+    const std::shared_ptr<QOffscreenSurface> &offsurf) {
   try {
     // Fetch the level
     TLevelReaderP lr(path);
@@ -474,7 +475,7 @@ CustomStyleManager::ChipData CustomStyleManager::createPattern(
 
   // Generate preview
   try {
-    data.image = makeIcon(path, getChipSize(), offsurf);
+    data.image = makeIcon(path, getChipSize(), std::move(offsurf));
   } catch (...) {
   }
 

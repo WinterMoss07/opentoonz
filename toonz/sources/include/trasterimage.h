@@ -3,6 +3,8 @@
 #ifndef TRASTERIMAGE_INCLUDED
 #define TRASTERIMAGE_INCLUDED
 
+#include <utility>
+
 #include "timage.h"
 #include "traster.h"
 
@@ -67,7 +69,7 @@ public:
   //! Return the name of the image
   std::string getName() const { return m_name; }
   //! Set the name of the image
-  void setName(std::string name) { m_name = name; }
+  void setName(std::string name) { m_name = std::move(name); }
 
   //! Get the \b dpi image
   void getDpi(double &dpix, double &dpiy) const {
@@ -143,7 +145,7 @@ class DVAPI TRasterImageP final
 public:
   TRasterImageP() {}
   TRasterImageP(TRasterImage *image) : DerivedSmartPointer(image) {}
-  TRasterImageP(TImageP image) : DerivedSmartPointer(image) {}
+  TRasterImageP(const TImageP &image) : DerivedSmartPointer(image) {}
   TRasterImageP(const TRasterP &ras)
       : DerivedSmartPointer(new TRasterImage(ras)) {}
   operator TImageP() { return TImageP(m_pointer); }

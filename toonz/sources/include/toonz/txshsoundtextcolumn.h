@@ -34,7 +34,7 @@ public:
   TXshColumn::ColumnType getColumnType() const override;
   TXshSoundTextColumn *getSoundTextColumn() override { return this; }
 
-  void createSoundTextLevel(int row, QList<QString> textList);
+  void createSoundTextLevel(int row, const QList<QString> &textList);
 
   bool canSetCell(const TXshCell &cell) const override;
 

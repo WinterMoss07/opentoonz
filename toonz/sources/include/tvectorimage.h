@@ -314,8 +314,9 @@ get the stroke nearest at point
 
   //! Transfer the stroke style of the \b sourceStroke in the \b sourceImage to
   //! the style
-  static void transferStrokeColors(TVectorImageP sourceImage, int sourceStroke,
-                                   TVectorImageP destinationImage,
+  static void transferStrokeColors(const TVectorImageP &sourceImage,
+                                   int sourceStroke,
+                                   const TVectorImageP &destinationImage,
                                    int destinationStroke);
 
   /*! This functions splits stroke with index 'strokeIndex' in n+1 strokes,
@@ -354,7 +355,7 @@ existing stroke. this method is used for undoing removeEndpoints . */
 
   /*! Remove all image strokes and all image regions with style index contained
    * in \b styleIds vector.*/
-  void eraseStyleIds(const std::vector<int> styleIds);
+  void eraseStyleIds(const std::vector<int> &styleIds);
 
   TThread::Mutex *getMutex() const;
 
@@ -393,7 +394,7 @@ class DVAPI TVectorImageP final
 public:
   TVectorImageP() {}
   TVectorImageP(TVectorImage *image) : DerivedSmartPointer(image) {}
-  TVectorImageP(TImageP image) : DerivedSmartPointer(image) {}
+  TVectorImageP(const TImageP &image) : DerivedSmartPointer(image) {}
 #if !defined(_WIN32)
   TVectorImageP(TImage *image) : DerivedSmartPointer(TImageP(image)) {}
 #endif

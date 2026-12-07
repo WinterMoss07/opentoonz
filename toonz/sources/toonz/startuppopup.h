@@ -134,7 +134,7 @@ public:
 
   void clearScenes();
   void addScene(const QString &name, const QString &path);
-  void findFirstScenePath(const QList<QString> paths);
+  void findFirstScenePath(const QList<QString> &paths);
 
 protected:
   QPixmap createScenePreview(const QString &name, const TFilePath &fp);

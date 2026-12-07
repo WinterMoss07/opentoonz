@@ -45,7 +45,7 @@ public:
   ~TObjectHandle();
 
   TStageObjectId getObjectId();
-  void setObjectId(TStageObjectId objectId);
+  void setObjectId(const TStageObjectId &objectId);
 
   void notifyObjectIdChanged(bool isDragging) {
     emit objectChanged(isDragging);

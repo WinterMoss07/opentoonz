@@ -462,7 +462,7 @@ void doContrast(double contrast, const TRaster32P &rin) {
 
 #define MAGICFAC (257U * 256U + 1U)
 
-static void doPattern(const TRaster32P &r, TPixel32 color) {
+static void doPattern(const TRaster32P &r, const TPixel32 &color) {
   int i, j, fac = 0;
 
   if (TPixelGR8::from(color).value < 128)

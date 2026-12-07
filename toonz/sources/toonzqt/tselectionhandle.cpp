@@ -77,7 +77,7 @@ void TSelectionHandle::popSelection() {
 
 //-----------------------------------------------------------------------------
 
-void TSelectionHandle::enableCommand(std::string cmdId,
+void TSelectionHandle::enableCommand(const std::string &cmdId,
                                      CommandHandlerInterface *handler) {
   CommandManager::instance()->setHandler(cmdId.c_str(), handler);
   m_enabledCommandIds.push_back(cmdId);

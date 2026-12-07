@@ -5,9 +5,10 @@
 #include <QPushButton>
 #include <QMainWindow>
 #include <QColor>
+#include <utility>
 
 namespace {
-const QIcon getColorChipIcon(QColor color) {
+const QIcon getColorChipIcon(const QColor& color) {
   QPixmap pixmap(12, 12);
   pixmap.fill(color);
   return QIcon(pixmap);
@@ -20,9 +21,10 @@ void NavTagEditorPopup::accept() {
   Dialog::accept();
 }
 
-NavTagEditorPopup::NavTagEditorPopup(int frame, QString label, QColor color)
+NavTagEditorPopup::NavTagEditorPopup(int frame, QString label,
+                                     const QColor& color)
     : Dialog(TApp::instance()->getMainWindow(), true, true, "Edit Tag")
-    , m_label(label)
+    , m_label(std::move(label))
     , m_color(color) {
   bool ret = true;
 

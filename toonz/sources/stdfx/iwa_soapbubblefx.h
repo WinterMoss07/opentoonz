@@ -67,28 +67,29 @@ protected:
 
   void processShape(double frame, TTile& shape_tile, float* depth_map_p,
                     float* alpha_map_p, USHORT* regionIds_p,
-                    QList<QRect>& regionBoundingRects, TDimensionI dim,
+                    QList<QRect>& regionBoundingRects, const TDimensionI& dim,
                     const TRenderSettings& settings);
 
-  int do_binarize(TRaster32P srcRas, USHORT* dst_p, float thres,
+  int do_binarize(const TRaster32P& srcRas, USHORT* dst_p, float thres,
                   float* distance_p, float* alpha_map_p,
-                  QList<QRect>& regionBoundingRects, TDimensionI dim);
+                  QList<QRect>& regionBoundingRects, const TDimensionI& dim);
 
   void do_createBlurFilter(float* dst_p, int size, float radius);
 
-  void do_applyFilter(float* depth_map_p, TDimensionI dim, float* distance_p,
-                      USHORT* binarized_p, float* blur_filter_p,
-                      int blur_filter_size, double frame,
+  void do_applyFilter(float* depth_map_p, const TDimensionI& dim,
+                      float* distance_p, USHORT* binarized_p,
+                      float* blur_filter_p, int blur_filter_size, double frame,
                       const TRenderSettings& settings);
 
-  void processNoise(float* thickness_map_p, float* depth_map_p, TDimensionI dim,
-                    double frame, const TRenderSettings& settings);
+  void processNoise(float* thickness_map_p, float* depth_map_p,
+                    const TDimensionI& dim, double frame,
+                    const TRenderSettings& settings);
 
-  void calc_norm_angle(float* norm_angle_p, float* depth_map_p, TDimensionI dim,
-                       int shrink);
+  void calc_norm_angle(float* norm_angle_p, float* depth_map_p,
+                       const TDimensionI& dim, int shrink);
 
   void make_noise_map(float* noise_map_p, float* depth_map_p,
-                      float* norm_angle_p, TDimensionI dim,
+                      float* norm_angle_p, const TDimensionI& dim,
                       const QList<int>& noise_amount,
                       const QList<QSize>& noise_base_resolution,
                       int noise_sub_depth, float* noise_base);
@@ -96,23 +97,23 @@ protected:
   float noise_interp(int left, int right, int bottom, int top, float ratio_s,
                      float ratio_t, float* noise_layer_base, int noise_dim_x);
 
-  void add_noise(float* thickness_map_p, float* depth_map_p, TDimensionI dim,
-                 float* noise_map_p, float noise_thickness_mix_ratio,
-                 float noise_depth_mix_ratio);
+  void add_noise(float* thickness_map_p, float* depth_map_p,
+                 const TDimensionI& dim, float* noise_map_p,
+                 float noise_thickness_mix_ratio, float noise_depth_mix_ratio);
 
   void do_distance_transform(float* dst_p, USHORT* binarized_p, int regionCount,
-                             TDimensionI dim, double frame);
+                             const TDimensionI& dim, double frame);
 
   // if the rendering process is canceled, release raster and return TRUE
   bool checkCancelAndReleaseRaster(const QList<TRasterGR8P>&, TTile&,
                                    const TRenderSettings&);
 
   void applyDistanceToAlpha(float* distance_p, float* alpha_map_p,
-                            TDimensionI dim, float center_opacity);
+                            const TDimensionI& dim, float center_opacity);
 
-  void fitThicknessPatches(TRasterP thickRas, TDimensionI thickDim,
-                           float* thickness_map_p, TDimensionI dim,
-                           USHORT* regionIds_p,
+  void fitThicknessPatches(const TRasterP& thickRas,
+                           const TDimensionI& thickDim, float* thickness_map_p,
+                           const TDimensionI& dim, USHORT* regionIds_p,
                            QList<QRect>& regionBoundingRects);
 
 public:

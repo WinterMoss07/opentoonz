@@ -25,6 +25,7 @@ TOfflineGL::Imp *MacOfflineGenerator1(const TDimension &dim) {
 
 #include <map>
 #include <sstream>
+#include <utility>
 
 using namespace TEnv;
 using namespace TVER;
@@ -73,7 +74,7 @@ public:
     return &_instance;
   }
 
-  TFilePath getSystemVarPath(std::string varName) {
+  TFilePath getSystemVarPath(const std::string &varName) {
 #ifdef _WIN32
     return m_registryRoot + varName;
 #else
@@ -112,7 +113,8 @@ public:
   std::string getSystemVarValue(std::string varName) {
     if (getIsPortable()) return "";
 #ifdef _WIN32
-    return TSystem::getSystemValue(getSystemVarPath(varName)).toStdString();
+    return TSystem::getSystemValue(getSystemVarPath(std::move(varName)))
+        .toStdString();
 #else
     TFilePath systemVarPath = getSystemVarPath(varName);
     if (systemVarPath.isEmpty()) {
@@ -143,7 +145,7 @@ public:
 #endif
   }
 
-  TFilePath getSystemVarPathValue(std::string varName) {
+  TFilePath getSystemVarPathValue(const std::string &varName) {
     // return if the path is registered by command line argument
     std::string argVar = getArgPathValue(varName);
     if (argVar != "") return TFilePath(argVar);
@@ -187,7 +189,7 @@ public:
   }
 
   void setApplicationFileName(std::string appFileName) {
-    m_applicationFileName = appFileName;
+    m_applicationFileName = std::move(appFileName);
     setWorkingDirectory();
   }
   std::string getApplicationFileName() { return m_applicationFileName; }
@@ -200,21 +202,23 @@ public:
   }
 
   void setApplicationFullName(std::string applicationFullName) {
-    m_applicationFullName = applicationFullName;
+    m_applicationFullName = std::move(applicationFullName);
   }
   std::string getApplicationFullName() { return m_applicationFullName; }
 
-  void setModuleName(std::string moduleName) { m_moduleName = moduleName; }
+  void setModuleName(std::string moduleName) {
+    m_moduleName = std::move(moduleName);
+  }
   std::string getModuleName() { return m_moduleName; }
 
-  void setRootVarName(std::string varName) {
+  void setRootVarName(const std::string &varName) {
     if (m_rootVarName == varName) return;
     m_rootVarName = varName;
     updateEnvFile();
   }
   std::string getRootVarName() { return m_rootVarName; }
 
-  void setSystemVarPrefix(std::string prefix) {
+  void setSystemVarPrefix(const std::string &prefix) {
     if (m_systemVarPrefix == prefix) return;
     m_systemVarPrefix = prefix;
     updateEnvFile();
@@ -307,14 +311,12 @@ public:
 
   bool getIsPortable() { return m_isPortable; }
 
-
-
-  void setArgPathValue(std::string key, std::string value) {
+  void setArgPathValue(const std::string &key, const std::string &value) {
     m_argPathValues.insert_or_assign(key, value);
     if (key == m_systemVarPrefix + "PROFILES") updateEnvFile();
   }
 
-  std::string getArgPathValue(std::string key) {
+  std::string getArgPathValue(const std::string &key) {
     decltype(m_argPathValues)::iterator it = m_argPathValues.find(key);
     if (it != m_argPathValues.end())
       return it->second;
@@ -358,7 +360,7 @@ public:
   bool m_loaded, m_defaultDefined, m_assigned;
 
   Imp(std::string name)
-      : m_name(name)
+      : m_name(std::move(name))
       , m_value("")
       , m_loaded(false)
       , m_defaultDefined(false)
@@ -391,7 +393,7 @@ public:
     return &instance;
   }
 
-  Variable::Imp *getImp(std::string name) {
+  Variable::Imp *getImp(const std::string &name) {
     std::map<std::string, Variable::Imp *>::iterator it;
     it = m_variables.find(name);
     if (it == m_variables.end()) {
@@ -507,15 +509,15 @@ void VariableSet::save() {
 //=========================================================
 
 Variable::Variable(std::string name)
-    : m_imp(VariableSet::instance()->getImp(name)) {}
+    : m_imp(VariableSet::instance()->getImp(std::move(name))) {}
 
 //-------------------------------------------------------------------
 
 Variable::Variable(std::string name, std::string defaultValue)
-    : m_imp(VariableSet::instance()->getImp(name)) {
+    : m_imp(VariableSet::instance()->getImp(std::move(name))) {
   // assert(!m_imp->m_defaultDefined);
   m_imp->m_defaultDefined = true;
-  if (!m_imp->m_loaded) m_imp->m_value = defaultValue;
+  if (!m_imp->m_loaded) m_imp->m_value = std::move(defaultValue);
 }
 
 //-------------------------------------------------------------------
@@ -538,7 +540,7 @@ std::string Variable::getValue() const {
 void Variable::assignValue(std::string value) {
   VariableSet *vs = VariableSet::instance();
   vs->loadIfNeeded();
-  m_imp->m_value = value;
+  m_imp->m_value = std::move(value);
   try {
     vs->commit();
   } catch (...) {
@@ -547,7 +549,7 @@ void Variable::assignValue(std::string value) {
 
 //===================================================================
 
-void TEnv::setApplicationFileName(std::string appFileName) {
+void TEnv::setApplicationFileName(const std::string &appFileName) {
   TFilePath fp(appFileName);
 #ifdef MACOSX
   if (fp.getWideName().find(L".app"))
@@ -572,7 +574,8 @@ std::string TEnv::getApplicationVersion() {
 }
 
 void TEnv::setApplicationFullName(std::string applicationFullName) {
-  EnvGlobals::instance()->setApplicationFullName(applicationFullName);
+  EnvGlobals::instance()->setApplicationFullName(
+      std::move(applicationFullName));
 }
 
 std::string TEnv::getApplicationFullName() {
@@ -580,7 +583,7 @@ std::string TEnv::getApplicationFullName() {
 }
 
 void TEnv::setModuleName(std::string moduleName) {
-  EnvGlobals::instance()->setModuleName(moduleName);
+  EnvGlobals::instance()->setModuleName(std::move(moduleName));
 }
 
 std::string TEnv::getModuleName() {
@@ -588,7 +591,7 @@ std::string TEnv::getModuleName() {
 }
 
 void TEnv::setRootVarName(std::string varName) {
-  EnvGlobals::instance()->setRootVarName(varName);
+  EnvGlobals::instance()->setRootVarName(std::move(varName));
 }
 
 std::string TEnv::getRootVarName() {
@@ -601,10 +604,10 @@ TFilePath TEnv::getRootVarPath() {
 
 
 TFilePath TEnv::getSystemVarPathValue(std::string varName) {
-  return EnvGlobals::instance()->getSystemVarPathValue(varName);
+  return EnvGlobals::instance()->getSystemVarPathValue(std::move(varName));
 }
 
-TFilePathSet TEnv::getSystemVarPathSetValue(std::string varName) {
+TFilePathSet TEnv::getSystemVarPathSetValue(const std::string &varName) {
   TFilePathSet lst;
   EnvGlobals *eg = EnvGlobals::instance();
   // if the path is registered by command line argument, then use it
@@ -625,7 +628,7 @@ TFilePathSet TEnv::getSystemVarPathSetValue(std::string varName) {
 }
 
 void TEnv::setSystemVarPrefix(std::string varName) {
-  EnvGlobals::instance()->setSystemVarPrefix(varName);
+  EnvGlobals::instance()->setSystemVarPrefix(std::move(varName));
 }
 
 std::string TEnv::getSystemVarPrefix() {
@@ -661,7 +664,7 @@ void TEnv::setStuffDir(const TFilePath &stuffDir) {
 
 void TEnv::saveAllEnvVariables() { VariableSet::instance()->save(); }
 
-bool TEnv::setArgPathValue(std::string key, std::string value) {
+bool TEnv::setArgPathValue(const std::string &key, const std::string &value) {
   EnvGlobals *eg = EnvGlobals::instance();
   // in case of "-TOONZROOT" , set the all unregistered paths
   if (key == getRootVarName()) {
@@ -741,21 +744,21 @@ std::string toString2(TRect value) {
 }
 
 template <class T>
-void fromString(std::string s, T &value) {
+void fromString(const std::string &s, T &value) {
   if (s.empty()) return;
   std::istringstream is(s);
   is >> value;
 }
 
-void fromString(std::string s, std::string &value) { value = s; }
+void fromString(std::string s, std::string &value) { value = std::move(s); }
 
 }  // namespace
 
 //-------------------------------------------------------------------
 
 IntVar::IntVar(std::string name, int defValue)
-    : Variable(name, std::to_string(defValue)) {}
-IntVar::IntVar(std::string name) : Variable(name) {}
+    : Variable(std::move(name), std::to_string(defValue)) {}
+IntVar::IntVar(std::string name) : Variable(std::move(name)) {}
 IntVar::operator int() const {
   int v;
   fromString(getValue(), v);
@@ -766,8 +769,8 @@ void IntVar::operator=(int v) { assignValue(std::to_string(v)); }
 //-------------------------------------------------------------------
 
 DoubleVar::DoubleVar(std::string name, double defValue)
-    : Variable(name, std::to_string(defValue)) {}
-DoubleVar::DoubleVar(std::string name) : Variable(name) {}
+    : Variable(std::move(name), std::to_string(defValue)) {}
+DoubleVar::DoubleVar(std::string name) : Variable(std::move(name)) {}
 DoubleVar::operator double() const {
   double v;
   fromString(getValue(), v);
@@ -778,8 +781,8 @@ void DoubleVar::operator=(double v) { assignValue(std::to_string(v)); }
 //-------------------------------------------------------------------
 
 StringVar::StringVar(std::string name, const std::string &defValue)
-    : Variable(name, defValue) {}
-StringVar::StringVar(std::string name) : Variable(name) {}
+    : Variable(std::move(name), defValue) {}
+StringVar::StringVar(std::string name) : Variable(std::move(name)) {}
 StringVar::operator std::string() const {
   std::string v;
   fromString(getValue(), v);
@@ -790,8 +793,8 @@ void StringVar::operator=(const std::string &v) { assignValue(v); }
 //-------------------------------------------------------------------
 
 FilePathVar::FilePathVar(std::string name, const TFilePath &defValue)
-    : Variable(name, ::to_string(defValue)) {}
-FilePathVar::FilePathVar(std::string name) : Variable(name) {}
+    : Variable(std::move(name), ::to_string(defValue)) {}
+FilePathVar::FilePathVar(std::string name) : Variable(std::move(name)) {}
 FilePathVar::operator TFilePath() const {
   std::string v;
   fromString(getValue(), v);
@@ -802,8 +805,8 @@ void FilePathVar::operator=(const TFilePath &v) { assignValue(::to_string(v)); }
 //-------------------------------------------------------------------
 
 RectVar::RectVar(std::string name, const TRect &defValue)
-    : Variable(name, toString2(defValue)) {}
-RectVar::RectVar(std::string name) : Variable(name) {}
+    : Variable(std::move(name), toString2(defValue)) {}
+RectVar::RectVar(std::string name) : Variable(std::move(name)) {}
 RectVar::operator TRect() const {
   TRect v;
   fromString(getValue(), v);

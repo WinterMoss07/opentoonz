@@ -17,7 +17,7 @@ public:
   const TImageInfo *getImageInfo() override { return m_info; }
 
   void load(TRasterImageP &rasP, int shrinkX = 1, int shrinkY = 1,
-            TRect region = TRect());
+            const TRect &region = TRect());
   TDimension getSize() const { return TDimension(m_lx, m_ly); }
   TRect getBBox() const { return TRect(0, 0, m_lx - 1, m_ly - 1); }
 

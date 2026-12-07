@@ -3,6 +3,8 @@
 #ifndef T_STOPWATCH_INCLUDED
 #define T_STOPWATCH_INCLUDED
 
+#include <utility>
+
 #include "tcommon.h"
 
 #undef DVAPI
@@ -99,7 +101,7 @@ called during a start()-stop() interval */
   TUINT32 getSystemTime();
 
   const std::string &getName() { return m_name; };
-  void setName(std::string name) { m_name = name; };
+  void setName(std::string name) { m_name = std::move(name); };
 
   /*!Returns a string containing the recorded times.*/
   operator std::string();

@@ -1,6 +1,8 @@
 
 
 #include "tparamcontainer.h"
+
+#include <utility>
 //#include "tdoubleparam.h"
 #include "tparamset.h"
 
@@ -64,11 +66,11 @@ const TParamVar *TParamContainer::getParamVar(int index) const {
 }
 
 TParam *TParamContainer::getParam(std::string name) const {
-  TParamVar *var = getParamVar(name);
+  TParamVar *var = getParamVar(std::move(name));
   return (var) ? var->getParam() : 0;
 }
 
-TParamVar *TParamContainer::getParamVar(std::string name) const {
+TParamVar *TParamContainer::getParamVar(const std::string &name) const {
   std::map<std::string, TParamVar *>::const_iterator it;
   it = m_imp->m_nameTable.find(name);
   if (it == m_imp->m_nameTable.end())

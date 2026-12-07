@@ -126,7 +126,8 @@ public:
   public:
     Link() : m_access(1) {}
     Link(UINT _next) : m_next(_next), m_access(1) {}
-    Link(UINT _next, ArcType _arc) : m_next(_next), m_arc(_arc), m_access(1) {}
+    Link(UINT _next, const ArcType &_arc)
+        : m_next(_next), m_arc(_arc), m_access(1) {}
     ~Link() {}
 
     ArcType &operator*() { return m_arc; }

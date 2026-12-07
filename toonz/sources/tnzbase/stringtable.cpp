@@ -88,7 +88,7 @@ int readShort(Tifstream &is) {
 
 //-------------------------------------------------------------------
 
-void writeString(Tofstream &os, std::string s) {
+void writeString(Tofstream &os, const std::string &s) {
   int len = s.length();
   writeShort(os, len);
   os.write(s.c_str(), len);
@@ -111,7 +111,7 @@ std::string readString(Tifstream &is) {
 
 //-------------------------------------------------------------------
 
-void writeStringW(Tofstream &os, std::wstring s) {
+void writeStringW(Tofstream &os, const std::wstring &s) {
   int len = s.length();
   writeShort(os, len);
   os.write(reinterpret_cast<const char *>(s.c_str()), sizeof(wchar_t) * len);
@@ -260,7 +260,7 @@ TStringTable::~TStringTable() {}
 
 //-------------------------------------------------------------------
 
-std::wstring TStringTable::translate(std::string name) {
+std::wstring TStringTable::translate(const std::string &name) {
   const TStringTable::Item *item = instance()->getItem(name);
   if (item)
     return item->m_name;

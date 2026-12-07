@@ -254,7 +254,7 @@ public:
   MeasuredDoublePairField(QWidget *parent = 0, bool isMaxRangeLimited = true);
   ~MeasuredDoublePairField() {}
 
-  void setMeasure(std::string measureName);
+  void setMeasure(const std::string &measureName);
 
   void setPrecision(int precision);
 };

@@ -7,6 +7,7 @@
 #include "tsound.h"
 
 #include <QList>
+#include <utility>
 
 #include "tpersist.h"
 #include "orientation.h"
@@ -76,7 +77,7 @@ public:
   TFilePath getPath() const override { return m_path; }
 
   void setSoundTrack(TSoundTrackP st) {
-    m_soundTrack = st;
+    m_soundTrack = std::move(st);
     computeValues();
   }
   TSoundTrackP getSoundTrack() { return m_soundTrack; }

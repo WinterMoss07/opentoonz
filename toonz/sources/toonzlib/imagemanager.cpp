@@ -380,7 +380,7 @@ TImageP ImageManager::getImage(const std::string &id, int imFlags,
 // load icon (and image) data of all frames into cache
 void ImageManager::loadAllTlvIconsAndPutInCache(
     TXshSimpleLevel *level, std::vector<TFrameId> fids,
-    std::vector<std::string> iconIds, bool cacheImagesAsWell) {
+    const std::vector<std::string> &iconIds, bool cacheImagesAsWell) {
   if (fids.empty() || iconIds.empty()) return;
   // number of fid and iconId should be the same
   if ((int)fids.size() != (int)iconIds.size()) return;

@@ -36,7 +36,7 @@ public:
       : QLabel(text, parent) {
     setObjectName("OutputSettingsLabel");
   }
-  void setColor(QColor color) {
+  void setColor(const QColor &color) {
     setStyleSheet(QString("background-color: rgba(%1,%2,%3,%4);")
                       .arg(color.red())
                       .arg(color.green())

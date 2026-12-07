@@ -17,6 +17,7 @@
 #include "trop.h"
 
 #include <QTouchDevice>
+#include <utility>
 
 using namespace TThread;
 
@@ -43,7 +44,7 @@ class DVAPI BgPainter {
   std::string m_name;
 
 public:
-  BgPainter(std::string name) : m_name(name) {}
+  BgPainter(std::string name) : m_name(std::move(name)) {}
   virtual ~BgPainter() {}
   std::string getName() const { return m_name; }
   virtual void paint(const TRaster32P &ras) = 0;
@@ -55,8 +56,8 @@ class DVAPI SolidColorBgPainter final : public BgPainter {
   TPixel32 m_color;
 
 public:
-  SolidColorBgPainter(std::string name, TPixel32 color)
-      : BgPainter(name), m_color(color) {}
+  SolidColorBgPainter(std::string name, const TPixel32 &color)
+      : BgPainter(std::move(name)), m_color(color) {}
 
   void paint(const TRaster32P &ras) override { ras->fill(m_color); }
 };
@@ -67,8 +68,8 @@ class DVAPI CheckboardBgPainter final : public BgPainter {
   TPixel32 m_c0, m_c1;
 
 public:
-  CheckboardBgPainter(std::string name, TPixel32 c0, TPixel32 c1)
-      : BgPainter(name), m_c0(c0), m_c1(c1) {}
+  CheckboardBgPainter(std::string name, const TPixel32 &c0, const TPixel32 &c1)
+      : BgPainter(std::move(name)), m_c0(c0), m_c1(c1) {}
 
   void paint(const TRaster32P &ras) override {
     int n = 4, min = 4;
@@ -194,7 +195,8 @@ public:
 public slots:
   void setEnable(bool enabled);
   void updateSize(const QSize &size);
-  void setBgPainter(TPixel32 color1, TPixel32 color2 = TPixel32());
+  void setBgPainter(const TPixel32 &color1,
+                    const TPixel32 &color2 = TPixel32());
   void resetView();
   void fitView();
 

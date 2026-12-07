@@ -67,8 +67,8 @@ TRect rasterizeStroke(TOfflineGL *&gl, const TRect &rasBounds, TStroke *stroke,
 
 //-------------------------------------------------------------------
 
-TRect rasterizeStroke(TOfflineGL *&gl, TRect rasBounds, TStroke *stroke,
-                      TRectD clip, bool filled = false) {
+TRect rasterizeStroke(TOfflineGL *&gl, const TRect &rasBounds, TStroke *stroke,
+                      const TRectD &clip, bool filled = false) {
   TDimension d = rasBounds.getSize();
 
   TPointD offset(d.lx * 0.5, d.ly * 0.5);
@@ -112,8 +112,8 @@ TRect rasterizeStroke(TOfflineGL *&gl, TRect rasBounds, TStroke *stroke,
 
 //-------------------------------------------------------------------
 
-TRect rasterizeRegion(TOfflineGL *&gl, TRect rasBounds, TRegion *region,
-                      TRectD clip) {
+TRect rasterizeRegion(TOfflineGL *&gl, const TRect &rasBounds, TRegion *region,
+                      const TRectD &clip) {
   TRectD regionBBox = region->getBBox();
   if (!clip.isEmpty()) regionBBox = regionBBox * clip;
 
@@ -148,7 +148,7 @@ TRect rasterizeRegion(TOfflineGL *&gl, TRect rasBounds, TRegion *region,
 //-------------------------------------------------------------------
 
 void fastAddPaintRegion(const TToonzImageP &ti, TRegion *region, int newPaintId,
-                        int maxStyleId, TRectD clip = TRectD()) {
+                        int maxStyleId, const TRectD &clip = TRectD()) {
   TRasterCM32P ras = ti->getRaster();
   TOfflineGL *gl;
   TRect rect = rasterizeRegion(gl, ras->getBounds(), region, clip);
@@ -187,8 +187,8 @@ void fastAddPaintRegion(const TToonzImageP &ti, TRegion *region, int newPaintId,
 
 //-------------------------------------------------------------------
 
-TRect ToonzImageUtils::convertWorldToRaster(const TRectD area,
-                                            const TToonzImageP ti) {
+TRect ToonzImageUtils::convertWorldToRaster(const TRectD &area,
+                                            const TToonzImageP &ti) {
   if (area.isEmpty()) return TRect();
   if (!ti || !ti->getRaster())
     return TRect(tfloor(area.x0), tfloor(area.y0), tfloor(area.x1) - 1,
@@ -201,8 +201,8 @@ TRect ToonzImageUtils::convertWorldToRaster(const TRectD area,
 
 //-------------------------------------------------------------------
 
-TRectD ToonzImageUtils::convertRasterToWorld(const TRect area,
-                                             const TToonzImageP ti) {
+TRectD ToonzImageUtils::convertRasterToWorld(const TRect &area,
+                                             const TToonzImageP &ti) {
   if (area.isEmpty()) return TRectD();
 
   TRectD rect(area.x0, area.y0, area.x1 + 1, area.y1 + 1);
@@ -218,7 +218,7 @@ TRectD ToonzImageUtils::convertRasterToWorld(const TRect area,
 
 static TRect fastAddInkStroke(
     const TToonzImageP &ti, TStroke *stroke, int inkId, bool selective,
-    bool filled, TRectD clip, bool doAntialiasing = true,
+    bool filled, const TRectD &clip, bool doAntialiasing = true,
     const std::set<int> &blendInks = std::set<int>()) {
   TRasterCM32P ras = ti->getRaster();
   TOfflineGL *gl   = 0;
@@ -281,7 +281,7 @@ static TRect fastAddInkStroke(
 // clip in coordinate world (cioe' della stroke)
 TRect ToonzImageUtils::addInkStroke(const TToonzImageP &ti, TStroke *stroke,
                                     int inkId, bool selective, bool filled,
-                                    TRectD clip, bool doAntialiasing) {
+                                    const TRectD &clip, bool doAntialiasing) {
   TStroke *s      = new TStroke(*stroke);
   TPoint tiCenter = ti->getRaster()->getCenter();
   s->transform(TTranslation(tiCenter.x, tiCenter.y));

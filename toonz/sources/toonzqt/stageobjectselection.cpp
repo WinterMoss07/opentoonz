@@ -35,7 +35,7 @@ class TPasteSelectionUndo final : public TUndo {
 public:
   TPasteSelectionUndo(StageObjectsData *objData, int index,
                       const std::vector<TStageObjectId> &pastedId,
-                      const std::list<int> pastedSplineIds,
+                      const std::list<int> &pastedSplineIds,
                       const TPointD &pastedPos, TXsheetHandle *xshHandle,
                       TObjectHandle *objHandle, TFxHandle *fxHandle)
       : TUndo()

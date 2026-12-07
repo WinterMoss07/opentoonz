@@ -107,7 +107,7 @@ void fillOutsideOfStroke(const TRasterCM32P &r, TStroke *stroke, int color) {
   Return true if all \b pixels in \b rect are pure paint; otherwise return
   false.
 */
-bool areRectPixelsPurePaint(TPixelCM32 *pixels, TRect rect, int wrap) {
+bool areRectPixelsPurePaint(TPixelCM32 *pixels, const TRect &rect, int wrap) {
   int dx          = rect.x1 - rect.x0;
   TPixelCM32 *pix = pixels + rect.y0 * wrap + rect.x0;
   int x, y;

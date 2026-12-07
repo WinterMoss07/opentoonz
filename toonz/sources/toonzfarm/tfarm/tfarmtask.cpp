@@ -403,7 +403,7 @@ static TFilePath getFilePath(const QStringList &l, int &i) {
 
 //------------------------------------------------------------------------------
 
-void TFarmTask::parseCommandLine(QString commandLine) {
+void TFarmTask::parseCommandLine(const QString &commandLine) {
   QStringList l = commandLine.split(" ", Qt::SkipEmptyParts);
   assert(l.size() >= 2);
 

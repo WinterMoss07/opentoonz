@@ -293,7 +293,7 @@ public:
 
 namespace {
 
-TFxP timeShuffle(TFxP fx, int frame, TFxTimeRegion timeRegion,
+TFxP timeShuffle(const TFxP &fx, int frame, TFxTimeRegion timeRegion,
                  TXshCellColumn *cellColumn) {
   TimeShuffleFx *timeShuffle = new TimeShuffleFx();
 

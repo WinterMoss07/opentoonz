@@ -178,7 +178,7 @@ TFxCacheManager *TFxCacheManager::instance() {
 
 //-----------------------------------------------------------------------------------
 
-void TFxCacheManager::add(const std::string &cacheId, TImageP img) {
+void TFxCacheManager::add(const std::string &cacheId, const TImageP &img) {
   TImageCache::instance()->add(cacheId, img);
 
   QMutexLocker locker(&m_imp->m_mutex);

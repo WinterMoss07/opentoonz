@@ -64,11 +64,11 @@ public:
   }
 
   //! Adds the \b fx to the m_selectedFxs container;
-  void select(TFxP fx);
+  void select(const TFxP &fx);
   //! Adds the \b colIndex to the m_selectedColIndexes container;
   void select(int colIndex);
   //! Removes the \b fx from the m_selectedFxs container;
-  void unselect(TFxP fx);
+  void unselect(const TFxP &fx);
   //! Removes the \b colIndex from the m_selectedColIndexes container;
   void unselect(int colIndex);
   //! Adds a QPair<TFxP,TFxP> to the m_selectedLinks container.
@@ -79,7 +79,7 @@ public:
   void unselect(SchematicLink *link);
 
   //! Returns true if the given \b fx is selected.
-  bool isSelected(TFxP fx) const;
+  bool isSelected(const TFxP &fx) const;
   //! Returns true if the given \b columnIndex is selected.
   bool isSelected(int columnIndex) const;
   //! Returns true if the QPair<TFxP,TFxP> of the fxs that bounds the given \b

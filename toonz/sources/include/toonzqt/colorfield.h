@@ -171,8 +171,9 @@ public:
   static ColorFieldEditorController *m_editorController;
 
   ColorField(QWidget *parent = 0, bool isAlphaActive = true,
-             TPixel32 color = TPixel32(0, 0, 0, 255), int squareSize = 40,
-             bool useStyleEditor = true, int sliderWidth = -1);
+             const TPixel32 &color = TPixel32(0, 0, 0, 255),
+             int squareSize = 40, bool useStyleEditor = true,
+             int sliderWidth = -1);
 
   ~ColorField() {}
 

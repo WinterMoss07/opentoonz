@@ -560,7 +560,7 @@ inline TPoint direction(const TPoint &a, const TPoint &b) {
 //---------------------------------------------------------------------------------------------
 
 template <typename Pixel, typename PixelSelector>
-bool majority(const TRasterPT<Pixel> ras, const TRasterGR8P &rasGR,
+bool majority(const TRasterPT<Pixel> &ras, const TRasterGR8P &rasGR,
               const PixelSelector &selector, const Border &border,
               typename PixelSelector::value_type &color) {
   typedef typename PixelSelector::value_type value_type;

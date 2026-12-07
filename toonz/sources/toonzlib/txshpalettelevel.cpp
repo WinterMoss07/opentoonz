@@ -1,5 +1,7 @@
 
 
+#include <utility>
+
 #include "toonz/txshpalettelevel.h"
 #include "toonz/txshleveltypes.h"
 #include "toonz/toonzscene.h"
@@ -18,7 +20,7 @@ PERSIST_IDENTIFIER(TXshPaletteLevel, "paletteLevel")
 // TXshPaletteLevel
 
 TXshPaletteLevel::TXshPaletteLevel(std::wstring name)
-    : TXshLevel(m_classCode, name), m_palette(0) {
+    : TXshLevel(m_classCode, std::move(name)), m_palette(0) {
   m_type = PLT_XSHLEVEL;
 }
 

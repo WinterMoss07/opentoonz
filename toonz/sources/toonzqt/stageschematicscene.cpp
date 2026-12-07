@@ -38,6 +38,7 @@
 #include <QGraphicsSceneContextMenuEvent>
 #include <QGraphicsSceneMouseEvent>
 #include <QFileDialog>
+#include <utility>
 
 TEnv::IntVar ShowLetterOnOutputPortOfStageNode(
     "ShowLetterOnOutputPortOfStageNode", 0);
@@ -391,7 +392,7 @@ StageSchematicNode *StageSchematicScene::addStageSchematicNode(
 //------------------------------------------------------------------
 
 StageSchematicGroupNode *StageSchematicScene::addStageGroupNode(
-    QList<TStageObject *> objs) {
+    const QList<TStageObject *> &objs) {
   if (objs.isEmpty()) return 0;
   TStageObjectTree *objTree = m_xshHandle->getXsheet()->getStageObjectTree();
   TStageObject *root        = getRoot(objs, objTree);
@@ -1223,7 +1224,7 @@ void StageSchematicScene::onSelectionChanged() {
 //------------------------------------------------------------------
 
 void StageSchematicScene::onCollapse(QList<TStageObjectId> objects) {
-  emit doCollapse(objects);
+  emit doCollapse(std::move(objects));
 }
 
 //------------------------------------------------------------------

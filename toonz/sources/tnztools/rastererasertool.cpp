@@ -51,6 +51,7 @@
 // Qt includes
 #include <QCoreApplication>  // For Qt translation support
 #include <QPainter>
+#include <utility>
 
 using namespace ToolUtils;
 
@@ -94,14 +95,14 @@ class RectRasterUndo final : public TRasterUndo {
 
 public:
   RectRasterUndo(TTileSetCM32 *tileSet, const TRectD &modifyArea,
-                 TStroke stroke, int styleId, std::wstring eraseType,
+                 const TStroke &stroke, int styleId, std::wstring eraseType,
                  std::wstring colorType, TXshSimpleLevel *level, bool selective,
                  bool invert, bool pencil, const TFrameId &frameId)
       : TRasterUndo(tileSet, level, frameId, false, false, 0)
       , m_modifyArea(modifyArea)
       , m_styleId(styleId)
-      , m_eraseType(eraseType)
-      , m_colorType(colorType)
+      , m_eraseType(std::move(eraseType))
+      , m_colorType(std::move(colorType))
       , m_selective(selective)
       , m_invert(invert)
       , m_pencilMode(pencil) {
@@ -267,8 +268,8 @@ public:
 };
 
 void eraseStroke(const TToonzImageP &ti, TStroke *stroke,
-                 std::wstring eraseType, std::wstring colorType, bool invert,
-                 bool selective, bool pencil, int styleId,
+                 std::wstring eraseType, const std::wstring &colorType,
+                 bool invert, bool selective, bool pencil, int styleId,
                  const TXshSimpleLevelP &level, const TFrameId &frameId) {
   assert(stroke);
   TPoint pos;
@@ -286,8 +287,9 @@ void eraseStroke(const TToonzImageP &ti, TStroke *stroke,
   TTileSetCM32 *tileSet = new TTileSetCM32(ras->getSize());
   tileSet->add(ras, area);
   TUndoManager::manager()->add(new RectRasterUndo(
-      tileSet, convert(area), *stroke, selective ? styleId : -1, eraseType,
-      colorType, level.getPointer(), selective, invert, pencil, frameId));
+      tileSet, convert(area), *stroke, selective ? styleId : -1,
+      std::move(eraseType), colorType, level.getPointer(), selective, invert,
+      pencil, frameId));
   bool eraseInk   = colorType == LINES || colorType == ALL;
   bool erasePaint = colorType == AREAS || colorType == ALL;
   ToonzImageUtils::eraseImage(ti, image, pos, invert, eraseInk, erasePaint,
@@ -484,7 +486,8 @@ public:
   void onImageChanged() override;
 
   void multiUpdate(const TXshSimpleLevelP &level, TFrameId firstFrameId,
-                   TFrameId lastFrameId, TRectD firstRect, TRectD lastRect);
+                   TFrameId lastFrameId, const TRectD &firstRect,
+                   const TRectD &lastRect);
 
   TPropertyGroup *getProperties(int targetType) override { return &m_prop; }
 
@@ -569,7 +572,7 @@ EraserTool inkPaintEraserTool("T_Eraser");
 //------------------------------------------------------------------------
 
 EraserTool::EraserTool(std::string name)
-    : TTool(name)
+    : TTool(std::move(name))
     , m_toolSize("Size:", 1, 1000, 10, false)  // W_ToolOptions_EraserToolSize
     , m_hardness("Hardness:", 0, 100, 100)
     , m_eraseType("Type:")                // W_ToolOptions_Erasetype
@@ -791,8 +794,8 @@ void EraserTool::resetMulti() {
 //----------------------------------------------------------------------
 
 void EraserTool::multiUpdate(const TXshSimpleLevelP &level, TFrameId firstFid,
-                             TFrameId lastFid, TRectD firstRect,
-                             TRectD lastRect) {
+                             TFrameId lastFid, const TRectD &firstRect,
+                             const TRectD &lastRect) {
   bool backward = false;
   if (firstFid > lastFid) {
     std::swap(firstFid, lastFid);

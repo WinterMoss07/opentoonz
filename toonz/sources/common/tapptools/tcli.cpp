@@ -4,6 +4,8 @@
 #include "tconvert.h"
 #include <ctype.h>
 
+#include <utility>
+
 #include "tversion.h"
 using namespace TVER;
 
@@ -48,7 +50,7 @@ void printLibRelease(ostream &out) {
 
 class SpecialUsageElement final : public UsageElement {
 public:
-  SpecialUsageElement(std::string name) : UsageElement(name, " "){};
+  SpecialUsageElement(std::string name) : UsageElement(std::move(name), " "){};
   void dumpValue(ostream &) const override{};
   void resetValue() override{};
 };
@@ -109,7 +111,7 @@ void fetchElement(string &dst, int index, int &argc, char *argv[]) {
 //---------------------------------------------------------
 
 UsageElement::UsageElement(string name, string help)
-    : m_name(name), m_help(help), m_selected(false) {}
+    : m_name(std::move(name)), m_help(std::move(help)), m_selected(false) {}
 
 //---------------------------------------------------------
 
@@ -298,7 +300,7 @@ public:
   void addStandardUsages();
 
   void registerQualifier(Qualifier *q);
-  void registerQualifier(string name, Qualifier *q);
+  void registerQualifier(const string &name, Qualifier *q);
 
   void registerArgument(Argument *arg);
 
@@ -330,7 +332,7 @@ const int UsageImp::InfiniteArgCount = 2048;
 //---------------------------------------------------------
 
 UsageImp::UsageImp(string progName)
-    : m_progName(progName), m_selectedUsageLine(0) {
+    : m_progName(std::move(progName)), m_selectedUsageLine(0) {
   addStandardUsages();
 }
 
@@ -365,7 +367,7 @@ void UsageImp::registerArgument(Argument *arg) {
 
 //---------------------------------------------------------
 
-void UsageImp::registerQualifier(string name, Qualifier *q) {
+void UsageImp::registerQualifier(const string &name, Qualifier *q) {
   m_qtable[name] = q;
   unsigned int i;
   for (i = 0; i < m_qlist.size() && m_qlist[i] != q; i++) {
@@ -679,7 +681,7 @@ void UsageImp::resetValues() {
 //
 //---------------------------------------------------------
 
-Usage::Usage(string progName) : m_imp(new UsageImp(progName)) {}
+Usage::Usage(string progName) : m_imp(new UsageImp(std::move(progName))) {}
 
 Usage::~Usage() {}
 

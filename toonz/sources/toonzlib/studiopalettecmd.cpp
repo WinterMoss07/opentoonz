@@ -21,6 +21,7 @@
 #include "toonz/toonzfolders.h"
 #include "toonz/txsheet.h"
 #include <QApplication>
+#include <utility>
 
 #include "historytypes.h"
 
@@ -440,7 +441,7 @@ int getIndex(const TPixel &color, std::map<TPixel, int> &colorMap,
 
 //-------------------------------------------
 
-void adaptIndexes(TToonzImageP timg, std::map<TPixel, int> &colorMap,
+void adaptIndexes(const TToonzImageP &timg, std::map<TPixel, int> &colorMap,
                   TPalette *plt, int tolerance) {
   TPalette *origPlt  = timg->getPalette();
   TRasterCM32P r     = timg->getRaster();
@@ -709,8 +710,8 @@ TFilePath StudioPaletteCmd::createPalette(const TFilePath &folderName,
   }
   // StudioPalette::setPalette() and createPalette() may throw exception on
   // saving, it will be caught in the upper functions as well
-  palettePath =
-      StudioPalette::instance()->createPalette(folderName, paletteName);
+  palettePath = StudioPalette::instance()->createPalette(
+      folderName, std::move(paletteName));
   if (palette)
     StudioPalette::instance()->setPalette(palettePath, palette, true);
   TUndoManager::manager()->add(new CreatePaletteUndo(palettePath));

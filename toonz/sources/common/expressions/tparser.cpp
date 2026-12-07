@@ -6,6 +6,7 @@
 #include "tutil.h"
 
 #include <iostream>
+#include <utility>
 
 namespace TSyntax {
 
@@ -235,7 +236,7 @@ bool Parser::Imp::parseExpression(bool checkOnly) {
 //-------------------------------------------------------------------
 
 Calculator *Parser::parse(std::string text) {
-  m_imp->m_tokenizer.setBuffer(text);
+  m_imp->m_tokenizer.setBuffer(std::move(text));
   clearPointerContainer(m_imp->m_nodeStack);
   m_imp->m_errorString  = "";
   m_imp->m_isValid      = false;
@@ -268,7 +269,7 @@ Calculator *Parser::parse(std::string text) {
 //-------------------------------------------------------------------
 
 Parser::SyntaxStatus Parser::checkSyntax(std::vector<SyntaxToken> &tokens,
-                                         std::string text) {
+                                         const std::string &text) {
   m_imp->m_tokenizer.setBuffer(text);
   if (m_imp->m_tokenizer.eos()) return Incomplete;
   bool ret = m_imp->parseExpression(true);
@@ -300,7 +301,7 @@ Parser::SyntaxStatus Parser::checkSyntax(std::vector<SyntaxToken> &tokens,
 void Parser::getSuggestions(Grammar::Suggestions &suggestions,
                             std::string text) {
   std::vector<SyntaxToken> tokens;
-  Parser::SyntaxStatus status = checkSyntax(tokens, text);
+  Parser::SyntaxStatus status = checkSyntax(tokens, std::move(text));
   suggestions.clear();
   if (status == Correct || status == Incomplete || status == ExtraIgnored)
     m_imp->m_grammar->getSuggestions(suggestions, m_imp->m_position);

@@ -80,6 +80,7 @@
 // boost includes
 #include <boost/range/adaptor/filtered.hpp>
 #include <boost/range/adaptor/transformed.hpp>
+#include <utility>
 
 namespace ba = boost::adaptors;
 using namespace std;  // Please, remove
@@ -1029,7 +1030,7 @@ public:
                    QString columnName)
       : m_soundtextColumn(soundtextColumn)
       , m_col(col)
-      , m_columnName(columnName) {}
+      , m_columnName(std::move(columnName)) {}
 
   void undo() const override {
     TApp *app    = TApp::instance();
@@ -1531,7 +1532,8 @@ class KeyFrameHandleCommandUndo final : public TUndo {
       m_newKeyframeFirst, m_newKeyframeSecond;
 
 public:
-  KeyFrameHandleCommandUndo(TStageObjectId id, int rowFirst, int rowSecond)
+  KeyFrameHandleCommandUndo(const TStageObjectId &id, int rowFirst,
+                            int rowSecond)
       : m_objId(id), m_rowFirst(rowFirst), m_rowSecond(rowSecond) {
     TStageObject *pegbar =
         TApp::instance()->getCurrentXsheet()->getXsheet()->getStageObject(
@@ -1875,7 +1877,7 @@ void readParameters() {
   }
 }
 
-void copyCss(TFilePath fp) {
+void copyCss(const TFilePath &fp) {
   const std::string name("xsheet.css");
   TFilePath cssFp = fp.getParentDir() + name;
   if (TFileStatus(cssFp).doesExist()) return;
@@ -2132,7 +2134,7 @@ void XsheetWriter::write(ostream &os) {
   }
 }
 
-static void makeHtml(TFilePath fp) {
+static void makeHtml(const TFilePath &fp) {
   TApp *app         = TApp::instance();
   ToonzScene *scene = app->getCurrentScene()->getScene();
 

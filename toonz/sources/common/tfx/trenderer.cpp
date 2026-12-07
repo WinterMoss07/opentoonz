@@ -41,7 +41,7 @@
 
 using namespace TThread;
 
-std::vector<const TFx *> calculateSortedFxs(TRasterFxP rootFx);
+std::vector<const TFx *> calculateSortedFxs(const TRasterFxP &rootFx);
 
 //================================================================================
 //    Preliminaries - Anonymous namespace
@@ -58,7 +58,7 @@ QThreadStorage<unsigned long *> renderIdsStorage;
 //-------------------------------------------------------------------------------
 
 // Interlacing functions for field-based rendering
-inline void interlace(TRasterP f0, const TRasterP &f1, int field) {
+inline void interlace(const TRasterP &f0, const TRasterP &f1, int field) {
   if (f0->getPixelSize() != f1->getPixelSize())
     throw TException("interlace: invalid raster combination");
 
@@ -1185,7 +1185,7 @@ void TRendererStartInvoker::doStartRender(TRendererImp *renderer,
   delete rd.m_renderDataVector;
 }
 
-std::vector<const TFx *> calculateSortedFxs(TRasterFxP rootFx) {
+std::vector<const TFx *> calculateSortedFxs(const TRasterFxP &rootFx) {
   std::map<const TFx *, std::set<const TFx *>> E; /* information on the edges */
   std::set<const TFx *> Sources;                  /* Node group with no input */
 

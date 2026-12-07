@@ -1,5 +1,7 @@
 
 
+#include <utility>
+
 #include "tools/tool.h"
 
 // TnzTools includes
@@ -86,7 +88,7 @@ class ToolSelector {
   std::string m_toolName;
 
 public:
-  ToolSelector(std::string toolName) : m_toolName(toolName) {}
+  ToolSelector(std::string toolName) : m_toolName(std::move(toolName)) {}
 
   void selectTool() {
     TTool::Application *app = TTool::getApplication();
@@ -189,7 +191,7 @@ void TTool::restoreTouch(const TouchState &state) {
 //*****************************************************************************************
 
 TTool::TTool(std::string name)
-    : m_name(name)
+    : m_name(std::move(name))
     , m_viewer(0)
     , m_targetType(NoTarget)
     , m_enabled(true)
@@ -203,7 +205,7 @@ unsigned int TTool::getToolHints() const
 
 //-------------------------------------------------------------------
 
-TTool *TTool::getTool(std::string toolName, ToolTargetType targetType) {
+TTool *TTool::getTool(const std::string &toolName, ToolTargetType targetType) {
   // if to this name and target type was assigned more then one tool
   // then select tool which more compatible with default target type
 

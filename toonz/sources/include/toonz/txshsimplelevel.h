@@ -285,7 +285,7 @@ public:
   //! must have the same size).
   void renumber(const std::vector<TFrameId> &fids);
 
-  bool isFrameReadOnly(TFrameId fid);
+  bool isFrameReadOnly(const TFrameId &fid);
 
 public:
   // Static methods for auxiliary files management: tpl, etc.

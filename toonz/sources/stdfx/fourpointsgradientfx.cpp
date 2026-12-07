@@ -100,8 +100,9 @@ bindParam(this,"color_4", m_color4);
 template <typename PIXEL, typename CHANNEL_TYPE>
 void doFourPointsGradient(const TRasterPT<PIXEL> &ras, TPointD tilepos,
                           TPointD pos1, TPointD pos2, TPointD pos3,
-                          TPointD pos4, TPixel32 ccol1, TPixel32 ccol2,
-                          TPixel32 ccol3, TPixel32 ccol4) {
+                          TPointD pos4, const TPixel32 &ccol1,
+                          const TPixel32 &ccol2, const TPixel32 &ccol3,
+                          const TPixel32 &ccol4) {
   PIXEL col1, col2, col3, col4;
   pixelConvert(col1, ccol1);
   pixelConvert(col2, ccol2);

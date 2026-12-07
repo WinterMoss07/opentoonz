@@ -79,9 +79,9 @@ public:
   void scanSceneForColumns();
   void scanSceneForLayers();
   bool scanColsRecursive(TFx *fx);
-  TColumnFx *searchColumn(TFxP fx);
+  TColumnFx *searchColumn(const TFxP &fx);
   TFxP addPostProcessing(TFxP fx, TFxP postProc);
-  void addPostProcessingRecursive(TFxP fx, TFxP postProc);
+  void addPostProcessingRecursive(const TFxP &fx, const TFxP &postProc);
 
   void start();
 
@@ -210,7 +210,7 @@ void MultimediaRenderer::Imp::scanSceneForLayers() {
 
 //---------------------------------------------------------
 
-TColumnFx *MultimediaRenderer::Imp::searchColumn(TFxP fx) {
+TColumnFx *MultimediaRenderer::Imp::searchColumn(const TFxP &fx) {
   // Descend ports 0 until a TColumnFx is found. Then, output its number.
   TFx *currFx      = fx.getPointer();
   TColumnFx *colFx = dynamic_cast<TColumnFx *>(currFx);
@@ -240,8 +240,8 @@ TFxP MultimediaRenderer::Imp::addPostProcessing(TFxP fx, TFxP postProc) {
 
 //---------------------------------------------------------
 
-void MultimediaRenderer::Imp::addPostProcessingRecursive(TFxP fx,
-                                                         TFxP postProc) {
+void MultimediaRenderer::Imp::addPostProcessingRecursive(const TFxP &fx,
+                                                         const TFxP &postProc) {
   if (!postProc) return;
 
   int i, count = postProc->getInputPortCount();

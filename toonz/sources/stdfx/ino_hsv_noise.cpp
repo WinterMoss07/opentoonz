@@ -112,11 +112,12 @@ FX_PLUGIN_IDENTIFIER(ino_hsv_noise, "inohsvNoiseFx");
 //------------------------------------------------------------
 #include "igs_hsv_noise.h"
 namespace {
-void fx_(TRasterP in_ras, const TRasterP refer_ras, const int refer_mode,
-         double hue_range, double sat_range, double val_range, double alp_range,
-         unsigned long random_seed, double near_blur, double effective,
-         double center, int type, const int camera_x, const int camera_y,
-         const int camera_w, const int camera_h, const bool anti_alias_sw) {
+void fx_(const TRasterP &in_ras, const TRasterP &refer_ras,
+         const int refer_mode, double hue_range, double sat_range,
+         double val_range, double alp_range, unsigned long random_seed,
+         double near_blur, double effective, double center, int type,
+         const int camera_x, const int camera_y, const int camera_w,
+         const int camera_h, const bool anti_alias_sw) {
   TRasterGR8P ref_gr8;
   if ((refer_ras != nullptr) && (0 <= refer_mode)) {
     ref_gr8 = TRasterGR8P(in_ras->getLy(), in_ras->getLx() * sizeof(float));

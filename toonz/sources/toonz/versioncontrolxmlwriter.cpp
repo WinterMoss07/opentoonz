@@ -17,7 +17,8 @@ SVNConfigWriter::SVNConfigWriter() {
   m_userName = TSystem::getUserName();
 }
 
-bool SVNConfigWriter::writeSvnUser(QString name, QString passwd,bool remove) {
+bool SVNConfigWriter::writeSvnUser(const QString& name, const QString& passwd,
+                                   bool remove) {
   if (name.isEmpty()) return false;
   if (!remove)
       if(passwd.isEmpty()) 
@@ -102,8 +103,9 @@ bool SVNConfigWriter::writeSvnUser(QString name, QString passwd,bool remove) {
   return true;
 }
 
-bool SVNConfigWriter::writeRepository(QString name, QString repoPath,
-                                    QString localPath,bool remove) {
+bool SVNConfigWriter::writeRepository(const QString& name,
+                                      const QString& repoPath,
+                                      const QString& localPath, bool remove) {
   if (name.isEmpty()) return false;
   if (!remove)
       if(repoPath.isEmpty() || localPath.isEmpty())
@@ -195,7 +197,7 @@ bool SVNConfigWriter::writeRepository(QString name, QString repoPath,
   return true;
 }
 
-QString SVNConfigWriter::writeSvnUser(QString name) {
+QString SVNConfigWriter::writeSvnUser(const QString& name) {
   QDialog m_configUser;
   m_configUser.setWindowTitle("Edit User");
   QLineEdit* usernameEdit   = new QLineEdit(&m_configUser);
@@ -225,7 +227,7 @@ QString SVNConfigWriter::writeSvnUser(QString name) {
   return usernameEdit->text();
 }
 
-QString SVNConfigWriter::writeRepository(QString name) {
+QString SVNConfigWriter::writeRepository(const QString& name) {
   QDialog m_configRepo;
   m_configRepo.setWindowTitle("Edit Repository");
   m_configRepo.setMinimumWidth(400);

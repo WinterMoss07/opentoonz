@@ -26,13 +26,13 @@ DVAPI TFilePath getMyModuleDir();
 DVAPI TFilePath getRoomsDir();
 DVAPI TFilePath getTemplateRoomsDir();
 DVAPI TFilePath getMyRoomsDir();
-DVAPI TFilePath getRoomsFile(TFilePath filename);
-DVAPI TFilePath getRoomsFile(std::string fn);
+DVAPI TFilePath getRoomsFile(const TFilePath &filename);
+DVAPI TFilePath getRoomsFile(const std::string &fn);
 
 // restituisce getMyModuleDir() + filename
 // o getTemplateModuleDir() + filename
-DVAPI TFilePath getModuleFile(TFilePath filename);
-DVAPI TFilePath getModuleFile(std::string fn);
+DVAPI TFilePath getModuleFile(const TFilePath &filename);
+DVAPI TFilePath getModuleFile(const std::string &fn);
 
 DVAPI TFilePathSet getProjectsFolders();
 DVAPI TFilePath getStudioPaletteFolder();

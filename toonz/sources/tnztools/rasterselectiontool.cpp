@@ -19,7 +19,7 @@ using namespace DragSelectionTool;
 // RasterFreeDeformer
 //-----------------------------------------------------------------------------
 
-RasterFreeDeformer::RasterFreeDeformer(TRasterP ras)
+RasterFreeDeformer::RasterFreeDeformer(const TRasterP &ras)
     : FreeDeformer(), m_ras(ras), m_newRas(), m_noAntialiasing(false) {
   TRect r       = ras->getBounds();
   m_originalP00 = convert(r.getP00());
@@ -282,7 +282,7 @@ void DragSelectionTool::RasterDeformTool::applyTransform(FourPoints bbox,
 
 //-----------------------------------------------------------------------------
 
-void DragSelectionTool::RasterDeformTool::applyTransform(TAffine aff,
+void DragSelectionTool::RasterDeformTool::applyTransform(const TAffine &aff,
                                                          bool modifyCenter) {
   m_transform *= aff;
   RasterSelectionTool *tool = dynamic_cast<RasterSelectionTool *>(getTool());

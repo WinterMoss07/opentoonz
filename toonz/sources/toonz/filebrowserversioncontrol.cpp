@@ -21,7 +21,7 @@
 namespace {
 //---------------------------------------------------------------------------
 
-QStringList getLevelFileNames(TFilePath path) {
+QStringList getLevelFileNames(const TFilePath &path) {
   TFilePath dir = path.getParentDir();
   QDir qDir(QString::fromStdWString(dir.getWideString()));
   QString levelName =

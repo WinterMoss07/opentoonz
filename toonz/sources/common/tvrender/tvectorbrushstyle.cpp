@@ -14,6 +14,8 @@
 
 #include "tvectorbrushstyle.h"
 
+#include <utility>
+
 //**********************************************************************
 //    Vector Brush Style  static members
 //**********************************************************************
@@ -175,7 +177,7 @@ TVectorBrushStyle::TVectorBrushStyle() : m_colorCount(0) {}
 
 TVectorBrushStyle::TVectorBrushStyle(const std::string &brushName,
                                      TVectorImageP vi)
-    : m_brush(vi) {
+    : m_brush(std::move(vi)) {
   loadBrush(brushName);
 }
 

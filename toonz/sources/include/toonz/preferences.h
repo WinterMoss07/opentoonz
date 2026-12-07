@@ -23,6 +23,7 @@
 #include <QVariant>
 #include <QDataStream>
 #include <QMetaType>
+#include <utility>
 
 #undef DVAPI
 #undef DVVAR
@@ -58,11 +59,11 @@ public:
   PreferencesItem(QString _idString, QMetaType::Type _type, QVariant _value,
                   QVariant _min = 0, QVariant _max = -1,
                   OnEditedFunc _onEditedFunc = nullptr)
-      : idString(_idString)
+      : idString(std::move(_idString))
       , type(_type)
-      , value(_value)
-      , min(_min)
-      , max(_max)
+      , value(std::move(_value))
+      , min(std::move(_min))
+      , max(std::move(_max))
       , onEditedFunc(_onEditedFunc) {}
   PreferencesItem() {}
 };
@@ -134,8 +135,9 @@ public:
   QMap<PreferencesItemId, PreferencesItem> m_items;
   void initializeOptions();
   void definePreferenceItems();
-  void define(PreferencesItemId id, QString idString, QMetaType::Type type,
-              QVariant defaultValue, QVariant min = 0, QVariant max = -1);
+  void define(PreferencesItemId id, const QString &idString,
+              QMetaType::Type type, QVariant defaultValue, QVariant min = 0,
+              QVariant max = -1);
 
   void setCallBack(const PreferencesItemId id, OnEditedFunc func);
   void resolveCompatibility();
@@ -148,7 +150,7 @@ public:
   TPixel getColorValue(const PreferencesItemId id) const;
   TDimension getSizeValue(const PreferencesItemId id) const;
 
-  void setValue(const PreferencesItemId id, QVariant value,
+  void setValue(const PreferencesItemId id, const QVariant &value,
                 bool saveToFile = true);
 
   // General settings  tab
@@ -228,7 +230,8 @@ public:
   bool isColorCalibrationEnabled() const {
     return getBoolValue(colorCalibrationEnabled);
   }
-  void setColorCalibrationLutPath(QString monitorName, QString path);
+  void setColorCalibrationLutPath(const QString &monitorName,
+                                  const QString &path);
   QString getColorCalibrationLutPath(QString &monitorName) const;
   bool is30bitDisplayEnabled() const { return getBoolValue(displayIn30bit); }
 

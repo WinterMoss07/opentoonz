@@ -20,7 +20,8 @@ public:
   std::shared_ptr<QOffscreenSurface> m_surface;
   std::shared_ptr<QOpenGLFramebufferObject> m_fbo;
 
-  QtOfflineGL(TDimension rasterSize, std::shared_ptr<TOfflineGL::Imp> shared);
+  QtOfflineGL(const TDimension& rasterSize,
+              std::shared_ptr<TOfflineGL::Imp> shared);
   ~QtOfflineGL();
 
   void createContext(TDimension rasterSize,
@@ -40,10 +41,10 @@ class QtOfflineGLPBuffer final : public TOfflineGL::Imp {
 public:
   std::shared_ptr<QGLPixelBuffer> m_context;
 
-  QtOfflineGLPBuffer(TDimension rasterSize);
+  QtOfflineGLPBuffer(const TDimension& rasterSize);
   ~QtOfflineGLPBuffer();
 
-  void createContext(TDimension rasterSize);
+  void createContext(const TDimension& rasterSize);
   void makeCurrent() override;
   void doneCurrent() override;
 

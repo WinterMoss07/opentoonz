@@ -660,15 +660,15 @@ public:
 
   TVectorImageP tween(double t) const;
 
-  Imp(const TVectorImageP firstImage, const TVectorImageP lastImage)
+  Imp(const TVectorImageP &firstImage, const TVectorImageP &lastImage)
       : m_firstImage(firstImage), m_lastImage(lastImage) {
     computeTransformation();
   }
 };
 //-------------------------------------------------------------------
 
-TInbetween::TInbetween(const TVectorImageP firstImage,
-                       const TVectorImageP lastImage)
+TInbetween::TInbetween(const TVectorImageP &firstImage,
+                       const TVectorImageP &lastImage)
     : m_imp(new TInbetween::Imp(firstImage, lastImage)) {}
 
 //-------------------------------------------------------------------

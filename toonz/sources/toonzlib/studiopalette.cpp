@@ -20,6 +20,7 @@
 #include <string.h>
 
 #include <QSettings>
+#include <utility>
 
 //===================================================================
 
@@ -67,7 +68,7 @@ TPalette *loadTplPalette(const TFilePath &fp) {
 
 //-------------------------------------------------------------------
 
-std::wstring readPaletteGlobalName(TFilePath path) {
+std::wstring readPaletteGlobalName(const TFilePath &path) {
   try {
     TIStream is(path);
     if (!is) return L"";
@@ -81,7 +82,7 @@ std::wstring readPaletteGlobalName(TFilePath path) {
 }
 //-------------------------------------------------------------------
 
-TFilePath searchPalette(TFilePath path, std::wstring paletteId) {
+TFilePath searchPalette(const TFilePath &path, const std::wstring &paletteId) {
   TFilePathSet q;
   try {
     TSystem::readDirectory(q, path);
@@ -187,7 +188,7 @@ TFilePath StudioPalette::getProjectPalettesRoot() {
 
 //-------------------------------------------------------------------
 
-static bool loadRefImg(TPalette *palette, TFilePath dir) {
+static bool loadRefImg(TPalette *palette, const TFilePath &dir) {
   assert(palette);
   TFilePath fp = palette->getRefImgPath();
   if (fp == TFilePath() || !TSystem::doesExistFileOrLevel(fp)) return false;
@@ -323,7 +324,7 @@ TFilePath StudioPalette::createFolder(const TFilePath &parentFolderPath) {
 //-------------------------------------------------------------------
 
 void StudioPalette::createFolder(const TFilePath &parentFolderPath,
-                                 std::wstring name) {
+                                 const std::wstring &name) {
   TFilePath fp = parentFolderPath + name;
   if (TFileStatus(fp).doesExist()) return;
   try {
@@ -459,7 +460,7 @@ TFilePath StudioPalette::importPalette(const TFilePath &dstFolder,
 
 //-------------------------------------------------------------------
 
-TFilePath StudioPalette::getPalettePath(std::wstring paletteId) {
+TFilePath StudioPalette::getPalettePath(const std::wstring &paletteId) {
   std::map<std::wstring, TFilePath>::iterator it = table.find(paletteId);
   if (it != table.end()) {
     // the file can have been moved or deleted outside OpenToonz
@@ -496,7 +497,7 @@ TFilePath StudioPalette::getPalettePath(std::wstring paletteId) {
 //-------------------------------------------------------------------
 
 TPalette *StudioPalette::getPalette(std::wstring paletteId) {
-  TFilePath palettePath = getPalettePath(paletteId);
+  TFilePath palettePath = getPalettePath(std::move(paletteId));
   if (palettePath != TFilePath())
     return getPalette(palettePath);
   else
@@ -505,7 +506,7 @@ TPalette *StudioPalette::getPalette(std::wstring paletteId) {
 
 //-------------------------------------------------------------------
 
-TColorStyle *StudioPalette::getStyle(std::wstring styleId) { return 0; }
+TColorStyle *StudioPalette::getStyle(const std::wstring &styleId) { return 0; }
 
 //-------------------------------------------------------------------
 
@@ -669,7 +670,7 @@ void StudioPalette::notifyPaletteChange(const TFilePath &palette) {
 
 //-------------------------------------------------------------------
 
-void StudioPalette::removeEntry(const std::wstring paletteId) {
+void StudioPalette::removeEntry(const std::wstring &paletteId) {
   TFilePath rootFps[2] = {m_root, getProjectPalettesRoot()};
   for (const auto &rootFp : rootFps) {
     if (rootFp.isEmpty()) continue;
@@ -686,7 +687,7 @@ void StudioPalette::removeEntry(const std::wstring paletteId) {
 
 //-------------------------------------------------------------------
 
-void StudioPalette::addEntry(const std::wstring paletteId,
+void StudioPalette::addEntry(const std::wstring &paletteId,
                              const TFilePath &path) {
   TFilePath rootFps[2] = {m_root, getProjectPalettesRoot()};
   for (const auto &rootFp : rootFps) {

@@ -25,8 +25,9 @@ inline bool isInFirstColor(const TDimensionD &dim,int x, int y,const TPointD
 namespace {
 
 template <typename PIXEL>
-void do_checkBoard(TRasterPT<PIXEL> rout, const PIXEL &pix1, const PIXEL &pix2,
-                   const TDimensionD &dim, const TPointD &offset) {
+void do_checkBoard(const TRasterPT<PIXEL> &rout, const PIXEL &pix1,
+                   const PIXEL &pix2, const TDimensionD &dim,
+                   const TPointD &offset) {
   assert(dim.lx > 0);
   assert(dim.ly > 0);
 
@@ -77,8 +78,9 @@ void do_checkBoard(TRasterPT<PIXEL> rout, const PIXEL &pix1, const PIXEL &pix2,
 
 //-----------------------------------------------------------------------------
 
-void TRop::checkBoard(TRasterP rout, const TPixel32 &pix1, const TPixel32 &pix2,
-                      const TDimensionD &dim, const TPointD &offset) {
+void TRop::checkBoard(const TRasterP &rout, const TPixel32 &pix1,
+                      const TPixel32 &pix2, const TDimensionD &dim,
+                      const TPointD &offset) {
   // assert(offset.x<=dim.lx && offset.y<=dim.ly);
 
   TRaster32P rout32 = rout;

@@ -132,7 +132,7 @@ UINT findColor(const TPixel32 &color, const std::vector<TPixel> &colorArray) {
 
 //---------------------------------------------------------------------------
 
-void buildPalette(ParsedPli *pli, const TImageP img) {
+void buildPalette(ParsedPli *pli, const TImageP &img) {
   if (!pli->m_palette_tags.empty()) return;
   TVectorImageP tempVecImg = img;
   TPalette *vPalette       = tempVecImg->getPalette();

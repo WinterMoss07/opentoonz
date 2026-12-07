@@ -11,7 +11,7 @@ FxIconPixmapManager *FxIconPixmapManager::instance() {
   return &_instance;
 }
 
-const QPixmap &FxIconPixmapManager::getFxIconPm(std::string type) {
+const QPixmap &FxIconPixmapManager::getFxIconPm(const std::string &type) {
   std::map<std::string, QPixmap>::iterator it;
   it = m_pms.find(type);
   if (it != m_pms.end()) return it->second;

@@ -503,8 +503,6 @@ void Iwa_SpectrumFx::convertRasterWithLight(const RASTER ras, TDimensionI dim,
   }
 }
 
-
-
 //------------------------------------
 
 bool Iwa_SpectrumFx::doGetBBox(double frame, TRectD &bBox,

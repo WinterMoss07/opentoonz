@@ -17,6 +17,7 @@
 
 #include <QString>
 #include <QColor>
+#include <utility>
 
 class TOStream;
 class TIStream;
@@ -30,9 +31,11 @@ public:
     Tag() : m_frame(-1), m_label(), m_color(Qt::magenta) {}
     Tag(int frame) : m_frame(frame), m_label(), m_color(Qt::magenta) {}
     Tag(int frame, QString label)
-        : m_frame(frame), m_label(label), m_color(Qt::magenta) {}
+        : m_frame(frame), m_label(std::move(label)), m_color(Qt::magenta) {}
     Tag(int frame, QString label, QColor color)
-        : m_frame(frame), m_label(label), m_color(color) {}
+        : m_frame(frame)
+        , m_label(std::move(label))
+        , m_color(std::move(color)) {}
     ~Tag() {}
 
     bool operator<(const Tag &otherTag) const {
@@ -61,10 +64,10 @@ public:
   void shiftTags(int startFrame, int shift);
 
   QString getTagLabel(int frame);
-  void setTagLabel(int frame, QString label);
+  void setTagLabel(int frame, const QString &label);
 
   QColor getTagColor(int frame);
-  void setTagColor(int frame, QColor color);
+  void setTagColor(int frame, const QColor &color);
 
   void saveData(TOStream &os);
   void loadData(TIStream &is);

@@ -305,7 +305,7 @@ bool HexColorNames::parseHex(const QString &input, TPixel &outPixel) {
 
 //-----------------------------------------------------------------------------
 
-QString HexColorNames::generateHex(TPixel pixel) {
+QString HexColorNames::generateHex(const TPixel &pixel) {
   if (pixel.m == 255) {
     return QStringLiteral("#%1%2%3")
         .arg(pixel.r, 2, 16, QLatin1Char('0'))
@@ -359,7 +359,7 @@ void HexLineEdit::setStyle(TColorStyle &style, int index) {
 
 //-----------------------------------------------------------------------------
 
-void HexLineEdit::setColor(TPixel color) {
+void HexLineEdit::setColor(const TPixel &color) {
   if (m_color != color) {
     m_color = color;
     if (isVisible()) updateColor();
@@ -368,7 +368,7 @@ void HexLineEdit::setColor(TPixel color) {
 
 //-----------------------------------------------------------------------------
 
-bool HexLineEdit::fromText(QString text) {
+bool HexLineEdit::fromText(const QString &text) {
   bool res = HexColorNames::parseText(text, m_color);
   if (res) updateColor();
   return res;
@@ -376,7 +376,7 @@ bool HexLineEdit::fromText(QString text) {
 
 //-----------------------------------------------------------------------------
 
-bool HexLineEdit::fromHex(QString text) {
+bool HexLineEdit::fromHex(const QString &text) {
   bool res = HexColorNames::parseHex(text, m_color);
   if (res) updateColor();
   return res;

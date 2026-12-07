@@ -1,6 +1,8 @@
 
 
 // TnzBase includes
+#include <utility>
+
 #include "tdoubleparam.h"
 
 // TnzLib includes
@@ -27,7 +29,7 @@ TStageObjectValues::TStageObjectValues()
 
 //-----------------------------------------------------------------------------
 
-TStageObjectValues::TStageObjectValues(TStageObjectId id,
+TStageObjectValues::TStageObjectValues(const TStageObjectId &id,
                                        TStageObject::Channel a0)
     : m_objectId(id), m_frame(-1) {
   add(a0);
@@ -35,7 +37,7 @@ TStageObjectValues::TStageObjectValues(TStageObjectId id,
 
 //-----------------------------------------------------------------------------
 
-TStageObjectValues::TStageObjectValues(TStageObjectId id,
+TStageObjectValues::TStageObjectValues(const TStageObjectId &id,
                                        TStageObject::Channel a0,
                                        TStageObject::Channel a1)
     : m_objectId(id), m_frame(-1) {
@@ -206,7 +208,7 @@ QString TStageObjectValues::getStringForHistory() {
 // UndoSetKeyFrame
 //-----------------------------------------------------------------------------
 
-UndoSetKeyFrame::UndoSetKeyFrame(TStageObjectId objectId, int frame,
+UndoSetKeyFrame::UndoSetKeyFrame(const TStageObjectId &objectId, int frame,
                                  TXsheetHandle *xsheetHandle)
     : m_objId(objectId), m_frame(frame), m_xsheetHandle(xsheetHandle) {
   TXsheet *xsh      = m_xsheetHandle->getXsheet();
@@ -253,13 +255,13 @@ int UndoSetKeyFrame::getSize() const {
 // UndoRemoveKeyFrame
 //-----------------------------------------------------------------------------
 
-UndoRemoveKeyFrame::UndoRemoveKeyFrame(TStageObjectId objectId, int frame,
-                                       TStageObject::Keyframe key,
+UndoRemoveKeyFrame::UndoRemoveKeyFrame(const TStageObjectId &objectId,
+                                       int frame, TStageObject::Keyframe key,
                                        TXsheetHandle *xsheetHandle)
     : m_objId(objectId)
     , m_frame(frame)
     , m_xsheetHandle(xsheetHandle)
-    , m_key(key) {}
+    , m_key(std::move(key)) {}
 
 //-----------------------------------------------------------------------------
 

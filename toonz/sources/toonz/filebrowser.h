@@ -10,6 +10,7 @@
 #include <QCheckBox>
 #include <QList>
 #include <QModelIndex>
+#include <utility>
 
 #include "dvitemview.h"
 #include "tfilepath.h"
@@ -100,7 +101,7 @@ types to be displayed in the file browser.
   // tree (e.g. UNC path in Windows)
   void setUnregisteredFolder(const TFilePath &fp);
 
-  void setHistoryDay(std::string dayDateString);
+  void setHistoryDay(const std::string &dayDateString);
 
   TFilePath getFolder() const { return m_folder; }
   std::string getDayDateString() const { return m_dayDateString; }
@@ -110,7 +111,7 @@ types to be displayed in the file browser.
 
   // Returns true if the file was renamed. After the call, fp contains the new
   // path.
-  static bool renameFile(TFilePath &fp, QString newName);
+  static bool renameFile(TFilePath &fp, const QString &newName);
 
   void makeCurrentProjectVisible();
 
@@ -125,7 +126,7 @@ types to be displayed in the file browser.
   void enableDoubleClickToOpenScenes();
 
 protected:
-  int findIndexWithPath(TFilePath path);
+  int findIndexWithPath(const TFilePath &path);
   void getExpandedFolders(DvDirModelNode *node,
                           QList<DvDirModelNode *> &expandedNodes);
 
@@ -234,7 +235,7 @@ private:
         , m_fileSize(0)
         , m_isFolder(folder)
         , m_isLink(link)
-        , m_name(name) {}
+        , m_name(std::move(name)) {}
   };
 
 private:

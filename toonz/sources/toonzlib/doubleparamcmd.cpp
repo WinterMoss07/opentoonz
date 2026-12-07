@@ -9,6 +9,7 @@
 #include "tunit.h"
 #include <QString>
 #include <map>
+#include <utility>
 
 //=============================================================================
 //
@@ -518,7 +519,7 @@ void KeyframeSetter::setStep(int step) {
 void KeyframeSetter::setExpression(std::string expression) {
   assert(m_kIndex >= 0 && m_indices.size() == 1);
   m_changed                   = true;
-  m_keyframe.m_expressionText = expression;
+  m_keyframe.m_expressionText = std::move(expression);
   m_keyframe.m_type           = TDoubleKeyframe::Expression;
   m_param->setKeyframe(m_kIndex, m_keyframe);
 }
@@ -526,7 +527,7 @@ void KeyframeSetter::setExpression(std::string expression) {
 void KeyframeSetter::setSimilarShape(std::string expression, double offset) {
   assert(m_kIndex >= 0 && m_indices.size() == 1);
   m_changed                       = true;
-  m_keyframe.m_expressionText     = expression;
+  m_keyframe.m_expressionText     = std::move(expression);
   m_keyframe.m_similarShapeOffset = offset;
   m_keyframe.m_type               = TDoubleKeyframe::SimilarShape;
   m_param->setKeyframe(m_kIndex, m_keyframe);
@@ -543,7 +544,7 @@ void KeyframeSetter::setFile(const TDoubleKeyframe::FileParams &params) {
 void KeyframeSetter::setUnitName(std::string unitName) {
   assert(m_kIndex >= 0 && m_indices.size() == 1);
   m_changed             = true;
-  m_keyframe.m_unitName = unitName;
+  m_keyframe.m_unitName = std::move(unitName);
   m_param->setKeyframe(m_kIndex, m_keyframe);
 }
 
@@ -699,10 +700,13 @@ void KeyframeSetter::setEaseOut(double easeOut) {
 //=============================================================================
 
 // set the curve params adaptively by clicking apply button
-void KeyframeSetter::setAllParams(
-    int step, TDoubleKeyframe::Type comboType, const TPointD &speedIn,
-    const TPointD &speedOut, std::string expressionText, std::string unitName,
-    const TDoubleKeyframe::FileParams &fileParam, double similarShapeOffset) {
+void KeyframeSetter::setAllParams(int step, TDoubleKeyframe::Type comboType,
+                                  const TPointD &speedIn,
+                                  const TPointD &speedOut,
+                                  const std::string &expressionText,
+                                  const std::string &unitName,
+                                  const TDoubleKeyframe::FileParams &fileParam,
+                                  double similarShapeOffset) {
   assert(0 <= m_kIndex && m_kIndex < m_param->getKeyframeCount());
 
   TDoubleKeyframe keyframe = m_param->getKeyframe(m_kIndex);

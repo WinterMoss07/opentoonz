@@ -68,7 +68,7 @@ public:
   void copy(TParam *src) override;
 
   std::string getMeasureName() const;
-  void setMeasureName(std::string name);
+  void setMeasureName(const std::string &name);
   TMeasure *getMeasure() const;
 
   void setValueRange(double min, double max, double step = 1.0);

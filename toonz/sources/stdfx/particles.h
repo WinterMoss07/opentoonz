@@ -207,7 +207,7 @@ public:
   void modify_colors(TPixel32 &color, double &intensity);
   void modify_colors_and_opacity(const particles_values &values,
                                  float curr_opacity, int dist_frame,
-                                 TRaster32P raster);
+                                 const TRaster32P &raster);
 
   bool canHandle(const TRenderSettings &info, double frame) { return false; }
   void get_image_reference(TTile *ctrl1, const particles_values &values,

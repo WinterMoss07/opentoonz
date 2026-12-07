@@ -15,6 +15,7 @@
 #include <QImage>
 #include <QString>
 #include <QOffscreenSurface>
+#include <utility>
 
 #undef DVAPI
 #undef DVVAR
@@ -45,10 +46,9 @@ public:
   bool loadPinsToTop();
   void savePinsToTop();
 
-
-  bool getPinToTop(std::string idname) const;
-  void setPinToTop(std::string idname, bool state);
-  void togglePinToTop(std::string idname);
+  bool getPinToTop(const std::string &idname) const;
+  void setPinToTop(const std::string &idname, bool state);
+  void togglePinToTop(const std::string &idname);
 
   void emitPinsToTopChange() { emit pinsToTopChanged(); }
 
@@ -81,13 +81,13 @@ public:
              QImage image = QImage(), int tagId = 0, bool isVector = false,
              TRasterP raster = TRasterP(), std::string idname = "",
              std::size_t hash = 0)
-        : name(name)
-        , desc(description)
-        , image(image)
+        : name(std::move(name))
+        , desc(std::move(description))
+        , image(std::move(image))
         , tagId(tagId)
         , isVector(isVector)
-        , raster(raster)
-        , idname(idname)
+        , raster(std::move(raster))
+        , idname(std::move(idname))
         , hash(hash)
         , markPinToTop(false)
         , markFavorite(false) {}
@@ -125,7 +125,7 @@ public:
   const ChipData &getData(int index) const;
 
   void applyFilter();
-  void applyFilter(const QString text) {
+  void applyFilter(const QString &text) {
     m_searchText = text;
     applyFilter();
   }
@@ -162,7 +162,7 @@ public:
 
 private:
   QImage makeIcon(const TFilePath &path, const QSize &qChipSize,
-                  std::shared_ptr<QOffscreenSurface> offsurf);
+                  const std::shared_ptr<QOffscreenSurface> &offsurf);
 
   ChipData createPattern(const TFilePath &path,
                          std::shared_ptr<QOffscreenSurface> offsurf);

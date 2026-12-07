@@ -67,7 +67,7 @@ DVAPI Type getInfo(const TFilePath &fp);
 DVAPI Type getInfoFromExtension(const std::string &ext);
 DVAPI Type getInfoFromExtension(const QString &ext);
 
-DVAPI void declare(std::string extension, Type type);
+DVAPI void declare(const std::string &extension, Type type);
 
 inline bool isResource(Type type) { return (type != UNKNOW_FILE); }
 inline bool isViewable(Type type) { return (type & VIEWABLE) != 0; }

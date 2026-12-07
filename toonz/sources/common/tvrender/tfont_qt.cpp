@@ -46,7 +46,7 @@ struct TFont::Impl {
 
 //-----------------------------------------------------------------------------
 
-TFont::TFont(const wstring family, const wstring face, int size) {
+TFont::TFont(const wstring &family, const wstring &face, int size) {
   m_pimpl = new Impl(QString::fromStdWString(family),
                      QString::fromStdWString(face), size);
 }
@@ -352,7 +352,7 @@ void TFontManager::loadFontNames() {
 
 //---------------------------------------------------------
 
-void TFontManager::setFamily(const wstring family) {
+void TFontManager::setFamily(const wstring &family) {
   if (m_pimpl->m_currentFamily == family) return;
 
   QString qFamily      = QString::fromStdWString(family);
@@ -376,7 +376,7 @@ void TFontManager::setFamily(const wstring family) {
 
 //---------------------------------------------------------
 
-void TFontManager::setTypeface(const wstring typeface) {
+void TFontManager::setTypeface(const wstring &typeface) {
   if (m_pimpl->m_currentTypeface == typeface) return;
 
   QString qTypeface  = QString::fromStdWString(typeface);

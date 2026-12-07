@@ -28,7 +28,7 @@ public:
   MessagePanel(QWidget *parent = 0);
   ~MessagePanel();
 
-  void setMessage(QString text);
+  void setMessage(const QString &text);
 
 private:
   // These methods are used to remember special panel infos

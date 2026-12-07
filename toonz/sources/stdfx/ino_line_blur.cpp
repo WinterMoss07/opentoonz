@@ -66,7 +66,7 @@ public:
     this->m_b_smudge_thick->setValueRange(1, 100);
     this->m_b_smudge_remain->setValueRange(0.0, 1.0);
   }
-  double get_render_real_radius(const double frame, const TAffine affine) {
+  double get_render_real_radius(const double frame, const TAffine &affine) {
     double rad = this->m_b_blur_count->getValue(frame);
     /*--- 単位について考察必要 ---*/
     // rad *= ino::pixel_per_mm();
@@ -74,7 +74,7 @@ public:
     // TAffine aff(affine);
     return rad;
   }
-  void get_render_enlarge(const double frame, const TAffine affine,
+  void get_render_enlarge(const double frame, const TAffine &affine,
                           TRectD &bBox) {
     const int margin =
         static_cast<int>(ceil(this->get_render_real_radius(frame, affine)));
@@ -116,9 +116,9 @@ public:
 FX_PLUGIN_IDENTIFIER(ino_line_blur, "inoLineBlurFx");
 
 namespace {
-void fx_(const TRasterP in_ras  // no margin
+void fx_(const TRasterP &in_ras  // no margin
          ,
-         TRasterP out_ras  // no margin
+         const TRasterP &out_ras  // no margin
          ,
          const int action_mode, const int blur_count, const double blur_power,
          const int blur_subpixel, const int blur_near_ref,

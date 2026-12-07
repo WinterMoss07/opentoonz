@@ -411,7 +411,7 @@ class TRasterBrightnessUndo final : public TUndo {
 
 public:
   TRasterBrightnessUndo(int brightness, int contrast, int r, int c,
-                        TRasterP ras)
+                        const TRasterP &ras)
       : m_r(r)
       , m_c(c)
       , m_rasId()

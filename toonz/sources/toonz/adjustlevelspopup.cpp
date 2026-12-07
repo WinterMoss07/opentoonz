@@ -559,7 +559,7 @@ class AdjustLevelsUndo final : public TUndo {
 
 public:
   AdjustLevelsUndo(int *in0, int *in1, int *out0, int *out1, int r, int c,
-                   TRasterP ras);
+                   const TRasterP &ras);
   ~AdjustLevelsUndo();
 
   void undo() const override;
@@ -571,7 +571,7 @@ public:
 //--------------------------------------------------------------
 
 AdjustLevelsUndo::AdjustLevelsUndo(int *in0, int *in1, int *out0, int *out1,
-                                   int r, int c, TRasterP ras)
+                                   int r, int c, const TRasterP &ras)
     : m_r(r)
     , m_c(c)
     , m_rasSize(ras->getLx() * ras->getLy() * ras->getPixelSize()) {

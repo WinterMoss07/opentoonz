@@ -41,6 +41,7 @@
 // Qt stuff
 #include <QMetaType>
 #include <QRegion>
+#include <utility>
 #include "toonzqt/gutil.h"  //For conversions between TRects and QRects
 
 // Preferences
@@ -127,7 +128,7 @@ inline bool contains(const QRegion &region, const TRect &rect) {
 
 //----------------------------------------------------------------------------
 
-inline void adaptView(FlipBook *flipbook, TDimension cameraSize) {
+inline void adaptView(FlipBook *flipbook, const TDimension &cameraSize) {
   TRect imgRect(cameraSize);
   flipbook->getImageViewer()->adaptView(imgRect, imgRect);
 }
@@ -342,7 +343,7 @@ void PreviewFxInstance::addRenderData(std::vector<TRenderer::RenderData> &datas,
 PreviewFxInstance::PreviewFxInstance(TFxP fx, TXsheet *xsh)
     : m_renderer(TSystem::getProcessorCount())
     , m_renderPort(this)
-    , m_fx(fx)
+    , m_fx(std::move(fx))
     , m_cameraRes(0, 0)
     , m_start(0)
     , m_end(-1)
@@ -1231,7 +1232,7 @@ PreviewFxManager *PreviewFxManager::instance() {
 
 //-----------------------------------------------------------------------------
 
-FlipBook *PreviewFxManager::showNewPreview(TFxP fx, bool forceFlipbook) {
+FlipBook *PreviewFxManager::showNewPreview(const TFxP &fx, bool forceFlipbook) {
   if (!fx) return 0;
 
   /*-- fxIdは、Fxの作成ごとに１つずつインクリメントして割り振られる数字 --*/
@@ -1282,7 +1283,7 @@ FlipBook *PreviewFxManager::showNewPreview(TFxP fx, bool forceFlipbook) {
  * activated
  */
 
-bool PreviewFxManager::isSubCameraActive(TFxP fx) {
+bool PreviewFxManager::isSubCameraActive(const TFxP &fx) {
   if (!fx) return false;
 
   unsigned long fxId = fx->getIdentifier();
@@ -1295,7 +1296,7 @@ bool PreviewFxManager::isSubCameraActive(TFxP fx) {
 
 //-----------------------------------------------------------------------------
 
-void PreviewFxManager::refreshView(TFxP fx) {
+void PreviewFxManager::refreshView(const TFxP &fx) {
   if (!fx) return;
 
   unsigned long fxId = fx->getIdentifier();
@@ -1545,7 +1546,7 @@ void PreviewFxManager::onObjectChanged(bool isDragging) {
 /*--
  * 既にPreviewしたことがあり、Flipbookが開いているFxを再度Previewしたときに実行される
  * --*/
-void PreviewFxManager::reset(TFxP fx) {
+void PreviewFxManager::reset(const TFxP &fx) {
   if (!fx) return;
 
   unsigned long fxId = fx->getIdentifier();
@@ -1566,7 +1567,7 @@ void PreviewFxManager::reset(TFxP fx) {
 
 //-----------------------------------------------------------------------------
 
-void PreviewFxManager::reset(TFxP fx, int frame) {
+void PreviewFxManager::reset(const TFxP &fx, int frame) {
   if (!fx) return;
 
   unsigned long fxId = fx->getIdentifier();
@@ -1657,8 +1658,8 @@ void PreviewFxManager::emitRenderedFrame(
 
 //-----------------------------------------------------------------------------
 
-void PreviewFxManager::onStartedFrame(unsigned long fxId,
-                                      TRenderPort::RenderData renderData) {
+void PreviewFxManager::onStartedFrame(
+    unsigned long fxId, const TRenderPort::RenderData &renderData) {
   QMap<unsigned long, PreviewFxInstance *>::iterator it =
       m_previewInstances.find(fxId);
   if (it != m_previewInstances.end()) {
@@ -1669,8 +1670,8 @@ void PreviewFxManager::onStartedFrame(unsigned long fxId,
 
 //-----------------------------------------------------------------------------
 
-void PreviewFxManager::onRenderedFrame(unsigned long fxId,
-                                       TRenderPort::RenderData renderData) {
+void PreviewFxManager::onRenderedFrame(
+    unsigned long fxId, const TRenderPort::RenderData &renderData) {
   QMap<unsigned long, PreviewFxInstance *>::iterator it =
       m_previewInstances.find(fxId);
   if (it != m_previewInstances.end()) {

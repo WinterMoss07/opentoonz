@@ -13,7 +13,7 @@ namespace igs {
 namespace rotate_blur {
 IGS_ROTATE_BLUR_EXPORT void convert(
     const float* in, float* out, const int margin,
-    const TDimension out_dim,             /* 求める画像(out)のサイズ */
+    const TDimension& out_dim,            /* 求める画像(out)のサイズ */
     const int channels, const float* ref, /* outと同じ高さ、幅 */
     const TPointD center, const double degree = 30.0, /* ぼかしの回転角度 */
     const double blur_radius = 0.0, /* ぼかしの始まる半径 */

@@ -4,6 +4,7 @@
 #define TGRAMMAR_INCLUDED
 
 #include <memory>
+#include <utility>
 
 // TnzCore includes
 #include "tcommon.h"
@@ -191,7 +192,9 @@ public:
                           const std::vector<Token> &tokens) const = 0;
 
   std::string getDescription() const { return m_description; }
-  void setDescription(std::string description) { m_description = description; }
+  void setDescription(std::string description) {
+    m_description = std::move(description);
+  }
 
   // helper methods
   CalculatorNode *popNode(std::vector<CalculatorNode *> &stack) const;

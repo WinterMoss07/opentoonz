@@ -1,5 +1,6 @@
 
 #include <cstring>
+#include <utility>
 
 // TnzCore includes
 #include "tsystem.h"
@@ -348,8 +349,8 @@ public:
     std::string m_name;
     TFrameId m_fid;
     T_hGlContext m_glContext;
-    Key(std::string name, TFrameId fid, T_hGlContext glContext)
-        : m_name(name), m_fid(fid), m_glContext(glContext) {}
+    Key(std::string name, const TFrameId &fid, T_hGlContext glContext)
+        : m_name(std::move(name)), m_fid(fid), m_glContext(glContext) {}
   };
 
   //----------------------------------------------

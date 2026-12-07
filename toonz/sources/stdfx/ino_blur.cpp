@@ -34,7 +34,7 @@ public:
     enableComputeInFloat(true);
   }
   //------------------------------------------------------------
-  double get_render_real_radius(const double frame, const TAffine affine) {
+  double get_render_real_radius(const double frame, const TAffine &affine) {
     /*--- ベクトルにする --- */
     TPointD rend_vect;
     rend_vect.x = this->m_radius->getValue(frame);
@@ -53,7 +53,7 @@ toonz/main/sources/stdfx/motionblurfx.cpp
     /*--- 方向は無視して長さを返す ---*/
     return sqrt(rend_vect.x * rend_vect.x + rend_vect.y * rend_vect.y);
   }
-  void get_render_enlarge(const double frame, const TAffine affine,
+  void get_render_enlarge(const double frame, const TAffine &affine,
                           TRectD &bBox) {
     const int margin = igs::gaussian_blur_hv::int_radius(
         this->get_render_real_radius(frame, affine));
@@ -98,11 +98,11 @@ toonz/main/sources/stdfx/motionblurfx.cpp
 FX_PLUGIN_IDENTIFIER(ino_blur, "inoBlurFx");
 //------------------------------------------------------------
 namespace {
-void fx_(const TRasterP in_ras  // with margin
+void fx_(const TRasterP &in_ras  // with margin
          ,
-         TRasterP out_ras  // no margin
+         const TRasterP &out_ras  // no margin
          ,
-         const TRasterP refer_ras, const int refer_mode, const int int_radius,
+         const TRasterP &refer_ras, const int refer_mode, const int int_radius,
          const double real_radius) {
   TRasterGR8P ref_gr8;
   if ((refer_ras != nullptr) && (0 <= refer_mode)) {

@@ -295,7 +295,7 @@ old save path.
 If pointer to subXsheet is different from zero save only resources
 used in subXsheet.
 */
-  bool save(const TFilePath newScenePath, bool showWarnings = true);
+  bool save(const TFilePath &newScenePath, bool showWarnings = true);
 
   /*!
 Update all resources paths.
@@ -327,7 +327,8 @@ private:
 
 class DVAPI ResourceImporter final : public ResourceProcessor {
 public:
-  ResourceImporter(ToonzScene *scene, std::shared_ptr<TProject> dstProject,
+  ResourceImporter(ToonzScene *scene,
+                   const std::shared_ptr<TProject> &dstProject,
                    ResourceImportStrategy &strategy);
   ~ResourceImporter();
 

@@ -117,7 +117,8 @@ void TextureManager::getFmtAndType(bool isRGBM, GLenum &fmt, GLenum &type) {
   }
 }
 
-TDimension TextureManager::selectTexture(TDimension reqSize, bool isRGBM) {
+TDimension TextureManager::selectTexture(const TDimension &reqSize,
+                                         bool isRGBM) {
   int lx                     = 1;
   int ly                     = 1;
   while (lx < reqSize.lx) lx = lx << 1;

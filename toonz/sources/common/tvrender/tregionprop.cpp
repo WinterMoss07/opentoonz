@@ -146,7 +146,7 @@ void OutlineRegionProp::computeRegionOutline() {
 //-------------------------------------------------------------------
 
 OutlineRegionProp::OutlineRegionProp(const TRegion *region,
-                                     const TOutlineStyleP colorStyle)
+                                     const TOutlineStyleP &colorStyle)
     : TRegionProp(region), m_pixelSize(0), m_colorStyle(colorStyle) {
   m_styleVersionNumber = m_colorStyle->getVersionNumber();
 }

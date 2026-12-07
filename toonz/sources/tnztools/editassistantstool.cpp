@@ -33,7 +33,7 @@
 #include <QCoreApplication>
 
 #include <map>
-
+#include <utility>
 
 //-------------------------------------------------------------------
 
@@ -110,26 +110,19 @@ private:
   size_t m_size;
 
 public:
-  EditAssistantsUndo(
-    TXshSimpleLevel *level,
-    const TFrameId &frameId,
-    bool frameCreated,
-    bool levelCreated,
-    bool objectCreated,
-    bool objectRemoved,
-    int index,
-    TMetaObjectP metaObject,
-    TVariant oldData
-  ):
-    ToolUtils::TToolUndo(level, frameId, frameCreated, levelCreated),
-    m_isCreated(objectCreated),
-    m_isRemoved(objectRemoved),
-    m_index(index),
-    m_metaObject(metaObject),
-    m_oldData(oldData),
-    m_newData(m_metaObject->data()),
-    m_size(sizeof(*this) + m_oldData.getMemSize() + m_newData.getMemSize())
-  { }
+  EditAssistantsUndo(TXshSimpleLevel *level, const TFrameId &frameId,
+                     bool frameCreated, bool levelCreated, bool objectCreated,
+                     bool objectRemoved, int index, TMetaObjectP metaObject,
+                     const TVariant &oldData)
+      : ToolUtils::TToolUndo(level, frameId, frameCreated, levelCreated)
+      , m_isCreated(objectCreated)
+      , m_isRemoved(objectRemoved)
+      , m_index(index)
+      , m_metaObject(std::move(metaObject))
+      , m_oldData(oldData)
+      , m_newData(m_metaObject->data())
+      , m_size(sizeof(*this) + m_oldData.getMemSize() +
+               m_newData.getMemSize()) {}
 
   int getSize() const override
     { return m_size; }

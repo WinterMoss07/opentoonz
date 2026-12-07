@@ -11,6 +11,7 @@
 #include <QFocusEvent>
 #include <QPainter>
 #include <QPushButton>
+#include <utility>
 
 namespace {
 const int NonLinearSliderPrecision = 2;
@@ -198,7 +199,7 @@ void IntLineEdit::focusOutEvent(QFocusEvent *e) {
 //-----------------------------------------------------------------------------
 
 // for fps edit in flip console
-void IntLineEdit::setLineEditBackgroundColor(QColor color) {
+void IntLineEdit::setLineEditBackgroundColor(const QColor &color) {
   // Set text color based on luminescence of bg color
   int value           = 0;
   double luminescence = ((0.299 * color.red()) + (0.587 * color.green()) +
@@ -420,7 +421,7 @@ void IntField::enableSpinner(bool enable) {
 //-----------------------------------------------------------------------------
 
 void IntField::setLineEditBackgroundColor(QColor color) {
-  m_lineEdit->setLineEditBackgroundColor(color);
+  m_lineEdit->setLineEditBackgroundColor(std::move(color));
 }
 
 //-----------------------------------------------------------------------------

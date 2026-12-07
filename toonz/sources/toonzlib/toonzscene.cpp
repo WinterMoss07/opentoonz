@@ -49,6 +49,7 @@
 TOfflineGL *currentOfflineGL = 0;
 
 #include <QProgressDialog>
+#include <utility>
 
 #if defined(MACOSX) || defined(LINUX) || defined(FREEBSD)
 #include <QSurfaceFormat>
@@ -173,7 +174,7 @@ void deleteUntitledScene(const TFilePath &fp) {
 
 //-----------------------------------------------------------------------------
 
-static void saveBackup(TFilePath path) {
+static void saveBackup(const TFilePath &path) {
   int totalBackups = Preferences::instance()->getBackupKeepCount();
   totalBackups -= 1;
   TFilePath backup = path.withType(path.getType() + ".bak");
@@ -278,7 +279,7 @@ ToonzScene::~ToonzScene() {
 
 //-----------------------------------------------------------------------------
 
-void ToonzScene::setSceneName(std::wstring name) {
+void ToonzScene::setSceneName(const std::wstring &name) {
   m_scenePath = m_scenePath.withName(name);
 }
 
@@ -300,7 +301,7 @@ void ToonzScene::clear() {
 
 void ToonzScene::setProject(std::shared_ptr<TProject> project) {
   assert(project);
-  m_project = project;
+  m_project = std::move(project);
 }
 
 //-----------------------------------------------------------------------------
@@ -993,7 +994,7 @@ static LevelType getLevelType(const TFilePath &fp) {
 
 //-----------------------------------------------------------------------------
 
-TFilePath ToonzScene::getImportedLevelPath(const TFilePath path) const {
+TFilePath ToonzScene::getImportedLevelPath(const TFilePath &path) const {
   if (TFileType::getInfo(path) == TFileType::AUDIO_LEVEL)
     return path.withParentDir(TFilePath("+extras"));
   else if (TFileType::getInfo(path) == TFileType::PALETTE_LEVEL)
@@ -1324,7 +1325,7 @@ bool ToonzScene::codeFilePathWithSceneFolder(TFilePath &path) const {
 //-----------------------------------------------------------------------------
 
 TFilePath ToonzScene::getDefaultLevelPath(int levelType,
-                                          std::wstring levelName) const {
+                                          const std::wstring &levelName) const {
   auto project = getProject();
   assert(project);
   TFilePath levelPath;
@@ -1396,7 +1397,7 @@ TFilePath ToonzScene::codeSavePath(TFilePath path) const {
 
 //-----------------------------------------------------------------------------
 
-TFilePath ToonzScene::decodeSavePath(TFilePath path) const {
+TFilePath ToonzScene::decodeSavePath(const TFilePath &path) const {
   std::wstring s = path.getWideString();
   int i          = s.find(savePathString);
   if (i != (int)std::wstring::npos) {

@@ -88,11 +88,11 @@ FX_PLUGIN_IDENTIFIER(ino_hls_add, "inohlsAddFx");
 //------------------------------------------------------------
 #include "igs_hls_add.h"
 namespace {
-void fx_(TRasterP in_ras, const TRasterP noise_ras, const TRasterP refer_ras,
-         const int refer_mode, const int xoffset, const int yoffset,
-         const int from_rgba, const double offset, const double hue_scale,
-         const double lig_scale, const double sat_scale, const double alp_scale,
-         const bool anti_alias_sw) {
+void fx_(const TRasterP &in_ras, const TRasterP &noise_ras,
+         const TRasterP &refer_ras, const int refer_mode, const int xoffset,
+         const int yoffset, const int from_rgba, const double offset,
+         const double hue_scale, const double lig_scale, const double sat_scale,
+         const double alp_scale, const bool anti_alias_sw) {
   /***std::vector<unsigned char> in_vec;
   ino::ras_to_vec( in_ras, ino::channels(), in_vec );
   std::vector<unsigned char> refer_vec;

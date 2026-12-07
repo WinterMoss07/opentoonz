@@ -203,10 +203,12 @@ public:
       n = infinity;
       l = infinity;
     }
-    inline bool operator<(Length sl) {
+    inline bool operator<(const Length &sl) {
       return n < sl.n ? 1 : n > sl.n ? 0 : l < sl.l ? 1 : 0;
     }
-    inline Length operator+(Length sl) { return Length(n + sl.n, l + sl.l); }
+    inline Length operator+(const Length &sl) {
+      return Length(n + sl.n, l + sl.l);
+    }
 
     void set_CPs(const T3DPointD &a, const T3DPointD &b, const T3DPointD &c) {
       CPs.resize(3);

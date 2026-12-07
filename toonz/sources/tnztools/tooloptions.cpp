@@ -60,6 +60,7 @@
 #include <QPropertyAnimation>
 #include <QEasingCurve>
 #include <QStackedWidget>
+#include <utility>
 
 TEnv::IntVar ArrowGlobalKeyFrame("EditToolGlobalKeyFrame", 0);
 
@@ -131,7 +132,7 @@ ToolOptionsBox::~ToolOptionsBox() {
 
 //-----------------------------------------------------------------------------
 
-QLabel *ToolOptionsBox::addLabel(QString name) {
+QLabel *ToolOptionsBox::addLabel(const QString &name) {
   QLabel *label = new QLabel(name);
   label->setFixedHeight(20);
   m_layout->addWidget(label);
@@ -141,7 +142,7 @@ QLabel *ToolOptionsBox::addLabel(QString name) {
 
 //-----------------------------------------------------------------------------
 
-void ToolOptionsBox::addLabel(std::string propName, QLabel *label) {
+void ToolOptionsBox::addLabel(const std::string &propName, QLabel *label) {
   m_labels[propName] = label;
 }
 
@@ -2450,13 +2451,14 @@ class RGBLabel final : public QWidget {
   QColor m_color;
 
 public:
-  RGBLabel(QColor color, QWidget *parent) : QWidget(parent), m_color(color) {
+  RGBLabel(QColor color, QWidget *parent)
+      : QWidget(parent), m_color(std::move(color)) {
     setFixedSize(120, 20);
   }
 
   ~RGBLabel() {}
 
-  void setColorAndUpdate(QColor color) {
+  void setColorAndUpdate(const QColor &color) {
     if (m_color == color) return;
     m_color = color;
     update();

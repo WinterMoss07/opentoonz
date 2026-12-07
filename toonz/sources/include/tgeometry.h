@@ -466,7 +466,7 @@ public:
   /*!
           Vector addition.
   */
-  TDimensionT &operator+=(TDimensionT a) {
+  TDimensionT &operator+=(const TDimensionT &a) {
     lx += a.lx;
     ly += a.ly;
     return *this;
@@ -474,7 +474,7 @@ public:
   /*!
           Difference of two vectors.
   */
-  TDimensionT &operator-=(TDimensionT a) {
+  TDimensionT &operator-=(const TDimensionT &a) {
     lx -= a.lx;
     ly -= a.ly;
     return *this;
@@ -482,14 +482,14 @@ public:
   /*!
           Addition of two vectors.
   */
-  TDimensionT operator+(TDimensionT a) const {
+  TDimensionT operator+(const TDimensionT &a) const {
     TDimensionT ris(*this);
     return ris += a;
   }
   /*!
           Vector difference.
   */
-  TDimensionT operator-(TDimensionT a) const {
+  TDimensionT operator-(const TDimensionT &a) const {
     TDimensionT ris(*this);
     return ris -= a;
   }
@@ -657,7 +657,9 @@ TRectI  is empty if x0>x1 || y0>y1 */
   };
 
   TRectT<T> enlarge(T d) const { return enlarge(d, d); };
-  TRectT<T> enlarge(TDimensionT<T> d) const { return enlarge(d.lx, d.ly); };
+  TRectT<T> enlarge(const TDimensionT<T> &d) const {
+    return enlarge(d.lx, d.ly);
+  };
 };
 
 //-----------------------------------------------------------------------------

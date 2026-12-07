@@ -65,7 +65,7 @@ public:
   void addFramesToRenderQueue(const std::vector<int> &frames) const;
   bool isFrameReady(int frame) const;
 
-  bool doSaveRenderedFrames(TFilePath fp);
+  bool doSaveRenderedFrames(const TFilePath &fp);
   bool isActive() const;
   bool isBusy() const;
 
@@ -104,9 +104,9 @@ public slots:
   void onObjectChanged();
 
 protected slots:
-  void onStartedFrame(TRenderPort::RenderData renderData);
-  void onRenderedFrame(TRenderPort::RenderData renderData);
-  void onFailedFrame(TRenderPort::RenderData renderData);
+  void onStartedFrame(const TRenderPort::RenderData &renderData);
+  void onRenderedFrame(const TRenderPort::RenderData &renderData);
+  void onFailedFrame(const TRenderPort::RenderData &renderData);
 };
 
 #endif

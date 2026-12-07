@@ -13,6 +13,7 @@
 #include <QRectF>
 #include <QColor>
 #include <QPainter>
+#include <utility>
 
 #undef DVAPI
 #undef DVVAR
@@ -82,7 +83,7 @@ public:
   void drawItem(QPainter& p, QSize imgSize, int shrink, ToonzScene* scene);
 
   QString getName() { return m_name; }
-  void setName(QString name) { m_name = name; }
+  void setName(QString name) { m_name = std::move(name); }
 
   Type getType() { return m_type; }
   void setType(Type type) { m_type = type; }
@@ -91,15 +92,15 @@ public:
   void setMaximumFontSize(int size) { m_maximumFontSize = size; }
 
   QColor getColor() { return m_color; }
-  void setColor(QColor color) { m_color = color; }
+  void setColor(QColor color) { m_color = std::move(color); }
 
   QFont& font() { return m_font; }
 
   QString getFreeText() { return m_text; }
-  void setFreeText(QString text) { m_text = text; }
+  void setFreeText(QString text) { m_text = std::move(text); }
 
   TFilePath getImgPath() { return m_imgPath; }
-  void setImgPath(TFilePath path) { m_imgPath = path; }
+  void setImgPath(const TFilePath& path) { m_imgPath = path; }
 
   Qt::AspectRatioMode getImgARMode() { return m_imgARMode; }
   void setImgARMode(Qt::AspectRatioMode mode) { m_imgARMode = mode; }
@@ -132,7 +133,7 @@ public:
   void setDuration(int f) { m_duration = f; }
 
   const QString fileNameSuffix() { return m_fileNameSuffix; }
-  void setFileNameSuffix(const QString val) { m_fileNameSuffix = val; }
+  void setFileNameSuffix(const QString& val) { m_fileNameSuffix = val; }
 
   void addNewItem(int insertAt = 0);
   void removeItem(int index);

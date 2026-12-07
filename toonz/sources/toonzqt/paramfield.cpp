@@ -36,7 +36,7 @@ protected:
 
 public:
   FxSettingsUndo(QString name, TFxHandle *fxHandle)
-      : m_name(name), m_fxHandle(fxHandle) {}
+      : m_name(std::move(name)), m_fxHandle(fxHandle) {}
 
   int getSize() const override { return sizeof(*this); }
   int getHistoryType() override { return HistoryType::Fx; }
@@ -49,7 +49,7 @@ protected:
 
 public:
   AnimatableFxSettingsUndo(QString name, int frame, TFxHandle *fxHandle)
-      : FxSettingsUndo(name, fxHandle), m_frame(frame) {}
+      : FxSettingsUndo(std::move(name), fxHandle), m_frame(frame) {}
 
   QString getHistoryString() override {
     QString str = QObject::tr("Modify Fx Param : %1").arg(m_name);
@@ -69,9 +69,10 @@ class MeasuredDoubleParamFieldUndo final : public AnimatableFxSettingsUndo {
   double m_oldValue, m_newValue;
 
 public:
-  MeasuredDoubleParamFieldUndo(const TDoubleParamP param, QString name,
+  MeasuredDoubleParamFieldUndo(const TDoubleParamP &param, QString name,
                                int frame, TFxHandle *fxHandle)
-      : AnimatableFxSettingsUndo(name, frame, fxHandle), m_param(param) {
+      : AnimatableFxSettingsUndo(std::move(name), frame, fxHandle)
+      , m_param(param) {
     m_oldValue    = param->getValue(frame);
     m_newValue    = m_oldValue;
     m_wasKeyframe = m_param->isKeyframe(frame);
@@ -107,9 +108,10 @@ class RangeParamFieldUndo final : public AnimatableFxSettingsUndo {
   DoublePair m_oldValue, m_newValue;
 
 public:
-  RangeParamFieldUndo(const TRangeParamP param, QString name, int frame,
+  RangeParamFieldUndo(const TRangeParamP &param, QString name, int frame,
                       TFxHandle *fxHandle)
-      : AnimatableFxSettingsUndo(name, frame, fxHandle), m_param(param) {
+      : AnimatableFxSettingsUndo(std::move(name), frame, fxHandle)
+      , m_param(param) {
     m_oldValue    = param->getValue(frame);
     m_newValue    = m_oldValue;
     m_wasKeyframe = m_param->isKeyframe(frame);
@@ -145,9 +147,10 @@ class PixelParamFieldUndo final : public AnimatableFxSettingsUndo {
   TPixel32 m_oldValue, m_newValue;
 
 public:
-  PixelParamFieldUndo(const TPixelParamP param, QString name, int frame,
+  PixelParamFieldUndo(const TPixelParamP &param, QString name, int frame,
                       TFxHandle *fxHandle)
-      : AnimatableFxSettingsUndo(name, frame, fxHandle), m_param(param) {
+      : AnimatableFxSettingsUndo(std::move(name), frame, fxHandle)
+      , m_param(param) {
     m_oldValue    = param->getValue(frame);
     m_newValue    = m_oldValue;
     m_wasKeyframe = m_param->isKeyframe(frame);
@@ -183,9 +186,10 @@ class PointParamFieldUndo final : public AnimatableFxSettingsUndo {
   TPointD m_oldValue, m_newValue;
 
 public:
-  PointParamFieldUndo(const TPointParamP param, QString name, int frame,
+  PointParamFieldUndo(const TPointParamP &param, QString name, int frame,
                       TFxHandle *fxHandle)
-      : AnimatableFxSettingsUndo(name, frame, fxHandle), m_param(param) {
+      : AnimatableFxSettingsUndo(std::move(name), frame, fxHandle)
+      , m_param(param) {
     m_oldValue    = param->getValue(frame);
     m_newValue    = m_oldValue;
     m_wasKeyframe = m_param->isKeyframe(frame);
@@ -219,12 +223,12 @@ class EnumParamFieldUndo final : public FxSettingsUndo {
   std::string m_oldString, m_newString;
 
 public:
-  EnumParamFieldUndo(const TIntEnumParamP param, std::string oldString,
+  EnumParamFieldUndo(const TIntEnumParamP &param, std::string oldString,
                      std::string newString, QString name, TFxHandle *fxHandle)
-      : FxSettingsUndo(name, fxHandle)
+      : FxSettingsUndo(std::move(name), fxHandle)
       , m_param(param)
-      , m_oldString(oldString)
-      , m_newString(newString) {}
+      , m_oldString(std::move(oldString))
+      , m_newString(std::move(newString)) {}
 
   void undo() const override {
     m_param->setValue(m_oldString);
@@ -253,8 +257,8 @@ class IntParamFieldUndo final : public FxSettingsUndo {
   int m_oldValue, m_newValue;
 
 public:
-  IntParamFieldUndo(const TIntParamP param, QString name, TFxHandle *fxHandle)
-      : FxSettingsUndo(name, fxHandle), m_param(param) {
+  IntParamFieldUndo(const TIntParamP &param, QString name, TFxHandle *fxHandle)
+      : FxSettingsUndo(std::move(name), fxHandle), m_param(param) {
     m_oldValue = param->getValue();
     m_newValue = m_oldValue;
   }
@@ -288,8 +292,9 @@ class BoolParamFieldUndo final : public FxSettingsUndo {
   bool m_newState;
 
 public:
-  BoolParamFieldUndo(const TBoolParamP param, QString name, TFxHandle *fxHandle)
-      : FxSettingsUndo(name, fxHandle), m_param(param) {
+  BoolParamFieldUndo(const TBoolParamP &param, QString name,
+                     TFxHandle *fxHandle)
+      : FxSettingsUndo(std::move(name), fxHandle), m_param(param) {
     m_newState = param->getValue();
   }
 
@@ -321,9 +326,10 @@ class SpectrumParamFieldUndo final : public AnimatableFxSettingsUndo {
   TSpectrum m_oldSpectrum, m_newSpectrum;
 
 public:
-  SpectrumParamFieldUndo(const TSpectrumParamP param, QString name, int frame,
+  SpectrumParamFieldUndo(const TSpectrumParamP &param, QString name, int frame,
                          TFxHandle *fxHandle)
-      : AnimatableFxSettingsUndo(name, frame, fxHandle), m_param(param) {
+      : AnimatableFxSettingsUndo(std::move(name), frame, fxHandle)
+      , m_param(param) {
     m_oldSpectrum = param->getValue(frame);
     m_newSpectrum = m_oldSpectrum;
     m_wasKeyframe = m_param->isKeyframe(frame);
@@ -366,15 +372,15 @@ class SpectrumParamFieldAddRemoveKeyUndo final : public FxSettingsUndo {
   bool m_isAddUndo;
 
 public:
-  SpectrumParamFieldAddRemoveKeyUndo(const TSpectrumParamP actualParam,
-                                     const TSpectrumParamP currentParam,
+  SpectrumParamFieldAddRemoveKeyUndo(const TSpectrumParamP &actualParam,
+                                     const TSpectrumParamP &currentParam,
                                      TSpectrum::ColorKey key, int index,
                                      bool isAddUndo, QString name,
                                      TFxHandle *fxHandle)
-      : FxSettingsUndo(name, fxHandle)
+      : FxSettingsUndo(std::move(name), fxHandle)
       , m_actualParam(actualParam)
       , m_currentParam(currentParam)
-      , m_key(key)
+      , m_key(std::move(key))
       , m_index(index)
       , m_isAddUndo(isAddUndo) {}
 
@@ -422,9 +428,9 @@ class StringParamFieldUndo final : public FxSettingsUndo {
   std::wstring m_oldValue, m_newValue;
 
 public:
-  StringParamFieldUndo(const TStringParamP param, QString name,
+  StringParamFieldUndo(const TStringParamP &param, QString name,
                        TFxHandle *fxHandle)
-      : FxSettingsUndo(name, fxHandle), m_param(param) {
+      : FxSettingsUndo(std::move(name), fxHandle), m_param(param) {
     m_oldValue = param->getValue();
     m_newValue = m_oldValue;
   }
@@ -458,8 +464,9 @@ class FontParamFieldUndo final : public FxSettingsUndo {
   std::wstring m_oldValue, m_newValue;
 
 public:
-  FontParamFieldUndo(const TFontParamP param, QString name, TFxHandle *fxHandle)
-      : FxSettingsUndo(name, fxHandle), m_param(param) {
+  FontParamFieldUndo(const TFontParamP &param, QString name,
+                     TFxHandle *fxHandle)
+      : FxSettingsUndo(std::move(name), fxHandle), m_param(param) {
     m_oldValue = param->getValue();
     m_newValue = m_oldValue;
   }
@@ -490,9 +497,10 @@ class ToneCurveParamFieldUndo final : public AnimatableFxSettingsUndo {
   QList<TPointD> m_oldPoints, m_newPoints;
 
 public:
-  ToneCurveParamFieldUndo(const TToneCurveParamP param, QString name, int frame,
-                          TFxHandle *fxHandle)
-      : AnimatableFxSettingsUndo(name, frame, fxHandle), m_param(param) {
+  ToneCurveParamFieldUndo(const TToneCurveParamP &param, QString name,
+                          int frame, TFxHandle *fxHandle)
+      : AnimatableFxSettingsUndo(std::move(name), frame, fxHandle)
+      , m_param(param) {
     m_oldPoints   = param->getValue(frame);
     m_newPoints   = m_oldPoints;
     m_wasKeyframe = m_param->isKeyframe(frame);
@@ -534,15 +542,15 @@ class ToneCurveParamFieldAddRemovePointUndo final : public FxSettingsUndo {
   bool m_isAddUndo;
 
 public:
-  ToneCurveParamFieldAddRemovePointUndo(const TToneCurveParamP actualParam,
-                                        const TToneCurveParamP currentParam,
+  ToneCurveParamFieldAddRemovePointUndo(const TToneCurveParamP &actualParam,
+                                        const TToneCurveParamP &currentParam,
                                         QList<TPointD> value, int index,
                                         bool isAddUndo, QString name,
                                         TFxHandle *fxHandle)
-      : FxSettingsUndo(name, fxHandle)
+      : FxSettingsUndo(std::move(name), fxHandle)
       , m_actualParam(actualParam)
       , m_currentParam(currentParam)
-      , m_value(value)
+      , m_value(std::move(value))
       , m_index(index)
       , m_isAddUndo(isAddUndo) {}
 
@@ -591,10 +599,10 @@ class ToneCurveParamFieldToggleLinearUndo final : public FxSettingsUndo {
   bool m_newState;
 
 public:
-  ToneCurveParamFieldToggleLinearUndo(const TToneCurveParamP actualParam,
-                                      const TToneCurveParamP currentParam,
+  ToneCurveParamFieldToggleLinearUndo(const TToneCurveParamP &actualParam,
+                                      const TToneCurveParamP &currentParam,
                                       QString name, TFxHandle *fxHandle)
-      : FxSettingsUndo(name, fxHandle)
+      : FxSettingsUndo(std::move(name), fxHandle)
       , m_actualParam(actualParam)
       , m_currentParam(currentParam) {
     m_newState = actualParam->isLinear();
@@ -626,8 +634,8 @@ public:
 // ParamField
 //-----------------------------------------------------------------------------
 
-ParamField::ParamField(QWidget *parent, QString paramName, const TParamP &param,
-                       bool addEmptyLabel)
+ParamField::ParamField(QWidget *parent, const QString &paramName,
+                       const TParamP &param, bool addEmptyLabel)
     : QWidget(parent)
     , m_paramName(paramName)
     , m_interfaceName(param->hasUILabel()
@@ -655,7 +663,8 @@ void ParamField::setFxHandle(TFxHandle *fxHandle) {
 // ParamFieldKeyToggle
 //-----------------------------------------------------------------------------
 
-ParamFieldKeyToggle::ParamFieldKeyToggle(QWidget *parent, std::string name)
+ParamFieldKeyToggle::ParamFieldKeyToggle(QWidget *parent,
+                                         const std::string &name)
     : QWidget(parent), m_status(NOT_ANIMATED), m_highlighted(false) {
   setFixedSize(20, 20);
 }
@@ -782,7 +791,8 @@ void ParamFieldKeyToggle::leaveEvent(QEvent *) {
 MeasuredDoubleParamField::MeasuredDoubleParamField(QWidget *parent,
                                                    QString name,
                                                    const TDoubleParamP &param)
-    : AnimatedParamField<double, TDoubleParamP>(parent, name, param) {
+    : AnimatedParamField<double, TDoubleParamP>(parent, std::move(name),
+                                                param) {
   QString str;
   m_paramName = str.fromStdString(param->getName());
 
@@ -863,7 +873,8 @@ void MeasuredDoubleParamField::setPrecision(int precision) {
 
 MeasuredRangeParamField::MeasuredRangeParamField(QWidget *parent, QString name,
                                                  const TRangeParamP &param)
-    : AnimatedParamField<DoublePair, TRangeParamP>(parent, name, param) {
+    : AnimatedParamField<DoublePair, TRangeParamP>(parent, std::move(name),
+                                                   param) {
   QString str;
   m_paramName = str.fromStdString(param->getName());
 
@@ -938,7 +949,8 @@ void MeasuredRangeParamField::setPrecision(int precision) {
 
 PointParamField::PointParamField(QWidget *parent, QString name,
                                  const TPointParamP &param)
-    : AnimatedParamField<TPointD, TPointParamP>(parent, name, param) {
+    : AnimatedParamField<TPointD, TPointParamP>(parent, std::move(name),
+                                                param) {
   QString str;
   m_paramName = str.fromStdString(param->getName());
 
@@ -1050,7 +1062,8 @@ void PointParamField::onKeyToggled() { onKeyToggle(); }
 
 PixelParamField::PixelParamField(QWidget *parent, QString name,
                                  const TPixelParamP &param)
-    : AnimatedParamField<TPixel32, TPixelParamP>(parent, name, param) {
+    : AnimatedParamField<TPixel32, TPixelParamP>(parent, std::move(name),
+                                                 param) {
   QString str;
   m_paramName = str.fromStdString(param->getName());
 
@@ -1109,7 +1122,7 @@ TPixel32 PixelParamField::getColor() { return m_colorField->getColor(); }
 
 //-----------------------------------------------------------------------------
 
-void PixelParamField::setColor(TPixel32 value) {
+void PixelParamField::setColor(const TPixel32 &value) {
   m_colorField->setColor(value);
   onChange(value, false);
 }
@@ -1118,8 +1131,9 @@ void PixelParamField::setColor(TPixel32 value) {
 // RGB Link Button
 //-----------------------------------------------------------------------------
 
-RgbLinkButtons::RgbLinkButtons(QString str1, QString str2, QWidget *parent,
-                               PixelParamField *field1, PixelParamField *field2)
+RgbLinkButtons::RgbLinkButtons(const QString &str1, const QString &str2,
+                               QWidget *parent, PixelParamField *field1,
+                               PixelParamField *field2)
     : QWidget(parent), m_field1(field1), m_field2(field2) {
   QString copyButtonStr   = tr("Copy RGB : %1 > %2").arg(str1).arg(str2);
   QString swapButtonStr   = tr("Swap %1 and %2").arg(str1).arg(str2);
@@ -1179,7 +1193,8 @@ void RgbLinkButtons::onSwapButtonClicked() {
 
 SpectrumParamField::SpectrumParamField(QWidget *parent, QString name,
                                        const TSpectrumParamP &param)
-    : AnimatedParamField<TSpectrum, TSpectrumParamP>(parent, name, param) {
+    : AnimatedParamField<TSpectrum, TSpectrumParamP>(parent, std::move(name),
+                                                     param) {
   QString str;
   m_paramName = str.fromStdString(param->getName());
 
@@ -1303,7 +1318,7 @@ void SpectrumParamField::onKeyRemoved(int keyIndex) {
 ModeSensitiveBox::ModeSensitiveBox(QWidget *parent,
                                    ModeChangerParamField *modeChanger,
                                    QList<int> modes)
-    : QWidget(parent), m_modes(modes) {
+    : QWidget(parent), m_modes(std::move(modes)) {
   m_currentMode = m_modes.first();
   connect(modeChanger, SIGNAL(modeChanged(int)), this,
           SLOT(onModeChanged(int)));
@@ -1336,7 +1351,7 @@ void ModeSensitiveBox::onModeChanged(int modeValue) {
 
 EnumParamField::EnumParamField(QWidget *parent, QString name,
                                const TIntEnumParamP &param)
-    : ModeChangerParamField(parent, name, param) {
+    : ModeChangerParamField(parent, std::move(name), param) {
   QString str;
   m_paramName = str.fromStdString(param->getName());
   m_om        = new QComboBox(this);
@@ -1428,7 +1443,7 @@ int EnumParamField::getValue() const { return m_actualParam->getValue(); }
 // BoolParamField
 //-----------------------------------------------------------------------------
 
-BoolParamField::BoolParamField(QWidget *parent, QString name,
+BoolParamField::BoolParamField(QWidget *parent, const QString &name,
                                const TBoolParamP &param)
     : ModeChangerParamField(parent, name, param) {
   QString str;
@@ -1491,7 +1506,7 @@ void BoolParamField::update(int frame) {
 
 IntParamField::IntParamField(QWidget *parent, QString name,
                              const TIntParamP &param)
-    : ParamField(parent, name, param) {
+    : ParamField(parent, std::move(name), param) {
   QString str;
   m_paramName = str.fromStdString(param->getName());
   m_intField  = new IntField(this, false);
@@ -1579,7 +1594,7 @@ void MyTextEdit::focusOutEvent(QFocusEvent *event) {
 
 };  // namespace component
 
-StringParamField::StringParamField(QWidget *parent, QString name,
+StringParamField::StringParamField(QWidget *parent, const QString &name,
                                    const TStringParamP &param)
     : ParamField(parent, name, param) {
   QString str;
@@ -1670,7 +1685,7 @@ void StringParamField::update(int frame) {
 
 FontParamField::FontParamField(QWidget *parent, QString name,
                                const TFontParamP &param)
-    : ParamField(parent, name, param) {
+    : ParamField(parent, std::move(name), param) {
   m_paramName = QString::fromStdString(param->getName());
 
   m_fontCombo  = new QFontComboBox(this);
@@ -1797,8 +1812,8 @@ void FontParamField::update(int frame) {
 
 ToneCurveParamField::ToneCurveParamField(QWidget *parent, QString name,
                                          const TToneCurveParamP &param)
-    : AnimatedParamField<const QList<TPointD>, TToneCurveParamP>(parent, name,
-                                                                 param, false) {
+    : AnimatedParamField<const QList<TPointD>, TToneCurveParamP>(
+          parent, std::move(name), param, false) {
   QString str;
   m_paramName = str.fromStdString(param->getName());
 
@@ -1985,7 +2000,7 @@ void ToneCurveParamField::onKeyToggled() { onKeyToggle(); }
 // ParamField::create()
 //-----------------------------------------------------------------------------
 
-ParamField *ParamField::create(QWidget *parent, QString name,
+ParamField *ParamField::create(QWidget *parent, const QString &name,
                                const TParamP &param) {
   if (TDoubleParamP doubleParam = param)
     return new MeasuredDoubleParamField(parent, name, doubleParam);
@@ -2017,6 +2032,7 @@ ParamField *ParamField::create(QWidget *parent, QString name,
 // Custom Components
 //-----------------------------------------------------------------------------
 #include <sstream>
+#include <utility>
 
 namespace component {
 //
@@ -2024,7 +2040,7 @@ namespace component {
 //
 LineEdit_double::LineEdit_double(QWidget *parent, QString name,
                                  TDoubleParamP const &param)
-    : ParamField(parent, name, param), frame_(0) {
+    : ParamField(parent, std::move(name), param), frame_(0) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QLineEdit(this);
@@ -2076,7 +2092,7 @@ void LineEdit_double::update_value(QString const &text) {
 //
 Slider_double::Slider_double(QWidget *parent, QString name,
                              TDoubleParamP const &param)
-    : ParamField(parent, name, param) {
+    : ParamField(parent, std::move(name), param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QSlider(Qt::Horizontal, this);
@@ -2134,7 +2150,7 @@ void Slider_double::update_value(int slider_value) {
 //
 SpinBox_double::SpinBox_double(QWidget *parent, QString name,
                                TDoubleParamP const &param)
-    : ParamField(parent, name, param) {
+    : ParamField(parent, std::move(name), param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QDoubleSpinBox(this);
@@ -2193,7 +2209,7 @@ namespace component {
 //
 LineEdit_int::LineEdit_int(QWidget *parent, QString name,
                            TIntParamP const &param)
-    : ParamField(parent, name, param) {
+    : ParamField(parent, std::move(name), param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QLineEdit(this);
@@ -2244,7 +2260,7 @@ void LineEdit_int::update_value(QString const &text) {
 // Slider_int
 //
 Slider_int::Slider_int(QWidget *parent, QString name, TIntParamP const &param)
-    : ParamField(parent, name, param) {
+    : ParamField(parent, std::move(name), param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QSlider(Qt::Horizontal, this);
@@ -2300,7 +2316,7 @@ void Slider_int::update_value(int value) {
 // SpinBox_int
 //
 SpinBox_int::SpinBox_int(QWidget *parent, QString name, TIntParamP const &param)
-    : ParamField(parent, name, param) {
+    : ParamField(parent, std::move(name), param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QSpinBox(this);
@@ -2358,7 +2374,7 @@ namespace component {
 //
 CheckBox_bool::CheckBox_bool(QWidget *parent, QString name,
                              TBoolParamP const &param)
-    : ParamField(parent, name, param) {
+    : ParamField(parent, std::move(name), param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QCheckBox(this);
@@ -2410,7 +2426,7 @@ namespace component {
 //
 RadioButton_enum::RadioButton_enum(QWidget *parent, QString name,
                                    TIntEnumParamP const &param)
-    : ParamField(parent, name, param) {
+    : ParamField(parent, std::move(name), param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QButtonGroup(this);
@@ -2466,7 +2482,7 @@ void RadioButton_enum::update_value(int value) {
 //
 ComboBox_enum::ComboBox_enum(QWidget *parent, QString name,
                              TIntEnumParamP const &param)
-    : ParamField(parent, name, param) {
+    : ParamField(parent, std::move(name), param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QComboBox(this);
@@ -2524,7 +2540,7 @@ namespace component {
 //
 LineEdit_string::LineEdit_string(QWidget *parent, QString name,
                                  TStringParamP const &param)
-    : ParamField(parent, name, param), frame_(0) {
+    : ParamField(parent, std::move(name), param), frame_(0) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QLineEdit(this);
@@ -2614,7 +2630,7 @@ ParamField *make_checkbox(QWidget *parent, QString name, TParamP const &param) {
   if (0)
     ;
   else if (TBoolParamP _ = param) {
-    return new component::CheckBox_bool(parent, name, _);
+    return new component::CheckBox_bool(parent, std::move(name), _);
   }
 
   return NULL;
@@ -2625,7 +2641,7 @@ ParamField *make_radiobutton(QWidget *parent, QString name,
   if (0)
     ;
   else if (TIntEnumParamP _ = param) {
-    return new component::RadioButton_enum(parent, name, _);
+    return new component::RadioButton_enum(parent, std::move(name), _);
   }
 
   return NULL;
@@ -2635,7 +2651,7 @@ ParamField *make_combobox(QWidget *parent, QString name, TParamP const &param) {
   if (0)
     ;
   else if (TIntEnumParamP _ = param) {
-    return new component::ComboBox_enum(parent, name, _);
+    return new component::ComboBox_enum(parent, std::move(name), _);
   }
 
   return NULL;

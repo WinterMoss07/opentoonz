@@ -58,7 +58,8 @@ public:
   enum { SYMBOL_TICK_1 = -100, SYMBOL_TICK_2 = -200 };
 
   XdtsFrameDataItem() : m_id(Default) {}
-  explicit XdtsFrameDataItem(TFrameId fid, const QList<QString>& options = {})
+  explicit XdtsFrameDataItem(const TFrameId& fid,
+                             const QList<QString>& options = {})
       : m_id(Default), m_options(options) {
     m_values.append(fid2Str(fid));
   }
@@ -84,7 +85,7 @@ class XdtsTrackFrameItem {
 
 public:
   XdtsTrackFrameItem() = default;
-  XdtsTrackFrameItem(int frame, TFrameId fid,
+  XdtsTrackFrameItem(int frame, const TFrameId& fid,
                      const QList<QString>& options = {})
       : m_frame(frame) {
     m_data.append(XdtsFrameDataItem(fid, options));
@@ -119,7 +120,8 @@ public:
 
   QString build(TXshCellColumn* column);
 
-  void addFrame(int frame, TFrameId fid, const QList<QString>& options = {}) {
+  void addFrame(int frame, const TFrameId& fid,
+                const QList<QString>& options = {}) {
     m_frames.append(XdtsTrackFrameItem(frame, fid, options));
   }
 };

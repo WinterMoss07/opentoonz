@@ -5,6 +5,7 @@
 #include "texception.h"
 
 #include <QString>
+#include <utility>
 
 //=============================================================================
 // TXshNoteSet
@@ -13,7 +14,7 @@ TXshNoteSet::TXshNoteSet() {}
 
 //-----------------------------------------------------------------------------
 
-int TXshNoteSet::addNote(Note note) {
+int TXshNoteSet::addNote(const Note &note) {
   m_notes.push_back(note);
   return getCount() - 1;
 }
@@ -61,7 +62,7 @@ QString TXshNoteSet::getNoteHtmlText(int noteIndex) const {
 void TXshNoteSet::setNoteHtmlText(int noteIndex, QString text) {
   assert(noteIndex < m_notes.size());
   if (noteIndex >= m_notes.size()) return;
-  m_notes[noteIndex].m_text = text;
+  m_notes[noteIndex].m_text = std::move(text);
 }
 
 //-----------------------------------------------------------------------------

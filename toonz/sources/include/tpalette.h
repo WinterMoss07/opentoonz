@@ -12,6 +12,7 @@
 
 // Qt includes
 #include <QMutex>
+#include <utility>
 
 #undef DVAPI
 #undef DVVAR
@@ -107,7 +108,7 @@ public:
       return m_name;
     }  //!< Returns the name of the page.
     void setName(std::wstring name) {
-      m_name = name;
+      m_name = std::move(name);
     }  //!< Sets the name of the page.
 
     TPalette *getPalette() const {
@@ -143,8 +144,9 @@ public:
                                        //! palette, and assigns it
     //!  to this page.
     //! \return The insertion index in the page, or \p -1 on failure
-    int addStyle(TPixel32 color);  //!< Add a solid color style to the palette,
-                                   //! and assigns it
+    int addStyle(
+        const TPixel32 &color);  //!< Add a solid color style to the palette,
+                                 //! and assigns it
     //!  to this page.
 
     void insertStyle(int indexInPage, int styleId);  //!< Inserts the supplied
@@ -157,8 +159,9 @@ public:
     //! the palette, and
     //! assigns its
     //!  id at the specified position in the page.
-    void insertStyle(int indexInPage, TPixel32 color);  //!< Inserts a solid
-                                                        //! color style in the
+    void insertStyle(int indexInPage,
+                     const TPixel32 &color);  //!< Inserts a solid
+                                              //! color style in the
     //! palette, and assigns
     //! its
     //!  id at the specified position in the page.
@@ -234,7 +237,7 @@ public:
     return m_globalName;
   }  //!< Returns the name of the palette object.
   void setGlobalName(std::wstring name) {
-    m_globalName = name;
+    m_globalName = std::move(name);
   }  //!< Assigns the name of the palette.
 
   void setDirtyFlag(bool dirtyFlag)  //!< Declares the palette \a changed with
@@ -320,7 +323,7 @@ between RGBA color components.
     m_version = v;
   }  //!< Sets the palette's version number
 
-  void setRefLevelFids(const std::vector<TFrameId> fids,
+  void setRefLevelFids(const std::vector<TFrameId> &fids,
                        bool specified);  //!< Associates the
                                          //! list of frames \e
   //! fids to this palette.
@@ -406,7 +409,7 @@ between RGBA color components.
       int key, int styleId);  //!< Associates the specified key to a styleId.
 
   void setPaletteName(std::wstring name) {
-    m_paletteName = name;
+    m_paletteName = std::move(name);
   }  //!< Sets the name of the palette.
   std::wstring getPaletteName() const {
     return m_paletteName;

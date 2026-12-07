@@ -28,9 +28,9 @@ DVAPI void findPaletteLevels(std::set<TXshSimpleLevel *> &levels, int &rowIndex,
                              int &columnIndex, TPalette *palette,
                              TXsheet *xsheet);
 
-DVAPI bool isStyleUsed(const TImageP image, int styleId);
-DVAPI bool areStylesUsed(const std::set<TXshSimpleLevel *> levels,
-                         const std::vector<int> styleIds);
+DVAPI bool isStyleUsed(const TImageP &image, int styleId);
+DVAPI bool areStylesUsed(const std::set<TXshSimpleLevel *> &levels,
+                         const std::vector<int> &styleIds);
 
 namespace PaletteCmd {
 

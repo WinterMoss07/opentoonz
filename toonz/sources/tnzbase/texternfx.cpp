@@ -1,6 +1,8 @@
 
 
 #include "texternfx.h"
+
+#include <utility>
 #include "tsystem.h"
 #include "tdoubleparam.h"
 #include "timage_io.h"
@@ -26,13 +28,13 @@ void TExternFx::getNames(std::vector<std::string> &names) {}
 //=========================================================
 
 TExternFx *TExternFx::create(std::string name) {
-  TExternalProgramFx *fx = new TExternalProgramFx(name);
+  TExternalProgramFx *fx = new TExternalProgramFx(std::move(name));
   return fx;
 }
 
 //=========================================================
 
-TExternalProgramFx::TExternalProgramFx(std::string name)
+TExternalProgramFx::TExternalProgramFx(const std::string &name)
     : m_externFxName(name) {
   initialize(name);
   setName(L"ExternalProgramFx");
@@ -52,7 +54,7 @@ TExternalProgramFx::~TExternalProgramFx() {}
 
 //------------------------------------------------------------------
 
-void TExternalProgramFx::initialize(std::string name) {
+void TExternalProgramFx::initialize(const std::string &name) {
   TFilePath fp = getExternFxPath() + (name + ".xml");
   TIStream is(fp);
   if (!is) return;
@@ -99,8 +101,8 @@ void TExternalProgramFx::initialize(std::string name) {
 
 //------------------------------------------------------------------
 
-void TExternalProgramFx::addPort(std::string portName, std::string ext,
-                                 bool isInput) {
+void TExternalProgramFx::addPort(const std::string &portName,
+                                 const std::string &ext, bool isInput) {
   if (isInput) {
     TRasterFxPort *port = new TRasterFxPort();
     m_ports[portName]   = Port(portName, ext, port);

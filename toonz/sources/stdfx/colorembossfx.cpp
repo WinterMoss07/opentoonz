@@ -59,9 +59,10 @@ public:
 
 //-------------------------------------------------------------------
 template <typename PIXEL, typename PIXELGRAY, typename CHANNEL_TYPE>
-void doColorEmboss(TRasterPT<PIXEL> ras, TRasterPT<PIXEL> srcraster,
-                   TRasterPT<PIXEL> ctrraster, double azimuth, double elevation,
-                   double intensity, double radius) {
+void doColorEmboss(const TRasterPT<PIXEL> &ras,
+                   const TRasterPT<PIXEL> &srcraster,
+                   const TRasterPT<PIXEL> &ctrraster, double azimuth,
+                   double elevation, double intensity, double radius) {
   double Lx         = cos(azimuth) * cos(elevation) * PIXEL::maxChannelValue;
   double Ly         = sin(azimuth) * cos(elevation) * PIXEL::maxChannelValue;
   double Lz         = sin(elevation) * PIXEL::maxChannelValue;

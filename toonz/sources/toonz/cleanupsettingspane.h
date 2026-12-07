@@ -12,6 +12,7 @@
 
 // Qt includes
 #include <QFrame>
+#include <utility>
 
 //  Forward declarations
 class QComboBox;
@@ -35,7 +36,7 @@ class CleanupSaveInField final : public DVGui::FileField {
   Q_OBJECT
 public:
   CleanupSaveInField(QWidget *parent = 0, QString path = 0)
-      : DVGui::FileField(parent, path) {}
+      : DVGui::FileField(parent, std::move(path)) {}
 
 protected slots:
   void browseDirectory() override;

@@ -42,13 +42,14 @@ public:
   }
 
   // data <- image; copia gli stroke indicati da indices
-  void setImage(TVectorImageP image, const std::set<int> &indices);
+  void setImage(const TVectorImageP &image, const std::set<int> &indices);
 
   // image <- data;
   // se insert==true aggiunge le nuove strokes e mette in indices[] i nuovi
   // indici
   // se insert==false rimpiazza le strokes indicati da indices[]
-  void getImage(TVectorImageP image, std::set<int> &indices, bool insert) const;
+  void getImage(const TVectorImageP &image, std::set<int> &indices,
+                bool insert) const;
 
   ToonzImageData *toToonzImageData(const TToonzImageP &imageToPaste) const;
   FullColorImageData *toFullColorImageData(

@@ -85,7 +85,7 @@ TFxDeclarationT<TOutputFx> infoTOutputFx(TFxInfo("Toonz_outputFx", true));
 
 namespace {
 
-void setMaxMatte(TRasterP r) {
+void setMaxMatte(const TRasterP &r) {
   TRaster32P r32 = (TRaster32P)r;
   TRaster64P r64 = (TRaster64P)r;
   TRasterFP rF   = (TRasterFP)r;
@@ -316,7 +316,8 @@ static void applyPaletteFilter(TPalette *&plt, bool keep,
 
 //-------------------------------------------------------------------
 
-inline bool fxLess(TRasterFxRenderDataP a, TRasterFxRenderDataP b) {
+inline bool fxLess(const TRasterFxRenderDataP &a,
+                   const TRasterFxRenderDataP &b) {
   SandorFxRenderData *sandorDataA =
       dynamic_cast<SandorFxRenderData *>(a.getPointer());
   if (!sandorDataA) return false;
@@ -726,7 +727,8 @@ class LevelFxBuilder final : public ResourceBuilder {
 
 public:
   LevelFxBuilder(const std::string &resourceName, double frame,
-                 const TRenderSettings &rs, TXshSimpleLevel *sl, TFrameId fid)
+                 const TRenderSettings &rs, TXshSimpleLevel *sl,
+                 const TFrameId &fid)
       : ResourceBuilder(resourceName, 0, frame, rs)
       , m_loadedRas()
       , m_palette()
@@ -1361,7 +1363,7 @@ int TLevelColumnFx::getMemoryRequirement(const TRectD &rect, double frame,
 //-------------------------------------------------------------------
 
 void TLevelColumnFx::getImageInfo(TImageInfo &info, TXshSimpleLevel *sl,
-                                  TFrameId frameId) {
+                                  const TFrameId &frameId) {
   int type = sl->getType();
   assert(type != PLI_XSHLEVEL);
   if (type == PLI_XSHLEVEL) return;

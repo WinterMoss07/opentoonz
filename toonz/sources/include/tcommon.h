@@ -91,7 +91,7 @@ typedef unsigned char BYTE;
 #endif
 
 template <class T>
-inline T tcrop(T x, T a, T b) {
+inline T tcrop(const T &x, const T &a, const T &b) {
   return std::min(std::max(x, a), b);
 }
 template <class T>

@@ -95,8 +95,9 @@ public:
 
   void scroll(int dx, int duration = 0,
               QEasingCurve easing = QEasingCurve(QEasingCurve::OutCubic));
-  void scrollTo(int pos, int duration = 0,
-                QEasingCurve easing = QEasingCurve(QEasingCurve::OutCubic));
+  void scrollTo(
+      int pos, int duration = 0,
+      const QEasingCurve &easing = QEasingCurve(QEasingCurve::OutCubic));
 
 public slots:
 

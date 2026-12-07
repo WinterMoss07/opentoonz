@@ -11,7 +11,7 @@
 
 namespace {
 template <class T>
-void doComputeRadialT(TRasterPT<T> ras, TPointD posTrasf,
+void doComputeRadialT(const TRasterPT<T> &ras, TPointD posTrasf,
                       const TSpectrumT<T> &spectrum, double period,
                       double count, double cycle, const TAffine &aff,
                       double inner = 0.0, GradientCurveType type = Linear) {
@@ -67,7 +67,7 @@ void doComputeRadialT(TRasterPT<T> ras, TPointD posTrasf,
 //------------------------------------------------------------------
 
 void multiRadial(const TRasterP &ras, TPointD posTrasf,
-                 const TSpectrumParamP colors, double period, double count,
+                 const TSpectrumParamP &colors, double period, double count,
                  double cycle, const TAffine &aff, double frame, double inner,
                  GradientCurveType type) {
   if ((TRaster32P)ras)
@@ -87,7 +87,7 @@ void multiRadial(const TRasterP &ras, TPointD posTrasf,
 
 namespace {
 template <class T>
-void doComputeLinearT(TRasterPT<T> ras, TPointD posTrasf,
+void doComputeLinearT(const TRasterPT<T> &ras, TPointD posTrasf,
                       const TSpectrumT<T> &spectrum, double period,
                       double count, double w_amplitude, double w_freq,
                       double w_phase, double cycle, const TAffine &aff,
@@ -144,7 +144,7 @@ void doComputeLinearT(TRasterPT<T> ras, TPointD posTrasf,
 //------------------------------------------------------------------
 
 void multiLinear(const TRasterP &ras, TPointD posTrasf,
-                 const TSpectrumParamP colors, double period, double count,
+                 const TSpectrumParamP &colors, double period, double count,
                  double amplitude, double freq, double phase, double cycle,
                  const TAffine &aff, double frame, GradientCurveType type) {
   if ((TRaster32P)ras)

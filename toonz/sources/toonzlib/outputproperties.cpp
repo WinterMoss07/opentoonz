@@ -161,7 +161,8 @@ void TOutputProperties::setFrameRate(double fps) { m_frameRate = fps; }
 
 //-------------------------------------------------------------------
 
-TPropertyGroup *TOutputProperties::getFileFormatProperties(std::string ext) {
+TPropertyGroup *TOutputProperties::getFileFormatProperties(
+    const std::string &ext) {
   std::map<std::string, TPropertyGroup *>::const_iterator it;
   it = m_formatProperties.find(ext);
   if (it == m_formatProperties.end()) {

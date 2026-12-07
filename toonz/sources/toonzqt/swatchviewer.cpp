@@ -136,7 +136,7 @@ void setFxForCaching(TFx *fx) {
 //-----------------------------------------------------------------------------
 
 //! Se name finisce con suffix ritorna la parte iniziale, altrimenti ""
-std::string matchSuffix(std::string name, std::string suffix) {
+std::string matchSuffix(const std::string &name, const std::string &suffix) {
   if (name.length() <= suffix.length()) return "";
   int i = name.length() - suffix.length();
   if (name.substr(i) == suffix)
@@ -400,7 +400,8 @@ void SwatchViewer::updateSize(const QSize &size) {
 
 //-----------------------------------------------------------------------------
 
-void SwatchViewer::setBgPainter(TPixel32 color1, TPixel32 color2) {
+void SwatchViewer::setBgPainter(const TPixel32 &color1,
+                                const TPixel32 &color2) {
   if (color2 == TPixel32())
     m_bgPainter = new SolidColorBgPainter("", color1);
   else

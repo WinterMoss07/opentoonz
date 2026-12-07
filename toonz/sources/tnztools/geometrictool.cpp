@@ -45,6 +45,7 @@
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QRadialGradient>
+#include <utility>
 #include <vector>
 #include <map>
 
@@ -460,7 +461,7 @@ public:
                         bool selective, bool doAntialias, bool createdFrame,
                         bool createdLevel, std::string primitiveName)
       : UndoRasterPencil(level, frameId, stroke, selective, false, doAntialias,
-                         createdFrame, createdLevel, primitiveName)
+                         createdFrame, createdLevel, std::move(primitiveName))
       , m_thickness(thickness)
       , m_hardness(hardness)
       , m_selective(selective) {
@@ -1137,7 +1138,7 @@ void GeometricTool::addPrimitive(Primitive *p) {
 }
 
 //--------------------------------------------------------------------------------------------------
-void GeometricTool::changeType(std::wstring name) {
+void GeometricTool::changeType(const std::wstring &name) {
   std::map<std::wstring, Primitive *>::iterator it =
       m_primitiveTable.find(name);
   if (it != m_primitiveTable.end()) {

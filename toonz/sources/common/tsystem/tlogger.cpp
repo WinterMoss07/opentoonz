@@ -7,6 +7,7 @@
 
 #include <fstream>
 #include <set>
+#include <utility>
 #include <vector>
 #include <QTimer>
 
@@ -51,7 +52,7 @@ TLogger *TLogger::instance() {
 }
 
 TLogger::Message::Message(MessageType type, std::string text)
-    : m_type(type), m_text(text) {
+    : m_type(type), m_text(std::move(text)) {
   QTime t     = QTime::currentTime();
   m_timestamp = t.toString("hh:mm:ss.zzz").toStdString();
 }
@@ -97,7 +98,7 @@ TLogger::Stream::~Stream() {
   }
 }
 
-TLogger::Stream &TLogger::Stream::operator<<(std::string v) {
+TLogger::Stream &TLogger::Stream::operator<<(const std::string &v) {
   m_text += v;
   return *this;
 }

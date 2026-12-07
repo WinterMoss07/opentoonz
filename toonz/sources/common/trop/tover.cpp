@@ -31,7 +31,7 @@ inline bool opaque(const TPixel64 &p) { return p.m == 0xffff; }
 #define MODO2
 #define VELOCE
 template <class T>
-void do_overT3(TRasterPT<T> rout, const TRasterPT<T> &rdn,
+void do_overT3(const TRasterPT<T> &rout, const TRasterPT<T> &rdn,
                const TRasterPT<T> &rup) {
   for (int y = 0; y < rout->getLy(); y++) {
 #ifdef MODO1
@@ -76,8 +76,8 @@ void do_overT3(TRasterPT<T> rout, const TRasterPT<T> &rdn,
 //-----------------------------------------------------------------------------
 
 template <typename PixTypeOut, typename PixTypeDn, typename PixTypeUp>
-void do_over(TRasterPT<PixTypeOut> rout, const TRasterPT<PixTypeDn> &rdn,
-             const TRasterPT<PixTypeUp> &rup, const TRasterGR8P rmask) {
+void do_over(const TRasterPT<PixTypeOut> &rout, const TRasterPT<PixTypeDn> &rdn,
+             const TRasterPT<PixTypeUp> &rup, const TRasterGR8P &rmask) {
   for (int y = 0; y < rout->getLy(); y++) {
     const PixTypeDn *dn_pix =
         ((PixTypeDn *)rdn->getRawData()) + y * rdn->getWrap();
@@ -106,7 +106,7 @@ void do_over(TRasterPT<PixTypeOut> rout, const TRasterPT<PixTypeDn> &rdn,
 
 //-----------------------------------------------------------------------------
 
-void do_over(TRasterCM32P rout, const TRasterCM32P &rup) {
+void do_over(const TRasterCM32P &rout, const TRasterCM32P &rup) {
   assert(rout->getSize() == rup->getSize());
   for (int y = 0; y < rout->getLy(); y++) {
     TPixelCM32 *out_pix       = rout->pixels(y);
@@ -130,7 +130,7 @@ void do_over(TRasterCM32P rout, const TRasterCM32P &rup) {
 //-----------------------------------------------------------------------------
 
 template <class T, class Q>
-void do_overT2(TRasterPT<T> rout, const TRasterPT<T> &rup) {
+void do_overT2(const TRasterPT<T> &rout, const TRasterPT<T> &rup) {
   UINT max    = T::maxChannelValue;
   double maxD = max;
 
@@ -162,7 +162,7 @@ void do_overT2(TRasterPT<T> rout, const TRasterPT<T> &rup) {
 
 #ifdef USE_SSE2
 
-void do_over_SSE2(TRaster32P rout, const TRaster32P &rup) {
+void do_over_SSE2(const TRaster32P &rout, const TRaster32P &rup) {
   __m128i zeros = _mm_setzero_si128();
   __m128i out_pix_packed_i, up_pix_packed_i;
   __m128 out_pix_packed, up_pix_packed;
@@ -213,7 +213,7 @@ void do_over_SSE2(TRaster32P rout, const TRaster32P &rup) {
 
 //-----------------------------------------------------------------------------
 
-void do_over(TRaster32P rout, const TRasterGR8P &rup) {
+void do_over(const TRaster32P &rout, const TRasterGR8P &rup) {
   assert(rout->getSize() == rup->getSize());
   for (int y = rout->getLy(); --y >= 0;) {
     TPixel32 *out_pix       = rout->pixels(y);
@@ -231,7 +231,7 @@ void do_over(TRaster32P rout, const TRasterGR8P &rup) {
 
 //-----------------------------------------------------------------------------
 
-void do_over(TRasterGR8P rout, const TRaster32P &rup) {
+void do_over(const TRasterGR8P &rout, const TRaster32P &rup) {
   assert(rout->getSize() == rup->getSize());
   for (int y = rout->getLy(); --y >= 0;) {
     TPixelGR8 *out_pix       = rout->pixels(y);
@@ -252,7 +252,7 @@ void do_over(TRasterGR8P rout, const TRaster32P &rup) {
 
 //-----------------------------------------------------------------------------
 
-void do_over(TRasterFP rout, const TRasterFP &rup) {
+void do_over(const TRasterFP &rout, const TRasterFP &rup) {
   assert(rout->getSize() == rup->getSize());
   for (int y = 0; y < rout->getLy(); y++) {
     TPixelF *out_pix       = rout->pixels(y);
@@ -276,7 +276,7 @@ void do_over(TRasterFP rout, const TRasterFP &rup) {
 
 //-----------------------------------------------------------------------------
 
-static void do_over(TRaster32P rout, const TRasterGR8P &rup,
+static void do_over(const TRaster32P &rout, const TRasterGR8P &rup,
                     const TPixel32 &color) {
   assert(rout->getSize() == rup->getSize());
   for (int y = rout->getLy(); --y >= 0;) {
@@ -295,7 +295,7 @@ static void do_over(TRaster32P rout, const TRasterGR8P &rup,
 
 //-----------------------------------------------------------------------------
 
-void TRop::over(TRaster32P rout, const TRasterGR8P &rup,
+void TRop::over(const TRaster32P &rout, const TRasterGR8P &rup,
                 const TPixel32 &color) {
   rout->lock();
   do_over(rout, rup, color);
@@ -393,7 +393,7 @@ void TRop::over(const TRasterP &rout, const TRasterP &rup, const TPoint &pos) {
 
 //-----------------------------------------------------------------------------
 
-static void addBackground32(TRaster32P ras, const TPixel32 &col) {
+static void addBackground32(const TRaster32P &ras, const TPixel32 &col) {
   ras->lock();
   int nrows = ras->getLy();
   while (nrows-- > 0) {
@@ -409,7 +409,7 @@ static void addBackground32(TRaster32P ras, const TPixel32 &col) {
 
 //-----------------------------------------------------------------------------
 
-void TRop::addBackground(TRasterP ras, const TPixel32 &col) {
+void TRop::addBackground(const TRasterP &ras, const TPixel32 &col) {
   TRaster32P ras32 = ras;
   if (ras32)
     addBackground32(ras32, col);
@@ -462,8 +462,8 @@ void TRop::over(const TRasterP &out, const TRasterP &up, const TPoint &pos,
   }
 }
 
-void TRop::over(TRasterP rout, const TRasterCM32P &rup, TPalette *palette,
-                const TPoint &point, const TAffine &aff) {
+void TRop::over(const TRasterP &rout, const TRasterCM32P &rup,
+                TPalette *palette, const TPoint &point, const TAffine &aff) {
   TRaster32P app(rup->getSize());
   TRop::convert(app, rup, palette);
   TRop::over(rout, app, point, aff);

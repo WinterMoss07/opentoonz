@@ -59,7 +59,6 @@ void Iwa_AdjustExposureFx::setOutputRaster(float4 *srcMem, const RASTER dstRas,
   }
 }
 
-
 //------------------------------------------------
 
 Iwa_AdjustExposureFx::Iwa_AdjustExposureFx()
@@ -224,7 +223,7 @@ void Iwa_AdjustExposureFx::doCompute_CPU(double frame, TDimensionI &dim,
 
 //------------------------------------------------
 
-void Iwa_AdjustExposureFx::doFloatCompute(const TRasterFP rasD, double frame,
+void Iwa_AdjustExposureFx::doFloatCompute(const TRasterFP &rasD, double frame,
                                           TDimensionI &dim,
                                           const ExposureConverter &conv) {
   double scale          = m_scale->getValue(frame);

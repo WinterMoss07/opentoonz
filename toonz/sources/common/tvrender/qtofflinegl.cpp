@@ -79,7 +79,7 @@ void rightRotateBits(UCHAR *buf, int bufferSize) {
 
 //-----------------------------------------------------------------------------
 
-QtOfflineGL::QtOfflineGL(TDimension rasterSize,
+QtOfflineGL::QtOfflineGL(const TDimension &rasterSize,
                          std::shared_ptr<TOfflineGL::Imp> shared)
     : TOfflineGL::Imp(rasterSize.lx, rasterSize.ly)
     , m_context(0)
@@ -237,7 +237,7 @@ void QtOfflineGL::getRaster(TRaster32P raster) {
 // QtOfflineGLPBuffer : implem. offlineGL usando QT e PBuffer
 //-----------------------------------------------------------------------------
 
-QtOfflineGLPBuffer::QtOfflineGLPBuffer(TDimension rasterSize)
+QtOfflineGLPBuffer::QtOfflineGLPBuffer(const TDimension &rasterSize)
     : TOfflineGL::Imp(rasterSize.lx, rasterSize.ly), m_context(0) {
   createContext(rasterSize);
 
@@ -255,7 +255,7 @@ QtOfflineGLPBuffer::~QtOfflineGLPBuffer() {}
 
 //-----------------------------------------------------------------------------
 
-void QtOfflineGLPBuffer::createContext(TDimension rasterSize) {
+void QtOfflineGLPBuffer::createContext(const TDimension &rasterSize) {
   // Imposto il formato dei Pixel (pixelFormat)
   /*
 32,                    // 32-bit color depth

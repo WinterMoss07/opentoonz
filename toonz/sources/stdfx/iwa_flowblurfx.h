@@ -30,8 +30,8 @@ class FlowBlurWorker : public QThread {
 
 public:
   FlowBlurWorker(double4 *source_buf, double2 *flow_buf, double4 *out_buf,
-                 double *ref_buf, TDimension dim, double krnlen, int yFrom,
-                 int yTo, FILTER_TYPE filterType)
+                 double *ref_buf, const TDimension &dim, double krnlen,
+                 int yFrom, int yTo, FILTER_TYPE filterType)
       : m_source_buf(source_buf)
       , m_flow_buf(flow_buf)
       , m_out_buf(out_buf)

@@ -850,7 +850,7 @@ private:
 
 //=============================================================================
 
-bool Previewer::doSaveRenderedFrames(TFilePath fp) {
+bool Previewer::doSaveRenderedFrames(const TFilePath &fp) {
   return m_imp->doSaveRenderedFrames(fp);
 }
 
@@ -1438,20 +1438,20 @@ void Previewer::emitFailedFrame(const TRenderPort::RenderData &renderData) {
 
 //-----------------------------------------------------------------------------
 
-void Previewer::onStartedFrame(TRenderPort::RenderData renderData) {
+void Previewer::onStartedFrame(const TRenderPort::RenderData &renderData) {
   // Invoke the corresponding function. This happens in the MAIN THREAD
   m_imp->doOnRenderRasterStarted(renderData);
 }
 
 //-----------------------------------------------------------------------------
 
-void Previewer::onRenderedFrame(TRenderPort::RenderData renderData) {
+void Previewer::onRenderedFrame(const TRenderPort::RenderData &renderData) {
   m_imp->doOnRenderRasterCompleted(renderData);
 }
 
 //-----------------------------------------------------------------------------
 
-void Previewer::onFailedFrame(TRenderPort::RenderData renderData) {
+void Previewer::onFailedFrame(const TRenderPort::RenderData &renderData) {
   m_imp->doOnRenderRasterFailed(renderData);
 }
 

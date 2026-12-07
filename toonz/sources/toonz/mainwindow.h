@@ -15,6 +15,7 @@
 #include "../toonzqt/tdockwindows.h"
 
 #include <memory>
+#include <utility>
 
 class QStackedWidget;
 class TPanel;
@@ -48,10 +49,10 @@ public:
   };
 
   TFilePath getPath() const { return m_path; }
-  void setPath(TFilePath path) { m_path = path; }
+  void setPath(const TFilePath &path) { m_path = path; }
 
   QString getName() const { return m_name; }
-  void setName(QString name) { m_name = name; }
+  void setName(QString name) { m_name = std::move(name); }
 
   void save();
   void load(const TFilePath &fp, RoomLoadParams &params);
@@ -220,7 +221,7 @@ protected slots:
   void onIndexSwapped(int firstIndex, int secondIndex);
   void insertNewRoom();
   void deleteRoom(int index);
-  void renameRoom(int index, const QString name);
+  void renameRoom(int index, const QString &name);
   void onMenuCheckboxChanged();
 
   // make InkCheck and Ink#1Check exclusive.
@@ -255,11 +256,12 @@ public:
   static RecentFiles *instance();
   ~RecentFiles();
 
-  void addFilePath(QString path, FileType fileType, QString projectName = 0);
+  void addFilePath(const QString &path, FileType fileType,
+                   const QString &projectName = 0);
   void moveFilePath(int fromIndex, int toIndex, FileType fileType);
   void removeFilePath(int fromIndex, FileType fileType);
   QString getFilePath(int index, FileType fileType) const;
-  QString getFileProject(QString fileName) const;
+  QString getFileProject(const QString &fileName) const;
   QString getFileProject(int index) const;
   void clearRecentFilesList(FileType fileType);
   void loadRecentFiles();

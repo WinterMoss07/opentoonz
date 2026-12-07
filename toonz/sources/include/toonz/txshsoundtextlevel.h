@@ -39,7 +39,7 @@ public:
   //! Overridden from TXshLevel
   TXshSoundTextLevel *getSoundTextLevel() override { return this; }
 
-  void setFrameText(int frameIndex, QString);
+  void setFrameText(int frameIndex, const QString &);
   QString getFrameText(int frameIndex) const;
 
   void loadData(TIStream &is) override;

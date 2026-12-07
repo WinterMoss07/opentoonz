@@ -58,6 +58,7 @@
 #include <QMessageBox>
 #ifdef _WIN32
 #include <QtPlatformHeaders/QWindowsWindowFunctions>
+#include <utility>
 #endif
 #include <docklayout.h>
 
@@ -1381,7 +1382,7 @@ void MainWindow::deleteRoom(int index) {
 
 //-----------------------------------------------------------------------------
 
-void MainWindow::renameRoom(int index, const QString name) {
+void MainWindow::renameRoom(int index, const QString &name) {
   Room *room = getRoom(index);
 
   // Store the old name before renaming
@@ -1739,7 +1740,8 @@ QAction *MainWindow::createFillAction(const char *id, const char *name,
 QAction *MainWindow::createMenuAction(const char *id, const char *name,
                                       QList<QString> list,
                                       bool isForRecentFiles) {
-  QMenu *menu     = new DVMenuAction(tr(name), this, list, isForRecentFiles);
+  QMenu *menu =
+      new DVMenuAction(tr(name), this, std::move(list), isForRecentFiles);
   QAction *action = menu->menuAction();
   CommandManager::instance()->define(id, MenuCommandType, "", action);
   return action;
@@ -3256,8 +3258,8 @@ RecentFiles::~RecentFiles() {}
 
 //-----------------------------------------------------------------------------
 
-void RecentFiles::addFilePath(QString path, FileType fileType,
-                              QString projectName) {
+void RecentFiles::addFilePath(const QString &path, FileType fileType,
+                              const QString &projectName) {
   QList<QString> files = (fileType == Scene)   ? m_recentScenes
                          : (fileType == Level) ? m_recentLevels
                                                : m_recentFlipbookImages;
@@ -3326,7 +3328,7 @@ QString RecentFiles::getFileProject(int index) const {
   return m_recentSceneProjects[index];
 }
 
-QString RecentFiles::getFileProject(QString fileName) const {
+QString RecentFiles::getFileProject(const QString &fileName) const {
   for (int index = 0; index < m_recentScenes.size(); index++)
     if (m_recentScenes[index] == fileName) return m_recentSceneProjects[index];
 

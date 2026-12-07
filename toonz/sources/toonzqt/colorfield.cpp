@@ -439,8 +439,9 @@ ColorField::ColorFieldEditorController *ColorField::m_editorController = 0;
 /*!	\fn TPixel32  DVGui::ColorField::getColor() const
                 Return ColorField current color.
 */
-ColorField::ColorField(QWidget *parent, bool isAlphaActive, TPixel32 color,
-                       int squareSize, bool useStyleEditor, int sliderWidth)
+ColorField::ColorField(QWidget *parent, bool isAlphaActive,
+                       const TPixel32 &color, int squareSize,
+                       bool useStyleEditor, int sliderWidth)
     : QWidget(parent)
     , m_color(color)
     , m_notifyEditingChange(true)

@@ -18,6 +18,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QRegularExpression>
+#include <utility>
 
 #ifdef _WIN32
 #include <shlobj.h>
@@ -120,7 +121,7 @@ void addProjectFolderNames(const TFilePath &projectPath,
 
 DvDirModelNode::DvDirModelNode(DvDirModelNode *parent, std::wstring name)
     : m_parent(parent)
-    , m_name(name)
+    , m_name(std::move(name))
     , m_oldName()
     , m_row(-1)
     , m_childrenValid(false)
@@ -181,7 +182,7 @@ void DvDirModelNode::restoreName() {
 DvDirModelFileFolderNode::DvDirModelFileFolderNode(DvDirModelNode *parent,
                                                    std::wstring name,
                                                    const TFilePath &path)
-    : DvDirModelNode(parent, name)
+    : DvDirModelNode(parent, std::move(name))
     , m_path(path)
     , m_isProjectFolder(false)
     , m_existsChecked(false)
@@ -364,7 +365,7 @@ QPixmap DvDirModelFileFolderNode::getPixmap(bool isOpen) const {
 
 DvDirModelSpecialFileFolderNode::DvDirModelSpecialFileFolderNode(
     DvDirModelNode *parent, std::wstring name, const TFilePath &path)
-    : DvDirModelFileFolderNode(parent, name, path)
+    : DvDirModelFileFolderNode(parent, std::move(name), path)
     , m_iconName()
     , m_iconSize(16, 16) {}
 
@@ -383,7 +384,7 @@ QPixmap DvDirModelSpecialFileFolderNode::getPixmap(bool isOpen) const {
 DvDirVersionControlNode::DvDirVersionControlNode(DvDirModelNode *parent,
                                                  std::wstring name,
                                                  const TFilePath &path)
-    : DvDirModelFileFolderNode(parent, name, path)
+    : DvDirModelFileFolderNode(parent, std::move(name), path)
     , m_isSynched(false)
     , m_isUnversioned(false)
     , m_oldName() {
@@ -502,7 +503,7 @@ QPixmap DvDirVersionControlNode::getPixmap(bool isOpen) const {
 }
 
 void DvDirVersionControlNode::insertVersionControlStatus(
-    const QString &fileName, SVNStatus status) {
+    const QString &fileName, const SVNStatus &status) {
   m_statusMap.insert(fileName, status);
 }
 
@@ -604,7 +605,7 @@ DvDirVersionControlNode::getVersionControlRootNode() {
 DvDirVersionControlRootNode::DvDirVersionControlRootNode(DvDirModelNode *parent,
                                                          std::wstring name,
                                                          const TFilePath &path)
-    : DvDirVersionControlNode(parent, name, path) {
+    : DvDirVersionControlNode(parent, std::move(name), path) {
   setPixmap(svgToPixmap(":Resources/vcroot.svg"));
   setIsUnderVersionControl(true);
 }
@@ -619,7 +620,7 @@ void DvDirVersionControlRootNode::refreshChildren() {
 
 DvDirVersionControlProjectNode::DvDirVersionControlProjectNode(
     DvDirModelNode *parent, std::wstring name, const TFilePath &path)
-    : DvDirVersionControlNode(parent, name, path) {
+    : DvDirVersionControlNode(parent, std::move(name), path) {
   m_nodeType = "Project";
   setIsUnderVersionControl(true);
 }
@@ -731,7 +732,7 @@ DvDirModelNode *DvDirModelProjectNode::makeChild(std::wstring name) {
 //-----------------------------------------------------------------------------
 
 DvDirModelDayNode::DvDirModelDayNode(DvDirModelNode *parent,
-                                     std::wstring dayDateString)
+                                     const std::wstring &dayDateString)
     : DvDirModelNode(parent, dayDateString)
     , m_dayDateString(::to_string(dayDateString)) {
   m_nodeType = "Day";
@@ -897,7 +898,8 @@ DvDirModelRootNode::DvDirModelRootNode()
 }
 
 void DvDirModelRootNode::add(std::wstring name, const TFilePath &path) {
-  DvDirModelNode *child = new DvDirModelFileFolderNode(this, name, path);
+  DvDirModelNode *child =
+      new DvDirModelFileFolderNode(this, std::move(name), path);
   child->setRow((int)m_children.size());
   m_children.push_back(child);
 }

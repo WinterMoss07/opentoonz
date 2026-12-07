@@ -37,6 +37,7 @@
 #include "tcg/tcg_base.h"
 
 #include <memory>
+#include <utility>
 
 /*
   Toonz currently has THREE different APIs to deal with scene objects commands:
@@ -707,7 +708,7 @@ public:
                QList<TFxCommand::Link> selectedLinks, TApplication *app,
                bool attachOutputs = true)
       : m_selectedFxs(selectedFxs)
-      , m_selectedLinks(selectedLinks)
+      , m_selectedLinks(std::move(selectedLinks))
       , m_insertedColumn(0)
       , m_app(app)
       , m_colIdx(col)

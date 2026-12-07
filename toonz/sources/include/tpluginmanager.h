@@ -26,6 +26,7 @@
 //#include "tfilepath.h"
 #include "tcommon.h"
 #include <set>
+#include <utility>
 
 #undef DVAPI
 #undef DVVAR
@@ -45,7 +46,7 @@ class DVAPI TPluginInfo {
   std::string m_name;
 
 public:
-  TPluginInfo(std::string name = "") : m_name(name){};
+  TPluginInfo(std::string name = "") : m_name(std::move(name)){};
   ~TPluginInfo(){};
   std::string getName() const { return m_name; };
 };

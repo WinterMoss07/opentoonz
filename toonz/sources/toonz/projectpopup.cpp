@@ -475,7 +475,8 @@ void ProjectPopup::updateChooseProjectCombo() {
 
 //-----------------------------------------------------------------------------
 
-void ProjectPopup::updateFieldsFromProject(std::shared_ptr<TProject> project) {
+void ProjectPopup::updateFieldsFromProject(
+    const std::shared_ptr<TProject> &project) {
   m_nameFld->setText(toQString(project->getName()));
   int i;
   for (i = 0; i < m_folderFlds.size(); i++) {
@@ -507,7 +508,8 @@ void ProjectPopup::updateFieldsFromProject(std::shared_ptr<TProject> project) {
 
 //-----------------------------------------------------------------------------
 
-void ProjectPopup::updateProjectFromFields(std::shared_ptr<TProject> project) {
+void ProjectPopup::updateProjectFromFields(
+    const std::shared_ptr<TProject> &project) {
   int i;
   for (i = 0; i < m_folderFlds.size(); i++) {
     std::string folderName = m_folderFlds[i].first;

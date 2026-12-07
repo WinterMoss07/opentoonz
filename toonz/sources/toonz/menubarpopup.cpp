@@ -60,7 +60,7 @@ public:
   }
 
   QString getOrgTitle() const { return m_orgTitle; }
-  void setOrgTitle(const QString title) { m_orgTitle = title; }
+  void setOrgTitle(const QString& title) { m_orgTitle = title; }
 };
 
 //=============================================================================

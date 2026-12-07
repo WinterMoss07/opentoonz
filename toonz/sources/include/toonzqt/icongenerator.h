@@ -148,11 +148,11 @@ signals:
 
 public slots:
 
-  void onStarted(TThread::RunnableP iconRenderer);
-  void onCanceled(TThread::RunnableP iconRenderer);
-  void onFinished(TThread::RunnableP iconRenderer);
-  void onException(TThread::RunnableP iconRenderer);
-  void onTerminated(TThread::RunnableP iconRenderer);
+  void onStarted(const TThread::RunnableP &iconRenderer);
+  void onCanceled(const TThread::RunnableP &iconRenderer);
+  void onFinished(const TThread::RunnableP &iconRenderer);
+  void onException(const TThread::RunnableP &iconRenderer);
+  void onTerminated(const TThread::RunnableP &iconRenderer);
 
 private:
   TThread::Executor m_executor;

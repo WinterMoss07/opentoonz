@@ -7,6 +7,8 @@
 
 #include <math.h>
 
+#include <utility>
+
 #include "tgl.h"
 
 TEnv::IntVar RotateOnCameraCenter("RotateOnCameraCenter", 0);
@@ -29,7 +31,7 @@ class ZoomTool final : public TTool {
 
 public:
   ZoomTool(std::string name)
-      : TTool(name), m_dragging(false), m_oldX(0), m_factor(1) {
+      : TTool(std::move(name)), m_dragging(false), m_oldX(0), m_factor(1) {
     bind(TTool::AllTargets);
   }
 
@@ -99,7 +101,9 @@ class HandTool final : public TTool {
   TPointD m_oldPos;
 
 public:
-  HandTool(std::string name) : TTool(name) { bind(TTool::AllTargets); }
+  HandTool(std::string name) : TTool(std::move(name)) {
+    bind(TTool::AllTargets);
+  }
 
   ToolType getToolType() const override { return TTool::GenericTool; }
 
@@ -138,7 +142,7 @@ public:
 //-----------------------------------------------------------------------------
 
 RotateTool::RotateTool(std::string name)
-    : TTool(name)
+    : TTool(std::move(name))
     , m_dragging(false)
     , m_cameraCentered("Rotate On Camera Center", false)
     , m_rotateByStep("Rotate by Step", true)

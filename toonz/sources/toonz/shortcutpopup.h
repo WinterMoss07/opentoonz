@@ -127,15 +127,15 @@ public:
   static void refreshIfOpen();
 
 private:
-  void setPresetShortcuts(TFilePath fp);
-  void showDialog(QString text);
+  void setPresetShortcuts(const TFilePath &fp);
+  void showDialog(const QString &text);
   bool showConfirmDialog();
-  bool showOverwriteDialog(QString name);
+  bool showOverwriteDialog(const QString &name);
   void importPreset();
   void buildPresets();
   void showEvent(QShowEvent *se) override;
   void hideEvent(QHideEvent *he) override;
-  void setCurrentPresetPref(QString preset);
+  void setCurrentPresetPref(const QString &preset);
   void getCurrentPresetPref();
 
 protected slots:

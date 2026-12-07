@@ -198,7 +198,7 @@ bool readHeaderAndOffsets(FILE *chan, TzlOffsetMap &frameOffsTable,
                           TzlOffsetMap &iconOffsTable, TDimension &res,
                           int &version, QString &creator, TINT32 *_frameCount,
                           TINT32 *_offsetTablePos, TINT32 *_iconOffsetTablePos,
-                          TLevelP level) {
+                          const TLevelP &level) {
   assert(frameOffsTable.empty());
   assert(iconOffsTable.empty());
 
@@ -373,7 +373,7 @@ class TImageWriterTzl final : public TImageWriter {
   // dall'utente
   // nelle preferenze.
 public:
-  TImageWriterTzl(TLevelWriterTzl *lw, TFrameId fid)
+  TImageWriterTzl(TLevelWriterTzl *lw, const TFrameId &fid)
       : TImageWriter(TFilePath())
       , m_lwp(lw)
       , m_fid(fid)

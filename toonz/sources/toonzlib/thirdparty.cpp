@@ -165,8 +165,9 @@ void runFFprobe(QProcess &process, const QStringList &arguments) {
 
 //-----------------------------------------------------------------------------
 
-void runFFmpegAudio(QProcess &process, QString srcPath, QString dstPath,
-                    int samplerate, int bpp, int channels) {
+void runFFmpegAudio(QProcess &process, const QString &srcPath,
+                    const QString &dstPath, int samplerate, int bpp,
+                    int channels) {
   QStringList args;
   args << "-y";
   args << "-i";

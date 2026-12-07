@@ -21,7 +21,7 @@ class RasterFreeDeformer final : public FreeDeformer {
   bool m_noAntialiasing;
 
 public:
-  RasterFreeDeformer(TRasterP ras);
+  RasterFreeDeformer(const TRasterP &ras);
   ~RasterFreeDeformer();
 
   /*! Set \b index point to \b p, with index from 0 to 3. */
@@ -109,7 +109,7 @@ protected:
   bool m_isFreeDeformer;
 
   void applyTransform(FourPoints bbox, bool onFastDragging = false) override;
-  void applyTransform(TAffine aff, bool modifyCenter);
+  void applyTransform(const TAffine &aff, bool modifyCenter);
   void addTransformUndo() override;
 
   void leftButtonDrag(const TPointD &pos, const TMouseEvent &e) override{};

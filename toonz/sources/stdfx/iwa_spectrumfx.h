@@ -53,8 +53,6 @@ protected:
                               float3 *bubbleColor, const RASTER lightRas,
                               float lightThres, float lightIntensity);
 
-
-
 public:
   Iwa_SpectrumFx();
 

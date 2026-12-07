@@ -20,6 +20,7 @@
 
 // Qt includes
 #include <QString>
+#include <utility>
 
 #include "tgrammar.h"
 
@@ -398,8 +399,8 @@ class ConstantPattern final : public Pattern {
 public:
   ConstantPattern(std::string constantName, double value,
                   std::string description = "")
-      : m_constantName(constantName), m_value(value) {
-    setDescription(description);
+      : m_constantName(std::move(constantName)), m_value(value) {
+    setDescription(std::move(description));
   }
 
   std::string getFirstKeyword() const override { return m_constantName; }
@@ -432,8 +433,8 @@ class VariablePattern final : public Pattern {
 public:
   VariablePattern(std::string variableName, int varIdx,
                   std::string description = "")
-      : m_variableName(variableName), m_varIdx(varIdx) {
-    setDescription(description);
+      : m_variableName(std::move(variableName)), m_varIdx(varIdx) {
+    setDescription(std::move(description));
   }
 
   std::string getFirstKeyword() const override { return m_variableName; }
@@ -467,7 +468,7 @@ class Op2Pattern final : public Pattern {
 
 public:
   Op2Pattern(std::string opName, int priority)
-      : m_opName(opName), m_priority(priority) {}
+      : m_opName(std::move(opName)), m_priority(priority) {}
   int getPriority() const override { return m_priority; }
   std::string getFirstKeyword() const override { return m_opName; }
   bool expressionExpected(
@@ -535,8 +536,9 @@ class NotPattern final : public Pattern {
   std::string m_prefix;
 
 public:
-  NotPattern(std::string prefix, std::string description) : m_prefix(prefix) {
-    setDescription(description);
+  NotPattern(std::string prefix, std::string description)
+      : m_prefix(std::move(prefix)) {
+    setDescription(std::move(description));
   }
   int getPriority() const override { return 5; }
   std::string getFirstKeyword() const override { return m_prefix; }
@@ -649,7 +651,7 @@ protected:
 
 public:
   FunctionPattern(std::string functionName, int minArgCount)
-      : m_functionName(functionName)
+      : m_functionName(std::move(functionName))
       , m_implicitArgAllowed(false)
       , m_minArgCount(minArgCount) {}
 
@@ -763,8 +765,8 @@ template <class Function>
 class F1Pattern final : public FunctionPattern {
 public:
   F1Pattern(std::string functionName, std::string descr = "")
-      : FunctionPattern(functionName, 1) {
-    setDescription(descr);
+      : FunctionPattern(std::move(functionName), 1) {
+    setDescription(std::move(descr));
   }
   void createNode(Calculator *calc, std::vector<CalculatorNode *> &stack,
                   const std::vector<Token> &tokens) const override {
@@ -778,8 +780,8 @@ template <class Function>
 class F2Pattern final : public FunctionPattern {
 public:
   F2Pattern(std::string functionName, std::string descr = "")
-      : FunctionPattern(functionName, 2) {
-    setDescription(descr);
+      : FunctionPattern(std::move(functionName), 2) {
+    setDescription(std::move(descr));
   }
   void createNode(Calculator *calc, std::vector<CalculatorNode *> &stack,
                   const std::vector<Token> &tokens) const override {
@@ -795,8 +797,8 @@ template <class Function>
 class F3Pattern final : public FunctionPattern {
 public:
   F3Pattern(std::string functionName, std::string descr = "")
-      : FunctionPattern(functionName, 3) {
-    setDescription(descr);
+      : FunctionPattern(std::move(functionName), 3) {
+    setDescription(std::move(descr));
   }
   void createNode(Calculator *calc, std::vector<CalculatorNode *> &stack,
                   const std::vector<Token> &tokens) const override {
@@ -813,9 +815,9 @@ template <class Function>
 class Fs2Pattern final : public FunctionPattern {
 public:
   Fs2Pattern(std::string functionName, std::string description)
-      : FunctionPattern(functionName, 1) {
+      : FunctionPattern(std::move(functionName), 1) {
     allowImplicitArg(true);
-    setDescription(description);
+    setDescription(std::move(description));
   }
   void createNode(Calculator *calc, std::vector<CalculatorNode *> &stack,
                   const std::vector<Token> &tokens) const override {
@@ -831,10 +833,10 @@ template <class Function>
 class Fs3Pattern final : public FunctionPattern {
 public:
   Fs3Pattern(std::string functionName, double defVal, std::string descr)
-      : FunctionPattern(functionName, 1) {
+      : FunctionPattern(std::move(functionName), 1) {
     allowImplicitArg(true);
     addOptionalArg(defVal);
-    setDescription(descr);
+    setDescription(std::move(descr));
   }
   void createNode(Calculator *calc, std::vector<CalculatorNode *> &stack,
                   const std::vector<Token> &tokens) const override {
@@ -848,7 +850,8 @@ public:
 
 class CyclePattern final : public FunctionPattern {
 public:
-  CyclePattern(std::string functionName) : FunctionPattern(functionName, 1) {
+  CyclePattern(std::string functionName)
+      : FunctionPattern(std::move(functionName), 1) {
     setDescription(
         "cycle(period)\nCycles the transitions of the period previous frames "
         "to the selected range");
@@ -867,11 +870,11 @@ class RandomPattern final : public FunctionPattern {
 
 public:
   RandomPattern(std::string functionName, bool seed, std::string description)
-      : FunctionPattern(functionName, seed ? 1 : 0), m_seed(seed) {
+      : FunctionPattern(std::move(functionName), seed ? 1 : 0), m_seed(seed) {
     allowImplicitArg(true);
     addOptionalArg(0);
     addOptionalArg(0);
-    setDescription(description);
+    setDescription(std::move(description));
   }
   void createNode(Calculator *calc, std::vector<CalculatorNode *> &stack,
                   const std::vector<Token> &tokens) const override {
@@ -895,11 +898,11 @@ class PeriodicRandomPattern final : public FunctionPattern {
 public:
   PeriodicRandomPattern(std::string functionName, bool seed,
                         std::string description)
-      : FunctionPattern(functionName, seed ? 2 : 1), m_seed(seed) {
+      : FunctionPattern(std::move(functionName), seed ? 2 : 1), m_seed(seed) {
     allowImplicitArg(true);
     addOptionalArg(0);
     addOptionalArg(0);
-    setDescription(description);
+    setDescription(std::move(description));
   }
   void createNode(Calculator *calc, std::vector<CalculatorNode *> &stack,
                   const std::vector<Token> &tokens) const override {

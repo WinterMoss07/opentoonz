@@ -91,8 +91,8 @@ Returns image converted.*/
 
   //! Calculates and applies fill colors once regions of \b vi have been
   //! computed.
-  void applyFillColors(TVectorImageP vi, const TImageP &img, TPalette *palette,
-                       const VectorizerConfiguration &c);
+  void applyFillColors(const TVectorImageP &vi, const TImageP &img,
+                       TPalette *palette, const VectorizerConfiguration &c);
   void applyFillColors(TRegion *r, const TRasterP &ras, TPalette *palette,
                        const CenterlineConfiguration &c, int regionCount);
   // void applyFillColors(TRegion *r, const TRasterP &ras, TPalette *palette,
@@ -104,7 +104,7 @@ Returns image converted.*/
 
   bool isInkRegionEdge(TStroke *stroke);
   bool isInkRegionEdgeReversed(TStroke *stroke);
-  void clearInkRegionFlags(TVectorImageP vi);
+  void clearInkRegionFlags(const TVectorImageP &vi);
 
 signals:
 

@@ -82,7 +82,7 @@ static int Dx_t = 0, DP_t = 0, Df_t = 0;
 static int trova_migliore_padre(int prob_vector[], int *att_best);
 static int match(int prob[], int padre, int *fro, int *to);
 
-static void scan_fabri_regions(TRasterCM32P ras,
+static void scan_fabri_regions(const TRasterCM32P &ras,
                                struct s_fabri_region_list *rlst, int mode,
                                int x1, int y1, int x2, int y2);
 static void rinomina(int r1, int r2, int r_num, struct s_fabri_region_list *rl);
@@ -303,7 +303,7 @@ bool rect_autofill_apply(const TToonzImageP &imgToApply, int x1, int y1, int x2,
 /*---------------------------------------------------------------------------*/
 /* Scansione delle aree di Fabrizio                                          */
 /*...........................................................................*/
-static void scan_fabri_regions(TRasterCM32P ras,
+static void scan_fabri_regions(const TRasterCM32P &ras,
                                struct s_fabri_region_list *rlst, int mode,
                                int ex1, int ey1, int ex2, int ey2)
 /*---------------------------------------------------------------------------*/

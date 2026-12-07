@@ -20,7 +20,7 @@ class TFilePath;
 class DVAPI TStringTable {
 public:
   static const TStringTable *instance();
-  static std::wstring translate(std::string);
+  static std::wstring translate(const std::string &);
 
   class Item {
   public:

@@ -128,9 +128,9 @@ class SelectionRaster {
   int m_wrap;
 
 public:
-  SelectionRaster(TRasterCM32P cm);
+  SelectionRaster(const TRasterCM32P &cm);
 
-  void updateSelection(TRasterCM32P cm, const BlendParam &param);
+  void updateSelection(const TRasterCM32P &cm, const BlendParam &param);
 
   SelectionData *data() const { return m_selection.data(); }
 
@@ -203,7 +203,7 @@ inline UCHAR binarySearch(const int *v, unsigned int vSize, int k) {
 
 //---------------------------------------------------------------------------------
 
-SelectionRaster::SelectionRaster(TRasterCM32P cm) {
+SelectionRaster::SelectionRaster(const TRasterCM32P &cm) {
   unsigned int lx = cm->getLx(), ly = cm->getLy(), wrap = cm->getWrap();
   unsigned int size = lx * ly;
 
@@ -230,7 +230,7 @@ SelectionRaster::SelectionRaster(TRasterCM32P cm) {
 
 //---------------------------------------------------------------------------------
 
-void SelectionRaster::updateSelection(TRasterCM32P cm,
+void SelectionRaster::updateSelection(const TRasterCM32P &cm,
                                       const BlendParam &param) {
   // Make a hard copy of color indexes. We do so since we absolutely prefer
   // having them SORTED!
@@ -557,7 +557,7 @@ typedef std::vector<BlurPattern> BlurPatternContainer;
 */
 
 template <typename PIXEL>
-void blend(TToonzImageP ti, TRasterPT<PIXEL> rasOut,
+void blend(const TToonzImageP &ti, const TRasterPT<PIXEL> &rasOut,
            const std::vector<BlendParam> &params) {
   assert(ti->getRaster()->getSize() == rasOut->getSize());
 
@@ -712,7 +712,9 @@ void blend(TToonzImageP ti, TRasterPT<PIXEL> rasOut,
   selectionRaster.destroy();
 }
 
-template void blend<TPixel32>(TToonzImageP cmIn, TRasterPT<TPixel32> rasOut,
+template void blend<TPixel32>(const TToonzImageP &cmIn,
+                              const TRasterPT<TPixel32> &rasOut,
                               const std::vector<BlendParam> &params);
-template void blend<TPixel64>(TToonzImageP cmIn, TRasterPT<TPixel64> rasOut,
+template void blend<TPixel64>(const TToonzImageP &cmIn,
+                              const TRasterPT<TPixel64> &rasOut,
                               const std::vector<BlendParam> &params);

@@ -144,13 +144,13 @@ protected:
   void deleteItem(QTreeWidgetItem *item);
 
   /*! Create and refresh root item: Studio Palette and Cleanup Palette. */
-  QTreeWidgetItem *createRootItem(const TFilePath path);
+  QTreeWidgetItem *createRootItem(const TFilePath &path);
   /*! Return true if \b item match with Studio Palette or Cleanup Palette
    * folder. */
   bool isRootItem(QTreeWidgetItem *item);
 
   /*! Create a new item related to path \b path. */
-  QTreeWidgetItem *createItem(const TFilePath path);
+  QTreeWidgetItem *createItem(const TFilePath &path);
   /*! Return path related to item \b item if \b item exist, otherwise return an
    * empty path \b TFilePath. */
   TFilePath getItemPath(QTreeWidgetItem *);
@@ -158,10 +158,11 @@ protected:
   /*! Return current item path. */
   TFilePath getCurrentFolderPath();
   /*! Return item identified by \b path; if it doesn't exist return nullptr. */
-  QTreeWidgetItem *getItem(const TFilePath path);
+  QTreeWidgetItem *getItem(const TFilePath &path);
   /*! Return item child of \b parent identified by \b path; if it doesn't exist
    * return nullptr. */
-  QTreeWidgetItem *getFolderItem(QTreeWidgetItem *parent, const TFilePath path);
+  QTreeWidgetItem *getFolderItem(QTreeWidgetItem *parent,
+                                 const TFilePath &path);
 
   void resetDropItem();
 

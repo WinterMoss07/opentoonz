@@ -6,6 +6,7 @@
 #include <QWidget>
 #include <QLabel>
 #include <QHBoxLayout>
+#include <utility>
 
 #include "toonz/txsheet.h"
 
@@ -21,7 +22,8 @@ class BreadcrumbClickableLabel : public QLabel {
   Q_OBJECT
 
 public:
-  BreadcrumbClickableLabel(QString labelName, QWidget *parent = Q_NULLPTR,
+  BreadcrumbClickableLabel(const QString &labelName,
+                           QWidget *parent   = Q_NULLPTR,
                            Qt::WindowFlags f = Qt::WindowFlags());
   ~BreadcrumbClickableLabel();
 
@@ -49,12 +51,14 @@ class Breadcrumb : public QWidget {
   int m_distanceFromCurrent;
 
 public:
-  Breadcrumb(CrumbType crumbType, QString crumbName,
+  Breadcrumb(CrumbType crumbType, const QString &crumbName,
              CrumbWidgetType crumbWidgetType, QWidget *parent);
   ~Breadcrumb() {}
 
   void setColumnNumber(int col) { m_col = col; }
-  void setColumnNumberList(std::vector<int> colList) { m_colList = colList; }
+  void setColumnNumberList(std::vector<int> colList) {
+    m_colList = std::move(colList);
+  }
   void setDistanceFromCurrent(int distance) {
     m_distanceFromCurrent = distance;
   }

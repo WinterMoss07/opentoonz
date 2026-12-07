@@ -383,7 +383,8 @@ static void addCleanupDefaultPalette(TXshSimpleLevel *sl) {
 //
 //------------------------------------------------------------------------
 
-static void cleanupLevel(TXshSimpleLevel *xl, std::set<TFrameId> fidsInXsheet,
+static void cleanupLevel(TXshSimpleLevel *xl,
+                         const std::set<TFrameId> &fidsInXsheet,
                          ToonzScene *scene, bool overwrite,
                          TUserLogAppend &m_userLog) {
   prepareToCleanup(xl, scene->getProperties()

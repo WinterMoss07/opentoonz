@@ -85,7 +85,7 @@ static const char *filenameOnly(const char *path) {
 static PEXCEPTION_POINTERS s_exceptionInfo = NULL;
 
 #define HAS_MINIDUMP
-static bool generateMinidump(TFilePath dumpFile) {
+static bool generateMinidump(const TFilePath &dumpFile) {
   HANDLE hDumpFile = CreateFileW(dumpFile.getWideString().c_str(),
                                  GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0);
   if (hDumpFile == INVALID_HANDLE_VALUE) return false;
@@ -531,7 +531,8 @@ static void printUpdateGuidance(std::string &out) {
 
 //-----------------------------------------------------------------------------
 
-CrashHandler::CrashHandler(QWidget *parent, TFilePath crashFile, QString crashReport)
+CrashHandler::CrashHandler(QWidget *parent, const TFilePath &crashFile,
+                           const QString &crashReport)
     : QDialog(parent), m_crashFile(crashFile), m_crashReport(crashReport) {
   setWindowFlag(Qt::WindowContextHelpButtonHint, false);
 
@@ -652,7 +653,7 @@ void CrashHandler::attachParentWindow(QWidget *parent) {
 
 //-----------------------------------------------------------------------------
 
-bool CrashHandler::trigger(const QString reason, bool showDialog) {
+bool CrashHandler::trigger(const QString &reason, bool showDialog) {
   char fileName[128];
   char dumpName[128];
   char dateName[128];

@@ -97,7 +97,7 @@ static QList<QList<std::string>> objExprPhrases = {
     {}                  // Spline and others
 };
 
-int getObjTypeIndex(TStageObjectId id) {
+int getObjTypeIndex(const TStageObjectId& id) {
   if (id.isTable())
     return 0;
   else if (id.isColumn())
@@ -110,11 +110,11 @@ int getObjTypeIndex(TStageObjectId id) {
     return 4;
 }
 
-int getPhraseCount(TStageObjectId id) {
+int getPhraseCount(const TStageObjectId& id) {
   return objExprPhrases[getObjTypeIndex(id)].count();
 }
 
-std::string getPhrase(TStageObjectId id, int index = 0) {
+std::string getPhrase(const TStageObjectId& id, int index = 0) {
   if (getPhraseCount(id) <= index) index = 0;
 
   std::string indexStr =
@@ -471,7 +471,7 @@ void ExpressionReferenceManager::onChange(const TParamChange& change) {
 //-----------------------------------------------------------------------------
 
 void ExpressionReferenceManager::replaceExpressionTexts(
-    TDoubleParam* curve, const std::map<std::string, std::string> replaceMap,
+    TDoubleParam* curve, const std::map<std::string, std::string>& replaceMap,
     TXsheet* xsh) {
   if (touchInfo(curve, xsh).ignored() || replaceMap.empty()) {
     for (int kIndex = 0; kIndex < curve->getKeyframeCount(); kIndex++) {

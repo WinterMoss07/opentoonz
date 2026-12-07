@@ -3,6 +3,8 @@
 #ifndef PSD_INCLUDED
 #define PSD_INCLUDED
 
+#include <utility>
+
 #include "psdutils.h"
 #include "timage_io.h"
 
@@ -169,7 +171,7 @@ public:
     m_shrinkX = shrinkX;
     m_shrinkY = shrinkY;
   }
-  void setRegion(TRect region) { m_region = region; }
+  void setRegion(const TRect &region) { m_region = region; }
 
   TRect getRegion() { return m_region; }
 
@@ -205,14 +207,14 @@ class DVAPI TPSDParser {
   class Level {
   public:
     Level(std::string nm = "Unknown", int lid = 0, bool is_folder = false)
-        : name(nm), layerId(lid), folder(is_folder) {}
+        : name(std::move(nm)), layerId(lid), folder(is_folder) {}
     void addFrame(int layerId, bool isFolder = false) {
       framesId.push_back(Frame(layerId, isFolder));
     }
     int getFrameCount() { return (int)framesId.size(); }
     std::string getName() { return name; }
     int getLayerId() { return layerId; }
-    void setName(std::string nname) { name = nname; }
+    void setName(std::string nname) { name = std::move(nname); }
     void setLayerId(int nlayerId) { layerId = nlayerId; }
     int getFrameId(int index) {
       assert(index >= 0 && index < (int)framesId.size());

@@ -14,6 +14,8 @@
 
 #include <assert.h>
 
+#include <utility>
+
 //=============================================================================
 // TKeyframeData
 //-----------------------------------------------------------------------------
@@ -35,7 +37,7 @@ TKeyframeData::~TKeyframeData() {}
 // data <- xsheet
 void TKeyframeData::setKeyframes(std::set<Position> positions, TXsheet *xsh) {
   Position startPos(-1, -1);
-  setKeyframes(positions, xsh, startPos);
+  setKeyframes(std::move(positions), xsh, startPos);
 }
 
 void TKeyframeData::setKeyframes(std::set<Position> positions, TXsheet *xsh,

@@ -122,7 +122,7 @@ const char *systemVarPrefix = "TOONZ";
 //
 //------------------------------------------------------------------------
 
-void fatalError(string msg) {
+void fatalError(const string &msg) {
 #ifdef _WIN32
   std::cout << msg << std::endl;
   // MessageBox(0,msg.c_str(),"Fatal error",MB_ICONERROR);

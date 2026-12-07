@@ -7,6 +7,7 @@
 #include "toonz/tproject.h"
 #include "filebrowsermodel.h"
 #include <QList>
+#include <utility>
 
 // forward declaration
 namespace DVGui {
@@ -35,7 +36,7 @@ class ProjectDvDirModelFileFolderNode : public DvDirModelFileFolderNode {
 public:
   ProjectDvDirModelFileFolderNode(DvDirModelNode *parent, std::wstring name,
                                   const TFilePath &path)
-      : DvDirModelFileFolderNode(parent, name, path) {}
+      : DvDirModelFileFolderNode(parent, std::move(name), path) {}
   ProjectDvDirModelFileFolderNode(DvDirModelNode *parent, const TFilePath &path)
       : DvDirModelFileFolderNode(parent, path) {}
   DvDirModelNode *makeChild(std::wstring name) override;
@@ -54,7 +55,7 @@ public:
   ProjectDvDirModelSpecialFileFolderNode(DvDirModelNode *parent,
                                          std::wstring name,
                                          const TFilePath &path)
-      : ProjectDvDirModelFileFolderNode(parent, name, path) {}
+      : ProjectDvDirModelFileFolderNode(parent, std::move(name), path) {}
   QPixmap getPixmap(bool isOpen) const override { return m_pixmap; }
   void setPixmap(const QPixmap &pixmap) { m_pixmap = pixmap; }
 };
@@ -131,8 +132,8 @@ public:
   // da TProjectManager::Listener
   void onProjectChanged() override {}
 
-  void updateProjectFromFields(std::shared_ptr<TProject>);
-  void updateFieldsFromProject(std::shared_ptr<TProject>);
+  void updateProjectFromFields(const std::shared_ptr<TProject> &);
+  void updateFieldsFromProject(const std::shared_ptr<TProject> &);
 
   void updateChooseProjectCombo();
 

@@ -3,6 +3,8 @@
 #ifndef TTOKENIZER_INCLUDED
 #define TTOKENIZER_INCLUDED
 
+#include <utility>
+
 #include "tcommon.h"
 
 #ifdef _MSC_VER
@@ -32,7 +34,7 @@ public:
   Token(int p0, int p1) : m_text(p1 - p0 + 1, ' '), m_type(Space), m_pos(p0) {}
 
   Token(std::string text, Type type, int pos)
-      : m_text(text), m_type(type), m_pos(pos) {}
+      : m_text(std::move(text)), m_type(type), m_pos(pos) {}
 
   Type getType() const { return m_type; }
 
@@ -61,7 +63,7 @@ public:
   Tokenizer(std::string buffer);
   ~Tokenizer();
 
-  void setBuffer(std::string buffer);
+  void setBuffer(const std::string &buffer);
   std::string getBuffer() const { return m_buffer; }
 
   int getTokenCount() const;

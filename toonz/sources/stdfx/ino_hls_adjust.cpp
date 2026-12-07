@@ -92,11 +92,11 @@ FX_PLUGIN_IDENTIFIER(ino_hls_adjust, "inohlsAdjustFx");
 //------------------------------------------------------------
 #include "igs_hls_adjust.h"
 namespace {
-void fx_(TRasterP in_ras, const TRasterP refer_ras, const int refer_mode,
-         const double hue_pivot, const double hue_scale, const double hue_shift,
-         const double lig_pivot, const double lig_scale, const double lig_shift,
-         const double sat_pivot, const double sat_scale, const double sat_shift,
-         const bool anti_alias_sw) {
+void fx_(const TRasterP &in_ras, const TRasterP &refer_ras,
+         const int refer_mode, const double hue_pivot, const double hue_scale,
+         const double hue_shift, const double lig_pivot, const double lig_scale,
+         const double lig_shift, const double sat_pivot, const double sat_scale,
+         const double sat_shift, const bool anti_alias_sw) {
   /***std::vector<unsigned char> in_vec;
   ino::ras_to_vec( in_ras, ino::channels(), in_vec );***/
 

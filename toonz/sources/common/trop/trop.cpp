@@ -39,7 +39,7 @@ bool isOpaque32(TRaster32P &ras) {
 
 }  // namespace
 
-bool TRop::isOpaque(TRasterP ras) {
+bool TRop::isOpaque(const TRasterP &ras) {
   TRaster32P ras32 = ras;
   if (ras32)
     return isOpaque32(ras32);
@@ -66,8 +66,7 @@ void TRop::swapRBChannels(const TRaster32P &r) {
 }
 #endif
 
-
-void TRop::copy(TRasterP dst, const TRasterP &src) {
+void TRop::copy(const TRasterP &dst, const TRasterP &src) {
   assert(!((TRasterCM32P)src) || (TRasterCM32P)dst);
   if (dst->getPixelSize() == src->getPixelSize()) {
     dst->copy(src);
@@ -102,7 +101,7 @@ public:
 };
 
 template <class T, class Q>
-void doGammaCorrect(TRasterPT<T> raster, double gamma) {
+void doGammaCorrect(const TRasterPT<T> &raster, double gamma) {
   Gamma_Lut<Q> lut(T::maxChannelValue, T::maxChannelValue, gamma);
 
   int j;
@@ -125,7 +124,7 @@ pix->b= pix->b*pix->m/T::maxChannelValue;
 }
 
 template <>
-void doGammaCorrect<TPixelF, float>(TRasterFP raster, double gamma) {
+void doGammaCorrect<TPixelF, float>(const TRasterFP &raster, double gamma) {
   Gamma_Lut<float> lut(TPixel64::maxChannelValue, gamma);  // compute in 0.0-1.0
   double step      = 1.0 / double(TPixel64::maxChannelValue);
   double invGamma  = 1.0 / gamma;
@@ -155,8 +154,8 @@ void doGammaCorrect<TPixelF, float>(TRasterFP raster, double gamma) {
 }
 
 template <class T, class Q>
-void doGammaCorrectRGBM(TRasterPT<T> raster, double gammar, double gammag,
-                        double gammab, double gammam) {
+void doGammaCorrectRGBM(const TRasterPT<T> &raster, double gammar,
+                        double gammag, double gammab, double gammam) {
   Gamma_Lut<Q> lutr(T::maxChannelValue, T::maxChannelValue, gammar);
   Gamma_Lut<Q> lutg(T::maxChannelValue, T::maxChannelValue, gammag);
   Gamma_Lut<Q> lutb(T::maxChannelValue, T::maxChannelValue, gammab);
@@ -182,7 +181,7 @@ pix->b= pix->b*pix->m/T::maxChannelValue;
 }
 
 template <>
-void doGammaCorrectRGBM<TPixelF, float>(TRasterFP raster, double gammar,
+void doGammaCorrectRGBM<TPixelF, float>(const TRasterFP &raster, double gammar,
                                         double gammag, double gammab,
                                         double gammam) {
   double invGammaR = 1.0 / gammar;
@@ -206,7 +205,7 @@ void doGammaCorrectRGBM<TPixelF, float>(TRasterFP raster, double gammar,
 }  // namespace
 //-------------------------------------------------------------------
 
-void TRop::gammaCorrect(TRasterP raster, double gamma) {
+void TRop::gammaCorrect(const TRasterP &raster, double gamma) {
   if (gamma <= 0) gamma = 0.01;
   raster->lock();
 
@@ -224,8 +223,8 @@ void TRop::gammaCorrect(TRasterP raster, double gamma) {
 }
 //-------------------------------------------------------------------
 
-void TRop::gammaCorrectRGBM(TRasterP raster, double gammar, double gammag,
-                            double gammab, double gammam) {
+void TRop::gammaCorrectRGBM(const TRasterP &raster, double gammar,
+                            double gammag, double gammab, double gammam) {
   if (gammar <= 0) gammar = 0.01;
   if (gammag <= 0) gammag = 0.01;
   if (gammab <= 0) gammab = 0.01;
@@ -291,7 +290,7 @@ void doSetChannel(const TRasterPT<T> &rin, const TRasterPT<T> &rout,
 
 //-------------------------------------------------------------------
 
-void TRop::setChannel(const TRasterP &rin, TRasterP rout, UCHAR chan,
+void TRop::setChannel(const TRasterP &rin, const TRasterP &rout, UCHAR chan,
                       bool greytones) {
   assert(rin->getSize() == rout->getSize());
 
@@ -313,7 +312,7 @@ void TRop::setChannel(const TRasterP &rin, TRasterP rout, UCHAR chan,
 
 //-------------------------------------------------------------------
 
-TRasterP TRop::shrink(TRasterP rin, int shrink) {
+TRasterP TRop::shrink(const TRasterP &rin, int shrink) {
   int pixelSize = rin->getPixelSize();
 
   int lx = (rin->getLx() - 1) / shrink + 1;
@@ -468,7 +467,7 @@ public:
 };
 
 template <class T, class Q>
-void doLinearRGB(TRasterPT<T> raster, double gamma) {
+void doLinearRGB(const TRasterPT<T> &raster, double gamma) {
   Linear_Lut<Q> lut(T::maxChannelValue, T::maxChannelValue, gamma);
 
   int j;
@@ -487,7 +486,7 @@ void doLinearRGB(TRasterPT<T> raster, double gamma) {
 }
 
 template <>
-void doLinearRGB<TPixelF, float>(TRasterFP raster, double gamma) {
+void doLinearRGB<TPixelF, float>(const TRasterFP &raster, double gamma) {
   Linear_Lut<float> lut(TPixel64::maxChannelValue,
                         gamma);  // compute in 0.0-1.0
 
@@ -546,7 +545,7 @@ public:
 };
 
 template <class T, class Q>
-void do_sRGB(TRasterPT<T> raster, double gamma) {
+void do_sRGB(const TRasterPT<T> &raster, double gamma) {
   sRGB_Lut<Q> lut(T::maxChannelValue, T::maxChannelValue, gamma);
 
   int j;
@@ -565,7 +564,7 @@ void do_sRGB(TRasterPT<T> raster, double gamma) {
 }
 
 template <>
-void do_sRGB<TPixelF, float>(TRasterFP raster, double gamma) {
+void do_sRGB<TPixelF, float>(const TRasterFP &raster, double gamma) {
   sRGB_Lut<float> lut(TPixel64::maxChannelValue, gamma);  // compute in 0.0-1.0
 
   double step      = 1.0 / double(TPixel64::maxChannelValue);
@@ -597,7 +596,7 @@ void do_sRGB<TPixelF, float>(TRasterFP raster, double gamma) {
 
 }  // namespace
 
-void TRop::toLinearRGB(TRasterP raster, double gamma,
+void TRop::toLinearRGB(const TRasterP &raster, double gamma,
                        bool sourceIsPremultiplied) {
   // if raster is already in linear color space, do nothing
   if (raster->isLinear()) return;
@@ -624,7 +623,8 @@ void TRop::toLinearRGB(TRasterP raster, double gamma,
   raster->unlock();
 }
 
-void TRop::tosRGB(TRasterP raster, double gamma, bool sourceIsPremultiplied) {
+void TRop::tosRGB(const TRasterP &raster, double gamma,
+                  bool sourceIsPremultiplied) {
   // if raster is already in sRGB color space, do nothing
   if (!raster->isLinear()) return;
 
@@ -652,7 +652,7 @@ void TRop::tosRGB(TRasterP raster, double gamma, bool sourceIsPremultiplied) {
 
 namespace {
 template <class T>
-void do_adjustGain(TRasterPT<T> raster, const float gainScale) {
+void do_adjustGain(const TRasterPT<T> &raster, const float gainScale) {
   int j;
   for (j = 0; j < raster->getLy(); j++) {
     T *pix    = raster->pixels(j);
@@ -679,7 +679,7 @@ void do_adjustGain(TRasterPT<T> raster, const float gainScale) {
 }
 
 template <>
-void do_adjustGain<TPixelF>(TRasterFP raster, const float gainScale) {
+void do_adjustGain<TPixelF>(const TRasterFP &raster, const float gainScale) {
   for (int j = 0; j < raster->getLy(); j++) {
     TPixelF *pix    = raster->pixels(j);
     TPixelF *endPix = pix + raster->getLx();
@@ -696,7 +696,7 @@ void do_adjustGain<TPixelF>(TRasterFP raster, const float gainScale) {
 }  // namespace
 
 // used in the gain adjustment feature of the flipbook
-void TRop::adjustGain(TRasterP raster, int gainStep, double gamma) {
+void TRop::adjustGain(const TRasterP &raster, int gainStep, double gamma) {
   if (gainStep == 0) return;
 
   std::cout << "adjustGain gamma = " << gamma << std::endl;

@@ -93,6 +93,7 @@
 // Qt includes
 #include <QAction>
 #include <QScreen>
+#include <utility>
 
 //=============================================================================
 // XsheetViewer
@@ -165,7 +166,7 @@ SchematicScenePanel::SchematicScenePanel(QWidget *parent) : TPanel(parent) {
 //-----------------------------------------------------------------------------
 
 void SchematicScenePanel::onShowPreview(TFxP fx) {
-  PreviewFxManager::instance()->showNewPreview(fx);
+  PreviewFxManager::instance()->showNewPreview(std::move(fx));
 }
 
 //-----------------------------------------------------------------------------
@@ -176,7 +177,7 @@ void SchematicScenePanel::onCollapse(const QList<TFxP> &fxs) {
 
 //-----------------------------------------------------------------------------
 
-void SchematicScenePanel::onCollapse(QList<TStageObjectId> objects) {
+void SchematicScenePanel::onCollapse(const QList<TStageObjectId> &objects) {
   SubsceneCmd::collapse(objects);
 }
 

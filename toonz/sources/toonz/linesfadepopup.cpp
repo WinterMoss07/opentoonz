@@ -306,7 +306,7 @@ class TLineFadeUndo final : public TUndo {
 
 public:
   TLineFadeUndo(const TPixel32 &color, int intensity, int r, int c,
-                TRaster32P ras)
+                const TRaster32P &ras)
       : m_r(r)
       , m_c(c)
       , m_rasId()

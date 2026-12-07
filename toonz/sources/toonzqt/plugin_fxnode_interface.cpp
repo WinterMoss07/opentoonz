@@ -34,10 +34,11 @@ int fxnode_compute_to_tile(toonz_fxnode_handle_t fxnode,
 }
 
 struct fxnode_dipatch {
-  int operator()(
-      toonz_fxnode_handle_t fxnode, const toonz_rendering_setting_t *rs,
-      toonz_rect_t *rect, int *ret,
-      std::function<int(TRasterFx *, const TRenderSettings &, TRectD &)> f) {
+  int operator()(toonz_fxnode_handle_t fxnode,
+                 const toonz_rendering_setting_t *rs, toonz_rect_t *rect,
+                 int *ret,
+                 const std::function<int(TRasterFx *, const TRenderSettings &,
+                                         TRectD &)> &f) {
     using namespace plugin::utils;
     TRasterFx *trasterfx =
         dynamic_cast<TRasterFx *>(reinterpret_cast<TFx *>(fxnode));

@@ -38,6 +38,7 @@
 #include <QClipboard>
 #include <QApplication>
 #include <QMimeData>
+#include <utility>
 
 //#include "tw/message.h"
 
@@ -251,7 +252,7 @@ public:
   int m_styleId;
 
   StrokeChar(TImageP _char, double offset, int key, int styleId)
-      : m_char(_char)
+      : m_char(std::move(_char))
       , m_offset(offset)
       , m_charPosition(TPointD(0, 0))
       , m_key(key)
@@ -259,7 +260,7 @@ public:
 
   bool isReturn() const { return m_key == (int)(QChar('\r').unicode()); }
 
-  void update(TAffine scale, int nextCode = 0) {
+  void update(const TAffine &scale, int nextCode = 0) {
     if (!isReturn()) {
       if (TVectorImageP vi = m_char) {
         vi = m_char = new TVectorImage;
@@ -343,9 +344,9 @@ public:
   void initTypeFaces();
 
   void loadFonts();
-  void setFont(std::wstring fontFamily);
-  void setTypeface(std::wstring typeface);
-  void setSize(std::wstring size);
+  void setFont(const std::wstring &fontFamily);
+  void setTypeface(const std::wstring &typeface);
+  void setSize(const std::wstring &size);
   void setVertical(bool vertical);
   void draw() override;
 
@@ -553,7 +554,7 @@ void TypeTool::initTypeFaces() {
 
 //---------------------------------------------------------
 
-void TypeTool::setFont(std::wstring family) {
+void TypeTool::setFont(const std::wstring &family) {
   if (m_fontFamily == family) return;
   TFontManager *instance = TFontManager::instance();
   try {
@@ -590,7 +591,7 @@ void TypeTool::setFont(std::wstring family) {
 
 //---------------------------------------------------------
 
-void TypeTool::setTypeface(std::wstring typeface) {
+void TypeTool::setTypeface(const std::wstring &typeface) {
   if (m_typeface == typeface) return;
   TFontManager *instance = TFontManager::instance();
   try {
@@ -607,7 +608,7 @@ void TypeTool::setTypeface(std::wstring typeface) {
 
 //---------------------------------------------------------
 
-void TypeTool::setSize(std::wstring strSize) {
+void TypeTool::setSize(const std::wstring &strSize) {
   // font e tool fields update
   double dimension = std::stod(strSize);
 

@@ -53,7 +53,7 @@ public:
                                             std::shared_ptr<Imp> shared);
   static ImpGenerator *defineImpGenerator(ImpGenerator *impGenerator);
 
-  TOfflineGL(TDimension dim, const TOfflineGL *shared = 0);
+  TOfflineGL(const TDimension &dim, const TOfflineGL *shared = 0);
   TOfflineGL(const TRaster32P &raster, const TOfflineGL *shared = 0);
 
   ~TOfflineGL();
@@ -65,25 +65,26 @@ public:
 
   void initMatrix();
 
-  void clear(TPixel32 color);
+  void clear(const TPixel32 &color);
 
-  void draw(TVectorImageP image, const TVectorRenderData &rd,
+  void draw(const TVectorImageP &image, const TVectorRenderData &rd,
             bool doInitMatrix = false);
 
-  void draw(TRasterImageP image, const TAffine &aff, bool doInitMatrix = false);
+  void draw(const TRasterImageP &image, const TAffine &aff,
+            bool doInitMatrix = false);
 
   void flush();
 
   TRaster32P getRaster();  // Ritorna il raster copiandolo dal buffer offline
-  void getRaster(TRaster32P raster);
-  void getRaster(TRasterP raster);
+  void getRaster(const TRaster32P &raster);
+  void getRaster(const TRasterP &raster);
 
   int getLx() const;
   int getLy() const;
   TDimension getSize() const { return TDimension(getLx(), getLy()); };
   TRect getBounds() const { return TRect(0, 0, getLx() - 1, getLy() - 1); };
 
-  static TOfflineGL *getStock(TDimension dim);
+  static TOfflineGL *getStock(const TDimension &dim);
   // si usa cosi': TOfflineGL *ogl = TOfflineGL::getStock(d);
   // non bisogna liberare ogl
   std::shared_ptr<Imp> m_imp;

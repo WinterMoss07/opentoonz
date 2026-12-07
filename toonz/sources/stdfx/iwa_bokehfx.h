@@ -40,7 +40,7 @@ class Iwa_BokehFx : public Iwa_BokehCommonFx {
   // Compute the bokeh size for each layer. The source tile will be enlarged by
   // the largest size of them.
   QMap<int, double> getIrisSizes(const double frame,
-                                 const QList<int> sourceIndices,
+                                 const QList<int> &sourceIndices,
                                  const double bokehPixelAmount,
                                  double &maxIrisSize);
 

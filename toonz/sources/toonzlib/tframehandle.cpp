@@ -123,7 +123,7 @@ void TFrameHandle::setFid(const TFrameId &fid) {
 
 //-----------------------------------------------------------------------------
 
-void TFrameHandle::nextFrame(TFrameId id) {
+void TFrameHandle::nextFrame(const TFrameId &id) {
   if (m_frameType == LevelFrame) {
     // std::vector<TFrameId> fids;
     // if(!getCurrentLevelFids(fids)) return;

@@ -24,7 +24,7 @@ public:
   virtual ~NameBuilder() {}
   virtual std::wstring getNext() = 0;
 
-  static NameBuilder *getBuilder(std::wstring levelName = L"");
+  static NameBuilder* getBuilder(const std::wstring& levelName = L"");
 
   // NameBuilder::getBuilder() restituisce un NameCreator
   // NameBuilder::getBuilder("pippo") restituisce un NameModifier

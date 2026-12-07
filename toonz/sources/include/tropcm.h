@@ -27,26 +27,28 @@ class TToonzImageP;
 namespace TRop {
 
 DVAPI void convert(const TRaster32P &rasOut, const TRasterCM32P &rasIn,
-                   const TPaletteP palette, bool transparencyCheck = false);
+                   const TPaletteP &palette, bool transparencyCheck = false);
 
 DVAPI void convert(
-    const TRaster32P &rasOut, const TRasterCM32P &rasIn, TPaletteP palette,
+    const TRaster32P &rasOut, const TRasterCM32P &rasIn,
+    const TPaletteP &palette,
     const TRect &theClipRect,  // il rect su cui e' applicata la conversione
     bool transparencyCheck = false, bool applyFx = false);
 
-DVAPI void convert(const TTile &dst, const TTile &src, const TPaletteP plt,
+DVAPI void convert(const TTile &dst, const TTile &src, const TPaletteP &plt,
                    bool transparencyCheck, bool applyFxs);
 
 // matchlinePrevalence ==0->always ink down; matchlinePrevalence == 100 always
 // ink up;
-DVAPI void applyMatchLines(TRasterCM32P rasOut, const TRasterCM32P &rasUp,
-                           const TPaletteP &pltOut, const TPaletteP &matchPlt,
-                           int inkIndex, int matchlinePrevalence,
+DVAPI void applyMatchLines(const TRasterCM32P &rasOut,
+                           const TRasterCM32P &rasUp, const TPaletteP &pltOut,
+                           const TPaletteP &matchPlt, int inkIndex,
+                           int matchlinePrevalence,
                            std::map<int, int> &usedInks);
 DVAPI void mergeCmapped(TRasterCM32P rasOut, const TRasterCM32P &rasUp,
                         const TPaletteP &pltOut, int matchlinePrevalence,
                         std::map<int, int> &usedColors);
-DVAPI void overlayCmapped(TRasterCM32P rasOut, const TRasterCM32P &rasUp,
+DVAPI void overlayCmapped(const TRasterCM32P &rasOut, const TRasterCM32P &rasUp,
                           const TPaletteP &pltOut, const TPaletteP &upPlt,
                           std::map<int, int> &usedColors);
 // DVAPI void applyMatchline(const vector<MatchlinePair>& matchingLevels, int
@@ -56,24 +58,24 @@ DVAPI void overlayCmapped(TRasterCM32P rasOut, const TRasterCM32P &rasUp,
 // DVAPI void eraseInks(TRasterCM32P ras, vector<int>& inkIds, bool
 // keepInks=false);
 
-DVAPI void eraseColors(TRasterCM32P ras, std::vector<int> *colorIds,
+DVAPI void eraseColors(const TRasterCM32P &ras, std::vector<int> *colorIds,
                        bool eraseInks,
                        bool noGap = false);  // colorsId==0 ->erase ALL
 // DVAPI void  eraseColors(TRasterCM32P ras, vector<int>& colorIds, bool
 // eraseInks, bool keepColor);
-DVAPI void eraseStyleIds(TToonzImage *image, const std::vector<int> styleIds);
+DVAPI void eraseStyleIds(TToonzImage *image, const std::vector<int> &styleIds);
 
 DVAPI void resample(const TRasterP &out, const TRasterCM32P &in,
-                    const TPaletteP palette, const TAffine &aff,
+                    const TPaletteP &palette, const TAffine &aff,
                     ResampleFilterType filterType = Triangle, double blur = 1.);
 
-DVAPI void convolve_3_i(TRasterP rout, TRasterCM32P rin,
+DVAPI void convolve_3_i(const TRasterP &rout, const TRasterCM32P &rin,
                         const TPaletteP &palette, int dx, int dy,
                         double conv[]);
 
-DVAPI void convolve_i(TRasterP rout, TRasterCM32P rin, const TPaletteP &palette,
-                      int dx, int dy, double conv[], int radius);
-
+DVAPI void convolve_i(const TRasterP &rout, const TRasterCM32P &rin,
+                      const TPaletteP &palette, int dx, int dy, double conv[],
+                      int radius);
 
 DVAPI void zoomOutCm32Rgbm(const TRasterCM32P &rin, TRaster32P &rout,
                            const TPalette &plt, int x1, int y1, int x2, int y2,

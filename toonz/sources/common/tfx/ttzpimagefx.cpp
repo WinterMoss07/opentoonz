@@ -5,6 +5,8 @@
 
 #include "ttzpimagefx.h"
 
+#include <utility>
+
 //**********************************************************************************************
 //    Global  functions
 //**********************************************************************************************
@@ -70,7 +72,7 @@ void insertIndexes(std::vector<std::string> items,
 
 ExternalPaletteFxRenderData::ExternalPaletteFxRenderData(
     TPaletteP palette, const std::string &name)
-    : m_palette(palette), m_name(name) {}
+    : m_palette(std::move(palette)), m_name(name) {}
 
 //------------------------------------------------------------------------------
 

@@ -501,7 +501,7 @@ bool RasterFxPluginHost::canHandle(const TRenderSettings &info, double frame) {
 }
 
 bool RasterFxPluginHost::addInputPort(const std::string &nm,
-                                      std::shared_ptr<TFxPort> port) {
+                                      const std::shared_ptr<TFxPort> &port) {
   /* setOwnFx is done inside addInputPort. setFx() is for connection,
      so do not call it on itself. */
   // port->setFx(this);

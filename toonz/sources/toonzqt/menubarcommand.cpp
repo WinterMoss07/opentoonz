@@ -12,6 +12,7 @@
 #include <QSettings>
 #include <QKeySequence>
 #include <QApplication>
+#include <utility>
 
 #include <sys/types.h>
 
@@ -96,7 +97,7 @@ CommandManager::Node *CommandManager::getNode(CommandId id,
 //---------------------------------------------------------
 
 void CommandManager::setShortcut(CommandId id, QAction *action,
-                                 std::string shortcutString) {
+                                 const std::string &shortcutString) {
   if (shortcutString != "")
     action->setShortcut(QKeySequence(QString::fromStdString(shortcutString)));
   else
@@ -111,8 +112,8 @@ void CommandManager::setShortcut(CommandId id, QAction *action,
 //---------------------------------------------------------
 
 void CommandManager::define(CommandId id, CommandType type,
-                            std::string defaultShortcutString, QAction *qaction,
-                            const char *iconSVGName) {
+                            const std::string &defaultShortcutString,
+                            QAction *qaction, const char *iconSVGName) {
   assert(type != UndefinedCommandType);
   assert(qaction != 0);
   assert(m_qactionTable.count(qaction) == 0);
@@ -214,7 +215,8 @@ void CommandManager::getActions(CommandType type,
 
 //---------------------------------------------------------
 
-QAction *CommandManager::getActionFromShortcut(std::string shortcutString) {
+QAction *CommandManager::getActionFromShortcut(
+    const std::string &shortcutString) {
   std::map<std::string, Node *>::iterator it =
       m_shortcutTable.find(shortcutString);
   return it != m_shortcutTable.end() ? it->second->m_qaction : 0;
@@ -258,7 +260,8 @@ int CommandManager::getKeyFromId(const char *id) {
 
 //---------------------------------------------------------
 
-void CommandManager::setShortcut(QAction *action, std::string shortcutString,
+void CommandManager::setShortcut(QAction *action,
+                                 const std::string &shortcutString,
                                  bool keepDefault) {
   QString shortcut = QString::fromStdString(shortcutString);
 
@@ -530,7 +533,7 @@ void DVAction::onTriggered() { CommandManager::instance()->execute(this); }
                 is helpful to use \b m_triggeredActionIndex to distingue action.
 */
 DVMenuAction::DVMenuAction(const QString &text, QWidget *parent,
-                           QList<QString> actions, bool isForRecentFiles)
+                           const QList<QString> &actions, bool isForRecentFiles)
     : QMenu(text, parent)
     , m_triggeredActionIndex(-1)
     , m_isForRecentFiles(isForRecentFiles) {
@@ -545,7 +548,7 @@ DVMenuAction::DVMenuAction(const QString &text, QWidget *parent,
                 NB. If action list is composed by action menaged and action to
    create pay
                 attention to inserted order.*/
-void DVMenuAction::setActions(QList<QString> actions) {
+void DVMenuAction::setActions(const QList<QString> &actions) {
   if (m_triggeredActionIndex != -1)  // Sta facendo l'onTriggered
     return;
   clear();
@@ -569,7 +572,7 @@ void DVMenuAction::setActions(QList<QString> actions) {
 
 namespace {
 QString changeStringNumber(QString str, int index) {
-  QString newStr = str;
+  QString newStr = std::move(str);
   int n          = 3;
   if (index >= 10) n = 4;
   QString number;

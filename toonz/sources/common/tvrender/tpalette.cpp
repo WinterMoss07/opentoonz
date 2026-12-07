@@ -16,6 +16,7 @@
 
 #include <memory>
 #include <sstream>
+#include <utility>
 
 PERSIST_IDENTIFIER(TPalette, "palette")
 
@@ -98,7 +99,7 @@ std::string fidsToString(const std::vector<TFrameId> &fids) {
 }
 
 // convert loaded string to refLevelFids
-std::vector<TFrameId> strToFids(std::string fidsStr) {
+std::vector<TFrameId> strToFids(const std::string &fidsStr) {
   std::vector<TFrameId> ret;
   QString str = QString::fromStdString(fidsStr);
   QStringList chunks = str.split(',', Qt::SkipEmptyParts);
@@ -125,7 +126,7 @@ std::vector<TFrameId> strToFids(std::string fidsStr) {
 //-------------------------------------------------------------------
 
 TPalette::Page::Page(std::wstring name)
-    : m_name(name), m_index(-1), m_palette(0) {}
+    : m_name(std::move(name)), m_index(-1), m_palette(0) {}
 
 //-------------------------------------------------------------------
 
@@ -174,7 +175,7 @@ int TPalette::Page::addStyle(TColorStyle *style) {
 
 //-------------------------------------------------------------------
 
-int TPalette::Page::addStyle(TPixel32 color) {
+int TPalette::Page::addStyle(const TPixel32 &color) {
   return addStyle(new TSolidColorStyle(color));
 }
 
@@ -202,7 +203,7 @@ void TPalette::Page::insertStyle(int indexInPage, TColorStyle *style) {
 
 //-------------------------------------------------------------------
 
-void TPalette::Page::insertStyle(int indexInPage, TPixel32 color) {
+void TPalette::Page::insertStyle(int indexInPage, const TPixel32 &color) {
   assert(m_palette);
   int styleId = m_palette->addStyle(color);
   if (styleId >= 0) insertStyle(indexInPage, styleId);
@@ -404,7 +405,7 @@ const TPalette::Page *TPalette::getPage(int pageIndex) const {
 //-------------------------------------------------------------------
 
 TPalette::Page *TPalette::addPage(std::wstring name) {
-  Page *page      = new Page(name);
+  Page *page      = new Page(std::move(name));
   page->m_index   = getPageCount();
   page->m_palette = this;
   m_pages.push_back(page);
@@ -1027,7 +1028,7 @@ void TPalette::setRefImg(const TImageP &img) {
 
 //-------------------------------------------------------------------
 
-void TPalette::setRefLevelFids(const std::vector<TFrameId> fids,
+void TPalette::setRefLevelFids(const std::vector<TFrameId> &fids,
                                bool specified) {
   m_refLevelFids             = fids;
   m_areRefLevelFidsSpecified = specified;

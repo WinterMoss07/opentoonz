@@ -5,6 +5,7 @@
 
 #include <QSplitter>
 #include <QScrollArea>
+#include <utility>
 
 #include "toonzqt/treemodel.h"
 #include "toonzqt/lineedit.h"
@@ -33,7 +34,7 @@ public:
     //~Item();
     void *getInternalPointer() const override { return m_task; }
     TFarmTask *getTask() const { return m_task; }
-    void setName(QString name) { m_name = name; }
+    void setName(QString name) { m_name = std::move(name); }
     QString getName() const { return m_name; }
 
   private:
@@ -186,8 +187,8 @@ public slots:
 protected:
   QWidget *createToolBar();
   std::vector<QAction *> m_actions;
-  void add(const QString &iconName, QString text, QToolBar *toolBar,
-           const char *slot, QString iconText);
+  void add(const QString &iconName, const QString &text, QToolBar *toolBar,
+           const char *slot, const QString &iconText);
 
   void showEvent(QShowEvent *) override;
   void hideEvent(QHideEvent *) override;

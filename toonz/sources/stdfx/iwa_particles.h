@@ -249,7 +249,7 @@ public:
   void modify_colors(TPixel32 &color, double &intensity);
   void modify_colors_and_opacity(const particles_values &values,
                                  float curr_opacity, int dist_frame,
-                                 TRaster32P raster);
+                                 const TRaster32P &raster);
 
   bool canHandle(const TRenderSettings &info, double frame) { return false; }
   void get_image_reference(TTile *ctrl1, const particles_values &values,
@@ -262,11 +262,11 @@ public:
                           float &gx, float &gy);
 
   void get_base_image_texture(TTile *ctrl1, const particles_values &values,
-                              TRasterP texRaster, const TRectD &texBBox,
+                              const TRasterP &texRaster, const TRectD &texBBox,
                               const TRenderSettings &ri);
 
   void get_base_image_color(TTile *ctrl1, const particles_values &values,
-                            TRasterP texRaster, const TRectD &texBBox,
+                            const TRasterP &texRaster, const TRectD &texBBox,
                             const TRenderSettings &ri);
 
   /*- Return true if within Control range -*/
@@ -274,7 +274,7 @@ public:
                       float &cy);
 
   /*- In illumination mode, store brightness in color -*/
-  void set_illuminated_colors(float illuminant, TRasterP texRaster);
+  void set_illuminated_colors(float illuminant, const TRasterP &texRaster);
 };
 
 class Iwa_ComparebySize {

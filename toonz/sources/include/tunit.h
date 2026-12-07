@@ -3,6 +3,8 @@
 #ifndef TUNIT_INCLUDED
 #define TUNIT_INCLUDED
 
+#include <utility>
+
 #include "tcommon.h"
 
 #undef DVAPI
@@ -55,7 +57,7 @@ class DVAPI TUnit {
   TUnitConverter *m_converter;
 
 public:
-  TUnit(std::wstring ext, TUnitConverter *converter = 0);
+  TUnit(const std::wstring &ext, TUnitConverter *converter = 0);
   TUnit(const TUnit &);
   ~TUnit();
 
@@ -64,11 +66,11 @@ public:
   const std::vector<std::wstring> &getExtensions() const {
     return m_extensions;
   }
-  void addExtension(std::wstring ext);
-  bool isExtension(std::wstring ext) const;
+  void addExtension(const std::wstring &ext);
+  bool isExtension(const std::wstring &ext) const;
 
   std::wstring getDefaultExtension() const { return m_defaultExtension; }
-  void setDefaultExtension(std::wstring ext);
+  void setDefaultExtension(const std::wstring &ext);
 
   double convertTo(double v) const { return m_converter->convertTo(v); }
   double convertFrom(double v) const { return m_converter->convertFrom(v); }
@@ -92,7 +94,7 @@ public:
   ~TMeasure();
 
   std::string getName() const { return m_name; }
-  void setName(std::string name) { m_name = name; }
+  void setName(std::string name) { m_name = std::move(name); }
 
   void add(TUnit *unit);
 
@@ -103,7 +105,7 @@ public:
 
   void setStandardUnit(TUnit *unit);
 
-  TUnit *getUnit(std::wstring ext) const;
+  TUnit *getUnit(const std::wstring &ext) const;
 
   // defaultValue e' espresso in main unit
   double getDefaultValue() const { return m_defaultValue; }
@@ -127,7 +129,7 @@ public:
   }
 
   void add(TMeasure *m);
-  TMeasure *get(std::string name) const;
+  TMeasure *get(const std::string &name) const;
 
   typedef double CameraSizeProvider();
   void addCameraMeasures(CameraSizeProvider *cameraSizeProvider);

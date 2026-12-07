@@ -26,12 +26,13 @@ class FrameNumberLineEdit : public DVGui::LineEdit,
   QString m_textOnFocusIn;
 
 public:
-  FrameNumberLineEdit(QWidget* parent = nullptr, TFrameId fId = TFrameId(1),
-                      bool acceptLetter = true);
+  FrameNumberLineEdit(QWidget* parent     = nullptr,
+                      const TFrameId& fId = TFrameId(1),
+                      bool acceptLetter   = true);
   ~FrameNumberLineEdit() {}
 
   /*! Set text in field to \b value. */
-  void setValue(TFrameId fId);
+  void setValue(const TFrameId& fId);
   /*! Return an integer with text field value. */
   TFrameId getValue();
 

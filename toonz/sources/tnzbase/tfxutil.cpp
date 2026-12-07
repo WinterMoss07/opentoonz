@@ -1,6 +1,8 @@
 
 
 #include "tfxutil.h"
+
+#include <utility>
 #include "tbasefx.h"
 // #include "timage_io.h"
 #include "trasterimage.h"
@@ -11,22 +13,24 @@
 //-------------------------------------------------------------------
 
 void TFxUtil::setParam(const TFxP &fx, std::string paramName, double value) {
-  TDoubleParamP param = TParamP(fx->getParams()->getParam(paramName));
+  TDoubleParamP param =
+      TParamP(fx->getParams()->getParam(std::move(paramName)));
   assert(param);
   param->setDefaultValue(value);
 }
 
 //-------------------------------------------------------------------
 
-void TFxUtil::setParam(const TFxP &fx, std::string paramName, TPixel32 color) {
-  TPixelParamP param = TParamP(fx->getParams()->getParam(paramName));
+void TFxUtil::setParam(const TFxP &fx, std::string paramName,
+                       const TPixel32 &color) {
+  TPixelParamP param = TParamP(fx->getParams()->getParam(std::move(paramName)));
   assert(param);
   param->setDefaultValue(color);
 }
 
 //-------------------------------------------------------------------
 
-TFxP TFxUtil::makeColorCard(TPixel32 color) {
+TFxP TFxUtil::makeColorCard(const TPixel32 &color) {
   TFxP fx = TFx::create("colorCardFx");
   assert(fx);
   setParam(fx, "color", color);
@@ -40,7 +44,8 @@ TFxP TFxUtil::makeCheckboard() {
 }
 //-------------------------------------------------------------------
 
-DVAPI TFxP TFxUtil::makeCheckboard(TPixel32 c1, TPixel32 c2, double size) {
+DVAPI TFxP TFxUtil::makeCheckboard(const TPixel32 &c1, const TPixel32 &c2,
+                                   double size) {
   TFxP fx = TFx::create("checkBoardFx");
   assert(fx);
   setParam(fx, "color1", c1);
@@ -112,7 +117,8 @@ TFxP TFxUtil::makeAffine(const TFxP &arg, const TAffine &aff) {
 
 //-------------------------------------------------------------------
 
-TFxP TFxUtil::makeColumnColorFilter(const TFxP &arg, TPixel32 colorScale) {
+TFxP TFxUtil::makeColumnColorFilter(const TFxP &arg,
+                                    const TPixel32 &colorScale) {
   ColumnColorFilterFx *colorFilterfx = new ColumnColorFilterFx();
   assert(colorFilterfx);
   colorFilterfx->setColorFilter(colorScale);

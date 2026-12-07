@@ -49,6 +49,7 @@
 
 // Qt includes
 #include <QPainter>
+#include <utility>
 
 using namespace ToolUtils;
 
@@ -322,7 +323,7 @@ static void findMaxCurvPoints(TStroke *stroke, const float &angoloLim,
 static void addStroke(TTool::Application *application, const TVectorImageP &vi,
                       TStroke *stroke, bool breakAngles, bool frameCreated,
                       bool levelCreated, TXshSimpleLevel *sLevel = NULL,
-                      TFrameId fid = TFrameId::NO_FRAME) {
+                      const TFrameId &fid = TFrameId::NO_FRAME) {
   QMutexLocker lock(vi->getMutex());
 
   if (application->getCurrentObject()->isSpline()) {
@@ -409,7 +410,7 @@ namespace {
 
 enum DrawOrder { OverAll = 0, UnderAll, PaletteOrder };
 
-void getAboveStyleIdSet(int styleId, TPaletteP palette,
+void getAboveStyleIdSet(int styleId, const TPaletteP &palette,
                         QSet<int> &aboveStyles) {
   if (!palette) return;
   for (int p = 0; p < palette->getPageCount(); p++) {
@@ -734,7 +735,7 @@ static void Smooth(std::vector<TThickPoint> &points, const int radius,
 //-----------------------------------------------------------------------------
 
 ToonzRasterBrushTool::ToonzRasterBrushTool(std::string name, int targetType)
-    : TTool(name)
+    : TTool(std::move(name))
     , m_rasThickness("Size", 1, 1000, 1, 5)
     , m_smooth("Smooth:", 0, 500, 0)
     , m_hardness("Hardness:", 0, 100, 100)
@@ -1847,7 +1848,7 @@ void ToonzRasterBrushTool::loadPreset() {
 
 //------------------------------------------------------------------
 
-void ToonzRasterBrushTool::addPreset(QString name) {
+void ToonzRasterBrushTool::addPreset(const QString &name) {
   // Build the preset
   BrushData preset(name.toStdWString());
 

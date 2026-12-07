@@ -67,6 +67,7 @@
 #include <QDesktopWidget>
 
 #include <QBitmap>
+#include <utility>
 
 //=============================================================================
 
@@ -113,7 +114,7 @@ bool containsRasterLevel(TColumnSelection *selection) {
   return false;
 }
 
-const QIcon getColorChipIcon(TPixel32 color) {
+const QIcon getColorChipIcon(const TPixel32 &color) {
   QColor qCol((int)color.r, (int)color.g, (int)color.b, (int)color.m);
   QPixmap pixmap(12, 12);
   if (color.m == TPixel32::maxChannelValue) {
@@ -185,7 +186,7 @@ class ColumnMaskUndo final : public TUndo {
 
 public:
   ColumnMaskUndo(int column, bool isMask, std::string name)
-      : m_col(column), m_isMask(isMask), m_name(name) {}
+      : m_col(column), m_isMask(isMask), m_name(std::move(name)) {}
   ~ColumnMaskUndo() {}
 
   void undo() const override {
@@ -508,7 +509,7 @@ void ChangeObjectParent::refresh() {
 
 //-----------------------------------------------------------------------------
 
-QString ChangeObjectParent::getNameTr(const TStageObjectId id) {
+QString ChangeObjectParent::getNameTr(const TStageObjectId &id) {
   if (id.isTable()) return tr("Table");
   // return untranslated string for other types
   else

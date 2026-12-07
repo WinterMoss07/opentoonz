@@ -22,9 +22,9 @@ protected:
 public:
   HistogramPopup(QString title = "");
 
-  void setTitle(QString title);
+  void setTitle(const QString &title);
 
-  void setImage(TImageP image);
+  void setImage(const TImageP &image);
 
   void updateInfo(const TPixel32 &pix, const TPointD &imagePos);
   void updateInfo(const TPixel64 &pix, const TPointD &imagePos);

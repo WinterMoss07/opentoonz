@@ -187,7 +187,7 @@ Vectorizer::~Vectorizer() {
 
 //-----------------------------------------------------------------------------
 
-TVectorImageP Vectorizer::doVectorize(TImageP img, TPalette *palette,
+TVectorImageP Vectorizer::doVectorize(const TImageP &img, TPalette *palette,
                                       const VectorizerConfiguration &conf) {
   TToonzImageP ti  = img;
   TRasterImageP ri = img;
@@ -1040,7 +1040,7 @@ void VectorizerPopup::onFinished() { l_quitLoop = true; }
 
 //-----------------------------------------------------------------------------
 
-void VectorizerPopup::onFrameName(QString frameName) {
+void VectorizerPopup::onFrameName(const QString &frameName) {
   QString label = tr("Conversion in progress: ") + frameName;
   m_progressDialog->setLabelText(label);
 }

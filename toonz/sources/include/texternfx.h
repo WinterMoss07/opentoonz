@@ -3,6 +3,8 @@
 #ifndef TEXTERNFX_H
 #define TEXTERNFX_H
 
+#include <utility>
+
 #include "tbasefx.h"
 #include "trasterfx.h"
 
@@ -38,7 +40,7 @@ class DVAPI TExternalProgramFx final : public TExternFx {
     std::string m_ext;  // estensione del file in cui si legge/scrive l'immagine
     Port() : m_name(), m_port(0), m_ext() {}
     Port(std::string name, std::string ext, TRasterFxPort *port)
-        : m_name(name), m_port(port), m_ext(ext) {}
+        : m_name(std::move(name)), m_port(port), m_ext(std::move(ext)) {}
   };
 
   std::map<std::string, Port> m_ports;
@@ -50,11 +52,11 @@ class DVAPI TExternalProgramFx final : public TExternFx {
   std::string m_externFxName;
 
 public:
-  TExternalProgramFx(std::string name);
+  TExternalProgramFx(const std::string &name);
   TExternalProgramFx();
   ~TExternalProgramFx();
 
-  void initialize(std::string name);
+  void initialize(const std::string &name);
 
   TFx *clone(bool recursive = true) const override;
 
@@ -66,12 +68,13 @@ public:
     return false;
   }
 
-  void setExecutable(TFilePath fp, std::string args) {
+  void setExecutable(const TFilePath &fp, std::string args) {
     m_executablePath = fp;
-    m_args           = args;
+    m_args           = std::move(args);
   }
 
-  void addPort(std::string portName, std::string ext, bool isInput);
+  void addPort(const std::string &portName, const std::string &ext,
+               bool isInput);
   // void addParam(string paramName, const TParamP &param);
 
   void loadData(TIStream &is) override;

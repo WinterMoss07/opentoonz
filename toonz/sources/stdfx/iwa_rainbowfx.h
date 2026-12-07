@@ -22,7 +22,7 @@ class Iwa_RainbowFx final : public TStandardZeraryFx {
   TDoubleParamP m_secondary_rainbow;
   TBoolParamP m_alpha_rendering;
 
-  double getSizePixelAmount(const double val, const TAffine affine);
+  double getSizePixelAmount(const double val, const TAffine &affine);
   void buildRainbowColorMap(double3 *core, double3 *wide, double intensity,
                             double inside, double secondary, bool doClamp);
   inline double3 angleToColor(double angle, double3 *core, double3 *wide);

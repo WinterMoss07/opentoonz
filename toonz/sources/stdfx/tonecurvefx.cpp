@@ -12,7 +12,7 @@
 
 namespace {
 
-int getCubicYfromX(TCubic c, int x, double &s0, double &s1) {
+int getCubicYfromX(const TCubic &c, int x, double &s0, double &s1) {
   double s  = (s1 + s0) * 0.5;
   TPointD p = c.getPoint(s);
   if (areAlmostEqual(double(x), p.x, 0.001)) return tround(p.y);
@@ -23,7 +23,7 @@ int getCubicYfromX(TCubic c, int x, double &s0, double &s1) {
     return getCubicYfromX(c, x, s, s1);
 }
 
-int getLinearYfromX(TSegment t, int x, double &s0, double &s1) {
+int getLinearYfromX(const TSegment &t, int x, double &s0, double &s1) {
   double s  = (s1 + s0) * 0.5;
   TPointD p = t.getPoint(s);
   if (areAlmostEqual(double(x), p.x, 0.001)) return tround(p.y);
@@ -54,7 +54,8 @@ void truncateSpeeds(double aFrame, double bFrame, TPointD &aSpeedTrunc,
 }
 
 template <typename PIXEL, typename T>
-void fill_lut(QList<TPointD> points, std::vector<T> &lut, bool isLinear) {
+void fill_lut(const QList<TPointD> &points, std::vector<T> &lut,
+              bool isLinear) {
   int i;
   TPointD p0 = points.at(0);
   TCubic cubic;
@@ -145,14 +146,14 @@ public:
 //-------------------------------------------------------------------
 
 namespace {
-void update_param(double &param, TRaster32P ras) { return; }
+void update_param(double &param, const TRaster32P &ras) { return; }
 
-void update_param(double &param, TRaster64P ras) {
+void update_param(double &param, const TRaster64P &ras) {
   param = param * 257;
   return;
 }
 
-void update_param(double &param, TRasterFP ras) {
+void update_param(double &param, const TRasterFP &ras) {
   param /= double(TPixel32::maxChannelValue);
   return;
 }

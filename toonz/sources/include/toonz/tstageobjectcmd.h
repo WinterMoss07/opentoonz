@@ -27,16 +27,16 @@ class TStageObject;
 
 namespace TStageObjectCmd {
 
-DVAPI void rename(const TStageObjectId &id, std::string name,
+DVAPI void rename(const TStageObjectId &id, const std::string &name,
                   TXsheetHandle *xshHandle);
 DVAPI void resetOffset(const TStageObjectId &id, TXsheetHandle *xshHandle);
 DVAPI void resetCenterAndOffset(const TStageObjectId &id,
                                 TXsheetHandle *xshHandle);
 DVAPI void resetPosition(const TStageObjectId &id, TXsheetHandle *xshHandle);
-DVAPI void setHandle(const TStageObjectId &id, std::string handle,
+DVAPI void setHandle(const TStageObjectId &id, const std::string &handle,
                      TXsheetHandle *xshHandle);
 DVAPI void setParentHandle(const std::vector<TStageObjectId> &ids,
-                           std::string handle, TXsheetHandle *xshHandle);
+                           const std::string &handle, TXsheetHandle *xshHandle);
 DVAPI void setParent(const TStageObjectId &id, TStageObjectId parentId,
                      std::string parentHandle, TXsheetHandle *xshHandle,
                      bool doUndo = true);
@@ -57,9 +57,9 @@ DVAPI void deleteSelection(
     const std::list<QPair<TStageObjectId, TStageObjectId>> &links,
     const std::list<int> &splineIds, TXsheetHandle *xshHandle,
     TObjectHandle *objHandle, TFxHandle *fxHandle, bool doUndo = true);
-DVAPI void group(const QList<TStageObjectId> ids, TXsheetHandle *xshHandle);
+DVAPI void group(const QList<TStageObjectId> &ids, TXsheetHandle *xshHandle);
 DVAPI void ungroup(int groupId, TXsheetHandle *xshHandle);
-DVAPI void renameGroup(const QList<TStageObject *> objs,
+DVAPI void renameGroup(const QList<TStageObject *> &objs,
                        const std::wstring &name, bool fromEditor,
                        TXsheetHandle *xshHandle);
 DVAPI void enableSplineAim(TStageObject *obj, int state,

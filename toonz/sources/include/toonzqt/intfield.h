@@ -111,7 +111,7 @@ public:
                   validator minimum and maximum value. */
   void getRange(int &minValue, int &maxValue);
 
-  void setLineEditBackgroundColor(QColor color);
+  void setLineEditBackgroundColor(const QColor &color);
 
 protected:
   /*! If focus is lost and current text value is out of range emit signal

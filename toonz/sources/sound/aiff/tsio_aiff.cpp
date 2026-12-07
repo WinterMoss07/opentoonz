@@ -8,6 +8,8 @@
 #include "tsioutils.h"
 #include <math.h>
 
+#include <utility>
+
 #define DEFAULT_OFFSET 0
 #define DEFAULT_BLOCKSIZE 0
 #define AIFF_NBYTE 4
@@ -33,7 +35,8 @@ public:
   string m_name;
   TINT32 m_length;  // lunghezza del chunk in byte
 
-  TAIFFChunk(string name, TINT32 length) : m_name(name), m_length(length) {}
+  TAIFFChunk(string name, TINT32 length)
+      : m_name(std::move(name)), m_length(length) {}
 
   virtual ~TAIFFChunk() {}
 
@@ -75,7 +78,8 @@ public:
   USHORT m_bitPerSample;
   TUINT32 m_sampleRate;
 
-  TCOMMChunk(string name, TINT32 length) : TAIFFChunk(name, length) {}
+  TCOMMChunk(string name, TINT32 length)
+      : TAIFFChunk(std::move(name), length) {}
 
   bool read(ifstream &is) override {
     long pos = is.tellg();
@@ -151,7 +155,8 @@ public:
   TUINT32 m_blockSize;
   std::unique_ptr<UCHAR[]> m_waveData;
 
-  TSSNDChunk(string name, TINT32 length) : TAIFFChunk(name, length) {}
+  TSSNDChunk(string name, TINT32 length)
+      : TAIFFChunk(std::move(name), length) {}
 
   bool read(ifstream &is) override {
     is.read((char *)&m_offset, sizeof(m_offset));

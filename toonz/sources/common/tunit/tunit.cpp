@@ -4,6 +4,8 @@
 #include "tconvert.h"
 #include <math.h>
 
+#include <utility>
+
 // Note: convertTo() means: convert from standard unit TO specific unit
 // e.g. if unit=cm (standard=inch) then convertTo(1) == 2.54
 //-------------------------------------------------------------------
@@ -112,7 +114,7 @@ public:
 
 //===================================================================
 
-TUnit::TUnit(std::wstring ext, TUnitConverter *converter)
+TUnit::TUnit(const std::wstring &ext, TUnitConverter *converter)
     : m_defaultExtension(ext), m_converter(converter) {
   m_extensions.push_back(ext);
   if (m_converter == 0) m_converter = new TSimpleUnitConverter();
@@ -131,7 +133,7 @@ TUnit::~TUnit() { delete m_converter; }
 
 //-------------------------------------------------------------------
 
-void TUnit::addExtension(std::wstring ext) {
+void TUnit::addExtension(const std::wstring &ext) {
   if (std::find(m_extensions.begin(), m_extensions.end(), ext) ==
       m_extensions.end())
     m_extensions.push_back(ext);
@@ -140,14 +142,14 @@ void TUnit::addExtension(std::wstring ext) {
 
 //-------------------------------------------------------------------
 
-bool TUnit::isExtension(std::wstring ext) const {
+bool TUnit::isExtension(const std::wstring &ext) const {
   return std::find(m_extensions.begin(), m_extensions.end(), ext) !=
          m_extensions.end();
 }
 
 //-------------------------------------------------------------------
 
-void TUnit::setDefaultExtension(std::wstring ext) {
+void TUnit::setDefaultExtension(const std::wstring &ext) {
   if (!ext.empty() && std::find(m_extensions.begin(), m_extensions.end(),
                                 ext) == m_extensions.end())
     m_extensions.push_back(ext);
@@ -157,7 +159,7 @@ void TUnit::setDefaultExtension(std::wstring ext) {
 //===================================================================
 
 TMeasure::TMeasure(std::string name, TUnit *mainUnit)
-    : m_name(name)
+    : m_name(std::move(name))
     , m_mainUnit(0)
     , m_standardUnit(0)
     , m_currentUnit(0)
@@ -201,7 +203,7 @@ void TMeasure::add(TUnit *unit) {
 
 //-------------------------------------------------------------------
 
-TUnit *TMeasure::getUnit(std::wstring ext) const {
+TUnit *TMeasure::getUnit(const std::wstring &ext) const {
   std::map<std::wstring, TUnit *>::const_iterator it;
   it = m_extensions.find(ext);
   return it == m_extensions.end() ? 0 : it->second;
@@ -418,7 +420,7 @@ void TMeasureManager::add(TMeasure *m) { m_measures[m->getName()] = m; }
 
 //-------------------------------------------------------------------
 
-TMeasure *TMeasureManager::get(std::string name) const {
+TMeasure *TMeasureManager::get(const std::string &name) const {
   std::map<std::string, TMeasure *>::const_iterator it;
   it = m_measures.find(name);
   if (it == m_measures.end())
@@ -431,7 +433,7 @@ TMeasure *TMeasureManager::get(std::string name) const {
 
 TMeasuredValue::TMeasuredValue(std::string measureName)
     : m_measure(0), m_value(0) {
-  setMeasure(measureName);
+  setMeasure(std::move(measureName));
 }
 
 //-------------------------------------------------------------------
@@ -450,7 +452,7 @@ void TMeasuredValue::setMeasure(const TMeasure *measure) {
 //-------------------------------------------------------------------
 
 void TMeasuredValue::setMeasure(std::string measureName) {
-  setMeasure(TMeasureManager::instance()->get(measureName));
+  setMeasure(TMeasureManager::instance()->get(std::move(measureName)));
 }
 
 //-------------------------------------------------------------------

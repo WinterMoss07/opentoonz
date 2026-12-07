@@ -50,6 +50,7 @@
 #include <QUrl>
 #include <QMenu>
 #include <QDir>
+#include <utility>
 
 const char *AudioFolderName = "Audio";
 
@@ -69,8 +70,10 @@ class MoveLevelToFolderUndo final : public TUndo {
 
 public:
   MoveLevelToFolderUndo(TLevelSet *levelSet, std::wstring levelName,
-                        TFilePath newFolder)
-      : m_levelSet(levelSet), m_levelName(levelName), m_newFolder(newFolder) {
+                        const TFilePath &newFolder)
+      : m_levelSet(levelSet)
+      , m_levelName(std::move(levelName))
+      , m_newFolder(newFolder) {
     TXshLevel *level = m_levelSet->getLevel(m_levelName);
     m_oldFolder      = m_levelSet->getFolder(level);
   }

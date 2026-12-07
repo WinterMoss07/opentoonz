@@ -11,6 +11,7 @@
 #include <QAtomicInt>
 #include <QEventLoop>
 #include <QTimer>
+#include <utility>
 
 // System-specific includes
 #if defined(_WIN32)
@@ -263,8 +264,8 @@ tipc::Stream& operator<<(tipc::Stream& stream, tipc::Message& msg) {
 
 //-------------------------------------------------------------
 
-bool tipc::startBackgroundProcess(QString cmdlineProgram,
-                                  QStringList cmdlineArguments) {
+bool tipc::startBackgroundProcess(const QString& cmdlineProgram,
+                                  const QStringList& cmdlineArguments) {
 #ifdef _WIN32
   if (s_processPtr) {
     qWarning(
@@ -326,9 +327,10 @@ DVAPI void tipc::terminateCurrentBackgroundProcess() {
   \warning Please, observe that a correct slave server name should be
   ensured to be unique to the system.
 */
-bool tipc::startSlaveServer(QString srvName, QString cmdlineProgram,
+bool tipc::startSlaveServer(const QString& srvName, QString cmdlineProgram,
                             QStringList cmdlineArguments) {
-  if (!tipc::startBackgroundProcess(cmdlineProgram, cmdlineArguments))
+  if (!tipc::startBackgroundProcess(std::move(cmdlineProgram),
+                                    std::move(cmdlineArguments)))
     return false;
 
   QString mainSrvName(srvName + "_main");

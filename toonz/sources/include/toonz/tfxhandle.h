@@ -5,6 +5,7 @@
 
 #include <QObject>
 #include <QString>
+#include <utility>
 
 #include "tcommon.h"
 
@@ -47,7 +48,9 @@ public:
 
   void onFxNodeDoubleClicked() { emit fxSettingsShouldBeSwitched(); }
 
-  void setPreviousActionString(QString str) { m_previousActionString = str; }
+  void setPreviousActionString(QString str) {
+    m_previousActionString = std::move(str);
+  }
   QString getPreviousActionString() { return m_previousActionString; }
 
 public slots:

@@ -38,7 +38,7 @@ public:
 
 public:
   TDoubleParamRelayProperty(const std::string &name,
-                            TDoubleParamP param = TDoubleParamP());
+                            const TDoubleParamP &param = TDoubleParamP());
   ~TDoubleParamRelayProperty();
 
   TDoubleParamRelayProperty(const TDoubleParamRelayProperty &other);

@@ -1,5 +1,7 @@
 
 
+#include <utility>
+
 #include "toonz/cleanupparameters.h"
 #include "tstream.h"
 #include "texception.h"
@@ -42,7 +44,7 @@ public:
     return &_instance;
   }
 
-  const FDG_INFO *getFdg(std::string name) const {
+  const FDG_INFO *getFdg(const std::string &name) const {
     std::map<std::string, FDG_INFO>::const_iterator it;
     it = m_infos.find(name);
     if (it == m_infos.end())
@@ -202,7 +204,7 @@ CleanupParameters::CleanupParameters()
 //---------------------------------------------------------
 
 bool CleanupParameters::setFdgByName(std::string name) {
-  const FDG_INFO *info = FdgManager::instance()->getFdg(name);
+  const FDG_INFO *info = FdgManager::instance()->getFdg(std::move(name));
   if (info) {
     m_fdgInfo = *info;
     return true;
@@ -232,7 +234,7 @@ TFilePath CleanupParameters::getPath(ToonzScene *scene) const {
 
 //---------------------------------------------------------
 
-void CleanupParameters::setPath(ToonzScene *scene, TFilePath fp) {
+void CleanupParameters::setPath(ToonzScene *scene, const TFilePath &fp) {
   if (fp == scene->getDefaultLevelPath(TZP_XSHLEVEL).getParentDir())
     m_path = TFilePath();
   else

@@ -8,6 +8,7 @@
 #include <QObject>
 #include <QMap>
 #include <QElapsedTimer>
+#include <utility>
 
 // forward declaration
 class TTool;
@@ -45,7 +46,7 @@ public:
   ~ToolHandle();
 
   TTool *getTool() const;
-  void setTool(QString name);
+  void setTool(const QString &name);
 
   const QString &getRequestedToolName() const { return m_toolName; }
 
@@ -68,7 +69,7 @@ public:
   void notifyToolOptionsBoxChanged() { emit toolOptionsBoxChanged(); }
 
   void notifyToolComboBoxListChanged(std::string id) {
-    emit toolComboBoxListChanged(id);
+    emit toolComboBoxListChanged(std::move(id));
   }
 
 signals:

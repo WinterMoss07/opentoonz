@@ -218,7 +218,7 @@ public:
 
   static TFxCacheManager *instance();
 
-  void add(const std::string &cacheId, TImageP img);
+  void add(const std::string &cacheId, const TImageP &img);
   void remove(const std::string &cacheId);
 
   void onRenderStatusStart(int renderStatus) override;

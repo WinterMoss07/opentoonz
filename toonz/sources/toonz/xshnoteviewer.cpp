@@ -27,7 +27,7 @@
 
 namespace {
 
-QString computeBackgroundStyleSheetString(QColor color) {
+QString computeBackgroundStyleSheetString(const QColor &color) {
   QVariant vR(color.red());
   QVariant vG(color.green());
   QVariant vB(color.blue());

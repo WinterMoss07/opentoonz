@@ -16,7 +16,7 @@ void clearImage(TVectorImage *img) {
 }
 
 // obj -> image
-void getSpline(TVectorImage *dstImg, TStageObjectId objId,
+void getSpline(TVectorImage *dstImg, const TStageObjectId &objId,
                TStageObjectSpline *currentSpline) {
   QMutexLocker lock(dstImg->getMutex());
   clearImage(dstImg);
@@ -25,7 +25,7 @@ void getSpline(TVectorImage *dstImg, TStageObjectId objId,
 }
 
 // image -> obj
-void setSpline(TVectorImage *srcImg, TStageObjectId objId,
+void setSpline(TVectorImage *srcImg, const TStageObjectId &objId,
                TStageObjectSpline *currentSpline) {
   if (!currentSpline) return;
   if (srcImg->getStrokeCount() == 0) {
@@ -65,7 +65,7 @@ TStageObjectId TObjectHandle::getObjectId() { return m_objectId; }
 
 //-----------------------------------------------------------------------------
 
-void TObjectHandle::setObjectId(TStageObjectId objectId) {
+void TObjectHandle::setObjectId(const TStageObjectId &objectId) {
   if (m_objectId != objectId) {
     m_objectId = objectId;
     m_isSpline = false;

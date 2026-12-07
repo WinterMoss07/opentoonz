@@ -147,7 +147,7 @@ private:
   const QVariant m_before;
   const QVariant m_after;
 
-  void setName(const QString name) const {
+  void setName(const QString &name) const {
     TLevelSet *levelSet =
         TApp::instance()->getCurrentScene()->getScene()->getLevelSet();
     levelSet->renameLevel(m_xl.getPointer(), name.toStdWString());
@@ -155,7 +155,7 @@ private:
     TApp::instance()->getCurrentScene()->notifyCastChange();
   }
 
-  void setPath(const TFilePath path) const {
+  void setPath(const TFilePath &path) const {
     TXshSoundLevelP sdl = m_xl->getSoundLevel();
     if (sdl) {
       sdl->setPath(path);
@@ -192,7 +192,7 @@ private:
     TApp::instance()->getCurrentXsheet()->notifyXsheetChanged();
   }
 
-  void setScanPath(const TFilePath path) const {
+  void setScanPath(const TFilePath &path) const {
     TXshSimpleLevelP sl = m_xl->getSimpleLevel();
     if (!sl || sl->getType() != TZP_XSHLEVEL) return;
     sl->setScannedPath(path);
@@ -264,7 +264,7 @@ private:
     TApp::instance()->getCurrentLevel()->notifyLevelChange();
   }
 
-  void setValue(const QVariant value) const {
+  void setValue(const QVariant &value) const {
     switch (m_type) {
     case Name:
       setName(value.toString());
@@ -306,8 +306,8 @@ private:
   }
 
 public:
-  LevelSettingsUndo(TXshLevel *xl, Type type, const QVariant before,
-                    const QVariant after)
+  LevelSettingsUndo(TXshLevel *xl, Type type, const QVariant &before,
+                    const QVariant &after)
       : m_xl(xl), m_type(type), m_before(before), m_after(after) {}
 
   void undo() const override { setValue(m_before); }
@@ -668,7 +668,7 @@ void LevelSettingsPopup::onSelectionSwitched(TSelection *oldSelection,
           SLOT(onCastSelectionChanged()));
 }
 
-SelectedLevelType LevelSettingsPopup::getType(TXshLevelP level_p) {
+SelectedLevelType LevelSettingsPopup::getType(const TXshLevelP &level_p) {
   if (!level_p) return None;
   switch (level_p->getType()) {
   case TZP_XSHLEVEL:
@@ -692,7 +692,7 @@ SelectedLevelType LevelSettingsPopup::getType(TXshLevelP level_p) {
   }
 }
 
-LevelSettingsValues LevelSettingsPopup::getValues(TXshLevelP level) {
+LevelSettingsValues LevelSettingsPopup::getValues(const TXshLevelP &level) {
   LevelSettingsValues values;
 
   values.name = QString::fromStdWString(level->getName());

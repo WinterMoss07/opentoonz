@@ -311,7 +311,7 @@ bool DrawingData::getLevelFrames(TXshSimpleLevel *sl,
 
 //-----------------------------------------------------------------------------
 
-TImageP DrawingData::getImage(QString imageId, TXshSimpleLevel *sl,
+TImageP DrawingData::getImage(const QString &imageId, TXshSimpleLevel *sl,
                               const std::map<int, int> &styleTable,
                               bool keepVectorFills) const {
   TImageP img = TImageCache::instance()->get(imageId, false);

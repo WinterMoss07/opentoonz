@@ -844,9 +844,9 @@ void ConvertPopup::setFiles(const std::vector<TFilePath> &fps) {
   // m_fileFormat->setCurrentIndex(areFullcolor?0:m_fileFormat->findText("tif"));
 }
 
-void ConvertPopup::setFormat(QString format){
-    m_fileFormat->setDisabled(true);
-    m_fileFormat->setCurrentIndex(m_fileFormat->findText(format));
+void ConvertPopup::setFormat(const QString &format) {
+  m_fileFormat->setDisabled(true);
+  m_fileFormat->setCurrentIndex(m_fileFormat->findText(format));
 }
 
 //-------------------------------------------------------------------

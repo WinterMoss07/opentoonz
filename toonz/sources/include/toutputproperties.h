@@ -200,7 +200,7 @@ Set render settings to \b renderSettings.
 Return \b TPropertyGroup, file format \b ext (Extension) properties.
 If extension there isn't is created.
 */
-  TPropertyGroup *getFileFormatProperties(std::string ext);
+  TPropertyGroup *getFileFormatProperties(const std::string &ext);
 
   /*!
 Insert in \b v all extension in format properties of output settings.

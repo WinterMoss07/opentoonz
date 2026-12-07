@@ -39,7 +39,7 @@ class CurvePopup : public FileBrowserPopup {
   TDoubleParam *m_curve;
 
 public:
-  CurvePopup(const QString name, const TFilePath folderPath,
+  CurvePopup(const QString &name, const TFilePath &folderPath,
              TDoubleParam *curve)
       : FileBrowserPopup(name), m_folderPath(folderPath), m_curve(curve) {
     curve->addRef();
@@ -48,7 +48,7 @@ public:
 
   ~CurvePopup() { m_curve->release(); }
 
-  void setFilterType(QString type) {
+  void setFilterType(const QString &type) {
     QStringList sl;
     sl << type;
     setFilterTypes(sl);
@@ -74,7 +74,7 @@ public:
 
 class SaveCurvePopup final : public CurvePopup {
 public:
-  SaveCurvePopup(const TFilePath folderPath, TDoubleParam *curve)
+  SaveCurvePopup(const TFilePath &folderPath, TDoubleParam *curve)
       : CurvePopup(QObject::tr("Save Curve"), folderPath, curve) {
     setOkText(QObject::tr("Save"));
     setFilterType("curve");
@@ -109,7 +109,7 @@ bool SaveCurvePopup::execute() {
 
 class LoadCurvePopup final : public CurvePopup {
 public:
-  LoadCurvePopup(const TFilePath folderPath, TDoubleParam *curve)
+  LoadCurvePopup(const TFilePath &folderPath, TDoubleParam *curve)
       : CurvePopup(QObject::tr("Load Curve"), folderPath, curve) {
     setOkText(QObject::tr("Load"));
     setFilterType("curve");
@@ -152,7 +152,7 @@ class ExportCurvePopup final : public CurvePopup {
   std::string m_name;
 
 public:
-  ExportCurvePopup(const TFilePath folderPath, TDoubleParam *curve,
+  ExportCurvePopup(const TFilePath &folderPath, TDoubleParam *curve,
                    const std::string &name)
       : CurvePopup(QObject::tr("Export Curve"), folderPath, curve)
       , m_name(name) {

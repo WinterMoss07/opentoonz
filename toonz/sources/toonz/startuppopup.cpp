@@ -1250,7 +1250,7 @@ void StartupScenesList::addScene(const QString &name, const QString &path) {
   addItem(lw);
 }
 
-void StartupScenesList::findFirstScenePath(const QList<QString> paths) {
+void StartupScenesList::findFirstScenePath(const QList<QString> &paths) {
   int scenes = count();
   if (scenes == 0) {
     clearSelection();

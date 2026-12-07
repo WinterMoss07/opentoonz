@@ -59,7 +59,7 @@ public:
 
   // calculates the segments and draws them on the raster
   void exec();
-  void exec(std::string id);
+  void exec(const std::string &id);
 
   // does not modify the raster. It only calculates the segments
   void compute(std::vector<Segment> &segments);

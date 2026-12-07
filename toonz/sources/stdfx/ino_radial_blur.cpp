@@ -84,7 +84,7 @@ public:
   }
   //------------------------------------------------------------
   TPointD get_render_center(const double frame, const TPointD &pos,
-                            const TAffine affine) {
+                            const TAffine &affine) {
     /*--- 表示画像の中心をゼロとしたミリメートル単位の位置 ---*/
     TPointD center = this->m_center->getValue(frame);
     /*--- 単位変換(mm --> render用pixel) ---*/
@@ -95,7 +95,7 @@ public:
     return center - pos;
   }
   int get_render_int_margin(const double frame, const TRectD &bBox,
-                            const TAffine affine, TPointD center,
+                            const TAffine &affine, TPointD center,
                             double blur_radius, double pivot_radius) {
     /*--- 単位変換(mm-->render用pixel)と長さ(scale)変換 ---*/
     const double scale = ino::pixel_per_mm() * sqrt(fabs(affine.det()));
@@ -109,7 +109,7 @@ public:
         this->m_ellipse_angle->getValue(frame),
         this->m_intensity_correlation_with_ellipse->getValue(frame));
   }
-  void get_render_enlarge(const double frame, const TAffine affine,
+  void get_render_enlarge(const double frame, const TAffine &affine,
                           TRectD &bBox, double blur_radius,
                           double pivot_radius) {
     TPointD center(this->get_render_center(frame, bBox.getP00(), affine));
@@ -190,11 +190,11 @@ public:
 FX_PLUGIN_IDENTIFIER(ino_radial_blur, "inoRadialBlurFx");
 //--------------------------------------------------------------------
 namespace {
-void fx_(const TRasterP in_ras,  // with margin
+void fx_(const TRasterP &in_ras,  // with margin
          const int margin, /* ここではinとrefは同サイズで使用している */
-         const TRasterP refer_ras,  // no margin
+         const TRasterP &refer_ras,  // no margin
          const int refer_mode,
-         TRasterP out_ras,  // no margin
+         const TRasterP &out_ras,  // no margin
          const TPointD center, const double twist, const double blur,
          const double radius, const double pivot_radius,
          const bool alpha_rendering_sw, const bool anti_alias_sw,

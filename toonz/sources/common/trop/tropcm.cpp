@@ -53,7 +53,7 @@ public:
 //-----------------------------------------------------------------------------
 
 bool renderRas32(const TTile &tileOut, const TTile &tileIn,
-                 const TPaletteP palette);
+                 const TPaletteP &palette);
 
 //-----------------------------------------------------------------------------
 
@@ -61,7 +61,7 @@ const TPixel32 c_transparencyCheckPaint = TPixel32(80, 80, 80, 255);
 const TPixel32 c_transparencyCheckInk   = TPixel32::Black;
 
 void TRop::convert(const TRaster32P &rasOut, const TRasterCM32P &rasIn,
-                   const TPaletteP palette, bool transparencyCheck) {
+                   const TPaletteP &palette, bool transparencyCheck) {
   int count = palette->getStyleCount();
   int count2 =
       std::max({count, TPixelCM32::getMaxInk(), TPixelCM32::getMaxPaint()});
@@ -214,7 +214,7 @@ paints[i]  = TPixelFloat(paints2[i]);
 //-----------------------------------------------------------------------------------------------
 
 static void do_convert(const TTile &dst, const TTile &src,
-                       const TPaletteP palette, bool transparencyCheck,
+                       const TPaletteP &palette, bool transparencyCheck,
                        bool applyFx) {
   // assert(palette);
   // assert(_rasOut && _rasIn);
@@ -242,7 +242,8 @@ static void do_convert(const TTile &dst, const TTile &src,
 //-----------------------------------------------------------------------------------------------
 
 void TRop::convert(
-    const TRaster32P &rasOut, const TRasterCM32P &rasIn, TPaletteP palette,
+    const TRaster32P &rasOut, const TRasterCM32P &rasIn,
+    const TPaletteP &palette,
     const TRect &theClipRect,  // il rect su cui e' applicata la conversione
     bool transparencyCheck, bool applyFx) {
   assert(palette);
@@ -293,7 +294,7 @@ void TRop::convert(
 
 //-----------------------------------------------------------------------------
 
-void TRop::convert(const TTile &dst, const TTile &src, const TPaletteP plt,
+void TRop::convert(const TTile &dst, const TTile &src, const TPaletteP &plt,
                    bool transparencyCheck, bool applyFxs) {
   // if (dst->getSize() != src->getSize())
   //  throw TRopException("convert: size mismatch");
@@ -317,7 +318,7 @@ void TRop::convert(const TTile &dst, const TTile &src, const TPaletteP plt,
 namespace {
 
 TRasterP putSinglePaintInRaster(TRasterCM32P &rasIn, int paintId,
-                                TPixel32 color) {
+                                const TPixel32 &color) {
   TRaster32P rasOut;
 
   for (int y = 0; y < rasIn->getLy(); y++) {
@@ -428,7 +429,7 @@ TRasterP putSingleInkInRasterRGBM(TRasterCM32P &rasIn, int inkId) {
 
 bool computePaletteFx(const std::vector<std::pair<TColorStyle *, int>> &fx,
                       const TTile &tileOut, const TTile &tileIn,
-                      const TPaletteP plt) {
+                      const TPaletteP &plt) {
   int i;
   TRasterCM32P rasIn = tileIn.getRaster();
   TRaster32P rAux32, rasOut = tileOut.getRaster();
@@ -500,7 +501,7 @@ bool computePaletteFx(const std::vector<std::pair<TColorStyle *, int>> &fx,
 /*------------------------------------------------------------------------*/
 
 bool renderRas32(const TTile &tileOut, const TTile &tileIn,
-                 const TPaletteP palette) {
+                 const TPaletteP &palette) {
   assert(TRect(convert(tileIn.m_pos), tileIn.getRaster()->getSize())
              .contains(TRect(convert(tileOut.m_pos),
                              tileOut.getRaster()->getSize())));
@@ -537,7 +538,7 @@ bool renderRas32(const TTile &tileOut, const TTile &tileIn,
 
 namespace {
 
-void addColor(TPaletteP plt, int index, const TPaletteP &upPlt,
+void addColor(const TPaletteP &plt, int index, const TPaletteP &upPlt,
               std::map<int, int> &usedInks) {
   TColorStyle *cs = upPlt->getStyle(index);
   if (cs && cs->getMainColor() == plt->getStyle(index)->getMainColor()) {
@@ -550,7 +551,7 @@ void addColor(TPaletteP plt, int index, const TPaletteP &upPlt,
   plt->getPage(0)->addStyle(TPixel32::Red);
 }
 
-void addColor(TPaletteP plt, int index, std::map<int, int> &usedInks) {
+void addColor(const TPaletteP &plt, int index, std::map<int, int> &usedInks) {
   int firstStyleId = plt->getFirstUnpagedStyle();
   if (firstStyleId == -1) firstStyleId = plt->getStyleCount();
   usedInks[index] = firstStyleId;
@@ -559,7 +560,7 @@ void addColor(TPaletteP plt, int index, std::map<int, int> &usedInks) {
 
 // Check if the downPlt has the same style (same color, same index) and use it.
 // If the same style is not found, then add it as a new style.
-void tryMergeInkOrAddColor(TPaletteP downPlt, const TPaletteP matchPlt,
+void tryMergeInkOrAddColor(const TPaletteP &downPlt, const TPaletteP &matchPlt,
                            int index, std::map<int, int> &usedInks) {
   if (0 <= index && index < downPlt->getStyleCount() &&
       index < matchPlt->getStyleCount()) {
@@ -578,7 +579,7 @@ void tryMergeInkOrAddColor(TPaletteP downPlt, const TPaletteP matchPlt,
 
 //------------------------------------------------------------
 // std::map<int,int>& usedInk  upInkId -> downInkId
-void doMergeCmapped(TRasterCM32P rasOut, const TRasterCM32P &rasUp,
+void doMergeCmapped(const TRasterCM32P &rasOut, const TRasterCM32P &rasUp,
                     const TPaletteP &pltOut, const TPaletteP &matchPlt,
                     bool onlyInks, int matchlinePrevalence,
                     std::map<int, int> &usedInks, bool mergePalette) {
@@ -645,8 +646,8 @@ void doMergeCmapped(TRasterCM32P rasOut, const TRasterCM32P &rasUp,
 }
 /*------------------------------------------------------------------------*/
 
-void addColors(const TPixelCM32 &color, TPaletteP plt, const TPaletteP &upPlt,
-               std::map<int, int> &usedColors) {
+void addColors(const TPixelCM32 &color, const TPaletteP &plt,
+               const TPaletteP &upPlt, std::map<int, int> &usedColors) {
   if (usedColors.find(color.getInk()) == usedColors.end())
     addColor(plt, color.getInk(), upPlt, usedColors);
   if (usedColors.find(color.getPaint()) == usedColors.end())
@@ -654,7 +655,7 @@ void addColors(const TPixelCM32 &color, TPaletteP plt, const TPaletteP &upPlt,
 }
 
 //---------------------------------------------------------------------------
-void addColors(const TPixelCM32 &color, TPaletteP plt,
+void addColors(const TPixelCM32 &color, const TPaletteP &plt,
                std::map<int, int> &usedColors) {
   if (usedColors.find(color.getInk()) == usedColors.end())
     addColor(plt, color.getInk(), usedColors);
@@ -664,7 +665,7 @@ void addColors(const TPixelCM32 &color, TPaletteP plt,
 
 /*------------------------------------------------------------------------*/
 
-void doApplyMatchLines(TRasterCM32P rasOut, const TRasterCM32P &rasUp,
+void doApplyMatchLines(const TRasterCM32P &rasOut, const TRasterCM32P &rasUp,
                        int inkIndex, int matchlinePrevalence) {
   double val = matchlinePrevalence / 100.0;  // matchlinePrevalence ==0->always
                                              // ink down; matchlinePrevalence ==
@@ -760,7 +761,7 @@ void TRop::eraseColors(TRasterCM32P ras, vector<int> &colorIds, bool eraseInks,
 
 /*------------------------------------------------------------------------*/
 namespace {
-void expandAreaAndFillGaps(TRasterCM32P ras) {
+void expandAreaAndFillGaps(const TRasterCM32P &ras) {
   // expand neighbor pixels and fill the gaps
   while (1) {
     bool found = false;
@@ -804,7 +805,7 @@ void expandAreaAndFillGaps(TRasterCM32P ras) {
 }
 }  // namespace
 
-void TRop::eraseColors(TRasterCM32P ras, std::vector<int> *colorIds,
+void TRop::eraseColors(const TRasterCM32P &ras, std::vector<int> *colorIds,
                        bool eraseInks, bool noGap) {
   // noGap option is available only when erasing Inks
   assert(eraseInks || !noGap);
@@ -856,9 +857,10 @@ doMergeCmapped(rasOut, rasUp, pltOut, false, matchlinePrevalence, usedColors);
 */
 //-----------------------------------------------------------------
 
-void TRop::applyMatchLines(TRasterCM32P rasOut, const TRasterCM32P &rasUp,
-                           const TPaletteP &pltOut, const TPaletteP &matchPlt,
-                           int inkIndex, int matchlinePrevalence,
+void TRop::applyMatchLines(const TRasterCM32P &rasOut,
+                           const TRasterCM32P &rasUp, const TPaletteP &pltOut,
+                           const TPaletteP &matchPlt, int inkIndex,
+                           int matchlinePrevalence,
                            std::map<int, int> &usedInks) {
   assert(matchlinePrevalence >= 0);
   if (inkIndex == -1)
@@ -873,7 +875,7 @@ void TRop::applyMatchLines(TRasterCM32P rasOut, const TRasterCM32P &rasUp,
 
 /*------------------------------------------------------------------------*/
 
-void TRop::eraseStyleIds(TToonzImage *image, const std::vector<int> styleIds) {
+void TRop::eraseStyleIds(TToonzImage *image, const std::vector<int> &styleIds) {
   assert(image);
   TRasterCM32P ras = image->getRaster();
 
@@ -910,7 +912,7 @@ inline bool isTransparent(TPixelCM32 *pix) {
   return (((*((ULONG *)pix)) & 0x000fffff) == 0xff);
 }
 
-void TRop::overlayCmapped(TRasterCM32P rasOut, const TRasterCM32P &rasUp,
+void TRop::overlayCmapped(const TRasterCM32P &rasOut, const TRasterCM32P &rasUp,
                           const TPaletteP &pltOut, const TPaletteP &upPlt,
                           std::map<int, int> &usedColors) {
   assert(rasOut && rasUp);

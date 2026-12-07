@@ -265,7 +265,7 @@ private:
 
 void radial_convert(
     const float* in, float* out, const int margin, /* 参照画像(in)がもつ余白 */
-    const TDimension out_dim,             /* 求める画像(out)のサイズ */
+    const TDimension& out_dim,            /* 求める画像(out)のサイズ */
     const int channels, const float* ref, /* 求める画像(out)と同じ高さ、幅 */
     const TPointD center,
     const double intensity, /* 強度。ゼロより大きく2以下 */
@@ -331,7 +331,7 @@ void radial_convert(
 //--------------------------------------------------------------------
 void igs::radial_blur::convert(
     const float* in, float* out, const int margin, /* 参照画像(in)がもつ余白 */
-    const TDimension out_dim,             /* 求める画像(out)の大きさ*/
+    const TDimension& out_dim,            /* 求める画像(out)の大きさ*/
     const int channels, const float* ref, /* outと同じ高さ、幅 */
     const TPointD center, const double twist_radian, const double twist_radius,
     const double intensity, /* 強度。ゼロより大きく2以下 */

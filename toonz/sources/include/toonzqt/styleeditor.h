@@ -496,7 +496,7 @@ public:
   void setIsVertical(bool isVertical);
   bool getIsVertical() { return m_isVertical; }
   QByteArray getSplitterState();
-  void setSplitterState(QByteArray state);
+  void setSplitterState(const QByteArray &state);
 
   void updateColorCalibration();
 
@@ -591,7 +591,7 @@ public:
   QSize getChipSize() const { return m_chipSize; }
 
   void applyFilter();
-  void applyFilter(const QString text);
+  void applyFilter(const QString &text);
 
   virtual bool loadIfNeeded()      = 0;
   virtual int getChipCount() const = 0;

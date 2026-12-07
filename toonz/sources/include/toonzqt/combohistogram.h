@@ -59,7 +59,7 @@ public:
 
   ~ComboHistoRGBLabel() {}
 
-  void setColorAndUpdate(QColor color);
+  void setColorAndUpdate(const QColor &color);
   void setDisplayMode(DisplayMode mode) { m_mode = mode; }
   void setAlphaVisible(bool visible) { m_alphaVisible = visible; }
 
@@ -218,7 +218,7 @@ public:
   void refreshHistogram();
 
 protected:
-  void computeChannelsValue(int *buf, size_t size, TRasterP ras,
+  void computeChannelsValue(int *buf, size_t size, const TRasterP &ras,
                             TPalette *extPlt = nullptr);
   void showEvent(QShowEvent *) override;
 

@@ -33,7 +33,7 @@ QMap<BoardItem::Type, std::wstring> strs = {
     {BoardItem::Image, L"Image"}};
 
 std::wstring type2String(BoardItem::Type type) { return strs.value(type, L""); }
-BoardItem::Type string2Type(std::wstring str) {
+BoardItem::Type string2Type(const std::wstring &str) {
   return strs.key(str, BoardItem::TypeCount);
 }
 };  // namespace

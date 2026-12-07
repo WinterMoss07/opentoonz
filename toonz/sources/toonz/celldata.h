@@ -3,6 +3,8 @@
 #ifndef CELLDATA_INCLUDED
 #define CELLDATA_INCLUDED
 
+#include <utility>
+
 #include "toonzqt/dvmimedata.h"
 
 #include "toonz/txshcell.h"
@@ -56,7 +58,9 @@ If skipEmptyCells == false do not skip setting empty cells in data*/
   bool canChange(TXsheet *xsh, int c0) const;
 
   // This is used when pasting duplicate frames
-  void replaceCells(std::vector<TXshCell> newCells) { m_cells = newCells; }
+  void replaceCells(std::vector<TXshCell> newCells) {
+    m_cells = std::move(newCells);
+  }
 
 protected:
   bool canChange(TXshColumn *column, int index) const;

@@ -152,11 +152,13 @@ class SeparateColorsPopup : public DVGui::Dialog {
   void doSeparate(const TFilePath& source, int from, int to, int framerate,
                   FrameTaskNotifier* frameNotifier, bool do4Colors);
 
-  void doCompute(TRaster32P raster, TDimensionI& dim, TRaster32P ras_m,
-                 TRaster32P ras_c1, TRaster32P ras_c2, bool isPreview = false);
+  void doCompute(const TRaster32P& raster, TDimensionI& dim,
+                 const TRaster32P& ras_m, const TRaster32P& ras_c1,
+                 const TRaster32P& ras_c2, bool isPreview = false);
 
-  void doCompute(TRaster32P raster, TDimensionI& dim, TRaster32P ras_m,
-                 TRaster32P ras_c1, TRaster32P ras_c2, TRaster32P ras_c3,
+  void doCompute(const TRaster32P& raster, TDimensionI& dim,
+                 const TRaster32P& ras_m, const TRaster32P& ras_c1,
+                 const TRaster32P& ras_c2, const TRaster32P& ras_c3,
                  bool isPreview = false);
 
   void doPreview(TRaster32P& orgRas, TRaster32P& mainRas, TRaster32P& sub1Ras,

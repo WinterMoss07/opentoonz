@@ -169,11 +169,12 @@ FX_PLUGIN_IDENTIFIER(ino_motion_wind, "inoMotionWindFx");
 //------------------------------------------------------------
 #include "igs_motion_wind.h"
 namespace {
-void fx_(const TRasterP in_ras  // with margin
+void fx_(const TRasterP &in_ras  // with margin
          ,
-         const TRasterP refer_ras  // with margin
+         const TRasterP &refer_ras  // with margin
          ,
-         const int refer_mode, const int margin, TRasterP out_ras  // no margin
+         const int refer_mode, const int margin,
+         const TRasterP &out_ras  // no margin
 
          ,
          const int direction, const bool dark_sw, const bool alpha_rendering_sw

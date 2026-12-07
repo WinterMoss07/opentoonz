@@ -52,6 +52,7 @@
 #include <QPropertyAnimation>
 #include <QSpacerItem>
 #include <QEvent>
+#include <utility>
 //-----------------------------------------------------------------------------
 namespace {
 
@@ -84,7 +85,7 @@ struct resampleInfo {
   resampleInfo(QString _idStr = "",
                TRenderSettings::ResampleQuality _quality =
                    TRenderSettings::StandardResampleQuality)
-      : idString(_idStr), quality(_quality), uiString("") {}
+      : idString(std::move(_idStr)), quality(_quality), uiString("") {}
 };
 
 QMap<ResampleOption, resampleInfo> resampleInfoMap = {
@@ -1162,7 +1163,7 @@ void OutputSettingsPopup::onNameChanged() {
 /*! Set current scene output format to new format set in popup field.
  */
 void OutputSettingsPopup::onFormatChanged(const QString &str) {
-  auto isMultiRenderInvalid = [](std::string ext, bool allowMT) -> bool {
+  auto isMultiRenderInvalid = [](const std::string &ext, bool allowMT) -> bool {
     return (!allowMT && (ext == "mp4" || ext == "gif" || ext == "webm")) ||
            ext == "spritesheet";
   };

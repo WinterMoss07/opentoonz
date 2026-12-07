@@ -44,7 +44,7 @@ public:
   void doCompute_CPU(double frame, TDimensionI &dim, float4 *tile_host,
                      const ExposureConverter &conv);
 
-  void doFloatCompute(const TRasterFP rasF, double frame, TDimensionI &dim,
+  void doFloatCompute(const TRasterFP &rasF, double frame, TDimensionI &dim,
                       const ExposureConverter &conv);
 
   bool doGetBBox(double frame, TRectD &bBox,

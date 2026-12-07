@@ -752,7 +752,8 @@ double TXshSoundColumn::getVolume() const { return m_volume; }
 
 //-----------------------------------------------------------------------------
 
-void TXshSoundColumn::play(TSoundTrackP soundtrack, int s0, int s1, bool loop) {
+void TXshSoundColumn::play(const TSoundTrackP &soundtrack, int s0, int s1,
+                           bool loop) {
   if (!TSoundOutputDevice::installed()) return;
 
   if (!m_player) m_player = new TSoundOutputDevice();

@@ -39,7 +39,7 @@ public:
   };
 
 public:
-  NavTagEditorPopup(int frame, QString label, QColor color);
+  NavTagEditorPopup(int frame, QString label, const QColor &color);
 
   void accept() override;
 

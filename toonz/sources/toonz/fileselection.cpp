@@ -101,7 +101,7 @@ class PasteFilesUndo final : public TUndo {
   TFilePath m_folder;
 
 public:
-  PasteFilesUndo(std::vector<TFilePath> files, TFilePath folder)
+  PasteFilesUndo(std::vector<TFilePath> files, const TFilePath &folder)
       : m_newFiles(std::move(files)), m_folder(folder) {}
 
   void undo() const override {

@@ -5,6 +5,7 @@
 
 #include "toonzqt/selection.h"
 #include <set>
+#include <utility>
 
 //=============================================================================
 // TKeyframeSelection
@@ -17,7 +18,8 @@ public:
 public:
   std::set<Position> m_positions;
 
-  TKeyframeSelection(std::set<Position> positions) : m_positions(positions) {}
+  TKeyframeSelection(std::set<Position> positions)
+      : m_positions(std::move(positions)) {}
 
   TKeyframeSelection() {}
 

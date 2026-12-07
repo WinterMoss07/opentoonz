@@ -267,7 +267,7 @@ and height.
 
   QList<TPixel32> getNoteColors() const;
   TPixel32 getNoteColor(int colorIndex) const;
-  void setNoteColor(TPixel32 color, int colorIndex);
+  void setNoteColor(const TPixel32 &color, int colorIndex);
 
   QList<CellMark> getCellMarks() const;
   CellMark getCellMark(int index) const;

@@ -11,6 +11,7 @@
 #include <QPushButton>
 #include <QActionGroup>
 #include <QToolBar>
+#include <utility>
 #include "toonz/tcleanupper.h"
 #include "toonzqt/dvdialog.h"
 CleanupSwatch::CleanupSwatch(QWidget *parent, int lx, int ly)
@@ -333,8 +334,8 @@ void CleanupSwatch::setRaster(TRasterP rasLeft, const TAffine &aff,
     return;
   }
 
-  m_resampledRaster = ras;
-  m_origRaster      = rasLeft;
+  m_resampledRaster = std::move(ras);
+  m_origRaster      = std::move(rasLeft);
   m_resampleAff     = aff;
 
   m_leftSwatch->updateRaster();

@@ -81,7 +81,7 @@ class OutlineRegionProp final : public TRegionProp {
   void computeRegionOutline();
 
 public:
-  OutlineRegionProp(const TRegion *region, const TOutlineStyleP regionStyle);
+  OutlineRegionProp(const TRegion *region, const TOutlineStyleP &regionStyle);
 
   void draw(const TVectorRenderData &rd) override;
 

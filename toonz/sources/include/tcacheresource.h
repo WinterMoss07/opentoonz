@@ -144,17 +144,17 @@ public:
 
   QRegion getAvailableRegion() const { return m_region; }
 
-  bool upload(const TPoint &pos, TRasterP ras);
+  bool upload(const TPoint &pos, const TRasterP &ras);
   bool upload(const TTile &tile);
-  QRegion download(const TPoint &pos, TRasterP ras);
+  QRegion download(const TPoint &pos, const TRasterP &ras);
   QRegion download(TTile &tile);
-  bool downloadAll(const TPoint &pos, TRasterP ras);
+  bool downloadAll(const TPoint &pos, const TRasterP &ras);
   bool downloadAll(TTile &tile);
 
   bool uploadPalette(TPaletteP palette);
   void downloadPalette(TPaletteP &palette);
 
-  void clear(QRegion region);
+  void clear(const QRegion &region);
 
   bool canUpload(const TTile &tile) const;
   bool canDownloadSome(const TTile &tile) const;

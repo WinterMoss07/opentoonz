@@ -168,7 +168,7 @@ TFilePath TSystem::getTempDir() {
 
 //------------------------------------------------------------
 
-TFilePath TSystem::getTestDir(std::string name) {
+TFilePath TSystem::getTestDir(const std::string &name) {
   return TFilePath("C:") + TFilePath(name);
 }
 
@@ -206,7 +206,7 @@ TFilePath TSystem::getBinDir() {
 TFilePath TSystem::getDllDir() { return getBinDir(); }
 //------------------------------------------------------------
 
-TFilePath TSystem::getUniqueFile(QString field) {
+TFilePath TSystem::getUniqueFile(const QString &field) {
   QString uuid = QUuid::createUuid()
                      .toString(QUuid::Id128)
                      .replace("{", "")
@@ -1153,7 +1153,7 @@ bool TSystem::showDocument(const TFilePath &path) {
 #endif
 }
 
-bool TSystem::isDLLBlackListed(QString dllFile) {
+bool TSystem::isDLLBlackListed(const QString &dllFile) {
   static const QStringList dllBlackList = {"lvcod64.dll", "ff_vfw.dll",
                                            "tsccvid64.dll", "hapcodec.dll"};
 

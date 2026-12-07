@@ -56,7 +56,8 @@ public:
   std::pair<int, int> getErrorPos() const;
 
   enum SyntaxStatus { Correct, Incomplete, Error, ExtraIgnored };
-  SyntaxStatus checkSyntax(std::vector<SyntaxToken> &tokens, std::string text);
+  SyntaxStatus checkSyntax(std::vector<SyntaxToken> &tokens,
+                           const std::string &text);
 
   void getSuggestions(Grammar::Suggestions &suggestions, std::string text);
 

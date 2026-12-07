@@ -6,6 +6,7 @@
 #include "tpersist.h"
 #include "tsmartpointer.h"
 #include <set>
+#include <utility>
 
 #undef DVAPI
 #undef DVVAR
@@ -41,9 +42,9 @@ public:
          std::string label = "")
       : TSmartObject(m_classCode)
       , TPersist()
-      , m_name(name)
-      , m_description(description)
-      , m_label(label) {}
+      , m_name(std::move(name))
+      , m_description(std::move(description))
+      , m_label(std::move(label)) {}
 
   virtual ~TParam() {}
   /*!

@@ -68,7 +68,7 @@ Sets the expression's text - a mix of mathematical expressions
 and grammar-recognized patterns that is able to calculate the
 expression's value at a given frame.
 */
-  void setText(std::string text);
+  void setText(const std::string &text);
   std::string getText() const;
 
   TSyntax::Calculator *getCalculator();

@@ -1,6 +1,8 @@
 
 
 #include "palettedata.h"
+
+#include <utility>
 #include "tpalette.h"
 
 //=============================================================================
@@ -19,7 +21,7 @@ void PaletteData::setPaletteData(TPalette *palette, int pageIndex,
                                  std::set<int> styleIndicesInPage) {
   m_palette            = palette;
   m_pageIndex          = pageIndex;
-  m_styleIndicesInPage = styleIndicesInPage;
+  m_styleIndicesInPage = std::move(styleIndicesInPage);
 }
 
 //-----------------------------------------------------------------------------

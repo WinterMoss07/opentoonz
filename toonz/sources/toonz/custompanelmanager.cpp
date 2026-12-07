@@ -130,7 +130,7 @@ void CustomPanelManager::loadCustomPanelEntries() {
 
 //-----------------------------------------------------------------------------
 
-TPanel* CustomPanelManager::createCustomPanel(const QString panelName,
+TPanel* CustomPanelManager::createCustomPanel(const QString& panelName,
                                               QWidget* parent) {
   TPanel* panel     = new TPanel(parent);
   QString panelType = "Custom_" + panelName;

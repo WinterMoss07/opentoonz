@@ -55,9 +55,9 @@ public:
 };
 
 template <typename PIXEL>
-void doTargetSpot(const TRasterPT<PIXEL> &ras, TPixel32 m_color0, double sizex,
-                  double sizey, double angle, double decay, double z,
-                  TPointD tilepos) {
+void doTargetSpot(const TRasterPT<PIXEL> &ras, const TPixel32 &m_color0,
+                  double sizex, double sizey, double angle, double decay,
+                  double z, TPointD tilepos) {
   PIXEL color1 = PIXEL::Black;
   PIXEL color0 = PixelConverter<PIXEL>::from(m_color0);
 

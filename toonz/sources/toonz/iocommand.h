@@ -193,21 +193,20 @@ private:
   TFilePath m_path;
 
 public:
-  ConvertingPopup(QWidget *parent, TFilePath fp)
+  ConvertingPopup(QWidget *parent, const TFilePath &fp)
       : ProgressDialog(QString(QObject::tr("Converting %1 to tlv format...")
                                    .arg(fp.getQString())),
                        "Cancel", 0, 1, parent)
-      , m_path(fp) {};
-  ConvertingPopup(QWidget *parent, QString str)
+      , m_path(fp){};
+  ConvertingPopup(QWidget *parent, const QString &str)
       : ProgressDialog(str, "Cancel", 0, 1, parent) {}
   ~ConvertingPopup() {
     if (m_notifier) delete m_notifier;
   };
-  void setPath(TFilePath filePath) {
+  void setPath(const TFilePath &filePath) {
     ProgressDialog::setLabelText(QObject::tr("Converting %1 to tlv format...")
                                      .arg(filePath.getQString()));
   };
-
 };
 
 //------------------------------------------------------------------------
@@ -289,7 +288,7 @@ bool exposeLevel(TXshSimpleLevel *sl, int row, int col,
 // (save,discard,cancel).
 // Ritorna false se l'utente ha risposto Cancel o se il salvataggio della
 // scena e' fallito per qualche motivo
-bool saveSceneIfNeeded(QString msg);
+bool saveSceneIfNeeded(const QString &msg);
 
 // If the scene will be saved in the different folder, check out the scene
 // cast.

@@ -78,7 +78,7 @@ void editListWidgetItem(QListWidgetItem* listItem, BoardItem* item) {
   }
 }
 
-void convertImageToRaster(TRaster32P dstRas, const QImage& srcImg) {
+void convertImageToRaster(const TRaster32P& dstRas, const QImage& srcImg) {
   dstRas->lock();
   int lx = dstRas->getLx();
   int ly = dstRas->getLy();

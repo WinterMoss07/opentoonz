@@ -52,8 +52,9 @@ bool Iwa_LinearGradientFx::doGetBBox(double frame, TRectD &bBox,
 
 namespace {
 template <typename RASTER, typename PIXEL>
-void doLinearGradientT(RASTER ras, TDimensionI dim, TPointD startPos,
-                       TPointD endPos, const TSpectrumT<PIXEL> &spectrum,
+void doLinearGradientT(const RASTER &ras, const TDimensionI &dim,
+                       TPointD startPos, TPointD endPos,
+                       const TSpectrumT<PIXEL> &spectrum,
                        GradientCurveType type, double w_amplitude,
                        double w_freq, double w_phase, const TAffine &affInv) {
   auto getFactor = [&](double t) {

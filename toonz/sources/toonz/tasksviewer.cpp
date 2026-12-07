@@ -41,8 +41,9 @@ const std::vector<QAction *> &TasksViewer::getActions() const {
 
 //----------------------------------------------------------------------
 
-void TasksViewer::add(const QString &iconName, QString text, QToolBar *toolBar,
-                      const char *slot, QString iconText) {
+void TasksViewer::add(const QString &iconName, const QString &text,
+                      QToolBar *toolBar, const char *slot,
+                      const QString &iconText) {
   QAction *action = new QAction(
       createQIcon(iconName.toLatin1().constData(), false), text, this);
   action->setIconText(iconText);
@@ -203,7 +204,7 @@ QString getStatusString(TaskState status) {
 }
 
 bool containsTask(const TFarmTask::Dependencies &dependencies,
-                  TFarmTask::Id id) {
+                  const TFarmTask::Id &id) {
   int i;
   for (i = 0; i < dependencies.getTaskCount(); i++)
     if (dependencies.getTaskId(i) == id) return true;
@@ -398,8 +399,8 @@ void TaskSheet::updateChunks(TFarmTask *task) {
 //-----------------------------------------------------------------------------
 namespace {
 
-void inline create(QTextEdit *&ret, QGridLayout *layout, QString name, int row,
-                   int span = 5) {
+void inline create(QTextEdit *&ret, QGridLayout *layout, const QString &name,
+                   int row, int span = 5) {
   ret = new QTextEdit();
   ret->setReadOnly(true);
   ret->setObjectName("TaskSheetItem");
@@ -411,8 +412,8 @@ void inline create(QTextEdit *&ret, QGridLayout *layout, QString name, int row,
 
 //-----------------------------------------------------------------------------
 
-void inline create(LineEdit *&ret, QGridLayout *layout, QString name, int row,
-                   int span = 3) {
+void inline create(LineEdit *&ret, QGridLayout *layout, const QString &name,
+                   int row, int span = 3) {
   ret           = new LineEdit();
   QLabel *label = new QLabel(name);
   label->setObjectName("TaskSheetItemLabel");
@@ -422,8 +423,8 @@ void inline create(LineEdit *&ret, QGridLayout *layout, QString name, int row,
 
 //-----------------------------------------------------------------------------
 
-void inline create(QComboBox *&ret, QGridLayout *layout, QString name, int row,
-                   int span = 3) {
+void inline create(QComboBox *&ret, QGridLayout *layout, const QString &name,
+                   int row, int span = 3) {
   ret           = new QComboBox();
   QLabel *label = new QLabel(name);
   label->setObjectName("TaskSheetItemLabel");
@@ -433,8 +434,8 @@ void inline create(QComboBox *&ret, QGridLayout *layout, QString name, int row,
 
 //-----------------------------------------------------------------------------
 
-void inline create(QLabel *&ret, QGridLayout *layout, QString name, int row,
-                   int span = 3) {
+void inline create(QLabel *&ret, QGridLayout *layout, const QString &name,
+                   int row, int span = 3) {
   ret = new QLabel();
   ret->setObjectName("TaskSheetItem");
   QLabel *label = new QLabel(name);
@@ -445,7 +446,8 @@ void inline create(QLabel *&ret, QGridLayout *layout, QString name, int row,
 
 //-----------------------------------------------------------------------------
 
-void inline create(CheckBox *&ret, QGridLayout *layout, QString name, int row) {
+void inline create(CheckBox *&ret, QGridLayout *layout, const QString &name,
+                   int row) {
   ret = new CheckBox(name);
   layout->addWidget(ret, row, 0, 1, 2, Qt::AlignLeft | Qt::AlignVCenter);
 }
@@ -453,8 +455,9 @@ void inline create(CheckBox *&ret, QGridLayout *layout, QString name, int row) {
 //-----------------------------------------------------------------------------
 
 template <typename A, typename B>
-void inline create(A *&ret1, B *&ret2, QGridLayout *layout, QString name1,
-                   QString name2, QFlags<Qt::AlignmentFlag> align1,
+void inline create(A *&ret1, B *&ret2, QGridLayout *layout,
+                   const QString &name1, const QString &name2,
+                   QFlags<Qt::AlignmentFlag> align1,
                    QFlags<Qt::AlignmentFlag> align2, int row) {
   ret1           = new A();
   ret2           = new B();

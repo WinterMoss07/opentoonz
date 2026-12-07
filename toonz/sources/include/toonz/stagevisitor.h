@@ -8,6 +8,7 @@
 #include "trastercm.h"
 #include "tgl.h"
 #include <string>
+#include <utility>
 
 // TnzLib includes
 #include "toonz/imagepainter.h"
@@ -220,7 +221,7 @@ private:
          const TAffine &aff, const TRect &savebox, const TRectD &bbox,
          int frame, bool isCurrentColumn, OnionMode onionMode,
          bool doPremultiply, bool whiteTransp, bool isFirstColumn,
-         TPixel32 filterColor = TPixel32::Black)
+         const TPixel32 &filterColor = TPixel32::Black)
         : m_raster(raster)
         , m_aff(aff)
         , m_savebox(savebox)
@@ -282,7 +283,7 @@ public:
   void enableSingleColumn(bool on) { m_singleColumnEnabled = on; }
 
   void setRasterDarkenBlendedView(bool on) { m_doRasterDarkenBlendedView = on; }
-  void setCurrentImageId(std::string id) { m_currentImageId = id; }
+  void setCurrentImageId(std::string id) { m_currentImageId = std::move(id); }
   std::vector<TStroke *> &getGuidedStrokes() { return m_guidedStrokes; }
 };
 

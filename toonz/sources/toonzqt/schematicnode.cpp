@@ -17,6 +17,7 @@
 
 #include <QClipboard>
 #include <QRegularExpression>
+#include <utility>
 #include "tundo.h"
 #include "toonzqt/menubarcommand.h"
 #include "toonzqt/gutil.h"
@@ -341,7 +342,7 @@ SchematicToggle::SchematicToggle(SchematicNode *parent, const QIcon &imageOn,
     , m_flags(flags)
     , m_width(isNormalIconView ? 18 : 30)
     , m_height(isNormalIconView ? 7 : 5)
-    , m_colorOn(colorOn)
+    , m_colorOn(std::move(colorOn))
     , m_colorOff(QColor(0, 0, 0, 0)) {}
 
 //--------------------------------------------------------
@@ -357,8 +358,8 @@ SchematicToggle::SchematicToggle(SchematicNode *parent, const QIcon &imageOn,
     , m_flags(flags)
     , m_width(isNormalIconView ? 18 : 30)
     , m_height(isNormalIconView ? 7 : 5)
-    , m_colorOn(colorOn)
-    , m_colorOff(colorOff) {}
+    , m_colorOn(std::move(colorOn))
+    , m_colorOff(std::move(colorOff)) {}
 
 //--------------------------------------------------------
 
@@ -372,7 +373,7 @@ SchematicToggle::SchematicToggle(SchematicNode *parent, const QIcon &imageOn,
     , m_flags(flags)
     , m_width(isNormalIconView ? 18 : 30)
     , m_height(isNormalIconView ? 7 : 5)
-    , m_colorOn(colorOn)
+    , m_colorOn(std::move(colorOn))
     , m_colorOff(QColor(0, 0, 0, 0)) {}
 
 //--------------------------------------------------------
@@ -389,8 +390,8 @@ SchematicToggle::SchematicToggle(SchematicNode *parent, const QIcon &imageOn,
     , m_flags(flags)
     , m_width(isNormalIconView ? 18 : 30)
     , m_height(isNormalIconView ? 7 : 5)
-    , m_colorOn(colorOn)
-    , m_colorOff(colorOff) {}
+    , m_colorOn(std::move(colorOn))
+    , m_colorOff(std::move(colorOff)) {}
 
 //--------------------------------------------------------
 

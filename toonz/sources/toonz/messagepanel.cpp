@@ -77,7 +77,9 @@ int MessagePanel::getPoolIndex() const { return m_poolIndex; }
 
 //-----------------------------------------------------------------------------
 
-void MessagePanel::setMessage(QString text) { m_messageBox->setText(text); }
+void MessagePanel::setMessage(const QString &text) {
+  m_messageBox->setText(text);
+}
 
 //=============================================================================
 /*! \class LogPanel

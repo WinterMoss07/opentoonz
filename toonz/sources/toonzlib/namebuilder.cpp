@@ -5,7 +5,7 @@
 
 //-------------------------------------------------------------------
 
-NameBuilder *NameBuilder::getBuilder(std::wstring levelName) {
+NameBuilder* NameBuilder::getBuilder(const std::wstring& levelName) {
   if (levelName == L"")
     return new NameCreator();
   else

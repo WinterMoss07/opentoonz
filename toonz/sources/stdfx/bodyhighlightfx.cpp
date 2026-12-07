@@ -202,7 +202,7 @@ void myDarken(PIXEL &pixout, const PIXEL &pixin, const PIXEL &color) {
 template <typename PIXEL, typename CHANNEL>
 void doLayerBlending(PIXEL *pixin, PIXEL *pixout, CHANNEL *pixmatte, int inLx,
                      int outLx, int outLy, int wrapIn, int wrapOut, int dx,
-                     int dy, double transp, PIXEL color,
+                     int dy, double transp, const PIXEL &color,
                      void (*pixelOp)(PIXEL &, const PIXEL &, const PIXEL &)) {
   double CROP_VAL    = PIXEL::maxChannelValue;
   CHANNEL U_CROP_VAL = PIXEL::maxChannelValue;
@@ -255,10 +255,10 @@ void doLayerBlending(PIXEL *pixin, PIXEL *pixout, CHANNEL *pixmatte, int inLx,
 //------------------------------------------------------------------------------
 
 template <typename PIXEL>
-void doBodyHighlight(const TRasterPT<PIXEL> rout, const TRasterPT<PIXEL> rin,
-                     TRectD rectIn, int rasInLx, int rasInLy, double frame,
-                     int blur, double transp, PIXEL color, TPointD point,
-                     bool invert,
+void doBodyHighlight(const TRasterPT<PIXEL> &rout, const TRasterPT<PIXEL> &rin,
+                     const TRectD &rectIn, int rasInLx, int rasInLy,
+                     double frame, int blur, double transp, const PIXEL &color,
+                     TPointD point, bool invert,
                      void (*pixelOp)(PIXEL &, const PIXEL &, const PIXEL &),
                      TRasterFxPort &m_input, const TRenderSettings &ri) {
   typedef typename PIXEL::Channel CHANNEL_TYPE;

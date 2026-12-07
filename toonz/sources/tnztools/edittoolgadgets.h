@@ -14,6 +14,7 @@
 
 // Qt includes
 #include <QObject>
+#include <utility>
 
 //=================================================
 
@@ -51,7 +52,7 @@ public:
   FxGadget(FxGadgetController *controller, int handleCount = 1);
   virtual ~FxGadget();
 
-  void setLabel(std::string label) { m_label = label; }
+  void setLabel(std::string label) { m_label = std::move(label); }
   std::string getLabel() const { return m_label; }
 
   FxGadgetController *getController() const { return m_controller; }
@@ -79,7 +80,8 @@ public:
   void drawDot(const TPointD &pos);
   void drawDot(double x, double y) { drawDot(TPointD(x, y)); }
 
-  void drawTooltip(const TPointD &tooltipPos, std::string tooltipPosText);
+  void drawTooltip(const TPointD &tooltipPos,
+                   const std::string &tooltipPosText);
 
   virtual void draw(bool picking) = 0;
 

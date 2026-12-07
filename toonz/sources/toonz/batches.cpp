@@ -289,7 +289,7 @@ void BatchesController::setTasksTree(TaskTreeModel *tree) {
 
 //------------------------------------------------------------------------------
 
-inline bool isMovieType(std::string type) {
+inline bool isMovieType(const std::string &type) {
   return (type == "mov" || type == "avi" || type == "3gp");
 }
 

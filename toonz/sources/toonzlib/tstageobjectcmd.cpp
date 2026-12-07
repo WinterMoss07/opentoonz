@@ -28,6 +28,7 @@
 // Qt includes
 #include <QMap>
 #include <QString>
+#include <utility>
 
 namespace {
 
@@ -402,7 +403,7 @@ class RemovePegbarNodeUndo final : public TUndo {
   TXsheetHandle *m_xshHandle;
 
 public:
-  RemovePegbarNodeUndo(TStageObjectId id, TXsheetHandle *xshHandle)
+  RemovePegbarNodeUndo(const TStageObjectId &id, TXsheetHandle *xshHandle)
       : TUndo(), m_objId(id), m_xshHandle(xshHandle), m_column(0) {
     TXsheet *xsh      = xshHandle->getXsheet();
     TStageObject *obj = xsh->getStageObject(id);
@@ -947,8 +948,8 @@ public:
                    T oldValue, T newValue)
       : m_id(id)
       , m_xshHandle(xshHandle)
-      , m_oldValue(oldValue)
-      , m_newValue(newValue) {}
+      , m_oldValue(std::move(oldValue))
+      , m_newValue(std::move(newValue)) {}
 
   TStageObjectId getId() const { return m_id; }
   TStageObject *getStageObject() const {
@@ -960,7 +961,7 @@ public:
 
   void setAttribute(T value) const {
     TStageObject *pegbar = getStageObject();
-    if (pegbar) setAttribute(pegbar, value);
+    if (pegbar) setAttribute(pegbar, std::move(value));
   }
   void undo() const override {
     setAttribute(m_oldValue);
@@ -991,7 +992,8 @@ class StageObjectRenameUndo final : public SetAttributeUndo<std::string> {
 public:
   StageObjectRenameUndo(const TStageObjectId &id, TXsheetHandle *xshHandle,
                         std::string oldName, std::string newName)
-      : SetAttributeUndo<std::string>(id, xshHandle, oldName, newName) {}
+      : SetAttributeUndo<std::string>(id, xshHandle, std::move(oldName),
+                                      std::move(newName)) {}
   void setAttribute(TStageObject *pegbar, std::string name) const override {
     pegbar->setName(name);
   }
@@ -1046,7 +1048,8 @@ class SetHandleUndo final : public SetAttributeUndo<std::string> {
 public:
   SetHandleUndo(const TStageObjectId &id, std::string oldHandle,
                 std::string newHandle, TXsheetHandle *xshHandle)
-      : SetAttributeUndo<std::string>(id, xshHandle, oldHandle, newHandle)
+      : SetAttributeUndo<std::string>(id, xshHandle, std::move(oldHandle),
+                                      std::move(newHandle))
       , m_xshHandle(xshHandle) {
     TStageObject *pegbar = getStageObject();
     if (pegbar) pegbar->getCenterAndOffset(m_center, m_offset);
@@ -1072,7 +1075,8 @@ class SetParentHandleUndo final : public SetAttributeUndo<std::string> {
 public:
   SetParentHandleUndo(const TStageObjectId &id, TXsheetHandle *xshHandle,
                       std::string oldHandle, std::string newHandle)
-      : SetAttributeUndo<std::string>(id, xshHandle, oldHandle, newHandle) {}
+      : SetAttributeUndo<std::string>(id, xshHandle, std::move(oldHandle),
+                                      std::move(newHandle)) {}
   void setAttribute(TStageObject *pegbar, std::string handle) const override {
     pegbar->setParentHandle(handle);
   }
@@ -1089,8 +1093,10 @@ typedef std::pair<TStageObjectId, std::string> ParentIdAndHandle;
 class SetParentUndo final : public SetAttributeUndo<ParentIdAndHandle> {
 public:
   SetParentUndo(const TStageObjectId &id, TXsheetHandle *xshHandle,
-                TStageObjectId oldParentId, std::string oldParentHandle,
-                TStageObjectId newParentId, std::string newParentHandle)
+                const TStageObjectId &oldParentId,
+                const std::string &oldParentHandle,
+                const TStageObjectId &newParentId,
+                const std::string &newParentHandle)
       : SetAttributeUndo<ParentIdAndHandle>(
             id, xshHandle, ParentIdAndHandle(oldParentId, oldParentHandle),
             ParentIdAndHandle(newParentId, newParentHandle)) {}
@@ -1184,7 +1190,7 @@ public:
 //
 //-------------------------------------------------------------------
 
-void TStageObjectCmd::rename(const TStageObjectId &id, std::string name,
+void TStageObjectCmd::rename(const TStageObjectId &id, const std::string &name,
                              TXsheetHandle *xshHandle) {
   TStageObject *pegbar = xshHandle->getXsheet()->getStageObject(id);
   if (!pegbar) return;
@@ -1250,7 +1256,8 @@ void TStageObjectCmd::resetPosition(const TStageObjectId &id,
 //
 //-------------------------------------------------------------------
 
-void TStageObjectCmd::setHandle(const TStageObjectId &id, std::string handle,
+void TStageObjectCmd::setHandle(const TStageObjectId &id,
+                                const std::string &handle,
                                 TXsheetHandle *xshHandle) {
   TStageObject *peg = xshHandle->getXsheet()->getStageObject(id);
   if (!peg) return;
@@ -1267,7 +1274,7 @@ void TStageObjectCmd::setHandle(const TStageObjectId &id, std::string handle,
 //-------------------------------------------------------------------
 
 void TStageObjectCmd::setParentHandle(const std::vector<TStageObjectId> &ids,
-                                      std::string handle,
+                                      const std::string &handle,
                                       TXsheetHandle *xshHandle) {
   for (int i = 0; i < (int)ids.size(); i++) {
     const TStageObjectId &id = ids[i];
@@ -1513,7 +1520,7 @@ void TStageObjectCmd::deleteSelection(
 //
 //-------------------------------------------------------------------
 
-void TStageObjectCmd::group(const QList<TStageObjectId> ids,
+void TStageObjectCmd::group(const QList<TStageObjectId> &ids,
                             TXsheetHandle *xshHandle) {
   TStageObjectTree *pegTree = xshHandle->getXsheet()->getStageObjectTree();
   int groupId               = pegTree->getNewGroupId();
@@ -1567,7 +1574,7 @@ void TStageObjectCmd::ungroup(int groupId, TXsheetHandle *xshHandle) {
 //
 //-------------------------------------------------------------------
 
-void TStageObjectCmd::renameGroup(const QList<TStageObject *> objs,
+void TStageObjectCmd::renameGroup(const QList<TStageObject *> &objs,
                                   const std::wstring &name, bool fromEditor,
                                   TXsheetHandle *xshHandle) {
   std::wstring oldName;

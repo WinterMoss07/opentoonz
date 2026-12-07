@@ -1,5 +1,7 @@
 
 
+#include <utility>
+
 #include "tools/toolhandle.h"
 #include "toonz/stage2.h"
 #include "tools/tool.h"
@@ -40,7 +42,7 @@ bool isNavigationTool(const QString &name) {
 }
 }  // namespace
 
-void ToolHandle::setTool(QString name) {
+void ToolHandle::setTool(const QString &name) {
   // Leaving Camera Test or Cleanup Preview may switch tools itself, so do it
   // before recording the requested tool. setIsEnabled() unchecks the toggle
   // and runs its command, keeping the toggle and the mode consistent.
@@ -97,7 +99,7 @@ bool ToolHandle::isViewerNavigationToolSelected() {
 
 void ToolHandle::setPseudoTool(QString name) {
   QString oldToolName = m_oldToolName;
-  setTool(name);
+  setTool(std::move(name));
   m_oldToolName = oldToolName;
 }
 

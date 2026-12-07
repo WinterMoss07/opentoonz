@@ -200,11 +200,11 @@ public:
 
   void addWidget(QWidget *widget, bool isRight = true);
   void addWidgets(QWidget *firstW, QWidget *secondW);
-  void addWidget(QString labelName, QWidget *widget);
+  void addWidget(const QString &labelName, QWidget *widget);
 
   void addLayout(QLayout *layout, bool isRight = true);
   void addWidgetLayout(QWidget *widget, QLayout *layout);
-  void addLayout(QString labelName, QLayout *layout);
+  void addLayout(const QString &labelName, QLayout *layout);
 
   void addSpacing(int spacing);
   void addSeparator(QString name = QString());
@@ -329,7 +329,7 @@ Q_SIGNALS:
 int eraseStylesInDemand(TPalette *palette, const TXsheetHandle *xsheetHandle,
                         TPalette *newPalette = 0);
 
-int eraseStylesInDemand(TPalette *palette, std::vector<int> styleIds,
+int eraseStylesInDemand(TPalette *palette, const std::vector<int> &styleIds,
                         const TXsheetHandle *xsheetHandle);
 
 //-----------------------------------------------------------------------------

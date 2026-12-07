@@ -10,6 +10,8 @@
 #include "tofflinegl.h"
 #include "tpixelutils.h"
 #include "tcolorstyles.h"
+
+#include <utility>
 #include "tsimplecolorstyles.h"
 
 //*****************************************************************************
@@ -435,7 +437,7 @@ public:
     return it->second.m_style->clone();
   }
 
-  TColorStyle *create(std::string brushIdName) {
+  TColorStyle *create(const std::string &brushIdName) {
     int index = brushIdName.find(':');
     std::string brushIdCategory =
         (index != -1) ? brushIdName.substr(0, index) : brushIdName;
@@ -610,7 +612,7 @@ TColorStyle *TColorStyle::create(int tagId) {
 //-------------------------------------------------------------------
 
 TColorStyle *TColorStyle::create(std::string brushIdName) {
-  return ColorStyleList::instance()->create(brushIdName);
+  return ColorStyleList::instance()->create(std::move(brushIdName));
 }
 
 //-------------------------------------------------------------------
@@ -628,7 +630,7 @@ std::string TColorStyle::getBrushIdName() const {
 
 //-------------------------------------------------------------------
 
-std::size_t TColorStyle::generateHash(std::string brushIdName) {
+std::size_t TColorStyle::generateHash(const std::string &brushIdName) {
   std::hash<std::string> hasher;
   std::size_t v_hash = hasher(brushIdName);
   return v_hash;
@@ -650,7 +652,7 @@ std::size_t TColorStyle::getBrushIdHash() {
 
 //-------------------------------------------------------------------
 
-std::string TColorStyle::getBrushIdNameParam(std::string brushIdName) {
+std::string TColorStyle::getBrushIdNameParam(const std::string &brushIdName) {
   int index = brushIdName.find(':');
   if (index < 0) return "";
   return brushIdName.substr(index + 1);

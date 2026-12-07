@@ -52,7 +52,7 @@ class UndoPickRGBM final : public TUndo {
   bool m_colorAutoApplyEnabled;
 
 public:
-  UndoPickRGBM(TPalette *palette, int styleId, const TPixel32 newValue,
+  UndoPickRGBM(TPalette *palette, int styleId, const TPixel32 &newValue,
                const TXshSimpleLevelP &level)
       : m_palette(palette)
       , m_styleId(styleId)

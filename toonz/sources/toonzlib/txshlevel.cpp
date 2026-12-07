@@ -1,5 +1,7 @@
 
 
+#include <utility>
+
 #include "toonz/txshlevel.h"
 #include "toonz/txshleveltypes.h"
 
@@ -7,7 +9,7 @@
 
 TXshLevel::TXshLevel(ClassCode code, std::wstring name)
     : TSmartObject(code)
-    , m_name(name)
+    , m_name(std::move(name))
     , m_type(UNKNOWN_XSHLEVEL)
     , m_scene(0) {
   updateShortName();
@@ -24,7 +26,7 @@ void TXshLevel::setScene(ToonzScene *scene) { m_scene = scene; }
 //-----------------------------------------------------------------------------
 
 void TXshLevel::setName(std::wstring name) {
-  m_name = name;
+  m_name = std::move(name);
   updateShortName();
 }
 

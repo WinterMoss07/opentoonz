@@ -91,7 +91,7 @@ public:
 
   static bool parseText(const QString &text, TPixel &outPixel);
   static bool parseHex(const QString &text, TPixel &outPixel);
-  static QString generateHex(TPixel pixel);
+  static QString generateHex(const TPixel &pixel);
 
   static HexColorNames *instance();
 
@@ -117,10 +117,10 @@ public:
 
   void setStyle(TColorStyle &style, int index);
   void updateColor();
-  void setColor(TPixel color);
+  void setColor(const TPixel &color);
   TPixel getColor() { return m_color; }
-  bool fromText(QString text);
-  bool fromHex(QString text);
+  bool fromText(const QString &text);
+  bool fromHex(const QString &text);
 
 protected:
   void mousePressEvent(QMouseEvent *event) override;

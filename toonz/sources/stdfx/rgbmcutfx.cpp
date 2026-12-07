@@ -53,9 +53,9 @@ public:
 };
 
 namespace {
-void update_param(double &param, TRaster32P ras) { return; }
+void update_param(double &param, const TRaster32P &ras) { return; }
 
-void update_param(double &param, TRaster64P ras) {
+void update_param(double &param, const TRaster64P &ras) {
   param = param * 257;
   return;
 }
@@ -64,8 +64,8 @@ void update_param(double &param, TRaster64P ras) {
 //-------------------------------------------------------------------
 
 template <typename PIXEL, typename CHANNEL_TYPE>
-void doRGBMCut(TRasterPT<PIXEL> ras, double hi_m, double hi_r, double hi_g,
-               double hi_b, double lo_m, double lo_r, double lo_g,
+void doRGBMCut(const TRasterPT<PIXEL> &ras, double hi_m, double hi_r,
+               double hi_g, double hi_b, double lo_m, double lo_r, double lo_g,
                double lo_b) {
   update_param(hi_m, ras);
   update_param(hi_r, ras);

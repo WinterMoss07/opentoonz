@@ -12,6 +12,7 @@
 #include <QHBoxLayout>
 #include <QFocusEvent>
 #include <QSlider>
+#include <utility>
 
 using namespace DVGui;
 
@@ -543,7 +544,7 @@ void MeasuredDoubleLineEdit::getRange(double &minValue, double &maxValue) {
 
 //-----------------------------------------------------------------------------
 
-void MeasuredDoubleLineEdit::setMeasure(std::string name) {
+void MeasuredDoubleLineEdit::setMeasure(const std::string &name) {
   delete m_value;
   m_value = new TMeasuredValue(name != "" ? name : "dummy");
   valueToText();
@@ -701,7 +702,7 @@ void MeasuredDoubleField::setMeasure(std::string measureName) {
   MeasuredDoubleLineEdit *lineEdit =
       qobject_cast<MeasuredDoubleLineEdit *>(m_lineEdit);
   assert(lineEdit);
-  lineEdit->setMeasure(measureName);
+  lineEdit->setMeasure(std::move(measureName));
 }
 
 //-----------------------------------------------------------------------------

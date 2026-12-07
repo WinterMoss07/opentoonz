@@ -55,7 +55,7 @@ namespace {
 //-----------------------------------------------------------------------------
 /*! Return true if path is in folder \b rootPath of \b StudioPalette.
  */
-bool isInStudioPaletteFolder(TFilePath path, TFilePath rootPath) {
+bool isInStudioPaletteFolder(const TFilePath &path, const TFilePath &rootPath) {
   if (path.getType() != "tpl") return false;
   StudioPalette *studioPalette = StudioPalette::instance();
   std::vector<TFilePath> childrenPath;
@@ -73,7 +73,7 @@ bool isInStudioPaletteFolder(TFilePath path, TFilePath rootPath) {
 //-----------------------------------------------------------------------------
 /*! Return true if path is in a \b StudioPalette folder.
  */
-bool isInStudioPalette(TFilePath path) {
+bool isInStudioPalette(const TFilePath &path) {
   if (path.getType() != "tpl") return false;
   StudioPalette *studioPalette = StudioPalette::instance();
   if (isInStudioPaletteFolder(path, studioPalette->getLevelPalettesRoot()))
@@ -168,7 +168,8 @@ StudioPaletteTreeViewer::~StudioPaletteTreeViewer() {
 
 //-----------------------------------------------------------------------------
 
-QTreeWidgetItem *StudioPaletteTreeViewer::createRootItem(TFilePath path) {
+QTreeWidgetItem *StudioPaletteTreeViewer::createRootItem(
+    const TFilePath &path) {
   QString rootName = QString::fromStdWString(path.getWideName());
   if (rootName != "Global Palettes") rootName = "Project Palettes";
   QTreeWidgetItem *rootItem =
@@ -197,7 +198,7 @@ bool StudioPaletteTreeViewer::isRootItem(QTreeWidgetItem *item) {
 
 //-----------------------------------------------------------------------------
 
-QTreeWidgetItem *StudioPaletteTreeViewer::createItem(const TFilePath path) {
+QTreeWidgetItem *StudioPaletteTreeViewer::createItem(const TFilePath &path) {
   StudioPalette *studioPalette = StudioPalette::instance();
   QString itemName             = toQString(TFilePath(path.getWideName()));
   QTreeWidgetItem *item =
@@ -236,7 +237,7 @@ TFilePath StudioPaletteTreeViewer::getCurrentFolderPath() {
 
 //-----------------------------------------------------------------------------
 
-QTreeWidgetItem *StudioPaletteTreeViewer::getItem(const TFilePath path) {
+QTreeWidgetItem *StudioPaletteTreeViewer::getItem(const TFilePath &path) {
   QList<QTreeWidgetItem *> oldItems =
       findItems(QString(""), Qt::MatchContains, 0);
   if (oldItems.isEmpty()) return nullptr;
@@ -257,7 +258,7 @@ QTreeWidgetItem *StudioPaletteTreeViewer::getItem(const TFilePath path) {
 //-----------------------------------------------------------------------------
 
 QTreeWidgetItem *StudioPaletteTreeViewer::getFolderItem(QTreeWidgetItem *parent,
-                                                        const TFilePath path) {
+                                                        const TFilePath &path) {
   int childrenCount = parent->childCount();
   int i;
   for (i = 0; i < childrenCount; i++) {

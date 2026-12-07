@@ -6,6 +6,7 @@
 #include "tgeometry.h"
 #include <QStack>
 #include <QList>
+#include <utility>
 
 #undef DVAPI
 #undef DVVAR
@@ -65,11 +66,11 @@ public:
   int &passiveCacheDataIdx() { return m_passiveCacheDataIdx; }
 
   void setMotionPoints(QList<TPointD> motionPoints) {
-    m_motionPoints = motionPoints;
+    m_motionPoints = std::move(motionPoints);
   }
   QList<TPointD> getMotionPoints() { return m_motionPoints; }
 
-  void setMotionAffines(TAffine aff_Before, TAffine aff_After) {
+  void setMotionAffines(const TAffine &aff_Before, const TAffine &aff_After) {
     m_motionAffine[0] = aff_Before;
     m_motionAffine[1] = aff_After;
   }

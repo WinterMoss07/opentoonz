@@ -27,6 +27,7 @@
 #include <QColor>
 #include <QTextStream>
 #include <QRegularExpression>
+#include <utility>
 
 //**********************************************************************************
 //    Local namespace stuff
@@ -71,9 +72,9 @@ inline TPixel colorToTPixel(const QColor &color) {
 //-----------------------------------------------------------------
 
 static void setCurrentUnits(std::string measureName, std::string units) {
-  TMeasure *m = TMeasureManager::instance()->get(measureName);
+  TMeasure *m = TMeasureManager::instance()->get(std::move(measureName));
   if (!m) return;
-  TUnit *u = m->getUnit(::to_wstring(units));
+  TUnit *u = m->getUnit(::to_wstring(std::move(units)));
   if (!u) return;
   m->setCurrentUnit(u);
 }
@@ -711,11 +712,11 @@ void Preferences::definePreferenceItems() {
 
 //-----------------------------------------------------------------
 
-void Preferences::define(PreferencesItemId id, QString idString,
+void Preferences::define(PreferencesItemId id, const QString &idString,
                          QMetaType::Type type, QVariant defaultValue,
                          QVariant min, QVariant max) {
   // Load value
-  QVariant value(defaultValue);
+  QVariant value(std::move(defaultValue));
   switch (type) {
   case QMetaType::Bool:
   case QMetaType::Int:
@@ -779,7 +780,8 @@ void Preferences::define(PreferencesItemId id, QString idString,
     break;
   }
 
-  m_items.insert(id, PreferencesItem(idString, type, value, min, max));
+  m_items.insert(id, PreferencesItem(idString, type, value, std::move(min),
+                                     std::move(max)));
 }
 
 //-----------------------------------------------------------------
@@ -928,7 +930,7 @@ TDimension Preferences::getSizeValue(const PreferencesItemId id) const {
 
 //-----------------------------------------------------------------
 // saveToFile is true by default, becomes false when dragging color field
-void Preferences::setValue(const PreferencesItemId id, QVariant value,
+void Preferences::setValue(const PreferencesItemId id, const QVariant &value,
                            bool saveToFile) {
   assert(m_items.contains(id));
   if (!m_items.contains(id)) return;
@@ -1137,8 +1139,8 @@ int Preferences::matchLevelFormat(const TFilePath &fp) const {
 
 //-----------------------------------------------------------------
 
-void Preferences::setColorCalibrationLutPath(QString monitorName,
-                                             QString path) {
+void Preferences::setColorCalibrationLutPath(const QString &monitorName,
+                                             const QString &path) {
   PreferencesItem item = m_items.value(colorCalibrationLutPaths);
   QMap<QString, QVariant> lutPathMap =
       item.value.value<QMap<QString, QVariant>>();

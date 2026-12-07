@@ -2,6 +2,8 @@
 #ifndef TEXTAWAREBASEFX_H
 #define TEXTAWAREBASEFX_H
 
+#include <utility>
+
 #include "tfxparam.h"
 #include "stdfx.h"
 
@@ -24,7 +26,7 @@ public:
 
   bool isZerary() const override { return true; }
 
-  void setNoteLevelStr(QString str) { m_noteLevelStr = str; }
+  void setNoteLevelStr(QString str) { m_noteLevelStr = std::move(str); }
   SourceType getSourceType() { return (SourceType)(m_targetType->getValue()); }
   int getNoteColumnIndex() { return m_columnIndex->getValue() - 1; }
 };

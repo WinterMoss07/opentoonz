@@ -8,6 +8,7 @@
 #include <QIcon>
 #include <QStackedWidget>
 #include <QPainter>
+#include <utility>
 
 #include "toonzqt/histogram.h"
 #include "toonzqt/gutil.h"
@@ -107,7 +108,7 @@ void computeRGBM(int (*channelValues)[256], int *rgbmValues) {
 
 HistogramGraph::HistogramGraph(QWidget *parent, QColor color)
     : QWidget(parent)
-    , m_color(color)
+    , m_color(std::move(color))
     , m_height(120)
     , m_values(0)
     , m_logScale(false) {
@@ -212,7 +213,7 @@ void HistogramGraph::paintEvent(QPaintEvent *event) {
 // ChannelBar
 //-----------------------------------------------------------------------------
 
-ChannelBar::ChannelBar(QWidget *parent, QColor color, bool isHorizontal)
+ChannelBar::ChannelBar(QWidget *parent, const QColor &color, bool isHorizontal)
     : QWidget(parent)
     , m_color(color)
     , m_isHorizontal(isHorizontal)
@@ -334,7 +335,7 @@ void ChannelBar::paintEvent(QPaintEvent *event) {
 // HistogramView
 //-----------------------------------------------------------------------------
 
-HistogramView::HistogramView(QWidget *parent, QColor color)
+HistogramView::HistogramView(QWidget *parent, const QColor &color)
     : QWidget(parent), m_drawnWidget(parent) {
   setMinimumWidth(256 + 10 * 2 + 2);   // 10 == margin of internal widget
   setMinimumHeight(120 + 10 * 2 + 2);  // 10 == margin of internal widget

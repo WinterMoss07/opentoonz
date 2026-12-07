@@ -52,7 +52,7 @@ public:
 //-------------------------------------------------------------------
 
 template <typename PIXEL, typename CHANNEL_TYPE>
-void doPosterize(TRasterPT<PIXEL> ras, int levels) {
+void doPosterize(const TRasterPT<PIXEL> &ras, int levels) {
   std::vector<CHANNEL_TYPE> solarize_lut(PIXEL::maxChannelValue + 1);
 
   prepare_lut<CHANNEL_TYPE, PIXEL>(levels, solarize_lut);

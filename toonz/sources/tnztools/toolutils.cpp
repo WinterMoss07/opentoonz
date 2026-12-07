@@ -50,6 +50,7 @@
 #include <QGLWidget>  // for QGLWidget::convertToGLFormat
 #include <QFont>
 #include <QFontMetrics>
+#include <utility>
 
 //****************************************************************************************
 //    Local namespace
@@ -118,7 +119,7 @@ void ToolUtils::updateSaveBox(const TXshSimpleLevelP &sl, const TFrameId &fid) {
 //------------------------------------------------------------
 
 void ToolUtils::updateSaveBox(const TXshSimpleLevelP &sl, const TFrameId &fid,
-                              TImageP img) {
+                              const TImageP &img) {
   sl->setFrame(fid, img);
   ToolUtils::updateSaveBox(sl, fid);
 }
@@ -1227,7 +1228,7 @@ ToolUtils::UndoRasterPencil::UndoRasterPencil(
     , m_selective(selective)
     , m_filled(filled)
     , m_doAntialias(doAntialias)
-    , m_primitiveName(primitiveName) {
+    , m_primitiveName(std::move(primitiveName)) {
   TRasterCM32P raster = getImage()->getRaster();
   TDimension d        = raster->getSize();
   m_tiles             = new TTileSetCM32(d);

@@ -124,7 +124,7 @@ class CellArea final : public QWidget {
   void drawCurrentTimeIndicator(QPainter &p, const QPoint &xy, int col,
                                 bool isFolded = false);
 
-  void drawFrameMarker(QPainter &p, const QPoint &xy, QColor color,
+  void drawFrameMarker(QPainter &p, const QPoint &xy, const QColor &color,
                        bool isKeyFrame = false, bool isCamera = false);
 
   void drawFocusCellBorder(QPainter &p);
@@ -171,8 +171,8 @@ protected:
 
   /*! Creates the right-click menu that appears when clicking on a cell,
       distinguishing between the two cases: full cell, empty cell. */
-  void createCellMenu(QMenu &menu, bool isCellSelected, TXshCell cell, int row,
-                      int col);
+  void createCellMenu(QMenu &menu, bool isCellSelected, const TXshCell &cell,
+                      int row, int col);
   //! Creates the right-click menu that appears when clicking on a key frame
   void createKeyMenu(QMenu &menu);
   //! Creates the right-click menu that appears when clicking on the line

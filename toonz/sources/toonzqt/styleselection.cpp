@@ -33,6 +33,7 @@
 #include <QByteArray>
 #include <QBuffer>
 #include <memory>
+#include <utility>
 
 using namespace DVGui;
 
@@ -854,7 +855,7 @@ public:
     m_items.push_back(new Item(index, oldStyle, newStyle));
   }
 
-  void addItemToInsert(const std::set<int> styleIndicesInPage) {
+  void addItemToInsert(const std::set<int> &styleIndicesInPage) {
     TPalette::Page *page = getPalette()->getPage(m_pageIndex);
     std::set<int>::const_iterator it;
     for (it = styleIndicesInPage.begin(); it != styleIndicesInPage.end(); it++)
@@ -1243,7 +1244,7 @@ public:
                  const TPixel32 &c0, const TPixel32 &c1)
       : m_paletteHandle(paletteHandle)
       , m_pageIndex(pageIndex)
-      , m_colorStyles(colorStyles)
+      , m_colorStyles(std::move(colorStyles))
       , m_c0(c0)
       , m_c1(c1) {
     m_palette = m_paletteHandle->getPalette();
@@ -1389,7 +1390,7 @@ public:
                      std::wstring newName) {
     ColorStyleData data;
     data.m_indexInPage = indexInPage;
-    data.m_newName     = newName;
+    data.m_newName     = std::move(newName);
     data.m_oldStyle    = oldStyle;
     m_styles.push_back(data);
   }

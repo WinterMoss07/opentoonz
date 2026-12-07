@@ -1,11 +1,14 @@
 
 
 #include "tdata.h"
+
+#include <utility>
 #include "tconvert.h"
 
 DEFINE_CLASS_CODE(TData, 16)
 
-TTextData::TTextData(std::string text) : m_text(::to_wstring(text)) {}
+TTextData::TTextData(std::string text)
+    : m_text(::to_wstring(std::move(text))) {}
 
 TDataP TTextData::clone() const { return new TTextData(m_text); }
 

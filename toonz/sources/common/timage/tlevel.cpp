@@ -1,6 +1,8 @@
 
 
 #include "tlevel.h"
+
+#include <utility>
 #include "tpalette.h"
 
 DEFINE_CLASS_CODE(TLevel, 7)
@@ -27,11 +29,11 @@ std::string TLevel::getName() const { return m_name; }
 
 //-------------------------------------------------
 
-void TLevel::setName(std::string name) { m_name = name; }
+void TLevel::setName(std::string name) { m_name = std::move(name); }
 
 //-------------------------------------------------
 
-const TImageP &TLevel::frame(const TFrameId fid) {
+const TImageP &TLevel::frame(const TFrameId &fid) {
   const static TImageP none;
   assert(m_table);
   Iterator it = m_table->find(fid);

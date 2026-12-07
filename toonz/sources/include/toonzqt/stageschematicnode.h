@@ -583,7 +583,7 @@ class StageSchematicGroupNode final : public StageSchematicNode {
 
 public:
   StageSchematicGroupNode(StageSchematicScene *scene, TStageObject *root,
-                          const QList<TStageObject *> groupedObj);
+                          const QList<TStageObject *> &groupedObj);
   ~StageSchematicGroupNode();
 
   QRectF boundingRect() const override;

@@ -79,7 +79,7 @@ public:
     Stream(MessageType type);
     ~Stream();
 
-    Stream &operator<<(std::string v);
+    Stream &operator<<(const std::string &v);
     Stream &operator<<(int v);
     Stream &operator<<(double v);
     Stream &operator<<(const TFilePath &v);
@@ -90,7 +90,7 @@ public:
     NullStream() {}
     ~NullStream() {}
 
-    NullStream &operator<<(std::string) { return *this; }
+    NullStream &operator<<(const std::string &) { return *this; }
     NullStream &operator<<(int) { return *this; }
     NullStream &operator<<(double) { return *this; }
     NullStream &operator<<(const TFilePath &) { return *this; }

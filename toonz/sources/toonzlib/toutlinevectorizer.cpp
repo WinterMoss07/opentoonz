@@ -19,6 +19,7 @@
 // STD includes
 #include <cmath>
 #include <functional>
+#include <utility>
 
 #undef DEBUG
 
@@ -118,7 +119,7 @@ public:
       , m_endJunction(0) {}
   ProtoStroke(std::deque<TThickPoint>::iterator it_b,
               std::deque<TThickPoint>::iterator it_e)
-      : m_points(it_b, it_e)
+      : m_points(std::move(it_b), std::move(it_e))
       , m_startDirection()
       , m_endDirection()
       , m_startJunction(0)
@@ -1143,7 +1144,7 @@ bool getInternalPoint(const TRasterPT<Pix> &ras, const Selector &sel,
 // would that happen, p was not significative in the first place.
 //---------------------------------------------------------------
 
-inline TPixel32 takeLocalBrightest(const TRaster32P rr, TRegion *r,
+inline TPixel32 takeLocalBrightest(const TRaster32P &rr, TRegion *r,
                                    const VectorizerConfiguration &c,
                                    TPoint &p) {
   TPoint pMax;
@@ -1174,7 +1175,7 @@ inline TPixel32 takeLocalBrightest(const TRaster32P rr, TRegion *r,
 
 //------------------------------------------------------
 
-inline TPixel32 takeLocalBrightest(const TRasterGR8P rgr, TRegion *r,
+inline TPixel32 takeLocalBrightest(const TRasterGR8P &rgr, TRegion *r,
                                    const VectorizerConfiguration &c,
                                    TPoint &p) {
   TPoint pMax;
@@ -1207,7 +1208,7 @@ inline TPixel32 takeLocalBrightest(const TRasterGR8P rgr, TRegion *r,
 
 //---------------------------------------------------------------
 
-inline TPixel32 takeLocalDarkest(const TRaster32P rr, TRegion *r,
+inline TPixel32 takeLocalDarkest(const TRaster32P &rr, TRegion *r,
                                  const VectorizerConfiguration &c, TPoint &p) {
   TPoint pMax;
 
@@ -1235,7 +1236,7 @@ inline TPixel32 takeLocalDarkest(const TRaster32P rr, TRegion *r,
 
 //------------------------------------------------------
 
-inline TPixel32 takeLocalDarkest(const TRasterGR8P rgr, TRegion *r,
+inline TPixel32 takeLocalDarkest(const TRasterGR8P &rgr, TRegion *r,
                                  const VectorizerConfiguration &c, TPoint &p) {
   TPoint pMax;
 
@@ -1474,8 +1475,8 @@ void VectorizerCore::applyFillColors(TRegion *r, const TRasterP &ras,
 */
 //-----------------------------------------------------------------
 
-void VectorizerCore::applyFillColors(TVectorImageP vi, const TImageP &img,
-                                     TPalette *palette,
+void VectorizerCore::applyFillColors(const TVectorImageP &vi,
+                                     const TImageP &img, TPalette *palette,
                                      const VectorizerConfiguration &c) {
   const CenterlineConfiguration &centConf =
       static_cast<const CenterlineConfiguration &>(c);
@@ -1517,7 +1518,7 @@ struct StrokeData {
 
 // found the shape boundaries and recognize their stroke direction.
 // based on the function getBoundaries() in levelselection.cpp
-void alignBoundariesDirection(TVectorImageP vi) {
+void alignBoundariesDirection(const TVectorImageP &vi) {
   enum { FORWARD = 0x1, BACKWARD = 0x2, INTERNAL = FORWARD | BACKWARD };
 
   struct locals {
@@ -1595,7 +1596,7 @@ void removeFillColors(TRegion *r) {
   for (j = 0; j < rCount; ++j) removeFillColors(r->getSubregion(j));
 }
 
-void removeFillColors(TVectorImageP vi) {
+void removeFillColors(const TVectorImageP &vi) {
   int i, rCount = vi->getRegionCount();
   for (i = 0; i < rCount; ++i) {
     removeFillColors(vi->getRegion(i));

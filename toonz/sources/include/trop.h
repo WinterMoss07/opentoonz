@@ -92,7 +92,7 @@ enum ErodilateMaskType { ED_rectangular, ED_circular };
 //! Applies first order mappings to each of \b rin's channels.
 /*! \note The input and output rasters must have the same size and pixel type.
             Supports rout == rin. */
-DVAPI void rgbmScale(TRasterP rout, TRasterP rin, const double *k,
+DVAPI void rgbmScale(const TRasterP &rout, const TRasterP &rin, const double *k,
                      const double *a, const int *out0, const int *out1);
 
 DVAPI void rgbmScale(TRasterP rout, TRasterP rin, double kr, double kg,
@@ -108,14 +108,14 @@ DVAPI void rgbmScale(TRasterP rout, TRasterP rin, double kr, double kg,
       equally on RGB channels (but not on M).*/
 /*! \note The input and output rasters must have the same size and pixel type.
             Supports rout == rin. */
-DVAPI void rgbmAdjust(TRasterP rout, TRasterP rin, const int *in0,
+DVAPI void rgbmAdjust(const TRasterP &rout, const TRasterP &rin, const int *in0,
                       const int *in1, const int *out0, const int *out1);
 
 //! Make a checkoboard in \b rout
 /*! Two variables \b TPixel32 describe the checkboard color,
       \b TDimension are checkboard dimension and \b TPoinD the position
   \include checkBoard_ex.cpp*/
-DVAPI void checkBoard(TRasterP rout, const TPixel32 &, const TPixel32 &,
+DVAPI void checkBoard(const TRasterP &rout, const TPixel32 &, const TPixel32 &,
                       const TDimensionD &, const TPointD &);
 
 //! Make the image over of the \b up raster on the \b dn raster and put the
@@ -141,10 +141,12 @@ DVAPI void over(const TRasterP &out, const TRasterP &dn, const TRasterP &up,
 
 //! Make a coloring of \b rup with \b color and put the resulting raster in \b
 //! rout
-DVAPI void over(TRaster32P rout, const TRasterGR8P &rup, const TPixel32 &color);
+DVAPI void over(const TRaster32P &rout, const TRasterGR8P &rup,
+                const TPixel32 &color);
 
-DVAPI void over(TRasterP rout, const TRasterCM32P &rup, TPalette *palette,
-                const TPoint &point = TPoint(), const TAffine &aff = TAffine());
+DVAPI void over(const TRasterP &rout, const TRasterCM32P &rup,
+                TPalette *palette, const TPoint &point = TPoint(),
+                const TAffine &aff = TAffine());
 
 //! Apply the transformation \b aff to the raster \b in and put the resulting
 //! raster in \b rout
@@ -213,33 +215,30 @@ DVAPI void quickPut(const TRasterP &dn, const TRasterCM32P &upCM32,
                     const TPaletteP &plt, const TAffine &aff,
                     const CmappedQuickputSettings &settings);
 
+DVAPI void convolve_3_i(const TRasterP &rout, const TRasterP &rin, int dx,
+                        int dy, double conv[]);
 
-DVAPI void convolve_3_i(TRasterP rout, TRasterP rin, int dx, int dy,
-                        double conv[]);
-
-DVAPI void convolve_i(TRasterP rout, TRasterP rin, int dx, int dy,
+DVAPI void convolve_i(const TRasterP &rout, const TRasterP &rin, int dx, int dy,
                       double conv[], int radius);
 
-
 //! Convert \b src raster in raster type \b dst
-DVAPI void convert(TRasterP dst, const TRasterP &src);
+DVAPI void convert(const TRasterP &dst, const TRasterP &src);
 
 //! Copy \b src in \b dst
-DVAPI void copy(TRasterP dst, const TRasterP &src);
-
+DVAPI void copy(const TRasterP &dst, const TRasterP &src);
 
 //! Get \b bbox of \b ras raster
-DVAPI void computeBBox(TRasterP ras, TRect &bbox);
+DVAPI void computeBBox(const TRasterP &ras, TRect &bbox);
 
 //! Add background of color \b col to the \b ras raster
-DVAPI void addBackground(TRasterP ras, const TPixel32 &col);
+DVAPI void addBackground(const TRasterP &ras, const TPixel32 &col);
 
 //! Return true if \b ras is opaque
-DVAPI bool isOpaque(TRasterP ras);
+DVAPI bool isOpaque(const TRasterP &ras);
 
 //! Invert \b ras color in according with \b invRed, \b invGreen, \b invBlue, \b
 //! invMatte
-DVAPI void invert(TRasterP ras, bool invRed = true, bool invGreen = true,
+DVAPI void invert(const TRasterP &ras, bool invRed = true, bool invGreen = true,
                   bool invBlue = true, bool invMatte = false);
 
 //! Add \b rdown pixels to \b rup pixels in according with the factor \b v and
@@ -318,15 +317,14 @@ DVAPI void whiteTransp(const TRasterP &ras);
 //  implemented in toperators.cpp
 DVAPI void applyColorScale(const TRasterP &ras, const TPixel32 &colorScale);
 
-DVAPI TRasterP shrink(TRasterP rin, int shrink);
+DVAPI TRasterP shrink(const TRasterP &rin, int shrink);
 
 //! Make a \b gamma correct in the \b raster
-DVAPI void gammaCorrect(TRasterP raster, double gamma);
+DVAPI void gammaCorrect(const TRasterP &raster, double gamma);
 
 //! Make a \b gamma correct in the \b raster
-DVAPI void gammaCorrectRGBM(TRasterP raster, double gammar, double gammag,
-                            double gammab, double gammam);
-
+DVAPI void gammaCorrectRGBM(const TRasterP &raster, double gammar,
+                            double gammag, double gammab, double gammam);
 
 //! Inserts antialias around jaggy lines. Threshold is a pixel distance intended
 //! from 0 to 256.
@@ -372,7 +370,7 @@ DVAPI void despeckle(const TRasterP &rout, const TRasterP &rin,
 // result in 'left'
 DVAPI void makeStereoRaster(const TRasterP &left, const TRasterP &right);
 
-DVAPI void setChannel(const TRasterP &rin, TRasterP rout, UCHAR chan,
+DVAPI void setChannel(const TRasterP &rin, const TRasterP &rout, UCHAR chan,
                       bool greytones);
 
 /*!
@@ -413,11 +411,11 @@ DVAPI void lockRaster(_RASTER *raster);
 DVAPI void unlockRaster(_RASTER *raster);
 
 // conversion between sRGB <--> Linear RGB
-DVAPI void toLinearRGB(TRasterP raster, double gamma,
+DVAPI void toLinearRGB(const TRasterP &raster, double gamma,
                        bool sourceIsPremultiplied = true);
-DVAPI void tosRGB(TRasterP raster, double gamma,
+DVAPI void tosRGB(const TRasterP &raster, double gamma,
                   bool sourceIsPremultiplied = true);
 
-DVAPI void adjustGain(TRasterP raster, int gainStep, double gamma);
+DVAPI void adjustGain(const TRasterP &raster, int gainStep, double gamma);
 
 }  // namespace TRop

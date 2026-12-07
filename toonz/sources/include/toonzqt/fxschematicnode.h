@@ -580,7 +580,7 @@ public:
   void updateFxsDagPosition(const TPointD &pos) const;
   bool isOpened() override { return m_isOpened; }
   void resize(bool maximized) override;
-  bool contains(TFxP fx);
+  bool contains(const TFxP &fx);
   // returns the number of ports that take the group in input... it consider
   // also the node xsheet
   int getOutputConnectionsCount() const;

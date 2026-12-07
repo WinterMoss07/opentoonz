@@ -86,11 +86,12 @@ public:
   void drawBackground();
 
   // Image drawing functions
-  void draw(TRasterP ras, double dpiX, double dpiY, TPalette *palette = 0);
-  void draw(TRasterImageP ri);
-  void draw(TToonzImageP ti);
-  void draw(TVectorImageP vi);
-  void draw(TImageP img);
+  void draw(const TRasterP &ras, double dpiX, double dpiY,
+            TPalette *palette = 0);
+  void draw(const TRasterImageP &ri);
+  void draw(const TToonzImageP &ti);
+  void draw(const TVectorImageP &vi);
+  void draw(const TImageP &img);
 
   // World-Widget conversion functions
   TPointD winToWorld(int x, int y) { return m_aff.inv() * TPointD(x, y); }

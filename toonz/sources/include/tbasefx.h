@@ -62,7 +62,7 @@ public:
 
   void doCompute(TTile &tile, double frame, const TRenderSettings &ri) override;
 
-  void setColorFilter(TPixel32 color) { m_colorFilter = color; }
+  void setColorFilter(const TPixel32 &color) { m_colorFilter = color; }
 
   std::string getAlias(double frame,
                        const TRenderSettings &info) const override;

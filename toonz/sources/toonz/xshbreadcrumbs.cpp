@@ -22,7 +22,7 @@
 
 //=============================================================================
 
-BreadcrumbClickableLabel::BreadcrumbClickableLabel(QString labelName,
+BreadcrumbClickableLabel::BreadcrumbClickableLabel(const QString &labelName,
                                                    QWidget *parent,
                                                    Qt::WindowFlags f)
     : QLabel(labelName, parent) {
@@ -38,7 +38,7 @@ void BreadcrumbClickableLabel::mousePressEvent(QMouseEvent *event) {
 namespace XsheetGUI {
 //=============================================================================
 
-Breadcrumb::Breadcrumb(CrumbType crumbType, QString crumbName,
+Breadcrumb::Breadcrumb(CrumbType crumbType, const QString &crumbName,
                        CrumbWidgetType crumbWidgetType, QWidget *parent)
     : QWidget(parent)
     , m_crumbType(crumbType)

@@ -42,6 +42,7 @@
 #include "filebrowsermodel.h"
 
 #include <QCoreApplication>
+#include <utility>
 
 using namespace DVGui;
 using namespace SelectionUtils;
@@ -77,7 +78,7 @@ namespace {
         }
         ~CreateLevelUndo() { m_sl = 0; }
 
-        void onAdd(TXshSimpleLevelP sl) { m_sl = sl; }
+        void onAdd(TXshSimpleLevelP sl) { m_sl = std::move(sl); }
 
         void undo() const override {
             TApp* app = TApp::instance();

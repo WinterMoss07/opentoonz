@@ -105,11 +105,11 @@ public:
 
   void setVisual(const ImagePainter::VisualSettings &settings);
 
-  void setImage(TImageP image, TImageP orgImage = TImageP());
+  void setImage(const TImageP &image, const TImageP &orgImage = TImageP());
   TImageP getImage() { return m_image; }
 
   TAffine getViewAff() { return m_viewAff; }
-  void setViewAff(TAffine viewAff);
+  void setViewAff(const TAffine &viewAff);
 
   TAffine getImgToWidgetAffine(const TRectD &imgBounds) const;
   TAffine getImgToWidgetAffine() const;
@@ -117,7 +117,7 @@ public:
   /*! If histogram popup exist and is open set its title to "Histogram: level
      name"
                   if level Name is not empty. */
-  void setHistogramTitle(QString levelName);
+  void setHistogramTitle(const QString &levelName);
   void setHistogramEnable(bool enable);
   /*! If histogram popup exist and is open, it is set to default and is hidden.
    */

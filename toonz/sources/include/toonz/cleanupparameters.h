@@ -192,7 +192,7 @@ public:
   // (es. "+drawings/scene1") e lo trasforma
   // nella forma compressa (es. "")
   TFilePath getPath(ToonzScene *scene) const;
-  void setPath(ToonzScene *scene, TFilePath fp);
+  void setPath(ToonzScene *scene, const TFilePath &fp);
 
   static void getFdgNames(std::vector<std::string> &names);
 

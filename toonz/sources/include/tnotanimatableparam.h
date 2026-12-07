@@ -14,6 +14,7 @@
 
 #include <set>
 #include <QFont>
+#include <utility>
 
 #undef DVAPI
 #undef DVVAR
@@ -105,7 +106,7 @@ protected:
   std::set<TParamObserver *> m_paramObservers;
 
 public:
-  TNotAnimatableParam(T def = T())
+  TNotAnimatableParam(const T &def = T())
       : TParam(), m_defaultValue(def), m_value(def){};
   TNotAnimatableParam(const TNotAnimatableParam &src)
       : TParam(src.getName())
@@ -115,7 +116,7 @@ public:
 
   T getValue() const { return m_value; }
   T getDefaultValue() const { return m_defaultValue; }
-  void setValue(T v, bool undoing = false) {
+  void setValue(const T &v, bool undoing = false) {
     if (m_value == v) return;
 
     TNotAnimatableParamChange<T> change(this, m_value, v, undoing);
@@ -130,7 +131,7 @@ public:
       (*parObsIt)->onChange(change);
   }
 
-  void setDefaultValue(T value) { m_defaultValue = value; }
+  void setDefaultValue(const T &value) { m_defaultValue = std::move(value); }
   void copy(TParam *src) override {
     TNotAnimatableParam<T> *p = dynamic_cast<TNotAnimatableParam<T> *>(src);
     if (!p) throw TException("invalid source for copy");
@@ -283,7 +284,8 @@ class DVAPI TStringParam final : public TNotAnimatableParam<std::wstring> {
   bool m_multiLine = false;
 
 public:
-  TStringParam(std::wstring v = L"") : TNotAnimatableParam<std::wstring>(v) {}
+  TStringParam(std::wstring v = L"")
+      : TNotAnimatableParam<std::wstring>(std::move(v)) {}
   TStringParam(const TStringParam &src)
       : TNotAnimatableParam<std::wstring>(src) {}
   TParam *clone() const override { return new TStringParam(*this); }
@@ -415,7 +417,7 @@ class DVAPI TFontParam final : public TNotAnimatableParam<std::wstring> {
 
 public:
   TFontParam(std::wstring v = QFont().toString().toStdWString())
-      : TNotAnimatableParam<std::wstring>(v) {}
+      : TNotAnimatableParam<std::wstring>(std::move(v)) {}
   TFontParam(const TFontParam &src) : TNotAnimatableParam<std::wstring>(src) {}
   TParam *clone() const override { return new TFontParam(*this); }
   void loadData(TIStream &is) override;

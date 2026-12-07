@@ -189,7 +189,7 @@ TODO:
 Cleanup後にデフォルトPaletteの内容を追加する仕様、Preferencesでオプション化
 2016/1/16 shun_iwasawa
 */
-void addCleanupDefaultPalette(TXshSimpleLevelP sl) {
+void addCleanupDefaultPalette(const TXshSimpleLevelP &sl) {
   /*--- CleanupデフォルトパレットはStudioPaletteフォルダ内に入れる ---*/
   TFilePath palettePath =
       ToonzFolder::getStudioPaletteFolder() + "Global Palettes\\Default Palettes\\Cleanup_Palette.tpl";

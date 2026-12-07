@@ -62,7 +62,7 @@ public:
     return m_scenePath;
   }  //!< Returns the scene's file path.
 
-  void setSceneName(std::wstring name);  //!< Sets the scene's name.
+  void setSceneName(const std::wstring &name);  //!< Sets the scene's name.
   std::wstring getSceneName() const      //!  Returns the scene's name.
   {
     return m_scenePath.getWideName();
@@ -116,8 +116,8 @@ public:
   /*! \return   The \a coded path to be used for import. */
 
   TFilePath getImportedLevelPath(
-      const TFilePath path) const;  //!< Builds the path to be used during a
-                                    //!< level import operation.
+      const TFilePath &path) const;  //!< Builds the path to be used during a
+                                     //!< level import operation.
 
   /*! \details  If conversion is required, a new level file will be created
           and \p levelPath will be substituted with its new path.
@@ -207,7 +207,7 @@ Return the default \b TFilePath of a \b levelType level
 */
 
   TFilePath getDefaultLevelPath(int levelType,
-                                std::wstring levelName = L"a") const;
+                                const std::wstring &levelName = L"a") const;
 
   /*!
 Code save path. Es. +drawings/seq1/scena1/a.pli -> +drawings/$savepath/a.pli
@@ -219,7 +219,7 @@ Code save path. Es. +drawings/seq1/scena1/a.pli -> +drawings/$savepath/a.pli
 Decode save path. es. +drawings/$savepath/a.pli -> +drawings/seq1/scena1/a.pli
 \sa codeSavePath()
 */
-  TFilePath decodeSavePath(TFilePath) const;
+  TFilePath decodeSavePath(const TFilePath &) const;
 
   /*!
 Return a pointer to current camera \b TCamera.

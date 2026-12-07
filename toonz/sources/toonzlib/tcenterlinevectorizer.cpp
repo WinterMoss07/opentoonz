@@ -38,7 +38,7 @@
 //--------------------------------------------------------------------------
 
 // Reduces strokes of image by currConfig->m_reduceThicknessRatio/100
-inline void reduceThickness(TVectorImageP image, double thicknessRatio) {
+inline void reduceThickness(const TVectorImageP &image, double thicknessRatio) {
   thicknessRatio *= 0.01;
 
   unsigned int i;
@@ -91,7 +91,8 @@ inline TThickPoint randomized(const TThickPoint &P) {
 //========================================================================
 
 // Looped frame
-inline void addFrameStrokes(TVectorImageP vi, TRasterP ras, TPalette *palette) {
+inline void addFrameStrokes(const TVectorImageP &vi, const TRasterP &ras,
+                            TPalette *palette) {
   const double epsThick = 1.0;
   TStroke *frameStroke;
   std::vector<TThickPoint> CPs;
@@ -130,7 +131,7 @@ bool VectorizerCore::isInkRegionEdgeReversed(TStroke *stroke) {
   return stroke->getFlag(SkeletonArc::SS_OUTLINE_REVERSED);
 }
 
-void VectorizerCore::clearInkRegionFlags(TVectorImageP vi) {
+void VectorizerCore::clearInkRegionFlags(const TVectorImageP &vi) {
   int flag = SkeletonArc::SS_OUTLINE | SkeletonArc::SS_OUTLINE_REVERSED;
   for (int i = 0; i < (int)vi->getStrokeCount(); i++)
     vi->getStroke(i)->setFlag(flag, false);

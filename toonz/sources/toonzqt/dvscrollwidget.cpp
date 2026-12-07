@@ -15,6 +15,7 @@
 
 // STD includes
 #include <numeric>
+#include <utility>
 
 //****************************************************************************
 //    Local namespace stuff
@@ -217,12 +218,12 @@ Qt::Orientation DvScrollWidget::getOrientation() const {
 void DvScrollWidget::scroll(int dx, int duration, QEasingCurve ease) {
   if (m_content)
     scrollTo(m_horizontal ? m_content->x() + dx : m_content->y() + dx, duration,
-             ease);
+             std::move(ease));
 }
 
 //------------------------------------------------------------------------------
 
-void DvScrollWidget::scrollTo(int pos, int duration, QEasingCurve ease) {
+void DvScrollWidget::scrollTo(int pos, int duration, const QEasingCurve &ease) {
   if (!m_content) return;
 
   // Retrieve the contents' bounds

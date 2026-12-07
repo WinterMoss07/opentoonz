@@ -153,7 +153,7 @@ Binding an id to 0 is equivalent to unbinding it.
 
   // load icon (and image) data of all frames into cache
   void loadAllTlvIconsAndPutInCache(TXshSimpleLevel *, std::vector<TFrameId>,
-                                    std::vector<std::string>, bool);
+                                    const std::vector<std::string> &, bool);
 
   /*!
 Returns the image built by the object associated with the specified identifier,

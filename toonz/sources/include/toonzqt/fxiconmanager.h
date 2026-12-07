@@ -160,7 +160,7 @@ public:
 
   static FxIconPixmapManager *instance();
 
-  const QPixmap &getFxIconPm(std::string type);
+  const QPixmap &getFxIconPm(const std::string &type);
 };
 
 #endif

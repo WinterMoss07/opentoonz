@@ -184,7 +184,7 @@ public:
   TXshLevel *m_xl;
   TFrameId m_fid;
   bool m_wholeLevel;
-  TDrawingChange(TXshLevel *xl, TFrameId fid)
+  TDrawingChange(TXshLevel *xl, const TFrameId &fid)
       : m_xl(xl), m_fid(fid), m_wholeLevel(false) {}
   TDrawingChange(TXshLevel *xl) : m_xl(xl), m_wholeLevel(true) {}
   TDrawingChange() : m_xl(0), m_wholeLevel(true) {}

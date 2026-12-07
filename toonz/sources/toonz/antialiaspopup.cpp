@@ -282,7 +282,8 @@ class TRasterAntialiasUndo final : public TUndo {
   int m_rasSize;
 
 public:
-  TRasterAntialiasUndo(int threshold, int softness, int r, int c, TRasterP ras)
+  TRasterAntialiasUndo(int threshold, int softness, int r, int c,
+                       const TRasterP &ras)
       : m_r(r)
       , m_c(c)
       , m_rasId()

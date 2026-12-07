@@ -39,6 +39,7 @@
 #include <QApplication>  // for drag&drop
 #include <QDrag>
 #include <QMimeData>
+#include <utility>
 
 #include "toonzqt/functiontreeviewer.h"
 
@@ -456,12 +457,12 @@ void ParamChannelGroup::refresh() {
 FunctionTreeModel::Channel::Channel(FunctionTreeModel *model,
                                     TDoubleParam *param,
                                     std::string paramNamePref,
-                                    std::wstring fxId)
+                                    const std::wstring &fxId)
     : ParamWrapper(param, fxId)
     , m_model(model)
     , m_group(0)
     , m_isActive(false)
-    , m_paramNamePref(paramNamePref) {}
+    , m_paramNamePref(std::move(paramNamePref)) {}
 
 //-----------------------------------------------------------------------------
 

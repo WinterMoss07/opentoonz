@@ -41,7 +41,7 @@ class DVAPI PalettesScanPopup final : public DVGui::Dialog {
 public:
   PalettesScanPopup();
 
-  void setCurrentFolder(TFilePath path);
+  void setCurrentFolder(const TFilePath &path);
   TFilePath getCurrentFolder();
 
 protected slots:

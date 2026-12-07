@@ -18,6 +18,7 @@
 // Qt includes
 #include <QString>
 #include <QPoint>
+#include <utility>
 
 #include "toonzqt/glwidget_for_highdpi.h"
 #include "toonzqt/imageutils.h"
@@ -320,7 +321,7 @@ public:
   };
 
 public:
-  static TTool *getTool(std::string toolName, ToolTargetType targetType);
+  static TTool *getTool(const std::string &toolName, ToolTargetType targetType);
 
   static TApplication *getApplication();
   static void setApplication(TApplication *application) {
@@ -447,7 +448,7 @@ return true if the method execution can have changed the current tool
   virtual TPropertyGroup *getProperties(int) { return 0; }
 
   virtual bool onPropertyChanged(std::string propertyName, bool addToUndo) {
-    return onPropertyChanged(propertyName);
+    return onPropertyChanged(std::move(propertyName));
   }
   /*!
           Does the tasks associated to changes in \p propertyName and returns \p

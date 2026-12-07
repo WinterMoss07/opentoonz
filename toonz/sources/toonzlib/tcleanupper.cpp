@@ -561,7 +561,7 @@ TRasterP TCleanupper::processColors(const TRasterP &rin) {
 CleanupPreprocessedImage *TCleanupper::process(
     TRasterImageP &image, bool first_image, TRasterImageP &onlyResampledImage,
     bool isCameraTest, bool returnResampled, bool onlyForSwatch,
-    TAffine *resampleAff, TRasterP templateForResampled) {
+    TAffine *resampleAff, const TRasterP &templateForResampled) {
   TAffine aff;
   double blur;
   TDimension outDim(0, 0);
@@ -897,7 +897,7 @@ bool TCleanupper::doAutocenter(
     double &cpout,
 
     const double xdpi, const double ydpi, const int raster_is_savebox,
-    const TRect saveBox, const TRasterImageP &image, const double scalex) {
+    const TRect &saveBox, const TRasterImageP &image, const double scalex) {
   double sigma = 0, theta = 0;
   FDG_INFO fdg_info = m_parameters->getFdgInfo();
 

@@ -39,8 +39,8 @@ public:
 // se path e' della forma +folder/<oldSavePath>/name.type
 // allora sostituisce oldSavePath con newSavePath e ritorna true
 
-bool changeSavePath(TFilePath &path, TFilePath oldSavePath,
-                    TFilePath newSavePath) {
+bool changeSavePath(TFilePath &path, const TFilePath &oldSavePath,
+                    const TFilePath &newSavePath) {
   if (oldSavePath == newSavePath) return false;
   TFilePath fp = path.getParentDir();
   std::wstring head;
@@ -537,8 +537,7 @@ void SceneResources::getResources() {
 
 //-----------------------------------------------------------------------------
 
-bool SceneResources::save(const TFilePath newScenePath,
-                          bool showWarnings) {
+bool SceneResources::save(const TFilePath &newScenePath, bool showWarnings) {
   TFilePath oldScenePath = m_scene->getScenePath();
   ScenePathRestorer restorePath(m_scene, oldScenePath);
   // TODO: The save path of resources should not be decided by changing scene's property,
@@ -610,7 +609,8 @@ void SceneResources::getDirtyResources(QStringList &dirtyResources) {
 //
 //-----------------------------------------------------------------------------
 
-ResourceImporter::ResourceImporter(ToonzScene *scene, std::shared_ptr<TProject> dstProject,
+ResourceImporter::ResourceImporter(ToonzScene *scene,
+                                   const std::shared_ptr<TProject> &dstProject,
                                    ResourceImportStrategy &importStrategy)
     : m_scene(scene)
     , m_dstProject(dstProject)

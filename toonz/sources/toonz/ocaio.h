@@ -88,13 +88,13 @@ class OCAInputData : public OCAData {
 public:
   OCAInputData(float antialiasSoftness = (float)0.0, bool whiteTransp = true,
                bool doPremultiply = false);
-  bool read(QString path, QJsonObject &json);
+  bool read(const QString &path, QJsonObject &json);
   void getSceneData();
   void load(const QJsonObject &json, bool importFiles = true);
   void setSceneData();
   void importOcaLayer(const QJsonObject &jsonLayer, bool importFiles);
 
-  void showImportMessage(DVGui::MsgType type, QString msg);
+  void showImportMessage(DVGui::MsgType type, const QString &msg);
 };
 }  // namespace OCAIo
 

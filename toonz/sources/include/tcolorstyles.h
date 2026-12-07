@@ -9,6 +9,7 @@
 
 // Qt includes
 #include <QString>
+#include <utility>
 
 #undef DVAPI
 #undef DVVAR
@@ -188,7 +189,7 @@ public:
   // General functions
 
   void setName(std::wstring name) {
-    m_name = name;
+    m_name = std::move(name);
   }  //!< Sets the style's user-defined name.
   std::wstring getName() const {
     return m_name;
@@ -198,14 +199,14 @@ public:
 The \a global name contains information about palette id.
 */
   void setGlobalName(std::wstring name) {
-    m_globalName = name;
+    m_globalName = std::move(name);
   }  //!< Sets the global name of the style.
   std::wstring getGlobalName() const {
     return m_globalName;
   }  //!< Returns the global name of the style.
 
   void setOriginalName(std::wstring name) {
-    m_originalName = name;
+    m_originalName = std::move(name);
   }  //!< If the style is originally copied from studio palette, set this.
   std::wstring getOriginalName() const {
     return m_originalName;
@@ -373,11 +374,11 @@ etc...
   virtual std::string getBrushIdName()
       const;  //!< Return a name identifying the brush.
 
-  static std::size_t generateHash(std::string brushIdName);
+  static std::size_t generateHash(const std::string &brushIdName);
   std::size_t getBrushIdHash();  //!< Hash for quick comparison (cached).
 
   static std::string getBrushIdNameParam(
-      std::string brushIdName);  //!< Get parameter inside brush id name
+      const std::string &brushIdName);  //!< Get parameter inside brush id name
 
   // I/O-related  functions
 

@@ -36,7 +36,7 @@ Ffmpeg::Ffmpeg() {
 
 Ffmpeg::~Ffmpeg() { cleanUpFiles(); }
 
-bool Ffmpeg::checkFormat(std::string format) {
+bool Ffmpeg::checkFormat(const std::string &format) {
   // Cache with reload every hour (avoids becoming outdated if ffmpeg changes)
   static QString cachedFormats;
   static QDateTime lastCheck;

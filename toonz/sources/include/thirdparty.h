@@ -35,9 +35,9 @@ DVAPI int getFFmpegTimeout();
 DVAPI void runFFmpeg(QProcess &process, const QStringList &arguments);
 DVAPI void runFFprobe(QProcess &process, const QStringList &arguments);
 
-DVAPI void runFFmpegAudio(QProcess &process, QString srcPath, QString dstPath,
-                          int samplerate = 44100, int bpp = 16,
-                          int channels = 2);
+DVAPI void runFFmpegAudio(QProcess &process, const QString &srcPath,
+                          const QString &dstPath, int samplerate = 44100,
+                          int bpp = 16, int channels = 2);
 DVAPI bool readFFmpegAudio(QProcess &process, QByteArray &rawData);
 
 //-----------------------------------------------------------------------------

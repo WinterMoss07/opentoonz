@@ -24,7 +24,7 @@ const double cpMargin = 4.0;
 
 //-----------------------------------------------------------------------------
 
-double getPercentAtPoint(QPointF point, QPainterPath path) {
+double getPercentAtPoint(QPointF point, const QPainterPath &path) {
   int i;
   for (i = 1; i < 100; i++) {
     double p          = double(i) * 0.01;
@@ -38,7 +38,7 @@ double getPercentAtPoint(QPointF point, QPainterPath path) {
 
 //-----------------------------------------------------------------------------
 
-QList<QPointF> getIntersectedPoint(QRectF rect, QPainterPath path) {
+QList<QPointF> getIntersectedPoint(QRectF rect, const QPainterPath &path) {
   int y0 = rect.top();
   int y1 = rect.bottom();
   QList<QPointF> points;
@@ -129,7 +129,7 @@ ChennelCurveEditor::ChennelCurveEditor(QWidget *parent,
 
 //-----------------------------------------------------------------------------
 
-void ChennelCurveEditor::setPoints(QList<TPointD> points) {
+void ChennelCurveEditor::setPoints(const QList<TPointD> &points) {
   if (!m_points.isEmpty()) m_points.clear();
   for (const TPointD &point : points)
     m_points.push_back(QPointF(point.x, point.y));

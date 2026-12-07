@@ -12,7 +12,7 @@ QReadWriteLock lock;
 QMutex fx_mutex;
 
 template <typename T>
-TRasterGR8P allocateRasterAndLock(T** buf, TDimensionI dim) {
+TRasterGR8P allocateRasterAndLock(T** buf, const TDimensionI& dim) {
   TRasterGR8P ras(dim.lx * sizeof(T), dim.ly);
   ras->lock();
   *buf = (T*)ras->getRawData();

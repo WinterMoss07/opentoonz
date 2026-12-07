@@ -51,6 +51,7 @@
 
 // STD includes
 #include <map>
+#include <utility>
 
 using namespace DVGui;
 
@@ -600,7 +601,7 @@ public:
                 const std::map<TFrameId, QString> &images, int mColumn,
                 TPalette *palette)
       : TUndo()
-      , m_xl(xl)
+      , m_xl(std::move(xl))
       , m_mergeCmappedSessionId(mergeCmappedSessionId)
       , m_palette(palette->clone())
       , m_level(level)
@@ -842,7 +843,7 @@ void doMatchlines(int column, int mColumn, int index, int inkPrevalence,
 
 namespace {
 
-QString indexes2string(const std::set<TFrameId> fids) {
+QString indexes2string(const std::set<TFrameId> &fids) {
   if (fids.empty()) return "";
 
   QString str;

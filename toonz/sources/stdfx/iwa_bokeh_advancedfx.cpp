@@ -67,7 +67,7 @@ QList<int> Iwa_BokehAdvancedFx::getSortedSourceIndices(double frame) {
 // Compute the bokeh size for each layer. The source tile will be enlarged by
 // the largest size of them.
 QMap<int, double> Iwa_BokehAdvancedFx::getIrisSizes(
-    const double frame, const QList<int> sourceIndices,
+    const double frame, const QList<int>& sourceIndices,
     const double bokehPixelAmount, double& maxIrisSize) {
   // create a list of available reference image ports
   QList<int> availableCtrPorts;

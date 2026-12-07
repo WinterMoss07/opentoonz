@@ -267,11 +267,11 @@ public:
 
   void draw() override;
 
-  void startErase(TVectorImageP vi, const TPointD &pos);
-  void erase(TVectorImageP vi, const TPointD &pos);
-  void erase(TVectorImageP vi, TRectD &rect);
+  void startErase(const TVectorImageP &vi, const TPointD &pos);
+  void erase(const TVectorImageP &vi, const TPointD &pos);
+  void erase(const TVectorImageP &vi, TRectD &rect);
 
-  void stopErase(TVectorImageP vi);
+  void stopErase(const TVectorImageP &vi);
 
   void leftButtonDown(const TPointD &pos, const TMouseEvent &e) override;
   void leftButtonDrag(const TPointD &pos, const TMouseEvent &e) override;
@@ -292,7 +292,7 @@ public:
   void onDeactivate() override;
 
 private:
-  typedef void (EraserTool::*EraseFunction)(const TVectorImageP vi,
+  typedef void (EraserTool::*EraseFunction)(const TVectorImageP &vi,
                                             TStroke *stroke);
 
   TPropertyGroup m_prop;
@@ -347,9 +347,9 @@ private:
   void addPointPolyline(const TPointD &pos);
   void closePolyline(const TPointD &pos);
 
-  void eraseRegion(const TVectorImageP vi, TStroke *stroke);
+  void eraseRegion(const TVectorImageP &vi, TStroke *stroke);
 
-  void eraseSegments(const TVectorImageP vi, TStroke *eraseStroke);
+  void eraseSegments(const TVectorImageP &vi, TStroke *eraseStroke);
 
   void multiEraseRect(TFrameId firstFrameId, TFrameId lastFrameId,
                       TRectD firstRect, TRectD lastRect, bool invert);
@@ -538,7 +538,7 @@ void EraserTool::resetMulti() {
 
 //-----------------------------------------------------------------------------
 
-void EraserTool::startErase(TVectorImageP vi, const TPointD &pos) {
+void EraserTool::startErase(const TVectorImageP &vi, const TPointD &pos) {
   UINT size = vi->getStrokeCount();
   m_indexes.resize(size);
   for (UINT i = 0; i < size; i++) m_indexes[i] = i;
@@ -557,7 +557,7 @@ void EraserTool::startErase(TVectorImageP vi, const TPointD &pos) {
 
 //-----------------------------------------------------------------------------
 
-void EraserTool::erase(TVectorImageP vi, const TPointD &pos) {
+void EraserTool::erase(const TVectorImageP &vi, const TPointD &pos) {
   std::vector<int>::iterator it = m_indexes.begin();
   m_distance2 += tdistance2(m_oldMousePos, pos);
 
@@ -786,7 +786,7 @@ intersect( *oldStroke, pos, m_pointSize, intersections );
 
 //-----------------------------------------------------------------------------
 
-void EraserTool::erase(TVectorImageP vi, TRectD &rect) {
+void EraserTool::erase(const TVectorImageP &vi, TRectD &rect) {
   if (rect.x0 > rect.x1) std::swap(rect.x1, rect.x0);
   if (rect.y0 > rect.y1) std::swap(rect.y1, rect.y0);
   int i     = 0;
@@ -827,7 +827,7 @@ void EraserTool::erase(TVectorImageP vi, TRectD &rect) {
 
 //-----------------------------------------------------------------------------
 
-void EraserTool::stopErase(TVectorImageP vi) {
+void EraserTool::stopErase(const TVectorImageP &vi) {
   assert(m_undo != nullptr);
 
   UINT size = m_indexes.size();
@@ -1275,7 +1275,7 @@ static bool doublePairCompare(DoublePair p1, DoublePair p2) {
   return p1.first < p2.first;
 }
 
-void EraserTool::eraseSegments(const TVectorImageP vi, TStroke *eraseStroke) {
+void EraserTool::eraseSegments(const TVectorImageP &vi, TStroke *eraseStroke) {
   if (!vi || !eraseStroke) return;
 
   int strokeNumber = vi->getStrokeCount();
@@ -1485,7 +1485,7 @@ void EraserTool::eraseSegments(const TVectorImageP vi, TStroke *eraseStroke) {
    m_invertOption and \b m_selective.
         If a stroke should be erased, it is inserted in \b eraseStrokes.
         All strokes are erased at the end.*/
-void EraserTool::eraseRegion(const TVectorImageP vi, TStroke *stroke) {
+void EraserTool::eraseRegion(const TVectorImageP &vi, TStroke *stroke) {
   if (!vi || !stroke) return;
   TVectorImage eraseImg;
   TStroke *eraseStroke = new TStroke(*stroke);

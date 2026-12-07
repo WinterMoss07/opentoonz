@@ -85,7 +85,7 @@ const History::Day *History::getDay(const QDate &time) const {
   return 0;
 }
 
-const History::Day *History::getDay(std::string dateString) const {
+const History::Day *History::getDay(const std::string &dateString) const {
   for (int i = 0; i < (int)m_days.size(); i++)
     if (m_days[i]->getDate() == dateString) return m_days[i];
   return 0;

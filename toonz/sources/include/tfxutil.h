@@ -10,12 +10,14 @@ class TImage;
 namespace TFxUtil {
 
 DVAPI void setParam(const TFxP &fx, std::string paramName, double value);
-DVAPI void setParam(const TFxP &fx, std::string paramName, TPixel32 value);
+DVAPI void setParam(const TFxP &fx, std::string paramName,
+                    const TPixel32 &value);
 
-DVAPI TFxP makeColorCard(TPixel32 color);
+DVAPI TFxP makeColorCard(const TPixel32 &color);
 
 DVAPI TFxP makeCheckboard();
-DVAPI TFxP makeCheckboard(TPixel32 c0, TPixel32 c1, double squareSize);
+DVAPI TFxP makeCheckboard(const TPixel32 &c0, const TPixel32 &c1,
+                          double squareSize);
 
 /*--
  * Darken composite display of nodes connected to the Xsheet node according to
@@ -26,8 +28,7 @@ DVAPI TFxP makeDarken(const TFxP &dn, const TFxP &up);
 DVAPI TFxP makeOver(const TFxP &dn, const TFxP &up);
 DVAPI TFxP makeAffine(const TFxP &arg, const TAffine &aff);
 
-
-DVAPI TFxP makeColumnColorFilter(const TFxP &arg, TPixel32 colorScale);
+DVAPI TFxP makeColumnColorFilter(const TFxP &arg, const TPixel32 &colorScale);
 
 DVAPI TFxP makeRadialGradient(/*TPixel32 color*/);
 

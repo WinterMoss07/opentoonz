@@ -50,7 +50,7 @@ PalettesScanPopup::PalettesScanPopup()
 //-----------------------------------------------------------------------------
 /*! Set current folder path to \b path.
  */
-void PalettesScanPopup::setCurrentFolder(TFilePath path) {
+void PalettesScanPopup::setCurrentFolder(const TFilePath &path) {
   m_folderPath = path;
 }
 

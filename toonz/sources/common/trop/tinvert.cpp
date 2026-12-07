@@ -5,7 +5,7 @@
 
 namespace {
 template <typename PixType>
-inline void do_invert(TRasterPT<PixType> ras) {
+inline void do_invert(const TRasterPT<PixType> &ras) {
   int wrap         = ras->getWrap();
   int lx           = ras->getLx();
   PixType *rowIn   = ras->pixels();
@@ -29,7 +29,7 @@ inline void do_invert(TRasterPT<PixType> ras) {
 //------------------------------------------------------------------------------
 
 template <typename PixType>
-inline void do_invert(TRasterPT<PixType> ras, bool invRed, bool invGreen,
+inline void do_invert(const TRasterPT<PixType> &ras, bool invRed, bool invGreen,
                       bool invBlue, bool invMatte) {
   int wrap         = ras->getWrap();
   int lx           = ras->getLx();
@@ -55,7 +55,7 @@ inline void do_invert(TRasterPT<PixType> ras, bool invRed, bool invGreen,
 //------------------------------------------------------------------------------
 
 template <>
-inline void do_invert<TPixelGR8>(TRasterPT<TPixelGR8> ras) {
+inline void do_invert<TPixelGR8>(const TRasterPT<TPixelGR8> &ras) {
   int wrap           = ras->getWrap();
   int lx             = ras->getLx();
   TPixelGR8 *rowIn   = ras->pixels();
@@ -78,7 +78,7 @@ inline void do_invert<TPixelGR8>(TRasterPT<TPixelGR8> ras) {
 //------------------------------------------------------------------------------
 
 template <>
-inline void do_invert<TPixelF>(TRasterFP ras, bool invRed, bool invGreen,
+inline void do_invert<TPixelF>(const TRasterFP &ras, bool invRed, bool invGreen,
                                bool invBlue, bool invMatte) {
   int wrap         = ras->getWrap();
   int lx           = ras->getLx();
@@ -105,7 +105,7 @@ inline void do_invert<TPixelF>(TRasterFP ras, bool invRed, bool invGreen,
 
 //------------------------------------------------------------------------------
 
-void TRop::invert(TRasterP ras, bool invRed, bool invGreen, bool invBlue,
+void TRop::invert(const TRasterP &ras, bool invRed, bool invGreen, bool invBlue,
                   bool invMatte) {
   if (!invRed && !invGreen && !invBlue) return;
   bool flag = invRed && invGreen && invBlue && !invMatte;

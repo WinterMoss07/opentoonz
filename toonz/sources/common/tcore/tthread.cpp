@@ -828,7 +828,7 @@ void Executor::addTask(RunnableP task) {
 //! It has no effect if the task is not currently under the task manager's
 //! control.
 //! \sa \b Runnable::canceled signal and the \b cancelAll method.
-void Executor::removeTask(RunnableP task) {
+void Executor::removeTask(const RunnableP &task) {
   // If the task does not belong to this Executor, quit.
   if (task->m_id != m_id) return;
 

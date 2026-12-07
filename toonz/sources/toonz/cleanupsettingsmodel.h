@@ -220,7 +220,7 @@ private:
   void disconnectSignals();
 
   void rebuildPreview();
-  void processFrame(TXshSimpleLevel *sl, TFrameId fid);
+  void processFrame(TXshSimpleLevel *sl, const TFrameId &fid);
 
 private slots:
 

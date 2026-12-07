@@ -11,6 +11,7 @@
 #include <queue>
 #include <unordered_set>
 #include <algorithm>
+#include <utility>
 
 // #define AUT_SPOT_SAMPLES 40
 using namespace SkeletonLut;
@@ -205,7 +206,7 @@ TRasterGR8P fillByteRaster(const TRasterCM32P &r, TRasterGR8P &bRaster) {
   if (buf->getTone() == buf->getMaxTone())                                     \
     *buf = TPixelCM32(inkIndex, buf->getPaint(), 255 - opacity);
 
-unsigned char buildPaintnInkNeighborPattern(int x, int y, TRasterCM32P r,
+unsigned char buildPaintnInkNeighborPattern(int x, int y, const TRasterCM32P &r,
                                             int centerPaint) {
   const int dx[8] = {-1, 0, 1, 1, 1, 0, -1, -1};
   const int dy[8] = {-1, -1, -1, 0, 1, 1, 1, 0};
@@ -1508,12 +1509,12 @@ std::mutex TAutocloser::m_mutex;
 TAutocloser::TAutocloser(const TRasterP &r, int distance, double angle, int ink,
                          int opacity, std::set<int> autoPaints)
     : m_imp(new Imp(r, distance, angle, ink, opacity))
-    , m_autoPaintStyles(autoPaints) {}
+    , m_autoPaintStyles(std::move(autoPaints)) {}
 
 TAutocloser::TAutocloser(const TRasterP &r, int ink, const AutocloseSettings st,
                          std::set<int> autoPaints)
     : m_imp(new Imp(r, st.m_closingDistance, st.m_spotAngle, ink, st.m_opacity))
-    , m_autoPaintStyles(autoPaints) {}
+    , m_autoPaintStyles(std::move(autoPaints)) {}
 /*------------------------------------------------------------------------*/
 
 void TAutocloser::exec() {
@@ -1522,7 +1523,7 @@ void TAutocloser::exec() {
   draw(segments);
 }
 
-void TAutocloser::exec(std::string id) {
+void TAutocloser::exec(const std::string &id) {
   std::vector<TAutocloser::Segment> segments;
   compute(segments);
   draw(segments);

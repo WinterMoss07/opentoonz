@@ -86,7 +86,7 @@ TSelection *FxSelection::clone() const {
 
 //---------------------------------------------------------
 
-void FxSelection::select(TFxP fx) { m_selectedFxs.append(fx); }
+void FxSelection::select(const TFxP &fx) { m_selectedFxs.append(fx); }
 
 //---------------------------------------------------------
 
@@ -103,7 +103,7 @@ void FxSelection::unselect(int colIndex) {
 
 //---------------------------------------------------------
 
-void FxSelection::unselect(TFxP fx) {
+void FxSelection::unselect(const TFxP &fx) {
   int index = m_selectedFxs.indexOf(fx);
   if (index >= 0) m_selectedFxs.removeAt(index);
 }
@@ -127,7 +127,7 @@ void FxSelection::unselect(SchematicLink *link) {
 
 //---------------------------------------------------------
 
-bool FxSelection::isSelected(TFxP fx) const {
+bool FxSelection::isSelected(const TFxP &fx) const {
   int i;
   for (i = 0; i < m_selectedFxs.size(); i++) {
     TFx *selectedFx      = m_selectedFxs[i].getPointer();

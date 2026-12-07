@@ -43,6 +43,7 @@
 #include "toonzqt/icongenerator.h"
 
 #include <QCoreApplication>
+#include <utility>
 
 //=============================================================================
 
@@ -64,8 +65,8 @@ typedef std::set<std::string>::iterator IconIterator;
 
 // Returns true if the image request was already submitted.
 bool getIcon(const std::string &iconName, QPixmap &pix,
-             TXshSimpleLevel *simpleLevel = 0,
-             TDimension standardSize      = TDimension(0, 0)) {
+             TXshSimpleLevel *simpleLevel   = 0,
+             const TDimension &standardSize = TDimension(0, 0)) {
   IconIterator it;
   it = iconsMap.find(iconName);
 
@@ -195,7 +196,7 @@ bool isUnpremultiplied(const TRaster32P &r) {
 
 namespace {
 
-TRaster32P convertToIcon(TVectorImageP vimage, int frame,
+TRaster32P convertToIcon(const TVectorImageP &vimage, int frame,
                          const TDimension &iconSize,
                          const IconGenerator::Settings &settings) {
   if (!vimage) return TRaster32P();
@@ -268,7 +269,7 @@ TRaster32P convertToIcon(TVectorImageP vimage, int frame,
 
 //-------------------------------------------------------------------------
 
-TRaster32P convertToIcon(TToonzImageP timage, int frame,
+TRaster32P convertToIcon(const TToonzImageP &timage, int frame,
                          const TDimension &iconSize,
                          const IconGenerator::Settings &settings) {
   if (!timage) return TRaster32P();
@@ -340,7 +341,8 @@ TRaster32P convertToIcon(TToonzImageP timage, int frame,
 
 //-------------------------------------------------------------------------
 
-TRaster32P convertToIcon(TRasterImageP rimage, const TDimension &iconSize) {
+TRaster32P convertToIcon(const TRasterImageP &rimage,
+                         const TDimension &iconSize) {
   if (!rimage) return TRaster32P();
   TRasterP ras = rimage->getRaster();
   if (!(TRaster32P)ras && !(TRasterGR8P)ras) return TRaster32P();
@@ -362,7 +364,8 @@ TRaster32P convertToIcon(TRasterImageP rimage, const TDimension &iconSize) {
 
 //-------------------------------------------------------------------------
 
-TRaster32P convertToIcon(TImageP image, int frame, const TDimension &iconSize,
+TRaster32P convertToIcon(const TImageP &image, int frame,
+                         const TDimension &iconSize,
                          const IconGenerator::Settings &settings) {
   TRasterImageP ri(image);
   if (ri) return convertToIcon(ri, iconSize);
@@ -478,7 +481,7 @@ public:
                           const IconGenerator::Settings &settings)
       : IconRenderer(id, iconSize)
       , m_vimage()
-      , m_sl(sl)
+      , m_sl(std::move(sl))
       , m_fid(fid)
       , m_settings(settings) {}
 
@@ -486,7 +489,7 @@ public:
                           TVectorImageP vimage,
                           const IconGenerator::Settings &settings)
       : IconRenderer(id, iconSize)
-      , m_vimage(vimage)
+      , m_vimage(std::move(vimage))
       , m_sl(0)
       , m_fid(-1)
       , m_settings(settings) {}
@@ -607,7 +610,7 @@ class RasterImageIconRenderer final : public IconRenderer {
 public:
   RasterImageIconRenderer(const std::string &id, const TDimension &iconSize,
                           TXshSimpleLevelP sl, const TFrameId &fid)
-      : IconRenderer(id, iconSize), m_sl(sl), m_fid(fid) {}
+      : IconRenderer(id, iconSize), m_sl(std::move(sl)), m_fid(fid) {}
 
   void run() override;
 };
@@ -646,7 +649,7 @@ public:
                          TXshSimpleLevelP sl, const TFrameId &fid,
                          const IconGenerator::Settings &settings)
       : IconRenderer(id, iconSize)
-      , m_sl(sl)
+      , m_sl(std::move(sl))
       , m_fid(fid)
       , m_settings(settings)
       , m_tnzImgIcon(0) {}
@@ -1218,7 +1221,7 @@ TOfflineGL *IconGenerator::getOfflineGLContext() {
 void IconGenerator::addTask(const std::string &id,
                             TThread::RunnableP iconRenderer) {
   iconsMap.insert(id);
-  m_executor.addTask(iconRenderer);
+  m_executor.addTask(std::move(iconRenderer));
 }
 
 //-----------------------------------------------------------------------------
@@ -1509,7 +1512,7 @@ void IconGenerator::clearSceneIcons() {
 
 //-----------------------------------------------------------------------------
 
-void IconGenerator::onStarted(TThread::RunnableP iconRenderer) {
+void IconGenerator::onStarted(const TThread::RunnableP &iconRenderer) {
   IconRenderer *ir = static_cast<IconRenderer *>(iconRenderer.getPointer());
 
   ir->hasStarted() = true;
@@ -1517,7 +1520,7 @@ void IconGenerator::onStarted(TThread::RunnableP iconRenderer) {
 
 //-----------------------------------------------------------------------------
 
-void IconGenerator::onCanceled(TThread::RunnableP iconRenderer) {
+void IconGenerator::onCanceled(const TThread::RunnableP &iconRenderer) {
   IconRenderer *ir = static_cast<IconRenderer *>(iconRenderer.getPointer());
 
   if (!ir->hasStarted()) {
@@ -1527,7 +1530,7 @@ void IconGenerator::onCanceled(TThread::RunnableP iconRenderer) {
 
 //-----------------------------------------------------------------------------
 
-void IconGenerator::onFinished(TThread::RunnableP iconRenderer) {
+void IconGenerator::onFinished(const TThread::RunnableP &iconRenderer) {
   IconRenderer *ir = static_cast<IconRenderer *>(iconRenderer.getPointer());
 
   // if the icon was generated in TToonzImage format, cache it instead
@@ -1553,7 +1556,7 @@ void IconGenerator::onFinished(TThread::RunnableP iconRenderer) {
 
 //-----------------------------------------------------------------------------
 
-void IconGenerator::onException(TThread::RunnableP iconRenderer) {
+void IconGenerator::onException(const TThread::RunnableP &iconRenderer) {
   IconRenderer *ir = static_cast<IconRenderer *>(iconRenderer.getPointer());
 
   if (ir->wasTerminated()) m_iconsTerminationLoop.quit();
@@ -1561,7 +1564,7 @@ void IconGenerator::onException(TThread::RunnableP iconRenderer) {
 
 //-----------------------------------------------------------------------------
 
-void IconGenerator::onTerminated(TThread::RunnableP iconRenderer) {
+void IconGenerator::onTerminated(const TThread::RunnableP &iconRenderer) {
   IconRenderer *ir = static_cast<IconRenderer *>(iconRenderer.getPointer());
 
   ir->wasTerminated() = true;

@@ -74,6 +74,7 @@
 
 // C++ includes
 #include <memory>
+#include <utility>
 
 //=============================================================================
 namespace {
@@ -835,7 +836,7 @@ class PasteToonzImageInCellsUndo final : public ToolUtils::TRasterUndo {
 public:
   PasteToonzImageInCellsUndo(int row, int col, const RasterImageData *data,
                              TTileSetCM32 *tiles, TXshSimpleLevel *level,
-                             const TFrameId &id, TPaletteP oldPalette,
+                             const TFrameId &id, const TPaletteP &oldPalette,
                              bool createdFrame, bool isLevelCreated)
       : ToolUtils::TRasterUndo(tiles, level, id, createdFrame, isLevelCreated,
                                oldPalette)
@@ -872,7 +873,7 @@ public:
   PasteFullColorImageInCellsUndo(const RasterImageData *data,
                                  TTileSetFullColor *tiles,
                                  TXshSimpleLevel *level, const TFrameId &id,
-                                 TPaletteP oldPalette, bool createdFrame,
+                                 const TPaletteP &oldPalette, bool createdFrame,
                                  bool isLevelCreated, int col = -1)
       : ToolUtils::TFullColorRasterUndo(tiles, level, id, createdFrame,
                                         isLevelCreated, oldPalette)
@@ -911,7 +912,7 @@ void pasteDrawingsInCellWithoutUndo(TXsheet *xsh, TXshSimpleLevelP level,
   std::set<TFrameId>::const_iterator it;
   int r = r0;
   // Use smart pointer to ensure the level stays alive during the operation
-  const TXshSimpleLevelP &levelRef = level;
+  const TXshSimpleLevelP &levelRef = std::move(level);
   for (it = frameIds.begin(); it != frameIds.end(); it++, r++) {
     TXshCell cell(levelRef.getPointer(), *it);
     xsh->setCell(r, c0, cell);
@@ -1427,8 +1428,8 @@ class DuplicateInXSheetUndo final : public TUndo {
   bool m_goForward;
 
 public:
-  DuplicateInXSheetUndo(int r0, int r1, int c, TXshCell oldCell,
-                        TXshCell newCell, bool goForward)
+  DuplicateInXSheetUndo(int r0, int r1, int c, const TXshCell &oldCell,
+                        const TXshCell &newCell, bool goForward)
       : m_r0(r0)
       , m_r1(r1)
       , m_c(c)
@@ -1606,7 +1607,7 @@ void TCellSelection::setAlternativeCommandNames() {
 // Used in RenameCellField::eventFilter()
 
 bool TCellSelection::isEnabledCommand(
-    std::string commandId) {  // static function
+    const std::string &commandId) {  // static function
   static QList<std::string> commands = {MI_Autorenumber,
                                         MI_Reverse,
                                         MI_Swing,
@@ -3690,10 +3691,10 @@ public:
   VectorToVectorUndo(TXshSimpleLevelP sl, std::vector<TFrameId> frameIds,
                      std::vector<TImageP> oldImages,
                      std::vector<TImageP> newImages)
-      : m_sl(sl)
-      , m_frameIds(frameIds)
-      , m_oldImages(oldImages)
-      , m_newImages(newImages) {}
+      : m_sl(std::move(sl))
+      , m_frameIds(std::move(frameIds))
+      , m_oldImages(std::move(oldImages))
+      , m_newImages(std::move(newImages)) {}
 
   ~VectorToVectorUndo() {}
 

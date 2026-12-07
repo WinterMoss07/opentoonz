@@ -7,6 +7,7 @@
 
 #include <fstream>
 #include <iostream>
+#include <utility>
 
 #ifdef _MSC_VER
 
@@ -22,8 +23,8 @@
 */
 FILE *fopen(const TFilePath &fp, std::string mode) {
   FILE *pFile;
-  errno_t err =
-      _wfopen_s(&pFile, fp.getWideString().c_str(), ::to_wstring(mode).c_str());
+  errno_t err = _wfopen_s(&pFile, fp.getWideString().c_str(),
+                          ::to_wstring(std::move(mode)).c_str());
   if (err == -1) return NULL;
   return pFile;
 }

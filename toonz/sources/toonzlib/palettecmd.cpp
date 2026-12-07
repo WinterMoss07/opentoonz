@@ -44,6 +44,7 @@
 #include <boost/range/adaptor/filtered.hpp>
 
 #include <QHash>
+#include <utility>
 
 //===================================================================
 
@@ -80,7 +81,7 @@ void findPaletteLevels(std::set<TXshSimpleLevel *> &levels, int &rowIndex,
 
 namespace {
 
-bool isStyleUsed(const TVectorImageP vi, int styleId) {
+bool isStyleUsed(const TVectorImageP &vi, int styleId) {
   int strokeCount = vi->getStrokeCount();
   int i;
   for (i = strokeCount - 1; i >= 0; i--) {
@@ -97,7 +98,7 @@ bool isStyleUsed(const TVectorImageP vi, int styleId) {
 
 //-------------------------------------------------------------------
 
-bool isStyleUsed(const TToonzImageP vi, int styleId) {
+bool isStyleUsed(const TToonzImageP &vi, int styleId) {
   TRasterCM32P ras = vi->getRaster();
   for (int y = 0; y < ras->getLy(); y++) {
     TPixelCM32 *pix = ras->pixels(y), *endPix = pix + ras->getLx();
@@ -113,7 +114,7 @@ bool isStyleUsed(const TToonzImageP vi, int styleId) {
 //-------------------------------------------------------------------
 
 /*! Return true if one style is used. */
-bool areStylesUsed(const TImageP image, const std::vector<int> styleIds) {
+bool areStylesUsed(const TImageP &image, const std::vector<int> &styleIds) {
   int j;
   for (j = 0; j < (int)styleIds.size(); j++)
     if (isStyleUsed(image, styleIds[j])) return true;
@@ -124,7 +125,7 @@ bool areStylesUsed(const TImageP image, const std::vector<int> styleIds) {
 
 //===================================================================
 
-bool isStyleUsed(const TImageP image, int styleId) {
+bool isStyleUsed(const TImageP &image, int styleId) {
   TVectorImageP vi = image;
   TToonzImageP ti  = image;
   if (vi) return isStyleUsed(vi, styleId);
@@ -135,8 +136,8 @@ bool isStyleUsed(const TImageP image, int styleId) {
 //===================================================================
 
 /*! Return true if one style is used. */
-bool areStylesUsed(const std::set<TXshSimpleLevel *> levels,
-                   const std::vector<int> styleIds) {
+bool areStylesUsed(const std::set<TXshSimpleLevel *> &levels,
+                   const std::vector<int> &styleIds) {
   for (auto const level : levels) {
     std::vector<TFrameId> fids;
     level->getFids(fids);
@@ -497,7 +498,7 @@ void PaletteCmd::addStyles(TPaletteHandle *paletteHandle, int pageIndex,
 namespace {
 
 void eraseStylesInLevels(const std::set<TXshSimpleLevel *> &levels,
-                         const std::vector<int> styleIds) {
+                         const std::vector<int> &styleIds) {
   for (auto const level : levels) {
     std::vector<TFrameId> fids;
     level->getFids(fids);
@@ -631,7 +632,7 @@ public:
               std::wstring pageName)
       : m_paletteHandle(paletteHandle)
       , m_pageIndex(pageIndex)
-      , m_pageName(pageName) {
+      , m_pageName(std::move(pageName)) {
     m_palette = m_paletteHandle->getPalette();
     assert(m_palette);
     assert(0 <= m_pageIndex && m_pageIndex < m_palette->getPageCount());
@@ -774,7 +775,7 @@ class SetReferenceImageUndo final : public TUndo {
   TPaletteHandle *m_paletteHandle;
 
 public:
-  SetReferenceImageUndo(TPaletteP palette, TPaletteHandle *paletteHandle)
+  SetReferenceImageUndo(const TPaletteP &palette, TPaletteHandle *paletteHandle)
       : m_palette(palette)
       , m_oldPalette(palette->clone())
       , m_paletteHandle(paletteHandle) {}
@@ -803,7 +804,7 @@ public:
 
 int loadRefImage(TPaletteHandle *paletteHandle,
                  const PaletteCmd::ColorModelLoadingConfiguration &config,
-                 TPaletteP levelPalette, const TFilePath &_fp,
+                 const TPaletteP &levelPalette, const TFilePath &_fp,
                  ToonzScene *scene, const std::vector<int> &frames) {
   TFilePath fp = scene->decodeFilePath(_fp);
 
@@ -1324,7 +1325,7 @@ public:
   pickColorByUsingPickedPositionUndo(
       TPaletteHandle *paletteHandle,
       QHash<int, QPair<TPixel32, TPixel32>> styleList)
-      : m_paletteHandle(paletteHandle), m_styleList(styleList) {
+      : m_paletteHandle(paletteHandle), m_styleList(std::move(styleList)) {
     m_palette = paletteHandle->getPalette();
     assert(m_palette);
   }
@@ -1358,7 +1359,7 @@ public:
   int getHistoryType() override { return HistoryType::Palette; }
 };
 
-TPixel32 pickColor(TRasterImageP ri, const TPoint &rasterPoint) {
+TPixel32 pickColor(const TRasterImageP &ri, const TPoint &rasterPoint) {
   TRasterP raster;
   raster = ri->getRaster();
 
@@ -1378,7 +1379,7 @@ TPixel32 pickColor(TRasterImageP ri, const TPoint &rasterPoint) {
 
 void PaletteCmd::pickColorByUsingPickedPosition(TPaletteHandle *paletteHandle,
                                                 TImageP img, int frame) {
-  TRasterImageP ri = img;
+  TRasterImageP ri = std::move(img);
   if (!ri) return;
 
   TPalette *currentPalette = paletteHandle->getPalette();

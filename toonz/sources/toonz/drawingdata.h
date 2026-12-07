@@ -59,7 +59,7 @@ public:
   void setKeepVectorFills(bool keep) { m_keepVectorFills = keep; }
 
 protected:
-  TImageP getImage(QString imageId, TXshSimpleLevel *sl,
+  TImageP getImage(const QString &imageId, TXshSimpleLevel *sl,
                    const std::map<int, int> &styleTable,
                    bool keepVectorFills = false) const;
 };

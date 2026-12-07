@@ -71,12 +71,11 @@ QString replaceNewlinesWithCr(const QString& text) {
 
   return result;
 }
-QIcon getColorChipIcon(TPixel32 color) {
+QIcon getColorChipIcon(const TPixel32& color) {
   QPixmap pm(15, 15);
   pm.fill(QColor(color.r, color.g, color.b));
   return QIcon(pm);
 }
-
 
 void writeBlockHeader(QDataStream& stream, quint8 blockId) {
   stream << BLOCK_START_CODE;

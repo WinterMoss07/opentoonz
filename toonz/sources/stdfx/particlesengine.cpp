@@ -426,11 +426,12 @@ void Particles_Engine::normalize_values(struct particles_values &values,
 /*-----------------------------------------------------------------*/
 
 void Particles_Engine::render_particles(
-    TTile *tile, std::vector<TRasterFxPort *> part_ports,
+    TTile *tile, const std::vector<TRasterFxPort *> &part_ports,
     const TRenderSettings &ri, TDimension &p_size, TPointD &p_offset,
-    std::map<int, TRasterFxPort *> ctrl_ports, std::vector<TLevelP> partLevel,
-    float dpi, int curr_frame, int shrink, double startx, double starty,
-    double endx, double endy, std::vector<int> last_frame, unsigned long fxId) {
+    std::map<int, TRasterFxPort *> ctrl_ports,
+    const std::vector<TLevelP> &partLevel, float dpi, int curr_frame,
+    int shrink, double startx, double starty, double endx, double endy,
+    std::vector<int> last_frame, unsigned long fxId) {
   int frame, startframe, intpart = 0, level_n = 0;
   struct particles_values values;
   double dpicorr = dpi * 0.01, fractpart = 0, dpicorr_shrinked = 0,
@@ -886,10 +887,13 @@ void Particles_Engine::do_render(
 
 /*-----------------------------------------------------------------*/
 
-bool Particles_Engine::do_render_motion_blur(
-    Particle *part, TTile *tile, TRasterP tileRas, TRaster32P rfinalpart,
-    TAffine &M, const TRectD &bbox, const DoublePair &trailOpacity,
-    const double gamma_adjust, const TRenderSettings &ri) {
+bool Particles_Engine::do_render_motion_blur(Particle *part, TTile *tile,
+                                             const TRasterP &tileRas,
+                                             const TRaster32P &rfinalpart,
+                                             TAffine &M, const TRectD &bbox,
+                                             const DoublePair &trailOpacity,
+                                             const double gamma_adjust,
+                                             const TRenderSettings &ri) {
   QList<TPointD> points;
   QList<double> lengths;
 

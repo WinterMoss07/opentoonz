@@ -142,7 +142,7 @@ public:
 
   void initPresets();
   void loadPreset();
-  void addPreset(QString name);
+  void addPreset(const QString &name);
   void removePreset();
 
   void loadLastBrush();
@@ -159,7 +159,7 @@ public:
                            bool drawLastStroke = true, bool withUndo = true,
                            const TouchState *firstTouch = nullptr,
                            const TouchState *lastTouch  = nullptr);
-  bool doGuidedAutoInbetween(TFrameId cFid, const TVectorImageP &cvi,
+  bool doGuidedAutoInbetween(const TFrameId &cFid, const TVectorImageP &cvi,
                              TStroke *cStroke, bool breakAngles,
                              bool autoGroup = false, bool autoFill = false,
                              bool drawStroke = true);

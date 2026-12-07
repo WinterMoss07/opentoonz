@@ -53,8 +53,8 @@ bool Iwa_SpinGradientFx::doGetBBox(double frame, TRectD &bBox,
 //------------------------------------------------------------
 namespace {
 template <typename RASTER, typename PIXEL>
-void doSpinGradientT(RASTER ras, TDimensionI dim, TPointD centerPos,
-                     double startAngle, double endAngle,
+void doSpinGradientT(const RASTER &ras, const TDimensionI &dim,
+                     TPointD centerPos, double startAngle, double endAngle,
                      const TSpectrumT<PIXEL> &spectrum,
                      GradientCurveType type) {
   auto getFactor = [&](double angle) {

@@ -26,6 +26,7 @@
 #include <QDesktopWidget>
 #include <QFocusEvent>
 #include <QScreen>
+#include <utility>
 
 using namespace DVGui;
 
@@ -40,7 +41,7 @@ using namespace DVGui;
 
 HistogramPopup::HistogramPopup(QString title)
     : QDialog(TApp::instance()->getMainWindow()) {
-  setTitle(title);
+  setTitle(std::move(title));
 
   m_histogram = new ComboHistogram(this);
 
@@ -55,11 +56,11 @@ HistogramPopup::HistogramPopup(QString title)
 
 //-----------------------------------------------------------------------------
 
-void HistogramPopup::setTitle(QString title) { setWindowTitle(title); }
+void HistogramPopup::setTitle(const QString &title) { setWindowTitle(title); }
 
 //-----------------------------------------------------------------------------
 
-void HistogramPopup::setImage(TImageP image) {
+void HistogramPopup::setImage(const TImageP &image) {
   TRasterImageP rimg = (TRasterImageP)image;
   TVectorImageP vimg = (TVectorImageP)image;
   TToonzImageP timg  = (TToonzImageP)image;

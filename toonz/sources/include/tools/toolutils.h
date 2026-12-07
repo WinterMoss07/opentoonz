@@ -468,7 +468,7 @@ TFrameId DVAPI getFrameId();
 
 void DVAPI updateSaveBox(const TXshSimpleLevelP &sl, const TFrameId &fid);
 void DVAPI updateSaveBox(const TXshSimpleLevelP &sl, const TFrameId &fid,
-                         TImageP img);
+                         const TImageP &img);
 void DVAPI updateSaveBox();
 
 bool DVAPI isJustCreatedSpline(TImage *image);

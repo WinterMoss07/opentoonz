@@ -12,6 +12,7 @@
 #include <QMainWindow>
 #include <QDesktopWidget>
 #include <QApplication>
+#include <utility>
 #include <../toonzqt/tdockwindows.h>
 
 //=============================================================================
@@ -34,7 +35,7 @@ static void activateWidget(QWidget *w) {
 
 OpenFloatingPanel::OpenFloatingPanel(CommandId id, const std::string &panelType,
                                      QString title)
-    : MenuItemHandler(id), m_title(title), m_panelType(panelType) {}
+    : MenuItemHandler(id), m_title(std::move(title)), m_panelType(panelType) {}
 
 //-----------------------------------------------------------------------------
 

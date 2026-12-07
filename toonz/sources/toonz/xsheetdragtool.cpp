@@ -63,6 +63,7 @@
 #include <QMouseEvent>
 #include <QUrl>
 #include <QDropEvent>
+#include <utility>
 
 //=============================================================================
 // XsheetGUI DragTool
@@ -1135,7 +1136,8 @@ class KeyFrameHandleUndo final : public TUndo {
   TStageObject::Keyframe m_oldKeyframe, m_newKeyframe;
 
 public:
-  KeyFrameHandleUndo(TStageObjectId id, int row) : m_objId(id), m_row(row) {
+  KeyFrameHandleUndo(const TStageObjectId &id, int row)
+      : m_objId(id), m_row(row) {
     TStageObject *pegbar =
         TApp::instance()->getCurrentXsheet()->getXsheet()->getStageObject(
             m_objId);
@@ -2048,7 +2050,7 @@ public:
   DragAndDropData() {}
 
   void addSimpleLevel(
-      std::pair<TXshSimpleLevelP, std::vector<TFrameId>> level) {
+      const std::pair<TXshSimpleLevelP, std::vector<TFrameId>> &level) {
     m_levels.push_back(level);
   }
 
@@ -2067,8 +2069,10 @@ public:
     return TRect(0, 0, columnCount - 1, maxRow - 1);
   }
 
-  void addPath(TFilePath path) { m_paths.push_back(path); }
-  void setLevelPath(std::vector<TFilePath> paths) { m_paths = paths; }
+  void addPath(const TFilePath &path) { m_paths.push_back(path); }
+  void setLevelPath(std::vector<TFilePath> paths) {
+    m_paths = std::move(paths);
+  }
 };
 
 //=============================================================================

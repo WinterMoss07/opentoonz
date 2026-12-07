@@ -127,7 +127,7 @@ class DVAPI TToonzImageP final
 public:
   TToonzImageP() {}
   TToonzImageP(TToonzImage *image) : DerivedSmartPointer(image) {}
-  TToonzImageP(TImageP image) : DerivedSmartPointer(image) {}
+  TToonzImageP(const TImageP &image) : DerivedSmartPointer(image) {}
   TToonzImageP(const TRasterCM32P &ras, const TRect &saveBox)
       : DerivedSmartPointer(new TToonzImage(ras, saveBox)) {}
   operator TImageP() { return TImageP(m_pointer); }

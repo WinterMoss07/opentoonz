@@ -1241,7 +1241,7 @@ string TDoubleParam::getMeasureName() const { return m_imp->m_measureName; }
 
 //-------------------------------------------------------------------
 
-void TDoubleParam::setMeasureName(string name) {
+void TDoubleParam::setMeasureName(const string &name) {
   m_imp->m_measureName = name;
   m_imp->m_measure     = TMeasureManager::instance()->get(name);
 }

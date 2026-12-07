@@ -92,6 +92,7 @@
 // boost includes
 #include <boost/optional.hpp>
 #include <boost/utility/in_place_factory.hpp>
+#include <utility>
 
 // #define USE_SQLITE_HDPOOL
 
@@ -379,7 +380,7 @@ int getLevelType(const TFilePath &actualPath) {
 // removeSameNamedUnusedLevel(scene, actualPath, levelName);
 //---------------------------------------------------------------------------
 
-void removeSameNamedUnusedLevel(ToonzScene *scene, const TFilePath actualPath,
+void removeSameNamedUnusedLevel(ToonzScene *scene, const TFilePath &actualPath,
                                 std::wstring levelName) {
   if (QString::fromStdWString(levelName).isEmpty()) {
     // if the option is set in the preferences,
@@ -578,8 +579,8 @@ public:
 // loadPalette(scene, actualPath, row, col)
 //---------------------------------------------------------------------------
 
-TXshLevel *loadPalette(ToonzScene *scene, TFilePath actualPath,
-                       TFilePath castFolder, int row, int &col) {
+TXshLevel *loadPalette(ToonzScene *scene, const TFilePath &actualPath,
+                       const TFilePath &castFolder, int row, int &col) {
   const TFilePath &palettePath = actualPath;
   TXsheet *xsh              = scene->getXsheet();
   TXshPaletteColumn *column = new TXshPaletteColumn;
@@ -798,7 +799,7 @@ void ChildLevelResourceImporter::process(TXshSoundLevel *sl) {
 // loadChildLevel(parentScene, actualPath, row, col, importStrategy)
 //---------------------------------------------------------------------------
 
-TXshLevel *loadChildLevel(ToonzScene *parentScene, TFilePath actualPath,
+TXshLevel *loadChildLevel(ToonzScene *parentScene, const TFilePath &actualPath,
                           int row, int &col,
                           ResourceImportDialog &importStrategy) {
   auto project = TProjectManager::instance()->loadSceneProject(actualPath);
@@ -909,9 +910,11 @@ TXshLevel *loadLevel(ToonzScene *scene,
                      const IoCmd::LoadResourceArguments::ResourceData &rd,
                      const TFilePath &castFolder, int row0, int &col0, int row1,
                      int &col1, bool expose, std::vector<TFrameId> &fIds,
-                     TFrameId xFrom = TFrameId(), TFrameId xTo = TFrameId(),
-                     std::wstring levelName = L"", int step = -1, int inc = -1,
-                     int frameCount = -1, bool doesFileActuallyExist = true) {
+                     const TFrameId &xFrom         = TFrameId(),
+                     const TFrameId &xTo           = TFrameId(),
+                     const std::wstring &levelName = L"", int step = -1,
+                     int inc = -1, int frameCount = -1,
+                     bool doesFileActuallyExist = true) {
   TFilePath actualPath = scene->decodeFilePath(rd.m_path);
 
   LoadLevelUndo *undo                  = 0;
@@ -1015,15 +1018,13 @@ TXshLevel *loadLevel(ToonzScene *scene,
 // loadResource(scene, path, castFolder, row, col, expose)
 //---------------------------------------------------------------------------
 
-TXshLevel *loadResource(ToonzScene *scene,
-                        const IoCmd::LoadResourceArguments::ResourceData &rd,
-                        const TFilePath &castFolder, int row0, int &col0,
-                        int row1, int &col1, bool expose,
-                        std::vector<TFrameId> fIds = std::vector<TFrameId>(),
-                        TFrameId xFrom = TFrameId(), TFrameId xTo = TFrameId(),
-                        std::wstring levelName = L"", int step = -1,
-                        int inc = -1, int frameCount = -1,
-                        bool doesFileActuallyExist = true) {
+TXshLevel *loadResource(
+    ToonzScene *scene, const IoCmd::LoadResourceArguments::ResourceData &rd,
+    const TFilePath &castFolder, int row0, int &col0, int row1, int &col1,
+    bool expose, std::vector<TFrameId> fIds = std::vector<TFrameId>(),
+    const TFrameId &xFrom = TFrameId(), const TFrameId &xTo = TFrameId(),
+    std::wstring levelName = L"", int step = -1, int inc = -1,
+    int frameCount = -1, bool doesFileActuallyExist = true) {
   IoCmd::LoadResourceArguments::ResourceData actualRd(rd);
   actualRd.m_path = scene->decodeFilePath(rd.m_path);
 
@@ -1031,8 +1032,8 @@ TXshLevel *loadResource(ToonzScene *scene,
   return (type == TFileType::PALETTE_LEVEL)
              ? loadPalette(scene, actualRd.m_path, castFolder, row0, col0)
              : loadLevel(scene, actualRd, castFolder, row0, col0, row1, col1,
-                         expose, fIds, xFrom, xTo, levelName, step, inc,
-                         frameCount, doesFileActuallyExist);
+                         expose, fIds, xFrom, xTo, std::move(levelName), step,
+                         inc, frameCount, doesFileActuallyExist);
 }
 
 //===========================================================================
@@ -1147,7 +1148,7 @@ public:
 // IoCmd::saveSceneIfNeeded(message)
 //---------------------------------------------------------------------------
 
-bool IoCmd::saveSceneIfNeeded(QString msg) {
+bool IoCmd::saveSceneIfNeeded(const QString &msg) {
   TApp *app = TApp::instance();
 
   if (app->getCurrentScene()->getDirtyFlag()) {
@@ -2850,7 +2851,7 @@ void IoCmd::renameResources(
       return str1 == str2;
     }
 
-    static TFilePath getLevelPath(TFilePath path) {
+    static TFilePath getLevelPath(const TFilePath &path) {
       std::wstring levelBaseName = path.getWideName();
 
       int i = levelBaseName.size();
@@ -2926,7 +2927,7 @@ void IoCmd::renameResources(
 bool IoCmd::takeCareSceneFolderItemsOnSaveSceneAs(
     ToonzScene *scene, const TFilePath &newPath, TXsheet *subxsh,
     QHash<TXshLevel *, TFilePath> &orgLevelPaths) {
-  auto setPathToLevel = [&](TXshLevel *level, TFilePath fp) {
+  auto setPathToLevel = [&](TXshLevel *level, const TFilePath &fp) {
     // in case of saving subxsheet, the current scene will not be switched to
     // the saved one
     // so the level paths are needed to be reverted after saving

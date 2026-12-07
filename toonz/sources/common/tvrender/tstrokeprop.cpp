@@ -182,7 +182,7 @@ void TVectorImagePatternStrokeProp::draw(
 //=============================================================================
 
 OutlineStrokeProp::OutlineStrokeProp(const TStroke *stroke,
-                                     const TOutlineStyleP style)
+                                     const TOutlineStyleP &style)
     : TStrokeProp(stroke)
     , m_colorStyle(style)
     , m_outline()

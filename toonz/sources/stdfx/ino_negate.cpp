@@ -40,7 +40,7 @@ FX_PLUGIN_IDENTIFIER(ino_negate, "inoNegateFx");
 //------------------------------------------------------------
 #include "igs_negate.h"
 namespace {
-void fx_(TRasterP in_ras, const bool sw_array[4]) {
+void fx_(const TRasterP &in_ras, const bool sw_array[4]) {
   /***std::vector<unsigned char> in_vec;
   ino::ras_to_vec( in_ras, ino::channels(), in_vec );***/
 

@@ -28,7 +28,7 @@ using namespace DVGui;
 namespace {
 
 // Helper function to create color chip icon for cell marks
-QIcon createColorChipIcon(TPixel32 color) {
+QIcon createColorChipIcon(const TPixel32& color) {
   QPixmap pixmap(15, 15);
   pixmap.fill(QColor(color.r, color.g, color.b));
   return QIcon(pixmap);
@@ -92,9 +92,9 @@ void fetchSequenceFiles(
 // XDTSImportPopup implementation
 //-----------------------------------------------------------------------------
 
-XDTSImportPopup::XDTSImportPopup(QStringList levelNames, ToonzScene* scene,
-                                 TFilePath scenePath, bool isUextVersion,
-                                 bool isSXF)
+XDTSImportPopup::XDTSImportPopup(const QStringList& levelNames,
+                                 ToonzScene* scene, const TFilePath& scenePath,
+                                 bool isUextVersion, bool isSXF)
     : m_scene(scene)
     , m_isUext(isUextVersion)
     , Dialog(TApp::instance()->getMainWindow(), true, false, "XDTSImport") {

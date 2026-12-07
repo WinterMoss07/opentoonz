@@ -902,7 +902,7 @@ TPixel32 TSceneProperties::getNoteColor(int colorIndex) const {
 
 //-----------------------------------------------------------------------------
 
-void TSceneProperties::setNoteColor(TPixel32 color, int colorIndex) {
+void TSceneProperties::setNoteColor(const TPixel32 &color, int colorIndex) {
   m_notesColor[colorIndex] = color;
 }
 

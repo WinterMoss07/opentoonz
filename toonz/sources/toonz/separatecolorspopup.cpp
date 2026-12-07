@@ -130,7 +130,7 @@ QVector4D getPane(QVector3D p0, QVector3D p1, QVector3D p2) {
   return pane;
 }
 
-QVector3D myPix2Rgb(TPixel32 pix) {
+QVector3D myPix2Rgb(const TPixel32& pix) {
   return QVector3D((float)pix.r / (float)TPixel32::maxChannelValue,
                    (float)pix.g / (float)TPixel32::maxChannelValue,
                    (float)pix.b / (float)TPixel32::maxChannelValue);
@@ -1228,9 +1228,10 @@ void SeparateColorsPopup::doPreview(TRaster32P& orgRas, TRaster32P& mainRas,
 
 //-------------------------------------------------------------------
 
-void SeparateColorsPopup::doCompute(TRaster32P raster, TDimensionI& dim,
-                                    TRaster32P ras_m, TRaster32P ras_c1,
-                                    TRaster32P ras_c2, bool isPreview) {
+void SeparateColorsPopup::doCompute(const TRaster32P& raster, TDimensionI& dim,
+                                    const TRaster32P& ras_m,
+                                    const TRaster32P& ras_c1,
+                                    const TRaster32P& ras_c2, bool isPreview) {
   TPixel paperColor = m_paperColorField->getColor();
   TPixel mainColor  = m_mainColorField->getColor();
   TPixel subColor1  = m_subColor1Field->getColor();
@@ -1322,7 +1323,7 @@ void SeparateColorsPopup::doCompute(TRaster32P raster, TDimensionI& dim,
   };
 
   bool showMask      = m_showMatteBtn->isChecked();
-  auto getMatteColor = [&](TPixel32 lineColor) -> TPixel32 {
+  auto getMatteColor = [&](const TPixel32& lineColor) -> TPixel32 {
     if (!isPreview || !showMask) return TPixel32::Transparent;
     TPixelD lineColorD = toPixelD(lineColor);
     double h, l, s;
@@ -1412,10 +1413,11 @@ void SeparateColorsPopup::doCompute(TRaster32P raster, TDimensionI& dim,
 //-------------------------------------------------------------------
 // 4colors version
 
-void SeparateColorsPopup::doCompute(TRaster32P raster, TDimensionI& dim,
-                                    TRaster32P ras_m, TRaster32P ras_c1,
-                                    TRaster32P ras_c2, TRaster32P ras_c3,
-                                    bool isPreview) {
+void SeparateColorsPopup::doCompute(const TRaster32P& raster, TDimensionI& dim,
+                                    const TRaster32P& ras_m,
+                                    const TRaster32P& ras_c1,
+                                    const TRaster32P& ras_c2,
+                                    const TRaster32P& ras_c3, bool isPreview) {
   TPixel paperColor = m_paperColorField->getColor();
   TPixel mainColor  = m_mainColorField->getColor();
   TPixel subColor1  = m_subColor1Field->getColor();
@@ -1530,7 +1532,7 @@ void SeparateColorsPopup::doCompute(TRaster32P raster, TDimensionI& dim,
   };
 
   bool showMask      = m_showMatteBtn->isChecked();
-  auto getMatteColor = [&](TPixel32 lineColor) -> TPixel32 {
+  auto getMatteColor = [&](const TPixel32& lineColor) -> TPixel32 {
     if (!isPreview || !showMask) return TPixel32::Transparent;
     TPixelD lineColorD = toPixelD(lineColor);
     double h, l, s;
@@ -1864,21 +1866,21 @@ void SeparateColorsPopup::doLoadSettings(const TFilePath& fp, bool loadAll) {
   settings.beginGroup("SeparateColorsParameters");
   QStringList keys = settings.childKeys();
 
-  auto loadColor = [&](const QString key, DVGui::ColorField* field) {
+  auto loadColor = [&](const QString& key, DVGui::ColorField* field) {
     if (!keys.contains(key)) return;
     QColor color;
     color.setNamedColor(settings.value(key).toString());
     field->setColor(TPixel32(color.red(), color.green(), color.blue()));
   };
-  auto loadDouble = [&](const QString key, DVGui::DoubleField* field) {
+  auto loadDouble = [&](const QString& key, DVGui::DoubleField* field) {
     if (!keys.contains(key)) return;
     field->setValue(settings.value(key).toDouble());
   };
-  auto loadBool = [&](const QString key, QCheckBox* cb) {
+  auto loadBool = [&](const QString& key, QCheckBox* cb) {
     if (!keys.contains(key)) return;
     cb->setChecked(settings.value(key).toInt() != 0);
   };
-  auto loadString = [&](const QString key, DVGui::LineEdit* field) {
+  auto loadString = [&](const QString& key, DVGui::LineEdit* field) {
     if (!keys.contains(key)) return;
     field->setText(settings.value(key).toString());
   };

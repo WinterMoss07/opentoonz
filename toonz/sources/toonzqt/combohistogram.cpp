@@ -20,6 +20,7 @@
 
 #include <QPushButton>
 #include <QDialog>
+#include <utility>
 
 TEnv::IntVar HistogramChannelDisplayMode(
     "HistogramChannelDisplayMode",
@@ -234,7 +235,7 @@ void RGBHistoGraph::paintEvent(QPaintEvent *event) {
 // ChannelColorBar
 //-----------------------------------------------------------------------------
 ChannelColorBar::ChannelColorBar(QWidget *parent, QColor color)
-    : QWidget(parent), m_color(color) {
+    : QWidget(parent), m_color(std::move(color)) {
   // 2 pixels margin for width
   setFixedSize(COMBOHIST_RESOLUTION_W + 2, 6);
 }
@@ -367,13 +368,13 @@ void ChannelHisto::onShowAlphaButtonToggled(bool visible) {
 //-----------------------------------------------------------------------------
 ComboHistoRGBLabel::ComboHistoRGBLabel(QColor color, QWidget *parent)
     : QWidget(parent)
-    , m_color(color)
+    , m_color(std::move(color))
     , m_mode(DisplayMode::Display_8bit)
     , m_alphaVisible(false) {
   setFixedSize(COMBOHIST_RESOLUTION_W, 35);
 }
 
-void ComboHistoRGBLabel::setColorAndUpdate(QColor color) {
+void ComboHistoRGBLabel::setColorAndUpdate(const QColor &color) {
   if (m_color == color) return;
   m_color = color;
   update();
@@ -614,7 +615,8 @@ void ComboHistogram::refreshHistogram() {
 
 //-----------------------------------------------------------------------------
 
-void ComboHistogram::computeChannelsValue(int *buf, size_t size, TRasterP ras,
+void ComboHistogram::computeChannelsValue(int *buf, size_t size,
+                                          const TRasterP &ras,
                                           TPalette *extPlt) {
   memset(buf, 0, size);
   if (!ras.getPointer()) return;

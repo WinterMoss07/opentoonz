@@ -417,7 +417,7 @@ void takeRow(T *rin, T *row, int lx, int brad, bool bidirectional) {
 /*---------------------------------------------------------------------------*/
 
 template <class T>
-void doDirectionalBlur(TRasterPT<T> r, double blur, bool bidirectional) {
+void doDirectionalBlur(const TRasterPT<T> &r, double blur, bool bidirectional) {
   int i, lx, ly, brad;
   double coeff, coeffq, diff, globmatte;
 
@@ -462,8 +462,9 @@ void doDirectionalBlur(TRasterPT<T> r, double blur, bool bidirectional) {
 /*---------------------------------------------------------------------------*/
 
 template <class T>
-void directionalBlur(TRasterPT<T> rout, TRasterPT<T> rin, const TPointD &blur,
-                     const TPoint &offset, bool bidirectional) {
+void directionalBlur(const TRasterPT<T> &rout, const TRasterPT<T> &rin,
+                     const TPointD &blur, const TPoint &offset,
+                     bool bidirectional) {
   double cs, sn, cx_aux, cy_aux;
   int lx, ly, lx_aux, ly_aux;
 

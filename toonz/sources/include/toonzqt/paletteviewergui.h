@@ -249,7 +249,7 @@ protected:
   void dropEvent(QDropEvent *event) override;
   void dragLeaveEvent(QDragLeaveEvent *event) override;
   void startDragDrop();
-  void createMenuAction(QMenu &menu, const char *id, QString name,
+  void createMenuAction(QMenu &menu, const char *id, const QString &name,
                         const char *slot);
   void showEvent(QShowEvent *) override;
   void hideEvent(QHideEvent *) override;

@@ -345,7 +345,7 @@ void TLevelWriter::renumberFids(const std::map<TFrameId, TFrameId> &table) {
 
 //============================================================
 
-void TLevelReader::define(QString extension, int reader,
+void TLevelReader::define(const QString &extension, int reader,
                           TLevelReaderCreateProc *proc) {
   LevelReaderKey key(extension, reader);
   LevelReaderTable[key] = proc;
@@ -354,8 +354,8 @@ void TLevelReader::define(QString extension, int reader,
 
 //-----------------------------------------------------------
 
-void TLevelWriter::define(QString extension, TLevelWriterCreateProc *proc,
-                          bool isRenderFormat) {
+void TLevelWriter::define(const QString &extension,
+                          TLevelWriterCreateProc *proc, bool isRenderFormat) {
   LevelWriterTable[extension] =
       std::pair<TLevelWriterCreateProc *, bool>(proc, isRenderFormat);
   // cout << "LevelWriter " << extension << " registered" << endl;

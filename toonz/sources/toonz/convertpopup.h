@@ -61,12 +61,13 @@ public:
   ~ConvertPopup();
 
   void setFiles(const std::vector<TFilePath> &fps);
-  void setFormat(QString format);
+  void setFormat(const QString &format);
   bool isConverting() const { return m_isConverting; }
 
   void convertToTlv(bool toPainted);
-  TFilePath getConvertedPath(TFilePath path) 
-  {return m_convertedFileMap[path];};
+  TFilePath getConvertedPath(const TFilePath &path) {
+    return m_convertedFileMap[path];
+  };
   QString getTlvMode() const;
   QString TlvMode_Unpainted;
   /*- 塗られていないカラー二値画像からTLVへの変換 -*/

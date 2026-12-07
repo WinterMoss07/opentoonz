@@ -28,7 +28,7 @@ public:
                 double max);
 };
 /*---------------------------------------------------------------------------*/
-void doClouds(const TRasterP &ras, const TSpectrumParamP colors, TPointD pos,
+void doClouds(const TRasterP& ras, const TSpectrumParamP& colors, TPointD pos,
               double evolution, double size, double min, double max, int type,
               double scale, double frame);
 

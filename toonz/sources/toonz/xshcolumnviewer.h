@@ -111,7 +111,7 @@ public:
 
   void refresh() override;
 
-  static QString getNameTr(const TStageObjectId id);
+  static QString getNameTr(const TStageObjectId &id);
   void selectCurrent(const TStageObjectId &id);
 
 protected slots:

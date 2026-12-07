@@ -60,6 +60,7 @@
 #include <QGroupBox>
 #include <QSettings>
 #include <QLocale>
+#include <utility>
 
 // Template
 TEnv::StringVar XShPdfExportTemplate("XShPdfExportTemplate", "B4_6sec");
@@ -299,7 +300,7 @@ XSheetPDFDataType dataStr2Type(const QString& str) {
   return map.value(str, Data_Invalid);
 }
 
-QIcon getColorChipIcon(TPixel32 color) {
+QIcon getColorChipIcon(const TPixel32& color) {
   QPixmap pm(15, 15);
   pm.fill(QColor(color.r, color.g, color.b));
   return QIcon(pm);
@@ -950,7 +951,7 @@ void XSheetPDFTemplate::drawInfoHeader(QPainter& painter) {
 void XSheetPDFTemplate::addInfo(int w, QString lbl, DecoFunc f) {
   XSheetPDF_InfoFormat info;
   info.width    = w;
-  info.label    = lbl;
+  info.label    = std::move(lbl);
   info.decoFunc = f;
   m_p.array_Infos.append(info);
 };
@@ -1615,7 +1616,9 @@ QSize XSheetPDFTemplate::logoPixelSize() {
   return m_dataRects.value(Data_Logo).size();
 }
 
-void XSheetPDFTemplate::setLogoPixmap(QPixmap pm) { m_info.logoPixmap = pm; }
+void XSheetPDFTemplate::setLogoPixmap(QPixmap pm) {
+  m_info.logoPixmap = std::move(pm);
+}
 
 //---------------------------------------------------------
 XSheetPDFTemplate_B4_6sec::XSheetPDFTemplate_B4_6sec(
@@ -1770,7 +1773,7 @@ void XsheetPdfPreviewPane::paintEvent(QPaintEvent* event) {
       m_pixmap.scaled(pmSize, Qt::KeepAspectRatio, Qt::SmoothTransformation));
 }
 
-void XsheetPdfPreviewPane::setPixmap(QPixmap pm) {
+void XsheetPdfPreviewPane::setPixmap(const QPixmap& pm) {
   m_pixmap = pm;
   resize(pm.size() * m_scaleFactor);
   update();

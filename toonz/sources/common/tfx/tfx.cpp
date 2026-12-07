@@ -14,6 +14,7 @@
 // STD includes
 #include <set>
 #include <memory>  // For std::unique_ptr
+#include <utility>
 
 #include "tfx.h"
 
@@ -218,7 +219,7 @@ public:
     m_table[info.m_name] = p;
   }
 
-  TFx *create(std::string name) {
+  TFx *create(const std::string &name) {
     Table::iterator it = m_table.find(name);
     if (it != m_table.end()) {
       TFxDeclaration *decl = it->second.second;
@@ -285,7 +286,7 @@ std::wstring TFx::getName() const { return m_imp->m_name; }
 
 //--------------------------------------------------
 
-void TFx::setName(std::wstring name) { m_imp->m_name = name; }
+void TFx::setName(std::wstring name) { m_imp->m_name = std::move(name); }
 
 //--------------------------------------------------
 
@@ -293,7 +294,7 @@ std::wstring TFx::getFxId() const { return m_imp->m_fxId; }
 
 //--------------------------------------------------
 
-void TFx::setFxId(std::wstring id) { m_imp->m_fxId = id; }
+void TFx::setFxId(std::wstring id) { m_imp->m_fxId = std::move(id); }
 
 //--------------------------------------------------
 
@@ -1013,7 +1014,7 @@ void TFx::disconnectAll() {
 //--------------------------------------------------
 
 TFx *TFx::create(std::string name) {
-  return TFxFactory::instance()->create(name);
+  return TFxFactory::instance()->create(std::move(name));
 }
 
 //--------------------------------------------------

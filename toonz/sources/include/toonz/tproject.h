@@ -50,17 +50,17 @@ public:
   TFilePath getProjectPath() const { return m_path; }
   TFilePath getProjectFolder() const { return m_path.getParentDir(); }
 
-  void setFolder(std::string name, TFilePath path);
-  void setFolder(std::string name);
+  void setFolder(const std::string &name, const TFilePath &path);
+  void setFolder(const std::string &name);
 
   int getFolderCount() const;
   std::string getFolderName(int index) const;
-  int getFolderIndex(std::string folderName) const;
+  int getFolderIndex(const std::string &folderName) const;
 
   bool isConstantFolder(int index) const;
 
   TFilePath getFolder(int index) const;
-  TFilePath getFolder(std::string name, bool absolute = false) const;
+  TFilePath getFolder(const std::string &name, bool absolute = false) const;
 
   TFilePath getScenesPath() const;
 
@@ -74,9 +74,9 @@ public:
   FilePathProperties *getFilePathProperties() const { return m_fpProp; }
 
   //?????????????????????????????????????????????
-  void setUseScenePath(std::string folderName, bool on);
+  void setUseScenePath(const std::string &folderName, bool on);
   //?????????????????????????????????????????????
-  bool getUseScenePath(std::string folderName) const;
+  bool getUseScenePath(const std::string &folderName) const;
 
   // nei due metodi seguenti fp e' un path assoluto (possibilmente con
   // $scenepath)

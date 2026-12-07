@@ -506,20 +506,20 @@ void Iwa_Particles_Engine::normalize_values(struct particles_values &values,
 
 void Iwa_Particles_Engine::render_particles(
     TTile *tile, /*- Tile to store the result -*/
-    std::vector<TRasterFxPort *>
-        part_ports, /*- Ports of texture material images -*/
+    const std::vector<TRasterFxPort *>
+        &part_ports, /*- Ports of texture material images -*/
     const TRenderSettings &ri,
     TDimension &p_size, /*- Combined bounding box of texture materials -*/
     TPointD &p_offset,  /*- Bottom-left coordinates of bounding box -*/
     std::map<int, TRasterFxPort *>
-        ctrl_ports,                 /*- Port number/port of control images -*/
-    std::vector<TLevelP> partLevel, /*- List of texture materials -*/
-    float dpi,                      /*- Comes in as 1 -*/
-    int curr_frame, int shrink,     /*- Comes in as 1 -*/
-    double startx,                  /*- Comes in as 0 -*/
-    double starty,                  /*- Comes in as 0 -*/
-    double endx,                    /*- Comes in as 0 -*/
-    double endy,                    /*- Comes in as 0 -*/
+        ctrl_ports, /*- Port number/port of control images -*/
+    const std::vector<TLevelP> &partLevel, /*- List of texture materials -*/
+    float dpi,                             /*- Comes in as 1 -*/
+    int curr_frame, int shrink,            /*- Comes in as 1 -*/
+    double startx,                         /*- Comes in as 0 -*/
+    double starty,                         /*- Comes in as 0 -*/
+    double endx,                           /*- Comes in as 0 -*/
+    double endy,                           /*- Comes in as 0 -*/
     std::vector<int> last_frame, /*- Column length of each texture material -*/
     unsigned long fxId) {
   /*- Various particle parameters -*/
@@ -1317,7 +1317,7 @@ static bool potentialLessThan(const ParticleOrigin &po1,
 
 void Iwa_Particles_Engine::initParticleOrigins(
     TRectD &resourceTileBBox, QList<ParticleOrigin> &particleOrigins,
-    const double frame, const TAffine affine, struct particles_values &values,
+    const double frame, const TAffine &affine, struct particles_values &values,
     int level_n,
     std::vector<int> &lastframe, /*- Frame length of material column -*/
     double pixelMargin) {

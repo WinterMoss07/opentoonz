@@ -88,7 +88,7 @@ void my_compute_lut(double contrast, double brightness, std::vector<T> &lut) {
 }
 
 template <typename PIXEL, typename CHANNEL_TYPE>
-void doBrightnessContrast(TRasterPT<PIXEL> ras, double contrast,
+void doBrightnessContrast(const TRasterPT<PIXEL> &ras, double contrast,
                           double brightness) {
   int lx = ras->getLx();
   int ly = ras->getLy();
@@ -165,7 +165,7 @@ void my_compute_lut_float(double contrast, double brightness,
        float(TPixel64::maxChannelValue);
 }
 
-void doBrightnessContrastFloat(TRasterFP ras, double contrast,
+void doBrightnessContrastFloat(const TRasterFP &ras, double contrast,
                                double brightness) {
   int lx = ras->getLx();
   int ly = ras->getLy();

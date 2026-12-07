@@ -7,7 +7,7 @@
 
 //--------------------------------------------------------------
 double Iwa_RainbowFx::getSizePixelAmount(const double val,
-                                         const TAffine affine) {
+                                         const TAffine& affine) {
   /*--- Convert to vector --- */
   TPointD vect;
   vect.x = val;

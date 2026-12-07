@@ -54,6 +54,7 @@
 
 #include <stack>
 #include <algorithm>
+#include <utility>
 #include <vector>
 
 // For Qt translation support
@@ -118,7 +119,7 @@ public:
       , m_newColorStyle(newColorStyle)
       , m_oldColorStyle(oldColorStyle)
       , m_point(clickPoint)
-      , m_type(fillType) {}
+      , m_type(std::move(fillType)) {}
 
   void undo() const override {
     TVectorImageP img = m_level->getFrame(m_frameId, true);
@@ -180,7 +181,7 @@ public:
 
   VectorRectFillUndo(std::vector<TFilledRegionInf> *regionFillInformation,
                      std::vector<std::pair<int, int>> *strokeFillInformation,
-                     TRectD selectionArea, TStroke *stroke, int styleId,
+                     const TRectD &selectionArea, TStroke *stroke, int styleId,
                      bool unpaintedOnly, TXshSimpleLevel *sl,
                      const TFrameId &fid)
       : TToolUndo(sl, fid)
@@ -269,8 +270,8 @@ public:
       : TToolUndo(sl, fid)
       , m_oldGapSize(oldGapSize)
       , m_newGapSize(newGapSize)
-      , m_oldFillInformation(oldFillInformation)
-      , m_vi(vi) {
+      , m_oldFillInformation(std::move(oldFillInformation))
+      , m_vi(std::move(vi)) {
     TTool::Application *app = TTool::getApplication();
     if (app) {
       m_row    = app->getCurrentFrame()->getFrame();
@@ -454,8 +455,8 @@ public:
     if (m_tileSet) delete m_tileSet;
   }
 
-  RasterRectFillUndo(TTileSetCM32 *tileSet, TStroke *s, TRect oldSaveBox,
-                     TRect fillArea, int paintId, TXshSimpleLevel *level,
+  RasterRectFillUndo(TTileSetCM32 *tileSet, TStroke *s, const TRect &oldSaveBox,
+                     const TRect &fillArea, int paintId, TXshSimpleLevel *level,
                      std::wstring colorType, bool onlyUnfilled,
                      const TFrameId &fid, bool refImgPut, TPalette *palette,
                      bool fillAllautoPaintLines)
@@ -463,7 +464,7 @@ public:
       , m_saveBox(oldSaveBox)
       , m_fillArea(fillArea)
       , m_paintId(paintId)
-      , m_colorType(colorType)
+      , m_colorType(std::move(colorType))
       , m_onlyUnfilled(onlyUnfilled)
       , m_palette(palette)
       , m_fillAllautoPaintLines(fillAllautoPaintLines) {
@@ -620,7 +621,7 @@ public:
   }
 
   VectorAutoFillUndo(std::vector<TFilledRegionInf> *regionFillInformation,
-                     TRectD selectionArea, TStroke *selectingStroke,
+                     const TRectD &selectionArea, TStroke *selectingStroke,
                      bool unpaintedOnly, TXshSimpleLevel *sl,
                      const TFrameId &fid, const TFrameId &onionFid)
       : TToolUndo(sl, fid)
@@ -686,7 +687,7 @@ public:
 
 //-----------------------------------------------------------------------------
 
-void doRectAutofill(const TImageP &img, const TRectD selectingRect,
+void doRectAutofill(const TImageP &img, const TRectD &selectingRect,
                     bool onlyUnfilled, const OnionSkinMask &osMask,
                     TXshSimpleLevel *sl, const TFrameId &currentFid) {
   TToonzImageP ti(img);
@@ -841,7 +842,7 @@ bool inline hasAutoInks(const TPalette *plt) {
 
 void fillAreaWithUndo(const TImageP &img, const TRaster32P &ref,
                       const TRectD &area, TStroke *stroke, bool onlyUnfilled,
-                      std::wstring colorType, TXshSimpleLevel *sl,
+                      const std::wstring &colorType, TXshSimpleLevel *sl,
                       const TFrameId &fid, int cs, bool autopaintLines,
                       bool fillAllautoPaintLines) {
   TRectD selArea = stroke ? stroke->getBBox().enlarge(1) : area;
@@ -1160,7 +1161,8 @@ void doFill(const TImageP &img, const TPointD &pos, FillParameters &params,
 
 class FillToolSelectionUndo final : public TToolUndo {
 public:
-  FillToolSelectionUndo(int row, int col, TXshSimpleLevel *sl, TFrameId fid)
+  FillToolSelectionUndo(int row, int col, TXshSimpleLevel *sl,
+                        const TFrameId &fid)
       : TToolUndo(sl, fid) {
     TToolUndo::m_row = row;
     TToolUndo::m_col = col;
@@ -1253,7 +1255,7 @@ public:
       : m_firstRect(firstRect)
       , m_lastRect(lastRect)
       , m_unfilledOnly(unfilledOnly)
-      , m_colorType(colorType)
+      , m_colorType(std::move(colorType))
       , m_firstImage()
       , m_lastImage()
       , m_styleIndex(styleIndex)
@@ -1272,7 +1274,7 @@ public:
       : m_firstRect()
       , m_lastRect()
       , m_unfilledOnly(unfilledOnly)
-      , m_colorType(colorType)
+      , m_colorType(std::move(colorType))
       , m_styleIndex(styleIndex)
       , m_autopaintLines(autopaintLines)
       , m_refImgTable(std::move(refImgTable))
@@ -1797,7 +1799,7 @@ bool AreaFillTool::onPropertyChanged(bool multi, bool onlyUnfilled, bool onion,
                                      bool autopaintLines) {
   m_frameRange     = multi;
   m_onlyUnfilled   = onlyUnfilled;
-  m_colorType      = colorType;
+  m_colorType      = std::move(colorType);
   m_type           = type;
   m_onion          = onion;
   m_autopaintLines = autopaintLines;

@@ -134,7 +134,7 @@ DVAPI TFilePathSet readDirectoryTree(const TFilePathSet &pathSet,
 DVAPI TFilePathSet packLevelNames(const TFilePathSet &);
 
 DVAPI TFilePath getTempDir();
-DVAPI TFilePath getTestDir(std::string name = "verify_tnzcore");
+DVAPI TFilePath getTestDir(const std::string &name = "verify_tnzcore");
 DVAPI TFilePath getBinDir();
 DVAPI TFilePath getDllDir();
 
@@ -238,7 +238,7 @@ DVAPI std::iostream openTemporaryFile();
 // think about:
 //  DVAPI void setFileProtection(const TFilePath &path, ???);
 
-void DVAPI outputDebug(std::string s);
+void DVAPI outputDebug(const std::string &s);
 
 DVAPI bool isUNC(const TFilePath &fp);
 
@@ -265,10 +265,10 @@ DVAPI QDateTime getFileTime(const TFilePath &path);
 DVAPI QString getHostName();
 DVAPI QString getUserName();
 DVAPI QString getSystemValue(const TFilePath &name);
-DVAPI TFilePath getUniqueFile(QString field = "");
+DVAPI TFilePath getUniqueFile(const QString &field = "");
 #endif
 
-DVAPI bool isDLLBlackListed(QString dllFile);
+DVAPI bool isDLLBlackListed(const QString &dllFile);
 
 }  // namespace TSystem
 

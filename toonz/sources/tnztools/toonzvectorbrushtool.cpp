@@ -47,6 +47,7 @@
 
 // Qt includes
 #include <QPainter>
+#include <utility>
 
 using namespace ToolUtils;
 
@@ -345,7 +346,7 @@ namespace {
 
 enum DrawOrder { OverAll = 0, UnderAll, PaletteOrder };
 
-void getAboveStyleIdSet(int styleId, TPaletteP palette,
+void getAboveStyleIdSet(int styleId, const TPaletteP &palette,
                         QSet<int> &aboveStyles) {
   if (!palette) return;
   for (int p = 0; p < palette->getPageCount(); p++) {
@@ -360,10 +361,10 @@ void getAboveStyleIdSet(int styleId, TPaletteP palette,
 }  // namespace
 
 static void addStroke(TTool::Application *application, const TVectorImageP &vi,
-                      TStroke *stroke, DrawOrder drawOrder, bool breakAngles, bool autoGroup,
-                      bool autoFill, bool frameCreated, bool levelCreated,
-                      TXshSimpleLevel *sLevel = NULL,
-                      TFrameId fid            = TFrameId::NO_FRAME) {
+                      TStroke *stroke, DrawOrder drawOrder, bool breakAngles,
+                      bool autoGroup, bool autoFill, bool frameCreated,
+                      bool levelCreated, TXshSimpleLevel *sLevel = NULL,
+                      const TFrameId &fid = TFrameId::NO_FRAME) {
   QMutexLocker lock(vi->getMutex());
 
   if (application->getCurrentObject()->isSpline()) {
@@ -497,7 +498,7 @@ void addStrokeToImage(TTool::Application *application, const TVectorImageP &vi,
                       TStroke *stroke, DrawOrder drawOrder, bool breakAngles,
                       bool autoGroup, bool autoFill, bool frameCreated,
                       bool levelCreated, TXshSimpleLevel *sLevel = NULL,
-                      TFrameId id = TFrameId::NO_FRAME) {
+                      const TFrameId &id = TFrameId::NO_FRAME) {
   QMutexLocker lock(vi->getMutex());
   addStroke(application, vi.getPointer(), stroke, drawOrder, breakAngles,
             autoGroup, autoFill, frameCreated, levelCreated, sLevel, id);
@@ -527,7 +528,7 @@ double computeThickness(double pressure, const TDoublePairProperty &property,
 //-----------------------------------------------------------------------------
 
 ToonzVectorBrushTool::ToonzVectorBrushTool(std::string name, int targetType)
-    : TTool(name)
+    : TTool(std::move(name))
     , m_thickness("Size", 0, 1000, 1, 5)
     , m_accuracy("Accuracy:", 1, 100, 20)
     , m_smooth("Smooth:", 0, 50, 0)
@@ -559,8 +560,7 @@ ToonzVectorBrushTool::ToonzVectorBrushTool(std::string name, int targetType)
     , m_isPath()
     , m_presetsLoaded()
     , m_firstFrameRange(true)
-    , m_propertyUpdating()
-{
+    , m_propertyUpdating() {
   bind(targetType);
 
   m_thickness.setNonLinearSlider();
@@ -1383,8 +1383,8 @@ bool ToonzVectorBrushTool::doFrameRangeStrokes(
 
 //--------------------------------------------------------------------------------------------------
 bool ToonzVectorBrushTool::doGuidedAutoInbetween(
-    TFrameId cFid, const TVectorImageP &cvi, TStroke *cStroke, bool breakAngles,
-    bool autoGroup, bool autoFill, bool drawStroke) {
+    const TFrameId &cFid, const TVectorImageP &cvi, TStroke *cStroke,
+    bool breakAngles, bool autoGroup, bool autoFill, bool drawStroke) {
   TApplication *app = TTool::getApplication();
 
   if (cFid.isEmptyFrame() || cFid.isNoFrame() || !cvi || !cStroke) return false;
@@ -1815,7 +1815,7 @@ void ToonzVectorBrushTool::loadPreset() {
 
 //------------------------------------------------------------------
 
-void ToonzVectorBrushTool::addPreset(QString name) {
+void ToonzVectorBrushTool::addPreset(const QString &name) {
   // Build the preset
   VectorBrushData preset(name.toStdWString());
 

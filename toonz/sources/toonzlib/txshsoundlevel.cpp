@@ -1,5 +1,7 @@
 
 
+#include <utility>
+
 #include "toonz/txshsoundlevel.h"
 #include "tsound_io.h"
 #include "toonz/toonzscene.h"
@@ -20,7 +22,7 @@ PERSIST_IDENTIFIER(TXshSoundLevel, "soundLevel")
 
 TXshSoundLevel::TXshSoundLevel(std::wstring name, int startOffset,
                                int endOffset)
-    : TXshLevel(m_classCode, name)
+    : TXshLevel(m_classCode, std::move(name))
     , m_soundTrack(0)
     , m_duration(0)
     , m_samplePerFrame(0)

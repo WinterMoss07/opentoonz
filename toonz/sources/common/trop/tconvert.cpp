@@ -120,7 +120,7 @@ inline void ditherRgbmFromRgbm64(TPixel32 &out, const TPixel64 &in,
 
 //-----------------------------------------------------------------------------
 
-inline void ditherConvert(TRaster64P inRas, TRaster32P outRas) {
+inline void ditherConvert(const TRaster64P &inRas, const TRaster32P &outRas) {
   int inWrap  = inRas->getWrap();
   int outWrap = outRas->getWrap();
 
@@ -421,7 +421,7 @@ static void do_convert(const TRaster64P &dst, const TRasterFP &src) {
 //    Main conversion function
 //******************************************************************
 
-void TRop::convert(TRasterP dst, const TRasterP &src) {
+void TRop::convert(const TRasterP &dst, const TRasterP &src) {
   if (dst->getSize() != src->getSize())
     throw TRopException("convert: size mismatch");
 

@@ -124,7 +124,7 @@ reimplementation of the TPersist::loadData() function.
 \param value      Output value of the attribute.
 \return           Whether the tag attribute was found.
 */
-  bool getTagParam(std::string paramName, std::string &value);
+  bool getTagParam(const std::string &paramName, std::string &value);
   bool getTagParam(std::string paramName, int &value);
 
   bool isBeginEndTag();  //!< Returns whether current tag is of type
@@ -138,7 +138,7 @@ reimplementation of the TPersist::loadData() function.
   //! \deprecated
   bool match(char c) const;
 
-  std::string getTagAttribute(std::string name) const;
+  std::string getTagAttribute(const std::string &name) const;
 
   TFilePath getFilePath();  //!< Returns the stream's path (i.e. the opened
                             //! filename associated to the input stream).
@@ -248,7 +248,7 @@ public:
       const TPixel64 &v);  //!< Writes a TPixel64 to the stream.
 
 #ifndef TNZCORE_LIGHT
-  TOStream &operator<<(QString v);  //!< Writes a QString to the stream.
+  TOStream &operator<<(const QString &v);  //!< Writes a QString to the stream.
 #endif
 
   //! \deprecated Use operator<<(TPersist&) instead
@@ -258,12 +258,12 @@ public:
   //!  to the reimplemented TPersist::saveData.
 
   //! \deprecated Use openChild(string) instead
-  TOStream child(std::string tagName);
+  TOStream child(const std::string &tagName);
 
-  void openChild(std::string tagName);
-  void openChild(std::string tagName,
+  void openChild(const std::string &tagName);
+  void openChild(const std::string &tagName,
                  const std::map<std::string, std::string> &attributes);
-  void openCloseChild(std::string tagName,
+  void openCloseChild(const std::string &tagName,
                       const std::map<std::string, std::string> &attributes);
 
   void closeChild();  //!< Closes current tag, writing </currentTagName> to the

@@ -49,7 +49,7 @@ public:
   // frames
   int getFrameCount() const { return (int)m_table->size(); };
 
-  const TImageP &frame(const TFrameId fid);
+  const TImageP &frame(const TFrameId &fid);
   const TImageP &frame(int f) { return frame(TFrameId(f)); };
 
   void setFrame(const TFrameId &fid, const TImageP &img);

@@ -24,11 +24,12 @@ class TTileSetFullColor;
 
 namespace TRasterImageUtils {
 
-DVAPI TRect addStroke(const TRasterImageP &ri, TStroke *stroke, TRectD clip,
-                      double opacity, bool doAntialiasing = true);
+DVAPI TRect addStroke(const TRasterImageP &ri, TStroke *stroke,
+                      const TRectD &clip, double opacity,
+                      bool doAntialiasing = true);
 
-DVAPI TRect convertWorldToRaster(const TRectD &area, const TRasterImageP ri);
-DVAPI TRectD convertRasterToWorld(const TRect &area, const TRasterImageP ri);
+DVAPI TRect convertWorldToRaster(const TRectD &area, const TRasterImageP &ri);
+DVAPI TRectD convertRasterToWorld(const TRect &area, const TRasterImageP &ri);
 
 DVAPI TRasterImageP vectorToFullColorImage(
     const TVectorImageP &vi, const TAffine &aff, TPalette *palette,

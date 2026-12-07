@@ -65,7 +65,7 @@ FX_PLUGIN_IDENTIFIER(ino_pn_clouds, "inopnCloudsFx");
 
 #include "igs_perlin_noise.h"
 namespace {
-void fx_(TRasterP in_ras, const double zz, const int octaves,
+void fx_(const TRasterP &in_ras, const double zz, const int octaves,
          const double persistance, const bool alpha_rendering_sw,
          const double a11, const double a12, const double a13, const double a21,
          const double a22, const double a23) {

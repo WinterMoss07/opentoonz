@@ -3,6 +3,7 @@
 #include "tstopwatch.h"
 
 #include <sstream>
+#include <utility>
 
 #ifdef _WIN32
 #include <stdlib.h>
@@ -49,7 +50,7 @@ using namespace std;
 //-----------------------------------------------------------
 
 TStopWatch::TStopWatch(std::string name)
-    : m_name(name), m_active(false), m_isRunning(false) {
+    : m_name(std::move(name)), m_active(false), m_isRunning(false) {
   if (timerToUse == TTUUnknown) determineTimer();
 
   m_start = 0;

@@ -60,7 +60,7 @@ TEnv::IntVar BrowserVersionControlStatusisVisible(
 
 namespace {
 
-void getFileFids(TFilePath path, std::vector<TFrameId> &fids) {
+void getFileFids(const TFilePath &path, std::vector<TFrameId> &fids) {
   QFileInfo info(QString::fromStdWString(path.getWideString()));
   TLevelP level;
   if (info.exists()) {

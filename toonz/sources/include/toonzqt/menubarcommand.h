@@ -136,7 +136,8 @@ class DVAPI CommandManager {  // singleton
   CommandManager();
 
   Node *getNode(CommandId id, bool createIfNeeded = true);
-  void setShortcut(CommandId id, QAction *action, std::string shortcutString);
+  void setShortcut(CommandId id, QAction *action,
+                   const std::string &shortcutString);
   void createAuxActions();
 
 public:
@@ -145,19 +146,20 @@ public:
 
   void setHandler(CommandId id, CommandHandlerInterface *handler);
 
-  void define(CommandId id, CommandType type, std::string defaultShortcutString,
-              QAction *action, const char *iconSVGName = "");
+  void define(CommandId id, CommandType type,
+              const std::string &defaultShortcutString, QAction *action,
+              const char *iconSVGName = "");
 
   QAction *createAction(const char *id, const char *name,
                         const char *defaultShortcut);
 
   void getActions(CommandType type, std::vector<QAction *> &actions);
-  QAction *getActionFromShortcut(std::string shortcutString);
+  QAction *getActionFromShortcut(const std::string &shortcutString);
   std::string getShortcutFromAction(QAction *action);
   std::string getShortcutFromId(CommandId id);
   int getKeyFromShortcut(const std::string &shortcut);
   int getKeyFromId(CommandId id);
-  void setShortcut(QAction *action, std::string shortcutString,
+  void setShortcut(QAction *action, const std::string &shortcutString,
                    bool keepDefault = true);
 
   QAction *getAction(CommandId id, bool createIfNeeded = false);
@@ -283,9 +285,9 @@ class DVAPI DVMenuAction final : public QMenu {
   bool m_isForRecentFiles;
 
 public:
-  DVMenuAction(const QString &text, QWidget *parent, QList<QString> actions,
-               bool isForRecentFiles = true);
-  void setActions(QList<QString> actions);
+  DVMenuAction(const QString &text, QWidget *parent,
+               const QList<QString> &actions, bool isForRecentFiles = true);
+  void setActions(const QList<QString> &actions);
 
   int getTriggeredActionIndex() { return m_triggeredActionIndex; }
 

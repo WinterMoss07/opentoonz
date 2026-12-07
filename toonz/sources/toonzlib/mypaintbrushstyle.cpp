@@ -191,7 +191,7 @@ TFilePath TMyPaintBrushStyle::decodePath(const TFilePath &path) const {
 }
 
 //-----------------------------------------------------------------------------
-static std::string mybToVersion3(std::string origStr) {
+static std::string mybToVersion3(const std::string &origStr) {
   std::string outStr   = "";
   std::string comment  = "";
   bool settingsStarted = false;

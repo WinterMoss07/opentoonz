@@ -17,8 +17,9 @@
 #endif
 
 #include <sstream>
+#include <utility>
 
-std::wstring to_wstring(std::string s) {
+std::wstring to_wstring(const std::string& s) {
 #ifdef TNZCORE_LIGHT
   std::wstring ws;
   ws.assign(s.begin(), s.end());
@@ -36,7 +37,7 @@ std::wstring to_wstring(std::string s) {
 #endif
 }
 
-std::string to_string(std::wstring ws) {
+std::string to_string(const std::wstring& ws) {
 #ifdef TNZCORE_LIGHT
   std::string s;
   s.assign(ws.begin(), ws.end());
@@ -113,10 +114,10 @@ bool isDouble(std::string s) {
   return true;
 }
 
-bool isInt(std::wstring s) { return isInt(::to_string(s)); }
-bool isDouble(std::wstring s) { return isDouble(::to_string(s)); }
+bool isInt(std::wstring s) { return isInt(::to_string(std::move(s))); }
+bool isDouble(std::wstring s) { return isDouble(::to_string(std::move(s))); }
 
-std::string toUpper(std::string a) {
+std::string toUpper(const std::string& a) {
 #ifdef _WIN32
   size_t size      = a.size();
   const char* cstr = a.c_str();
@@ -129,7 +130,7 @@ std::string toUpper(std::string a) {
 #endif
 }
 
-std::string toLower(std::string a) {
+std::string toLower(const std::string& a) {
 #ifdef _WIN32
   size_t size      = a.size();
   const char* cstr = a.c_str();
@@ -142,7 +143,7 @@ std::string toLower(std::string a) {
 #endif
 }
 
-std::wstring toUpper(std::wstring a) {
+std::wstring toUpper(const std::wstring& a) {
 #ifdef _WIN32
   size_t size         = a.size();
   const wchar_t* cstr = a.c_str();
@@ -155,7 +156,7 @@ std::wstring toUpper(std::wstring a) {
 #endif
 }
 
-std::wstring toLower(std::wstring a) {
+std::wstring toLower(const std::wstring& a) {
 #ifdef _WIN32
   size_t size         = a.size();
   const wchar_t* cstr = a.c_str();

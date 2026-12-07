@@ -76,7 +76,7 @@ inline void setupLayout(QGridLayout* lay, int margin = 15) {
   lay->setColumnStretch(2, 1);
 }
 
-QGridLayout* insertGroupBox(const QString label, QGridLayout* layout) {
+QGridLayout* insertGroupBox(const QString& label, QGridLayout* layout) {
   QGroupBox* box   = new QGroupBox(label);
   QGridLayout* lay = new QGridLayout();
   setupLayout(lay, 5);

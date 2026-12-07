@@ -157,7 +157,7 @@ public:
 the tree or
   in general a new node in the tree.
 */
-  TStageObject(TStageObjectTree *tree, TStageObjectId id);
+  TStageObject(TStageObjectTree *tree, const TStageObjectId &id);
   /*!
   This is the destructor.
 */

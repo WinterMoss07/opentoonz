@@ -11,6 +11,7 @@
 
 #include <sstream>
 #include <memory>
+#include <utility>
 
 //===============================================================
 namespace {
@@ -121,10 +122,10 @@ public:
     if (!m_factory) m_factory = new TPersistFactory;
     return m_factory;
   }
-  void add(std::string name, TPersistDeclaration *decl) {
+  void add(const std::string &name, TPersistDeclaration *decl) {
     m_table[name] = decl;
   }
-  TPersist *create(std::string name) {
+  TPersist *create(const std::string &name) {
     Table::iterator it = m_table.find(name);
     if (it != m_table.end())
       return (it->second)->create();
@@ -326,7 +327,7 @@ TOStream &TOStream::operator<<(std::string v) {
 
 //---------------------------------------------------------------
 
-TOStream &TOStream::operator<<(QString _v) {
+TOStream &TOStream::operator<<(const QString &_v) {
   std::string v = _v.toStdString();
 
   std::ostream &os = *(m_imp->m_os);
@@ -355,7 +356,7 @@ TOStream &TOStream::operator<<(QString _v) {
 //---------------------------------------------------------------
 
 TOStream &TOStream::operator<<(std::wstring v) {
-  return operator<<(::to_string(v));
+  return operator<<(::to_string(std::move(v)));
   /*
 std::ostream &os = *(m_imp->m_os);
 int len = v.length();
@@ -434,7 +435,7 @@ void TOStream::cr() {
 TOStream::operator bool() const { return (m_imp->m_os && *m_imp->m_os); }
 
 //---------------------------------------------------------------
-TOStream TOStream::child(std::string tagName) {
+TOStream TOStream::child(const std::string &tagName) {
   assert(tagName != "");
   m_imp->m_tagStack.push_back(tagName);
   return TOStream(m_imp);
@@ -442,7 +443,7 @@ TOStream TOStream::child(std::string tagName) {
 
 //---------------------------------------------------------------
 
-void TOStream::openChild(std::string tagName) {
+void TOStream::openChild(const std::string &tagName) {
   assert(tagName != "");
   m_imp->m_tagStack.push_back(tagName);
   if (m_imp->m_justStarted == false) cr();
@@ -454,7 +455,7 @@ void TOStream::openChild(std::string tagName) {
 
 //---------------------------------------------------------------
 
-void TOStream::openChild(std::string tagName,
+void TOStream::openChild(const std::string &tagName,
                          const std::map<std::string, std::string> &attributes) {
   assert(tagName != "");
   m_imp->m_tagStack.push_back(tagName);
@@ -489,7 +490,8 @@ void TOStream::closeChild() {
 //---------------------------------------------------------------
 
 void TOStream::openCloseChild(
-    std::string tagName, const std::map<std::string, std::string> &attributes) {
+    const std::string &tagName,
+    const std::map<std::string, std::string> &attributes) {
   assert(tagName != "");
   // m_imp->m_tagStack.push_back(tagName);
   if (m_imp->m_justStarted == false) cr();
@@ -1144,7 +1146,7 @@ bool TIStream::matchTag(std::string &tagName) {
 
 //---------------------------------------------------------------
 
-std::string TIStream::getTagAttribute(std::string name) const {
+std::string TIStream::getTagAttribute(const std::string &name) const {
   StreamTag &tag = m_imp->m_currentTag;
   std::map<std::string, std::string>::const_iterator it =
       tag.m_attributes.find(name);
@@ -1156,7 +1158,7 @@ std::string TIStream::getTagAttribute(std::string name) const {
 
 //---------------------------------------------------------------
 
-bool TIStream::getTagParam(std::string paramName, std::string &value) {
+bool TIStream::getTagParam(const std::string &paramName, std::string &value) {
   if (m_imp->m_tagStack.empty()) return false;
   StreamTag &tag = m_imp->m_currentTag;
   std::map<std::string, std::string>::const_iterator it =
@@ -1170,7 +1172,7 @@ bool TIStream::getTagParam(std::string paramName, std::string &value) {
 
 bool TIStream::getTagParam(std::string paramName, int &value) {
   std::string svalue;
-  if (!getTagParam(paramName, svalue)) return false;
+  if (!getTagParam(std::move(paramName), svalue)) return false;
   std::istringstream is(svalue);
   value = 0;
   is >> value;

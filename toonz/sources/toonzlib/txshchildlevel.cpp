@@ -1,5 +1,7 @@
 
 
+#include <utility>
+
 #include "toonz/txshchildlevel.h"
 #include "toonz/txshleveltypes.h"
 #include "toonz/txsheet.h"
@@ -21,7 +23,9 @@ PERSIST_IDENTIFIER(TXshChildLevel, "childLevel")
 // TXshChildLevel
 
 TXshChildLevel::TXshChildLevel(std::wstring name)
-    : TXshLevel(m_classCode, name), m_xsheet(new TXsheet()), m_iconId() {
+    : TXshLevel(m_classCode, std::move(name))
+    , m_xsheet(new TXsheet())
+    , m_iconId() {
   m_xsheet->addRef();
   m_type = CHILD_XSHLEVEL;
 }

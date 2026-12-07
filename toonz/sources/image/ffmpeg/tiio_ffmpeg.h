@@ -73,7 +73,7 @@ public:
 
   bool checkFilesExist() const;
 
-  static bool checkFormat(std::string format);
+  static bool checkFormat(const std::string &format);
 
   // Getters with const, now use mutable caching for performance
   double getFrameRate() const;

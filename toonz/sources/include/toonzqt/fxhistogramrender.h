@@ -101,7 +101,7 @@ public:
   }
   bool isCameraViewMode() { return m_isCameraViewMode; }
 
-  void computeHistogram(TFxP fx, int frame);
+  void computeHistogram(const TFxP &fx, int frame);
   void invalidateFrame(int frame);
 
 private:

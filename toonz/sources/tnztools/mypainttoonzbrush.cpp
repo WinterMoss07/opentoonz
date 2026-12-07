@@ -212,8 +212,8 @@ void MyPaintToonzBrush::strokeTo(const TPointD &position, double pressure,
 
 //----------------------------------------------------------------------------------
 
-void MyPaintToonzBrush::updateDrawing(const TRasterCM32P rasCM,
-                                      const TRasterCM32P rasBackupCM,
+void MyPaintToonzBrush::updateDrawing(const TRasterCM32P &rasCM,
+                                      const TRasterCM32P &rasBackupCM,
                                       const TRect &bbox, int styleId,
                                       bool lockAlpha) const {
   if (!rasCM) return;

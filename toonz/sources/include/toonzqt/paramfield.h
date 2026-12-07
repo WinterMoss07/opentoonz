@@ -17,6 +17,7 @@
 #include <QPushButton>
 #include <QTextEdit>
 #include <QPainterPath>
+#include <utility>
 
 #include "tgeometry.h"
 #include "tparam.h"
@@ -73,7 +74,7 @@ protected:
   QString m_description;
 
 public:
-  ParamField(QWidget *parent, QString paramName, const TParamP &param,
+  ParamField(QWidget *parent, const QString &paramName, const TParamP &param,
              bool addEmptyLabel = true);
   ~ParamField();
 
@@ -86,7 +87,7 @@ public:
 
   virtual void update(int frame) = 0;
 
-  static ParamField *create(QWidget *parent, QString name,
+  static ParamField *create(QWidget *parent, const QString &name,
                             const TParamP &param);
 
   virtual void setPointValue(const TPointD &p){};
@@ -151,7 +152,7 @@ private:
 
 public:
   ParamFieldKeyToggle(QWidget *parent,
-                      std::string name = "ParamFieldKeyToggle");
+                      const std::string &name = "ParamFieldKeyToggle");
 
   void setStatus(Status status);
   Status getStatus() const;
@@ -220,12 +221,12 @@ class FxSettingsKeyToggleUndo final : public TUndo {
   T m_currentValue;
 
 public:
-  FxSettingsKeyToggleUndo(ParamP param, T currentValue, bool wasKeyFrame,
+  FxSettingsKeyToggleUndo(ParamP param, const T &currentValue, bool wasKeyFrame,
                           QString name, int frame, TFxHandle *fxHandle)
-      : m_param(param)
+      : m_param(std::move(param))
       , m_currentValue(currentValue)
       , m_wasKeyframe(wasKeyFrame)
-      , m_name(name)
+      , m_name(std::move(name))
       , m_frame(frame)
       , m_fxHandle(fxHandle) {}
 
@@ -276,7 +277,7 @@ protected:
 public:
   AnimatedParamField(QWidget *parent, QString name, const ParamP &param,
                      bool addEmptyLabel = true)
-      : ParamField(parent, name, param, addEmptyLabel), m_frame(0) {
+      : ParamField(parent, std::move(name), param, addEmptyLabel), m_frame(0) {
     m_keyToggle = new ParamFieldKeyToggle(this);
   }
 
@@ -313,7 +314,7 @@ public:
   /*--
    * エフェクトの位置パラメータをSwatchViewerでドラッグして編集するときに呼ばれる
    * ---*/
-  void setValue(T value) {
+  void setValue(const T &value) {
     if (m_currentParam->getValue(m_frame) == value) return;
     m_currentParam->setValue(m_frame, value);
     /*-- キーフレーム上で操作した場合 --*/
@@ -445,7 +446,7 @@ public:
 
   /*-- RgbLinkButtonの実行のため --*/
   TPixel32 getColor();
-  void setColor(TPixel32 value);
+  void setColor(const TPixel32 &value);
 
 protected:
   void setParams();
@@ -464,7 +465,7 @@ class DVAPI RgbLinkButtons final : public QWidget {
   PixelParamField *m_field1, *m_field2;
 
 public:
-  RgbLinkButtons(QString str1, QString str2, QWidget *parent,
+  RgbLinkButtons(const QString &str1, const QString &str2, QWidget *parent,
                  PixelParamField *field1, PixelParamField *field2);
 
 protected slots:
@@ -508,7 +509,7 @@ class ModeChangerParamField : public ParamField {
 public:
   ModeChangerParamField(QWidget *parent, QString paramName,
                         const TParamP &param, bool addEmptyLabel = true)
-      : ParamField(parent, paramName, param, addEmptyLabel) {}
+      : ParamField(parent, std::move(paramName), param, addEmptyLabel) {}
 signals:
   void modeChanged(int);
 };
@@ -564,7 +565,8 @@ class DVAPI BoolParamField final : public ModeChangerParamField {
   DVGui::CheckBox *m_checkBox;
 
 public:
-  BoolParamField(QWidget *parent, QString name, const TBoolParamP &param);
+  BoolParamField(QWidget *parent, const QString &name,
+                 const TBoolParamP &param);
 
   void setParam(const TParamP &current, const TParamP &actual,
                 int frame) override;
@@ -632,7 +634,8 @@ class DVAPI StringParamField final : public ParamField {
   component::MyTextEdit *m_multiTextFld = nullptr;
 
 public:
-  StringParamField(QWidget *parent, QString name, const TStringParamP &param);
+  StringParamField(QWidget *parent, const QString &name,
+                   const TStringParamP &param);
 
   void setParam(const TParamP &current, const TParamP &actual,
                 int frame) override;

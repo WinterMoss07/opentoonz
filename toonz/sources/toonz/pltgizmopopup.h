@@ -63,7 +63,7 @@ class ColorFader final : public QWidget {
   DVGui::DoubleLineEdit *m_valueLineEdit;
 
 public:
-  ColorFader(QString name = "", QWidget *parent = 0,
+  ColorFader(const QString &name = "", QWidget *parent = 0,
              Qt::WindowFlags flags = Qt::WindowFlags());
   ~ColorFader();
 

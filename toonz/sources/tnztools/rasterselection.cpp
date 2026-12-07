@@ -40,7 +40,7 @@
 namespace {
 //-----------------------------------------------------------------------------
 
-TRasterP getRaster(const TImageP image) {
+TRasterP getRaster(const TImageP &image) {
   if (TToonzImageP ti = (TToonzImageP)(image)) return ti->getRaster();
   if (TRasterImageP ri = (TRasterImageP)(image)) return ri->getRaster();
   return (TRasterP)(0);
@@ -48,7 +48,7 @@ TRasterP getRaster(const TImageP image) {
 
 //-----------------------------------------------------------------------------
 
-TRect convertWorldToRaster(const TRectD area, const TRasterP ras) {
+TRect convertWorldToRaster(const TRectD &area, const TRasterP &ras) {
   if (area.isEmpty()) return TRect();
   if (!ras)
     return TRect(tfloor(area.x0), tfloor(area.y0), tfloor(area.x1) - 1,
@@ -60,7 +60,7 @@ TRect convertWorldToRaster(const TRectD area, const TRasterP ras) {
 
 //-----------------------------------------------------------------------------
 
-TRect convertWorldToRaster(const TRectD area, const TImageP image) {
+TRect convertWorldToRaster(const TRectD &area, const TImageP &image) {
   TRasterImageP ri(image);
   TToonzImageP ti(image);
 
@@ -72,7 +72,7 @@ TRect convertWorldToRaster(const TRectD area, const TImageP image) {
 
 //-----------------------------------------------------------------------------
 
-TRectD convertRasterToWorld(const TRect area, const TImageP image) {
+TRectD convertRasterToWorld(const TRect &area, const TImageP &image) {
   TToonzImageP ti(image);
   if (ti) return ToonzImageUtils::convertRasterToWorld(area, image);
   return TRasterImageUtils::convertRasterToWorld(area, image);
@@ -80,7 +80,7 @@ TRectD convertRasterToWorld(const TRect area, const TImageP image) {
 
 //-----------------------------------------------------------------------------
 
-TRectD intersection(const TRectD &area, const TImageP image) {
+TRectD intersection(const TRectD &area, const TImageP &image) {
   TToonzImageP ti(image);
   if (ti)
     return area * ToonzImageUtils::convertRasterToWorld(
@@ -98,7 +98,7 @@ TRectD intersection(const TRectD &area, const TImageP image) {
 
 // The stroke is in raster coordinates
 template <class PIXEL1, class PIXEL2>
-TRasterPT<PIXEL1> getImageFromStroke(TRasterPT<PIXEL2> ras,
+TRasterPT<PIXEL1> getImageFromStroke(const TRasterPT<PIXEL2> &ras,
                                      const TStroke &stroke) {
   TRectD regionsBoxD = stroke.getBBox();
   // E' volutamente allargato di un pixel!
@@ -223,7 +223,7 @@ TRasterP getImageFromSelection(const TImageP &image,
 template <typename PIXEL>
 void deleteSelectionWithoutUndo(TRasterPT<PIXEL> &ras,
                                 const std::vector<TStroke> &strokes,
-                                PIXEL emptyValue) {
+                                const PIXEL &emptyValue) {
   if (!ras) return;
   unsigned int i;
   for (i = 0; i < strokes.size(); i++) {
@@ -608,7 +608,7 @@ int UndoPasteFloatingSelection::m_id = 0;
 // image box
 //-----------------------------------------------------------------------------
 /*! Help function.*/
-TSegment getSegmentByIndex(TRectD rect, int index) {
+TSegment getSegmentByIndex(const TRectD &rect, int index) {
   if (index == 0) return TSegment(rect.getP00(), rect.getP01());
   if (index == 1) return TSegment(rect.getP01(), rect.getP11());
   if (index == 2) return TSegment(rect.getP11(), rect.getP10());
@@ -618,8 +618,8 @@ TSegment getSegmentByIndex(TRectD rect, int index) {
 
 //-----------------------------------------------------------------------------
 /*! Help function. precPoint -> point */
-bool isClockwise(TRectD bbox, int segmentIndex, TThickPoint precPoint,
-                 TThickPoint point) {
+bool isClockwise(const TRectD &bbox, int segmentIndex,
+                 const TThickPoint &precPoint, const TThickPoint &point) {
   if (segmentIndex == 0) return precPoint.y > point.y;
   if (segmentIndex == 1) return precPoint.x > point.x;
   if (segmentIndex == 2) return precPoint.y < point.y;
@@ -629,7 +629,8 @@ bool isClockwise(TRectD bbox, int segmentIndex, TThickPoint precPoint,
 
 //-----------------------------------------------------------------------------
 /*! Help function.*/
-void addPointToVector(TThickPoint point, std::vector<TThickPoint> &points,
+void addPointToVector(const TThickPoint &point,
+                      std::vector<TThickPoint> &points,
                       bool insertMiddlePoint) {
   if (insertMiddlePoint)
     points.push_back((points[points.size() - 1] + point) * 0.5);
@@ -639,7 +640,8 @@ void addPointToVector(TThickPoint point, std::vector<TThickPoint> &points,
 //-----------------------------------------------------------------------------
 /*! Return intersection between \b bbox and \b chuck;
     set segmentIndex to index of segment that contains intersection. */
-TThickPoint getIntersectionPoint(TRectD bbox, const TThickQuadratic *chunk,
+TThickPoint getIntersectionPoint(const TRectD &bbox,
+                                 const TThickQuadratic *chunk,
                                  int &segmentIndex,
                                  bool secondChunkIntersection) {
   TStroke stroke;
@@ -721,7 +723,7 @@ TThickPoint getIntersectionPoint(TRectD bbox, const TThickQuadratic *chunk,
 //-----------------------------------------------------------------------------
 /*! Insert \b bbox corners in \b points if \b bbox corners are contained in \b
  * outPoints stroke. */
-void insertBoxCorners(TRectD bbox, std::vector<TThickPoint> &points,
+void insertBoxCorners(const TRectD &bbox, std::vector<TThickPoint> &points,
                       std::vector<TThickPoint> outPoints,
                       int currentSegmentIndex, int precSegmentIndex) {
   if (outPoints[0] != outPoints[(int)outPoints.size() - 1])
@@ -772,7 +774,7 @@ void insertBoxCorners(TRectD bbox, std::vector<TThickPoint> &points,
 
 //-----------------------------------------------------------------------------
 
-TStroke getStrokeByRect(TRectD r) {
+TStroke getStrokeByRect(const TRectD &r) {
   TStroke stroke;
   if (r.isEmpty()) return stroke;
   std::vector<TThickPoint> points;
@@ -792,7 +794,7 @@ TStroke getStrokeByRect(TRectD r) {
 
 //-----------------------------------------------------------------------------
 
-TStroke getIntersectedStroke(TStroke &stroke, TRectD bbox) {
+TStroke getIntersectedStroke(TStroke &stroke, const TRectD &bbox) {
   int cpCount = stroke.getControlPointCount();
   if (cpCount == 0) return stroke;
   // isFirstTime, startSegmentIndex e startOutPoints sono usati nel il caso in

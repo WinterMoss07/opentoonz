@@ -55,7 +55,7 @@ public:
   void loadCustomPanelEntries();
   void registerCustomPanelCommands();
 
-  TPanel* createCustomPanel(const QString panelName, QWidget* parent);
+  TPanel* createCustomPanel(const QString& panelName, QWidget* parent);
 
   void initializeControl(QWidget* customWidget);
 };

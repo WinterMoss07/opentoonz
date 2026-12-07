@@ -2,6 +2,7 @@
 
 #include "ttokenizer.h"
 #include <QString>
+#include <utility>
 
 namespace TSyntax {
 
@@ -20,7 +21,7 @@ Tokenizer::Tokenizer() : m_buffer(), m_index(0) {}
 //-------------------------------------------------------------------
 
 Tokenizer::Tokenizer(std::string buffer) : m_buffer(), m_index(0) {
-  setBuffer(buffer);
+  setBuffer(std::move(buffer));
 }
 
 //===================================================================
@@ -29,7 +30,7 @@ Tokenizer::~Tokenizer() {}
 
 //-------------------------------------------------------------------
 
-void Tokenizer::setBuffer(std::string buffer) {
+void Tokenizer::setBuffer(const std::string &buffer) {
   m_buffer = buffer + '\0';
   m_index  = 0;
   m_tokens.clear();

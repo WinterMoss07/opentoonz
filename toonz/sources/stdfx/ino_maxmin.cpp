@@ -1,4 +1,5 @@
 #include <sstream> /* std::ostringstream */
+#include <utility>
 #include "tfxparam.h"
 #include "stdfx.h"
 
@@ -97,12 +98,12 @@ FX_PLUGIN_IDENTIFIER(ino_maxmin, "inoMaxMinFx");
 //------------------------------------------------------------
 #include "igs_maxmin.h"
 namespace {
-void fx_(const TRasterP in_ras  // with margin
+void fx_(const TRasterP &in_ras  // with margin
          ,
          const int margin, TRasterP out_ras  // no margin
 
          ,
-         const TRasterP refer_ras, const int refer_mode
+         const TRasterP &refer_ras, const int refer_mode
 
          ,
          const int min_sw, const double radius, const double smoothing_edge,
@@ -143,7 +144,8 @@ void fx_(const TRasterP in_ras  // with margin
       ,
       nthread);
 
-  ino::arr_to_ras(out_gr8->getRawData(), ino::channels(), out_ras, margin);
+  ino::arr_to_ras(out_gr8->getRawData(), ino::channels(), std::move(out_ras),
+                  margin);
   out_gr8->unlock();
 }
 }  // namespace

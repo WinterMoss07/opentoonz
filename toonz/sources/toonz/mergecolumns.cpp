@@ -26,6 +26,7 @@
 #include <QRadioButton>
 #include <QPushButton>
 #include <QApplication>
+#include <utility>
 #include "tundo.h"
 #include "tools/toolutils.h"
 #include "timagecache.h"
@@ -212,7 +213,7 @@ public:
                    const std::map<TFrameId, QString> &images, int mColumn,
                    TPalette *palette, bool groupLevels)
       : TUndo()
-      , m_xl(xl)
+      , m_xl(std::move(xl))
       , m_matchlineSessionId(matchlineSessionId)
       , m_level(level)
       , m_column(column)
@@ -449,7 +450,7 @@ bool contains(const std::vector<TFrameId> &v, const TFrameId &val) {
 
 //-----------------------------------------------------------------------------
 
-QString indexes2string(const std::set<TFrameId> fids) {
+QString indexes2string(const std::set<TFrameId> &fids) {
   if (fids.empty()) return "";
 
   QString str;

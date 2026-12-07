@@ -211,7 +211,7 @@ private slots:
   void onTypeChange(int type);  //!< Stores the active vectorization \p type
                                 //! name, and calls \p setType().
 
-  void onFrameName(QString frameName);
+  void onFrameName(const QString &frameName);
   void onFrameDone(int frameCount);
 
   void onPartialDone(int partial, int total);  //!< Partial progress \p partial
@@ -336,7 +336,7 @@ private:
 
   //! Makes connections to low-level partial progress signals and cancel slots,
   //! and invokes the low-level vectorization of \b img.
-  TVectorImageP doVectorize(TImageP img, TPalette *palette,
+  TVectorImageP doVectorize(const TImageP &img, TPalette *palette,
                             const VectorizerConfiguration &conf);
 };
 

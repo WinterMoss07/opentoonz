@@ -38,6 +38,7 @@
 
 // Qt includes
 #include <QCoreApplication>
+#include <utility>
 
 using namespace ToolUtils;
 
@@ -134,12 +135,12 @@ class RectFullColorUndo final : public TFullColorRasterUndo {
 
 public:
   RectFullColorUndo(TTileSetFullColor *tileSet, const TRectD &modifyArea,
-                    TStroke stroke, std::wstring eraseType,
+                    const TStroke &stroke, std::wstring eraseType,
                     TXshSimpleLevel *level, bool invert,
                     const TFrameId &frameId)
       : TFullColorRasterUndo(tileSet, level, frameId, false, false, 0)
       , m_modifyArea(modifyArea)
-      , m_eraseType(eraseType)
+      , m_eraseType(std::move(eraseType))
       , m_invert(invert) {
     m_stroke = new TStroke(stroke);
   }
@@ -267,9 +268,9 @@ void eraseStroke(const TRasterImageP &ri, TStroke *stroke,
   TTileSetFullColor *tileSet = new TTileSetFullColor(ras->getSize());
   tileSet->add(ras, area);
 
-  TUndoManager::manager()->add(
-      new RectFullColorUndo(tileSet, convert(area), *stroke, eraseType,
-                            level.getPointer(), invert, frameId));
+  TUndoManager::manager()->add(new RectFullColorUndo(
+      tileSet, convert(area), *stroke, std::move(eraseType), level.getPointer(),
+      invert, frameId));
 
   eraseImage(ri, image, pos, invert);
 }
@@ -613,7 +614,7 @@ public:
   void update(const TRasterImageP &ri, TRectD selArea,
               const TXshSimpleLevelP &level, bool multi = false,
               const TFrameId &frameId = -1);
-  void multiUpdate(const TRectD firstRect, const TRectD lastRect);
+  void multiUpdate(const TRectD &firstRect, const TRectD &lastRect);
 
   void multiAreaEraser(TFrameId &firstFid, TFrameId &lastFid,
                        const TStroke &firstStroke, const TStroke &lastStroke);
@@ -670,7 +671,7 @@ private:
 //===================================================================================================
 
 FullColorEraserTool::FullColorEraserTool(std::string name)
-    : TTool(name)
+    : TTool(std::move(name))
     , m_size("Size:", 1, 1000, 5, false)
     , m_opacity("Opacity:", 0, 100, 100)
     , m_hardness("Hardness:", 0, 100, 100)
@@ -1432,8 +1433,8 @@ void FullColorEraserTool::onImageChanged() {
 
 //----------------------------------------------------------------------------------------------------------
 
-void FullColorEraserTool::multiUpdate(const TRectD firstRect,
-                                      const TRectD lastRect) {
+void FullColorEraserTool::multiUpdate(const TRectD &firstRect,
+                                      const TRectD &lastRect) {
   bool backward     = false;
   TFrameId firstFid = m_firstFrameId;
   TFrameId lastFid  = getCurrentFid();

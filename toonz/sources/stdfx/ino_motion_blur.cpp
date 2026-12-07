@@ -1,4 +1,5 @@
 #include <sstream> /* std::ostringstream */
+#include <utility>
 #include "tfxparam.h"
 #include "stdfx.h"
 #include "tfxattributes.h"
@@ -65,7 +66,7 @@ public:
     this->getAttributes()->setIsSpeedAware(true);
   }
   //------------------------------------------------------------
-  void get_render_vector(const double frame, const TAffine affine,
+  void get_render_vector(const double frame, const TAffine &affine,
                          TPointD &rend_vect) {
     /*--- ベクトルを得て、render用単位にする ---*/
     if (0 == this->m_depend_move->getValue()) {
@@ -95,7 +96,7 @@ public:
     // rend_vect = rend_vect
     //	* (1.0 / ((info.m_shrinkX + info.m_shrinkY)/2.));
   }
-  int get_render_margin(const double frame, const TAffine affine) {
+  int get_render_margin(const double frame, const TAffine &affine) {
     TPointD rend_vect;
     this->get_render_vector(frame, affine, rend_vect);
     return static_cast<int>(ceil((fabs(rend_vect.x) < fabs(rend_vect.y))
@@ -103,7 +104,7 @@ public:
                                      : fabs(rend_vect.x)) +
                             0.5);
   }
-  void get_render_enlarge(const double frame, const TAffine affine,
+  void get_render_enlarge(const double frame, const TAffine &affine,
                           TRectD &bBox) {
     const int margin = this->get_render_margin(frame, affine);
     if (0 < margin) {
@@ -166,7 +167,7 @@ void arr_to_ras_(const U *arr, const int channels, TRasterPT<T> ras,
     }
   }
 }
-void fx_(const TRasterP in_ras  // with margin
+void fx_(const TRasterP &in_ras  // with margin
          ,
          const int margin, TRasterP out_ras  // no margin
          ,
@@ -217,7 +218,8 @@ void fx_(const TRasterP in_ras  // with margin
   /***vec_to_ras_(out_byt->getRawData(),ino::channels(),out_ras,margin);
   out_byt->unlock();***/
 
-  ino::arr_to_ras(out_gr8->getRawData(), ino::channels(), out_ras, margin);
+  ino::arr_to_ras(out_gr8->getRawData(), ino::channels(), std::move(out_ras),
+                  margin);
   out_gr8->unlock();
 }
 }

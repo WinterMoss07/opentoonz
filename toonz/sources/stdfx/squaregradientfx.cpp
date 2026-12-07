@@ -49,7 +49,7 @@ public:
 template <typename PIXEL>
 void doSquareGradient(const TRasterPT<PIXEL> &ras,
                       const TSpectrumT<PIXEL> &spectrum, TPointD &posTrasf,
-                      TAffine aff, double size) {
+                      const TAffine &aff, double size) {
   PIXEL outpixel = spectrum.getPremultipliedValue(1.);
   int j;
   ras->lock();

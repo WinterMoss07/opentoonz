@@ -7,6 +7,7 @@
 #include <QPixmap>
 #include <QMap>
 #include <QRegularExpression>
+#include <utility>
 #include "tfilepath.h"
 #include "toonz/toonzfolders.h"
 
@@ -146,7 +147,7 @@ class DvDirModelSceneFolderNode final : public DvDirModelSpecialFileFolderNode {
 public:
   DvDirModelSceneFolderNode(DvDirModelNode *parent, std::wstring name,
                             const TFilePath &localPath)
-      : DvDirModelSpecialFileFolderNode(parent, name, localPath) {}
+      : DvDirModelSpecialFileFolderNode(parent, std::move(name), localPath) {}
   void setPath(const TFilePath &path) {
     m_path = path;
     refreshChildren();
@@ -181,7 +182,8 @@ public:
       const QRegularExpression &filter) const;  // Updated from QRegExp
   QList<TFilePath> getMissingFolders() const;
 
-  void insertVersionControlStatus(const QString &fileName, SVNStatus status);
+  void insertVersionControlStatus(const QString &fileName,
+                                  const SVNStatus &status);
   SVNStatus getVersionControlStatus(const QString &fileName);
 
   // Refresh the status map
@@ -273,7 +275,7 @@ class DvDirModelDayNode final : public DvDirModelNode {
   std::string m_dayDateString;
 
 public:
-  DvDirModelDayNode(DvDirModelNode *parent, std::wstring dayDateString);
+  DvDirModelDayNode(DvDirModelNode *parent, const std::wstring &dayDateString);
   void refreshChildren() override {}
   void visualizeContent(FileBrowser *browser) override;
   QPixmap getPixmap(bool isOpen) const override;

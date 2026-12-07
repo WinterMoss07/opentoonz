@@ -157,7 +157,7 @@ private:
 
 class DVAPI OnionSkinMaskModifier {
 public:
-  OnionSkinMaskModifier(OnionSkinMask mask, int currentRow);
+  OnionSkinMaskModifier(const OnionSkinMask &mask, int currentRow);
 
   const OnionSkinMask &getMask() const { return m_curMask; }
 

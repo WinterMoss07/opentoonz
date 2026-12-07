@@ -135,6 +135,6 @@ std::ostream &operator<<(std::ostream &out, const TStageObjectId &id);
 /*!
   Return a \b TStageObjectId from \b string \b s.
 */
-TStageObjectId toStageObjectId(std::string s);
+TStageObjectId toStageObjectId(const std::string &s);
 
 #endif

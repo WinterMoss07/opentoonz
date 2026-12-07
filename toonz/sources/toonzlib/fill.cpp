@@ -924,7 +924,7 @@ bool floodCheck(const TPixel32 &clickColor, const TPixel32 *targetPix,
   int fillDepth2 = fillDepth * fillDepth;
   return !doesStemFill(clickColor, targetPix, fillDepth2);
 }
-bool scanTransparentRegion(TRasterCM32P ras, int x, int y,
+bool scanTransparentRegion(const TRasterCM32P &ras, int x, int y,
                            std::vector<TPoint> &points, bool *visited,
                            const int maxSize) {
   if (!ras) return false;
@@ -943,7 +943,7 @@ bool scanTransparentRegion(TRasterCM32P ras, int x, int y,
   ret = ret && points.size() <= static_cast<size_t>(maxSize);
   return ret;
 }
-int getMostFrequentNeighborStyleId(TRasterCM32P ras,
+int getMostFrequentNeighborStyleId(const TRasterCM32P &ras,
                                    const std::vector<TPoint> &points,
                                    const bool *visited, bool &fillInk) {
   if (!ras) return 0;

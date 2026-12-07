@@ -105,14 +105,14 @@ void TSoundTrackWriter::getSupportedFormats(QStringList &names) {
 //
 //===========================================================
 
-void TSoundTrackReader::define(QString extension,
+void TSoundTrackReader::define(const QString &extension,
                                TSoundTrackReaderCreateProc *proc) {
   SoundTrackReaderTable[extension] = proc;
 }
 
 //-----------------------------------------------------------
 
-void TSoundTrackWriter::define(QString extension,
+void TSoundTrackWriter::define(const QString &extension,
                                TSoundTrackWriterCreateProc *proc) {
   SoundTrackWriterTable[extension] = proc;
 }

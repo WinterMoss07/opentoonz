@@ -44,7 +44,7 @@ class ExpressionReferenceManager : public QObject,
   bool refreshParamsRef(TDoubleParam* curve, TXsheet* xsh = nullptr);
 
   void replaceExpressionTexts(
-      TDoubleParam* curve, const std::map<std::string, std::string> replaceMap,
+      TDoubleParam* curve, const std::map<std::string, std::string>& replaceMap,
       TXsheet* xsh = nullptr);
 
   bool doCheckReferenceDeletion(

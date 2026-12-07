@@ -24,6 +24,7 @@
 #include <QHBoxLayout>
 #include <QList>
 #include <QEvent>
+#include <utility>
 
 #include "vectorizerswatch.h"
 
@@ -131,7 +132,7 @@ public:
   bool update(TImageP &img);
   bool invalidate(TImageP &img);
 
-  void notifyDone(TImageP img);
+  void notifyDone(const TImageP &img);
 };
 
 }  // Local namespace
@@ -185,7 +186,7 @@ bool VectorizationBuilder::invalidate(TImageP &img) {
 
 //-----------------------------------------------------------------------------
 
-void VectorizationBuilder::notifyDone(TImageP img) {
+void VectorizationBuilder::notifyDone(const TImageP &img) {
   m_image = img;
 
   QList<VectorizerSwatchArea *>::iterator it;
@@ -222,7 +223,9 @@ void VectorizationBuilder::prepareSupstitutePaletteIfNeeded(int row, int col) {
 
 VectorizationSwatchTask::VectorizationSwatchTask(int row, int col,
                                                  TPaletteP substitutePalette)
-    : m_row(row), m_col(col), m_substitutePalette(substitutePalette) {
+    : m_row(row)
+    , m_col(col)
+    , m_substitutePalette(std::move(substitutePalette)) {
   // Establish connections to default slots; the started one must be blocking,
   // so that run() awaits until it has been performed.
 

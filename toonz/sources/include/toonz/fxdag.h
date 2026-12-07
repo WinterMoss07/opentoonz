@@ -68,7 +68,7 @@ public:
 
   void getFxs(std::vector<TFx *> &fxs) const;
 
-  TFx *getFxById(std::wstring id) const;
+  TFx *getFxById(const std::wstring &id) const;
 
   void setDagGridDimension(int dim) { m_dagGridDimension = dim; }
   int getDagGridDimension() const { return m_dagGridDimension; }

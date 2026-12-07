@@ -108,7 +108,7 @@ void qt_mac_set_menubar_merge(bool enable);
 #define NO_LICENSE
 //-----------------------------------------------------------------------------
 
-static void fatalError(QString msg) {
+static void fatalError(const QString &msg) {
   DVGui::MsgBoxInPopup(
       CRITICAL,
       msg + "\n" +

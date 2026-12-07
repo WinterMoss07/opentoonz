@@ -110,7 +110,7 @@ public:
 
 private:
   void getImageInfo(TImageInfo &imageInfo, TXshSimpleLevel *sl,
-                    TFrameId frameId);
+                    const TFrameId &frameId);
 
   TImageP applyTzpFxs(TToonzImageP &ti, double frame,
                       const TRenderSettings &info);

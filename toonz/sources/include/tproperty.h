@@ -7,6 +7,7 @@
 #include "tstringid.h"
 
 #include <cstdint>
+#include <utility>
 
 #undef DVAPI
 #undef DVVAR
@@ -69,11 +70,10 @@ public:
   class TypeError {};
   class RangeError {};
 
-  TProperty(std::string name):
-    m_name(name),
-    m_visible(true),
-    m_qstringName(QString::fromStdString(name))
-    { }
+  TProperty(const std::string &name)
+      : m_name(name)
+      , m_visible(true)
+      , m_qstringName(QString::fromStdString(name)) {}
 
   virtual ~TProperty() {}
 
@@ -96,7 +96,7 @@ public:
 
   // Used to pass action name
   std::string getId() const { return m_id; }
-  void setId(std::string id) { m_id = id; }
+  void setId(std::string id) { m_id = std::move(id); }
 
   bool getVisible() const { return m_visible; }
   void setVisible(bool state) { m_visible = state; }
@@ -118,7 +118,7 @@ public:
 
   TRangeProperty(std::string name, T minValue, T maxValue, T value,
                  bool isMaxRangeLimited = true)
-      : TProperty(name)
+      : TProperty(std::move(name))
       , m_range(minValue, maxValue)
       , m_value(minValue)
       , m_isMaxRangeLimited(isMaxRangeLimited)
@@ -178,7 +178,7 @@ public:
 
   TDoublePairProperty(std::string name, double minValue, double maxValue,
                       double v0, double v1, bool isMaxRangeLimited = true)
-      : TProperty(name)
+      : TProperty(std::move(name))
       , m_range(Range(minValue, maxValue))
       , m_isMaxRangeLimited(isMaxRangeLimited)
       , m_isLinearSlider(true) {
@@ -224,7 +224,7 @@ public:
 
   TIntPairProperty(std::string name, int minValue, int maxValue, int v0, int v1,
                    bool isMaxRangeLimited = true)
-      : TProperty(name)
+      : TProperty(std::move(name))
       , m_range(minValue, maxValue)
       , m_isMaxRangeLimited(isMaxRangeLimited)
       , m_isLinearSlider(true) {
@@ -266,7 +266,7 @@ private:
 class DVAPI TBoolProperty final : public TProperty {
 public:
   TBoolProperty(std::string name, bool value)
-      : TProperty(name), m_value(value) {}
+      : TProperty(std::move(name)), m_value(value) {}
 
   TProperty *clone() const override { return new TBoolProperty(*this); }
 
@@ -284,11 +284,11 @@ private:
 class DVAPI TStringProperty final : public TProperty {
 public:
   TStringProperty(std::string name, std::wstring value)
-      : TProperty(name), m_value(value) {}
+      : TProperty(std::move(name)), m_value(std::move(value)) {}
 
   TProperty *clone() const override { return new TStringProperty(*this); }
 
-  void setValue(std::wstring v) { m_value = v; }
+  void setValue(std::wstring v) { m_value = std::move(v); }
   std::wstring getValue() const { return m_value; }
   std::string getValueAsString() override { return ::to_string(m_value); }
   void accept(Visitor &v) override { v.visit(this); };
@@ -302,11 +302,11 @@ private:
 class DVAPI TStyleIndexProperty final : public TProperty {
 public:
   TStyleIndexProperty(std::string name, std::wstring value)
-      : TProperty(name), m_value(value) {}
+      : TProperty(std::move(name)), m_value(std::move(value)) {}
 
   TProperty *clone() const override { return new TStyleIndexProperty(*this); }
 
-  void setValue(std::wstring v) { m_value = v; }
+  void setValue(std::wstring v) { m_value = std::move(v); }
   std::wstring getValue() const { return m_value; }
 
   std::string getValueAsString() override { return ::to_string(m_value); }
@@ -322,7 +322,7 @@ private:
 class DVAPI TPointerProperty final : public TProperty {
 public:
   TPointerProperty(std::string name, void *value)
-      : TProperty(name), m_value(value) {}
+      : TProperty(std::move(name)), m_value(value) {}
 
   TProperty *clone() const override { return new TPointerProperty(*this); }
 
@@ -381,16 +381,19 @@ public:
     return ret;
   }
 
-  void addValueWithUIName(std::wstring value, const QString &name, const QString &iconName = QString()) {
+  void addValueWithUIName(const std::wstring &value, const QString &name,
+                          const QString &iconName = QString()) {
     if (m_index == -1) m_index = 0;
     m_range.push_back(value);
     m_items.push_back(Item(name, iconName));
   }
 
-  void addValue(std::wstring value, const QString &iconName = QString())
-    { addValueWithUIName(value, QString::fromStdWString(value), iconName); }
+  void addValue(const std::wstring &value,
+                const QString &iconName = QString()) {
+    addValueWithUIName(value, QString::fromStdWString(value), iconName);
+  }
 
-  void setItemUIName(std::wstring value, const QString &name) {
+  void setItemUIName(const std::wstring &value, const QString &name) {
     int index = indexOf(value);
     if (index < 0 || index >= (int)m_items.size()) throw RangeError();
     m_items[index].UIName = name;

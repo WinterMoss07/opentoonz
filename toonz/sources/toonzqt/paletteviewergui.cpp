@@ -1100,8 +1100,8 @@ void PageViewer::mouseDoubleClickEvent(QMouseEvent *e) {
 }
 
 //-----------------------------------------------------------------------------
-void PageViewer::createMenuAction(QMenu &menu, const char *id, QString name,
-                                  const char *slot) {
+void PageViewer::createMenuAction(QMenu &menu, const char *id,
+                                  const QString &name, const char *slot) {
   bool ret     = true;
   QAction *act = menu.addAction(name);
   std::string slotName(slot);

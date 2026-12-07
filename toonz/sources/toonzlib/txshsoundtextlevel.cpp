@@ -1,5 +1,7 @@
 
 
+#include <utility>
+
 #include "toonz/txshsoundtextlevel.h"
 #include "toonz/txshleveltypes.h"
 #include "tstream.h"
@@ -13,7 +15,7 @@ PERSIST_IDENTIFIER(TXshSoundTextLevel, "soundTextLevel")
 //=============================================================================
 
 TXshSoundTextLevel::TXshSoundTextLevel(std::wstring name)
-    : TXshLevel(m_classCode, name), m_framesText() {}
+    : TXshLevel(m_classCode, std::move(name)), m_framesText() {}
 
 //-----------------------------------------------------------------------------
 
@@ -28,7 +30,7 @@ TXshSoundTextLevel *TXshSoundTextLevel::clone() const {
 
 //-----------------------------------------------------------------------------
 
-void TXshSoundTextLevel::setFrameText(int frameIndex, QString text) {
+void TXshSoundTextLevel::setFrameText(int frameIndex, const QString &text) {
   while (frameIndex >= m_framesText.size()) {
     m_framesText.append(QString(" "));
   }

@@ -59,6 +59,7 @@
 #include <QSet>
 
 #include <memory>
+#include <utility>
 
 //*************************************************************************
 //    Local Namespace  stuff
@@ -463,7 +464,7 @@ class PasteColumnsUndo : public TUndo {
   ColumnFxLinks m_columnLinks;
 
 public:
-  PasteColumnsUndo(std::set<int> indices) : m_indices(indices) {
+  PasteColumnsUndo(const std::set<int> &indices) : m_indices(indices) {
     TApp *app    = TApp::instance();
     m_data       = new StageObjectsData();
     TXsheet *xsh = app->getCurrentXsheet()->getXsheet();
@@ -1557,7 +1558,8 @@ ColumnsStatusCommand
 // pasting the newly created vector column.
 class ConvertToVectorUndo final : public PasteColumnsUndo {
 public:
-  ConvertToVectorUndo(std::set<int> indices) : PasteColumnsUndo(indices){};
+  ConvertToVectorUndo(std::set<int> indices)
+      : PasteColumnsUndo(std::move(indices)){};
 
   QString getHistoryString() override {
     return QObject::tr("Convert to Vectors");

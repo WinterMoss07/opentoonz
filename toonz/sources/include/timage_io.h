@@ -138,7 +138,7 @@ Note: if the region, or part of it, is not contained in the image
   // TDimension getSize() const;
   // virtual TRect getBBox() const = 0;
 
-  static void define(QString extension, TImageReaderCreateProc *proc);
+  static void define(const QString &extension, TImageReaderCreateProc *proc);
 
   void enable16BitRead(bool is64bitEnabled) {
     m_is64BitEnabled = is64bitEnabled;
@@ -161,7 +161,7 @@ Note: if the region, or part of it, is not contained in the image
 Set image's region.
 Region dimension doesn't consider shrink.
 */
-  void setRegion(TRect rect) { m_region = rect; }
+  void setRegion(const TRect &rect) { m_region = rect; }
   /*!
 Returns the image region.
 Region dimension doesn't consider shrink
@@ -232,15 +232,15 @@ public:
 
   virtual void save(const TImageP &img);
   virtual bool is64bitOutputSupported() { return true; }
-  static void save(const TFilePath &, TRasterP);
+  static void save(const TFilePath &, const TRasterP &);
   static void save(const TFilePath &, const TImageP &);
 
   static void getSupportedFormats(QStringList &names, bool onlyRenderFormats);
 
-  static void define(QString extension, TImageWriterCreateProc *proc,
+  static void define(const QString &extension, TImageWriterCreateProc *proc,
                      bool isRenderFormat);
 
-  static void setBackgroundColor(TPixel32 color);
+  static void setBackgroundColor(const TPixel32 &color);
   static TPixel32 getBackgroundColor();
 };
 

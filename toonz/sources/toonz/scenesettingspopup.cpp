@@ -34,6 +34,7 @@
 #include <QMainWindow>
 #include <QPainter>
 #include <QPushButton>
+#include <utility>
 
 using namespace DVGui;
 
@@ -58,11 +59,11 @@ class EditCellMarkUndo final : public TUndo {
   }
 
 public:
-  EditCellMarkUndo(int id, TPixel32 color) : EditCellMarkUndo(id) {
+  EditCellMarkUndo(int id, const TPixel32 &color) : EditCellMarkUndo(id) {
     m_markAfter = {m_markBefore.name, color};
   }
   EditCellMarkUndo(int id, QString name) : EditCellMarkUndo(id) {
-    m_markAfter = {name, m_markBefore.color};
+    m_markAfter = {std::move(name), m_markBefore.color};
   }
 
   void set(const TSceneProperties::CellMark &mark) const {
@@ -93,7 +94,7 @@ class EditColorFilterUndo final : public TUndo {
   ColorFiltersPopup *m_popup;
 
 public:
-  EditColorFilterUndo(int id, TPixel32 color, QString name,
+  EditColorFilterUndo(int id, const TPixel32 &color, QString name,
                       ColorFiltersPopup *popup)
       : m_id(id), m_popup(popup) {
     m_filterBefore = TApp::instance()
@@ -101,7 +102,7 @@ public:
                          ->getScene()
                          ->getProperties()
                          ->getColorFilter(id);
-    m_filterAfter = {name, color};
+    m_filterAfter = {std::move(name), color};
   }
 
   void set(const TSceneProperties::ColorFilter &filter) const {

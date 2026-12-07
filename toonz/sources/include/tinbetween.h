@@ -33,7 +33,7 @@ public:
 
   static double interpolation(double t, enum TweenAlgorithm);
 
-  TInbetween(const TVectorImageP firstImage, const TVectorImageP lastImage);
+  TInbetween(const TVectorImageP& firstImage, const TVectorImageP& lastImage);
 
   virtual ~TInbetween();
 

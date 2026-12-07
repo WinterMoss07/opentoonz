@@ -109,7 +109,7 @@ public:
   void updateTranslation() override;
 
   void addPrimitive(Primitive* p);
-  void changeType(std::wstring name);
+  void changeType(const std::wstring& name);
 
   bool preLeftButtonDown() override;
   void leftButtonDown(const TPointD& p, const TMouseEvent& e) override;

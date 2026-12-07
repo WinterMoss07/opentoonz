@@ -50,6 +50,7 @@
 
 // STD includes
 #include <ctime>
+#include <utility>
 
 //*********************************************************************************
 //    Reverse Cells  command
@@ -596,7 +597,7 @@ ReframeUndo::ReframeUndo(int r0, int r1, std::vector<int> columnIndeces,
     : m_r0(r0)
     , m_r1(r1)
     , m_step(step)
-    , m_columnIndeces(columnIndeces)
+    , m_columnIndeces(std::move(columnIndeces))
     , m_withBlank(withBlank) {
   TXsheet *xsh = TApp::instance()->getCurrentXsheet()->getXsheet();
 

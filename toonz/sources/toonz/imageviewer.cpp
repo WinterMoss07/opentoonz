@@ -40,6 +40,7 @@
 #include <QWheelEvent>
 #include <QOpenGLFramebufferObject>
 #include <QGestureEvent>
+#include <utility>
 
 //===================================================================================
 
@@ -56,7 +57,7 @@ extern void getSafeAreaSizeList(QList<QList<double>> &_sizeList);
 
 namespace {
 // enable to choose safe area from a list, and enable to draw multiple lines
-void drawSafeArea(const TRectD box) {
+void drawSafeArea(const TRectD &box) {
   glPushMatrix();
   glLoadIdentity();
 
@@ -403,7 +404,7 @@ ImageViewer::~ImageViewer() {
 /*! Set current image to \b image and update. If Histogram is visible set its
  * image.
  */
-void ImageViewer::setImage(TImageP image, TImageP orgImage) {
+void ImageViewer::setImage(const TImageP &image, const TImageP &orgImage) {
   m_image    = image;
   m_orgImage = orgImage;
 
@@ -427,7 +428,7 @@ void ImageViewer::setImage(TImageP image, TImageP orgImage) {
 
 //-------------------------------------------------------------------
 
-void ImageViewer::setHistogramTitle(QString levelName) {
+void ImageViewer::setHistogramTitle(const QString &levelName) {
   if (m_isHistogramEnable && m_histogramPopup->isVisible()) {
     QString histogramTitle = QString("Histogram  ::  ") + levelName;
     m_histogramPopup->setTitle(histogramTitle);
@@ -1050,7 +1051,7 @@ void ImageViewer::pickColor(QMouseEvent *event, bool putValueToStyleEditor) {
  */
 void ImageViewer::rectPickColor(bool putValueToStyleEditor) {
   auto isRas32 = [this](TImageP img) -> bool {
-    TRasterImageP ri = img;
+    TRasterImageP ri = std::move(img);
     if (!ri) return false;
     TRaster32P ras32 = ri->getRaster();
     if (!ras32) return false;
@@ -1336,7 +1337,7 @@ void ImageViewer::swapCompared() {
 
 //-----------------------------------------------------------------------------
 
-void ImageViewer::setViewAff(TAffine viewAff) {
+void ImageViewer::setViewAff(const TAffine &viewAff) {
   m_viewAff = viewAff;
   update();
   if (m_flipbook && m_flipbook->getPreviewedFx())

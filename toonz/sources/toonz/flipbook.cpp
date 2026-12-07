@@ -156,7 +156,7 @@ inline TRectD getImageBoundsD(const TImageP &img) {
 
     \sa FlipBookPool class.
 */
-FlipBook::FlipBook(QWidget *parent, QString viewerTitle,
+FlipBook::FlipBook(QWidget *parent, const QString &viewerTitle,
                    std::vector<int> flipConsoleButtonMask, UCHAR flags,
                    bool isColorModel)  //, bool showOnlyPlayBackgroundButton)
     : QWidget(parent)

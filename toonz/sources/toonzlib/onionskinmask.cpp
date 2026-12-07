@@ -174,7 +174,8 @@ void OnionSkinMask::setShiftTraceGhostCenter(int index, const TPointD &center) {
 //    OnionSkinMaskModifier  implementation
 //***************************************************************************
 
-OnionSkinMaskModifier::OnionSkinMaskModifier(OnionSkinMask mask, int currentRow)
+OnionSkinMaskModifier::OnionSkinMaskModifier(const OnionSkinMask &mask,
+                                             int currentRow)
     : m_oldMask(mask)
     , m_curMask(mask)
     , m_firstRow(0)

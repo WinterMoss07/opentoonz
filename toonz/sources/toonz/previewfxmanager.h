@@ -83,10 +83,10 @@ public:
   //! allow changes of the flipbook's
   //! view affine before it.
   //! The associated flipbook is returned, in case it has been created.
-  FlipBook *showNewPreview(TFxP fx, bool forceFlipbook = false);
+  FlipBook *showNewPreview(const TFxP &fx, bool forceFlipbook = false);
 
   //! Updates the fx's preview on the associated flipbooks' current views.
-  void refreshView(TFxP fx);
+  void refreshView(const TFxP &fx);
 
   //! Detaches the specified flipbook from the manager's control. Optionally,
   //! the flipbooks may keep the already
@@ -102,16 +102,16 @@ public:
 
   //! Resets the PreviewFxManager for input fx. All previously rendered previews
   //! for it are cleared.
-  void reset(TFxP fx);
+  void reset(const TFxP &fx);
   //! Resets the PreviewFxManager together with all internal rendering objects.
   void reset(bool detachFlipbooks = true);
   //! Resets the PreviewFxManager for input fx at frame. The previous rendered
   //! preview is cleared.
-  void reset(TFxP fx, int frame);
+  void reset(const TFxP &fx, int frame);
 
   // return true if the preview fx instance for specified fx is with sub-camera
   // activated
-  bool isSubCameraActive(TFxP fx);
+  bool isSubCameraActive(const TFxP &fx);
 
 private:
   friend class PreviewFxInstance;
@@ -133,8 +133,10 @@ protected slots:
   void onXsheetChanged();
   void onObjectChanged(bool isDragging);
 
-  void onStartedFrame(unsigned long fxId, TRenderPort::RenderData renderData);
-  void onRenderedFrame(unsigned long fxId, TRenderPort::RenderData renderData);
+  void onStartedFrame(unsigned long fxId,
+                      const TRenderPort::RenderData &renderData);
+  void onRenderedFrame(unsigned long fxId,
+                       const TRenderPort::RenderData &renderData);
 
   void onRefreshViewRects(unsigned long id);
 };

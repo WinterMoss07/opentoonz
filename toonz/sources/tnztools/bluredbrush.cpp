@@ -296,7 +296,7 @@ double BluredBrush::getNextPadPosition(const TThickQuadratic &q,
 
 //----------------------------------------------------------------------------------
 
-void BluredBrush::updateDrawing(const TRasterP ras, const TRasterP rasBackup,
+void BluredBrush::updateDrawing(const TRasterP &ras, const TRasterP &rasBackup,
                                 const TPixel32 &color, const TRect &bbox,
                                 double opacity) const {
   TRect rasRect    = ras->getBounds();
@@ -344,7 +344,7 @@ void BluredBrush::updateDrawing(const TRasterP ras, const TRasterP rasBackup,
 
 //----------------------------------------------------------------------------------
 
-void BluredBrush::eraseDrawing(const TRasterP ras, const TRasterP rasBackup,
+void BluredBrush::eraseDrawing(const TRasterP &ras, const TRasterP &rasBackup,
                                const TRect &bbox, double opacity) const {
   if (!ras) return;
 
@@ -390,8 +390,8 @@ void BluredBrush::eraseDrawing(const TRasterP ras, const TRasterP rasBackup,
 
 //----------------------------------------------------------------------------------
 
-void BluredBrush::updateDrawing(const TRasterCM32P rasCM,
-                                const TRasterCM32P rasBackupCM,
+void BluredBrush::updateDrawing(const TRasterCM32P &rasCM,
+                                const TRasterCM32P &rasBackupCM,
                                 const TRect &bbox, int styleId,
                                 int drawOrderMode, bool lockAlpha) const {
   if (!rasCM) return;
@@ -407,8 +407,8 @@ void BluredBrush::updateDrawing(const TRasterCM32P rasCM,
 
 //----------------------------------------------------------------------------------
 
-void BluredBrush::eraseDrawing(const TRasterCM32P rasCM,
-                               const TRasterCM32P rasBackupCM,
+void BluredBrush::eraseDrawing(const TRasterCM32P &rasCM,
+                               const TRasterCM32P &rasBackupCM,
                                const TRect &bbox, bool selective,
                                int selectedStyleId,
                                const std::wstring &mode) const {

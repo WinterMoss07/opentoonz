@@ -252,7 +252,7 @@ public:
   void setRange(double minValue, double maxValue) override;
   void getRange(double &minValue, double &maxValue) override;
 
-  void setMeasure(std::string measureName);
+  void setMeasure(const std::string &measureName);
 
   void setDecimals(int decimals);
   int getDecimals() override;

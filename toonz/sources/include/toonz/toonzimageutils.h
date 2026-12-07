@@ -29,15 +29,16 @@ class TXshLevel;
 
 namespace ToonzImageUtils {
 
-DVAPI TRect convertWorldToRaster(const TRectD area, const TToonzImageP ti);
-DVAPI TRectD convertRasterToWorld(const TRect area, const TToonzImageP ti);
+DVAPI TRect convertWorldToRaster(const TRectD &area, const TToonzImageP &ti);
+DVAPI TRectD convertRasterToWorld(const TRect &area, const TToonzImageP &ti);
 
 // Disegna una ink stroke sulla toonzImage con il colore inkId.
 // Se e' vero selective, disegna solo sulle zone senza altri ink.
 // Se e' vero filled, riempe le parti chiuse (sempre con inkId).
 // ritorna la bounding box (coordinate image) dell'area modificata
 DVAPI TRect addInkStroke(const TToonzImageP &ti, TStroke *stroke, int inkId,
-                         bool selective, bool filled, TRectD clip = TRectD(),
+                         bool selective, bool filled,
+                         const TRectD &clip  = TRectD(),
                          bool doAntialiasing = true);
 
 //-------------------------------------------------------------------

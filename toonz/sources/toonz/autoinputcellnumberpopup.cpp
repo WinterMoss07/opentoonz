@@ -30,6 +30,7 @@
 #include <QPushButton>
 
 #include <iostream>
+#include <utility>
 
 namespace {
 class AutoInputCellNumberUndo final : public TUndo {
@@ -105,8 +106,8 @@ AutoInputCellNumberUndo::AutoInputCellNumberUndo(int increment, int interval,
     , m_r0(r0)
     , m_r1(r1)
     , m_isOverwrite(isOverwrite)
-    , m_columnIndices(columnIndices)
-    , m_levels(levels) {
+    , m_columnIndices(std::move(columnIndices))
+    , m_levels(std::move(levels)) {
   if (Preferences::instance()->isShowFrameNumberWithLettersEnabled())
     m_increment *= 10;
 

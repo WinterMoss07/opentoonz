@@ -113,7 +113,7 @@ TStageObjectParams *TStageObjectParams::clone() {
 // Utility Functions
 //---------------------------------------------------------------------------
 
-TStageObjectId toStageObjectId(string s) {
+TStageObjectId toStageObjectId(const string &s) {
   if (s == "None")
     return TStageObjectId::NoneId;
   else if (s == "Table")
@@ -345,7 +345,7 @@ TStageObject::LazyData::LazyData() : m_time(-1.0) {}
 //    TStageObject  implementation
 //************************************************************************************************
 
-TStageObject::TStageObject(TStageObjectTree *tree, TStageObjectId id)
+TStageObject::TStageObject(TStageObjectTree *tree, const TStageObjectId &id)
     : m_tree(tree)
     , m_id(id)
     , m_parent(0)

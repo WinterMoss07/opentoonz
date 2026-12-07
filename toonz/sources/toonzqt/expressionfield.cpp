@@ -187,7 +187,7 @@ void ExpressionField::showEvent(QShowEvent *e) { QTextEdit::showEvent(e); }
 
 void ExpressionField::hideEvent(QHideEvent *e) { QTextEdit::hideEvent(e); }
 
-void ExpressionField::setExpression(std::string expression) {
+void ExpressionField::setExpression(const std::string &expression) {
   setPlainText(QString::fromStdString(expression));
 }
 

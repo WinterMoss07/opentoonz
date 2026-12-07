@@ -1,5 +1,7 @@
 
 
+#include <utility>
+
 #include "trop.h"
 #include "tpixelutils.h"
 
@@ -31,8 +33,8 @@ void buildLUT(Chan *lut, double a, double k, int chanLow, int chanHigh) {
 //-----------------------------------------------------------------------------
 
 template <typename T>
-void do_greyScale_lut(TRasterPT<T> rout, TRasterPT<T> rin, double a, double k,
-                      int out0, int out1) {
+void do_greyScale_lut(const TRasterPT<T> &rout, const TRasterPT<T> &rin,
+                      double a, double k, int out0, int out1) {
   assert(rout->getSize() == rin->getSize());
 
   typedef typename T::Channel Channel;
@@ -62,8 +64,9 @@ void do_greyScale_lut(TRasterPT<T> rout, TRasterPT<T> rin, double a, double k,
 //-----------------------------------------------------------------------------
 
 template <typename T>
-void do_greyAdjust(TRasterPT<T> rout, TRasterPT<T> rin, const int in0,
-                   const int in1, const int out0, const int out1) {
+void do_greyAdjust(const TRasterPT<T> &rout, const TRasterPT<T> &rin,
+                   const int in0, const int in1, const int out0,
+                   const int out1) {
   typedef typename T::Channel Channel;
 
   assert(rout->getSize() == rin->getSize());
@@ -78,8 +81,9 @@ void do_greyAdjust(TRasterPT<T> rout, TRasterPT<T> rin, const int in0,
 //-----------------------------------------------------------------------------
 
 template <typename T>
-void do_rgbmScale_lut(TRasterPT<T> rout, TRasterPT<T> rin, const double *a,
-                      const double *k, const int *out0, const int *out1) {
+void do_rgbmScale_lut(const TRasterPT<T> &rout, const TRasterPT<T> &rin,
+                      const double *a, const double *k, const int *out0,
+                      const int *out1) {
   assert(rout->getSize() == rin->getSize());
 
   typedef typename T::Channel Channel;
@@ -143,8 +147,9 @@ void do_rgbmScale_lut(TRasterPT<T> rout, TRasterPT<T> rin, const double *a,
 //-----------------------------------------------------------------------------
 
 template <typename T>
-void do_rgbmScale(TRasterPT<T> rout, TRasterPT<T> rin, const double *a,
-                  const double *k, const int *out0, const int *out1) {
+void do_rgbmScale(const TRasterPT<T> &rout, const TRasterPT<T> &rin,
+                  const double *a, const double *k, const int *out0,
+                  const int *out1) {
   assert(rout->getSize() == rin->getSize());
 
   typedef typename T::Channel Channel;
@@ -194,8 +199,9 @@ void do_rgbmScale(TRasterPT<T> rout, TRasterPT<T> rin, const double *a,
 //-----------------------------------------------------------------------------
 
 template <>
-void do_rgbmScale<TPixelF>(TRasterFP rout, TRasterFP rin, const double *a,
-                           const double *k, const int *out0, const int *out1) {
+void do_rgbmScale<TPixelF>(const TRasterFP &rout, const TRasterFP &rin,
+                           const double *a, const double *k, const int *out0,
+                           const int *out1) {
   assert(rout->getSize() == rin->getSize());
 
   float fac = 1.f / 255.f;
@@ -239,8 +245,9 @@ void do_rgbmScale<TPixelF>(TRasterFP rout, TRasterFP rin, const double *a,
 
 //-----------------------------------------------------------------------------
 
-void do_rgbmScaleFloat(TRasterFP rout, TRasterFP rin, const double *a,
-                       const double *k, const int *out0, const int *out1) {
+void do_rgbmScaleFloat(const TRasterFP &rout, const TRasterFP &rin,
+                       const double *a, const double *k, const int *out0,
+                       const int *out1) {
   assert(rout->getSize() == rin->getSize());
   float fac   = 1.f / 255.f;
   float out0R = std::max(fac * (float)out0[0], 0.f);
@@ -284,9 +291,9 @@ void do_rgbmScaleFloat(TRasterFP rout, TRasterFP rin, const double *a,
 //-----------------------------------------------------------------------------
 
 template <typename T, typename ScaleFunc>
-void do_rgbmAdjust(TRasterPT<T> rout, TRasterPT<T> rin, ScaleFunc scaleFunc,
-                   const int *in0, const int *in1, const int *out0,
-                   const int *out1, bool doClamp = true) {
+void do_rgbmAdjust(const TRasterPT<T> &rout, const TRasterPT<T> &rin,
+                   ScaleFunc scaleFunc, const int *in0, const int *in1,
+                   const int *out0, const int *out1, bool doClamp = true) {
   assert(rout->getSize() == rin->getSize());
 
   double a[5], k[5];
@@ -333,7 +340,7 @@ void do_rgbmAdjust(TRasterPT<T> rout, TRasterPT<T> rin, ScaleFunc scaleFunc,
 
 //-----------------------------------------------------------------------------
 
-void TRop::rgbmScale(TRasterP rout, TRasterP rin, const double *k,
+void TRop::rgbmScale(const TRasterP &rout, const TRasterP &rin, const double *k,
                      const double *a, const int *out0, const int *out1) {
   if (rout->getSize() != rin->getSize()) throw TRopException("size mismatch");
 
@@ -378,12 +385,12 @@ void TRop::rgbmScale(TRasterP rout, TRasterP rin, double kr, double kg,
   out0[0] = out0[1] = out0[2] = out0[3] = 0;
   out1[0] = out1[1] = out1[2] = out1[3] = 255;
 
-  rgbmScale(rout, rin, k, a, out0, out1);
+  rgbmScale(std::move(rout), std::move(rin), k, a, out0, out1);
 }
 
 //-----------------------------------------------------------------------------
 
-void TRop::rgbmAdjust(TRasterP rout, TRasterP rin, const int *in0,
+void TRop::rgbmAdjust(const TRasterP &rout, const TRasterP &rin, const int *in0,
                       const int *in1, const int *out0, const int *out1) {
   if (rout->getSize() != rin->getSize()) throw TRopException("size mismatch");
 

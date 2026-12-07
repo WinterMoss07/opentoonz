@@ -177,7 +177,8 @@ public:
   int getMemoryRequirement(const TRectD &rect, double frame,
                            const TRenderSettings &info) override;
   bool canHandle(const TRenderSettings &info, double frame) override;
-  bool addInputPort(const std::string &nm, std::shared_ptr<TFxPort> port);
+  bool addInputPort(const std::string &nm,
+                    const std::shared_ptr<TFxPort> &port);
   bool addOutputPort(const std::string &nm, TRasterFxPort *port);
 
   TFx *clone(bool recursive) const override;

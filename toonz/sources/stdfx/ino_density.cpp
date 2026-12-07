@@ -55,8 +55,8 @@ FX_PLUGIN_IDENTIFIER(ino_density, "inoDensityFx");
 
 namespace {
 
-void fx_(TRasterP in_ras, TRasterP refer_ras, const int refer_mode,
-         const double density) {
+void fx_(const TRasterP &in_ras, const TRasterP &refer_ras,
+         const int refer_mode, const double density) {
   TRasterGR8P ref_gr8;
   if ((refer_ras != nullptr) && (0 <= refer_mode)) {
     ref_gr8 = TRasterGR8P(in_ras->getLy(), in_ras->getLx() * sizeof(float));

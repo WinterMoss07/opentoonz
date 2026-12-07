@@ -45,6 +45,7 @@
 #include <QSpinBox>
 #include <QCheckBox>
 #include <QVBoxLayout>
+#include <utility>
 
 using namespace OCAIo;
 
@@ -322,8 +323,8 @@ void OCAData::setProgressDialog(DVGui::ProgressDialog *dialog) {
 void OCAData::build(ToonzScene *scene, TXsheet *xsheet, QString name,
                     QString path, bool useEXR, bool vectorAsSVG,
                     bool exportReferences) {
-  m_name  = name;
-  m_path  = path;
+  m_name  = std::move(name);
+  m_path  = std::move(path);
   m_subId = 0;
   m_raEXR = useEXR;
   m_veSVG = vectorAsSVG;
@@ -601,7 +602,7 @@ OCAIo::OCAInputData::OCAInputData(float antialiasSoftness, bool whiteTransp,
   m_dpi    = Preferences::instance()->getDefLevelDpi();
 }
 
-bool OCAIo::OCAInputData::read(QString path, QJsonObject &json) {
+bool OCAIo::OCAInputData::read(const QString &path, QJsonObject &json) {
   // see XdtsIo::loadXdtsScene
   m_path      = path;
   m_parentDir = TFilePath(m_path).getParentDir();
@@ -851,7 +852,7 @@ void OCAIo::OCAInputData::importOcaLayer(const QJsonObject &jsonLayer,
 }
 
 void OCAIo::OCAInputData::showImportMessage(DVGui::MsgType msgType,
-                                            QString msg) {
+                                            const QString &msg) {
   if (m_supressImportMessages) return;
 
   QString checkBoxLabel = QObject::tr("Ignore all future warnings and errors.");

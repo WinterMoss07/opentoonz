@@ -59,12 +59,12 @@ public:
 };
 namespace {
 template <typename T>
-void update_param(T &param, TRaster32P ras) {
+void update_param(T &param, const TRaster32P &ras) {
   return;
 }
 
 template <typename T>
-void update_param(T &param, TRaster64P ras) {
+void update_param(T &param, const TRaster64P &ras) {
   param = param * 257;
   return;
 }
@@ -73,7 +73,7 @@ void update_param(T &param, TRaster64P ras) {
 //-------------------------------------------------------------------
 
 template <typename PIXEL, typename CHANNEL_TYPE>
-void doSolarize(TRasterPT<PIXEL> ras, double max, int edge) {
+void doSolarize(const TRasterPT<PIXEL> &ras, double max, int edge) {
   std::vector<CHANNEL_TYPE> solarize_lut(PIXEL::maxChannelValue + 1);
 
   update_param(max, ras);

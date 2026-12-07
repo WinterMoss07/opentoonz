@@ -1089,7 +1089,7 @@ inline double get_filter_value(TRop::ResampleFilterType flt_type, double x) {
 
 //---------------------------------------------------------------------------
 template <class T>
-void resample_clear_rgbm(TRasterPT<T> rout, T default_value) {
+void resample_clear_rgbm(const TRasterPT<T> &rout, const T &default_value) {
   T *buffer_out;
   buffer_out = rout->pixels();
   for (int out_y = 0; out_y < rout->getLy(); out_y++)
@@ -1100,7 +1100,7 @@ void resample_clear_rgbm(TRasterPT<T> rout, T default_value) {
 //---------------------------------------------------------------------------
 
 template <class T, typename SUMS_TYPE>
-void resample_main_rgbm(TRasterPT<T> rout, const TRasterPT<T> &rin,
+void resample_main_rgbm(const TRasterPT<T> &rout, const TRasterPT<T> &rin,
                         const TAffine &aff_xy2uv, const TAffine &aff0_uv2fg,
                         int min_pix_ref_u, int min_pix_ref_v, int max_pix_ref_u,
                         int max_pix_ref_v, int n_pix, int *pix_ref_u,
@@ -1347,7 +1347,7 @@ void resample_main_rgbm(TRasterPT<T> rout, const TRasterPT<T> &rin,
 
 template <>
 void resample_main_rgbm<TPixelF, double>(
-    TRasterFP rout, const TRasterFP &rin, const TAffine &aff_xy2uv,
+    const TRasterFP &rout, const TRasterFP &rin, const TAffine &aff_xy2uv,
     const TAffine &aff0_uv2fg, int min_pix_ref_u, int min_pix_ref_v,
     int max_pix_ref_u, int max_pix_ref_v, int n_pix, int *pix_ref_u,
     int *pix_ref_v, int *pix_ref_f, int *pix_ref_g, short *filter) {
@@ -1615,7 +1615,7 @@ public:
 //---------------------------------------------------------------------------
 
 template <class T>
-void resample_main_rgbm_SSE2(TRasterPT<T> rout, const TRasterPT<T> &rin,
+void resample_main_rgbm_SSE2(const TRasterPT<T> &rout, const TRasterPT<T> &rin,
                              const TAffine &aff_xy2uv,
                              const TAffine &aff0_uv2fg, int min_pix_ref_u,
                              int min_pix_ref_v, int max_pix_ref_u,
@@ -2092,7 +2092,7 @@ static void get_prow_gr8(const TRaster32P &rin, double a11, double a12,
 //---------------------------------------------------------------------------
 typedef float *MyFloatPtr;
 
-static void rop_resample_gr8(const TRasterGR8P &rin, TRasterGR8P rout,
+static void rop_resample_gr8(const TRasterGR8P &rin, const TRasterGR8P &rout,
                              const TAffine &aff, const TAffine &invrot,
                              FILTER *rowflt, int pmin, int pmax, FILTER *colflt,
                              int qmin, int qmax, int nrows, int flatradu,
@@ -2300,14 +2300,12 @@ TCALLOC (colval,    lu);*/
 
 //---------------------------------------------------------------------------
 
-static void rop_resample_rgbm32_gr8(const TRaster32P &rin, TRasterGR8P rout,
-                                    const TAffine &aff, const TAffine &invrot,
-                                    FILTER *rowflt, int pmin, int pmax,
-                                    FILTER *colflt, int qmin, int qmax,
-                                    int nrows, int flatradu, int flatradv,
-                                    double flatradx_, double flatrady_,
-                                    NOCALC *rownoc, int nocdiamx,
-                                    NOCALC *colnoc, int nocdiamy) {
+static void rop_resample_rgbm32_gr8(
+    const TRaster32P &rin, const TRasterGR8P &rout, const TAffine &aff,
+    const TAffine &invrot, FILTER *rowflt, int pmin, int pmax, FILTER *colflt,
+    int qmin, int qmax, int nrows, int flatradu, int flatradv, double flatradx_,
+    double flatrady_, NOCALC *rownoc, int nocdiamx, NOCALC *colnoc,
+    int nocdiamy) {
   FILTER *xflt, *yflt;
   UCHAR *bufout_gr8, *out_gr8;
   TPixel *bufin_32, *in_32;
@@ -2515,7 +2513,7 @@ TCALLOC (colval,    lu);*/
 //---------------------------------------------------------------------------
 
 template <class T>
-void rop_resample_rgbm(TRasterPT<T> rout, const TRasterPT<T> &rin,
+void rop_resample_rgbm(const TRasterPT<T> &rout, const TRasterPT<T> &rin,
                        const TAffine &aff, TRop::ResampleFilterType flt_type,
                        double blur) {
 #define FILTER_RESOLUTION 1024
@@ -2855,8 +2853,9 @@ static void free_filter(FILTER *filter, int lx) {
 
 //-----------------------------------------------------------------------------
 
-void do_resample(TRasterGR8P rout, const TRasterGR8P &rin, const TAffine &aff,
-                 TRop::ResampleFilterType flt_type, double blur) {
+void do_resample(const TRasterGR8P &rout, const TRasterGR8P &rin,
+                 const TAffine &aff, TRop::ResampleFilterType flt_type,
+                 double blur) {
   double jacob;
   double s11, s22, s13, s23;
   FILTER *rowf, *colf;
@@ -2953,8 +2952,9 @@ void do_resample(TRasterGR8P rout, const TRasterGR8P &rin, const TAffine &aff,
 
 //-----------------------------------------------------------------------------
 
-void do_resample(TRasterGR8P rout, const TRaster32P &rin, const TAffine &aff,
-                 TRop::ResampleFilterType flt_type, double blur) {
+void do_resample(const TRasterGR8P &rout, const TRaster32P &rin,
+                 const TAffine &aff, TRop::ResampleFilterType flt_type,
+                 double blur) {
   double jacob;
   double s11, s22, s13, s23;
   FILTER *rowf, *colf;
@@ -3049,8 +3049,9 @@ void do_resample(TRasterGR8P rout, const TRaster32P &rin, const TAffine &aff,
 //-----------------------------------------------------------------------------
 
 template <class T>
-void do_resample(TRasterPT<T> rout, const TRasterPT<T> &rin, const TAffine &aff,
-                 TRop::ResampleFilterType flt_type, double blur)
+void do_resample(const TRasterPT<T> &rout, const TRasterPT<T> &rin,
+                 const TAffine &aff, TRop::ResampleFilterType flt_type,
+                 double blur)
 
 {
 #ifdef ALTRI_TIPI_DI_RASTER
@@ -3148,7 +3149,7 @@ typedef struct {
 #ifndef TNZCORE_LIGHT
 
 namespace {
-void do_resample(TRasterCM32P rout, const TRasterCM32P &rin,
+void do_resample(const TRasterCM32P &rout, const TRasterCM32P &rin,
                  const TAffine &aff) {
   TAffine inv;
   int lx, ly, mx, my;
@@ -3468,14 +3469,12 @@ void do_resample(TRasterCM32P rout, const TRasterCM32P &rin,
 
 #ifdef USE_SSE2
 template <class T>
-void resample_main_cm32_rgbm_SSE2(TRasterPT<T> rout, const TRasterCM32P &rin,
-                                  const TAffine &aff_xy2uv,
-                                  const TAffine &aff0_uv2fg, int min_pix_ref_u,
-                                  int min_pix_ref_v, int max_pix_ref_u,
-                                  int max_pix_ref_v, int n_pix, int *pix_ref_u,
-                                  int *pix_ref_v, int *pix_ref_f,
-                                  int *pix_ref_g, short *filter,
-                                  TPalette *palette) {
+void resample_main_cm32_rgbm_SSE2(
+    const TRasterPT<T> &rout, const TRasterCM32P &rin, const TAffine &aff_xy2uv,
+    const TAffine &aff0_uv2fg, int min_pix_ref_u, int min_pix_ref_v,
+    int max_pix_ref_u, int max_pix_ref_v, int n_pix, int *pix_ref_u,
+    int *pix_ref_v, int *pix_ref_f, int *pix_ref_g, short *filter,
+    TPalette *palette) {
   __m128i zeros = _mm_setzero_si128();
   const TPixelCM32 *buffer_in;
   T *buffer_out;
@@ -3754,7 +3753,7 @@ namespace {
 
 template <class T>
 void resample_main_cm32_rgbm_bigradius(
-    TRasterPT<T> rout, const TRasterCM32P &rin, const TAffine &aff_xy2uv,
+    const TRasterPT<T> &rout, const TRasterCM32P &rin, const TAffine &aff_xy2uv,
     const TAffine &aff0_uv2fg, int min_pix_ref_u, int min_pix_ref_v,
     int max_pix_ref_u, int max_pix_ref_v, int n_pix, int *pix_ref_u,
     int *pix_ref_v, int *pix_ref_f, int *pix_ref_g, short *filter,
@@ -4037,7 +4036,7 @@ void resample_main_cm32_rgbm_bigradius(
 /*---------------------------------------------------------------------------*/
 
 template <class T>
-void resample_main_cm32_rgbm(TRasterPT<T> rout, const TRasterCM32P &rin,
+void resample_main_cm32_rgbm(const TRasterPT<T> &rout, const TRasterCM32P &rin,
                              const TAffine &aff_xy2uv,
                              const TAffine &aff0_uv2fg, int min_pix_ref_u,
                              int min_pix_ref_v, int max_pix_ref_u,
@@ -4328,7 +4327,7 @@ void resample_main_cm32_rgbm(TRasterPT<T> rout, const TRasterCM32P &rin,
 //---------------------------------------------------------------------------
 
 template <class T>
-void rop_resample_rgbm_2(TRasterPT<T> rout, const TRasterCM32P &rin,
+void rop_resample_rgbm_2(const TRasterPT<T> &rout, const TRasterCM32P &rin,
                          const TAffine &aff, TRop::ResampleFilterType flt_type,
                          double blur, TPalette *palette) {
 #define FILTER_RESOLUTION 1024
@@ -4584,7 +4583,7 @@ void rop_resample_rgbm_2(TRasterPT<T> rout, const TRasterCM32P &rin,
 
 //-----------------------------------------------------------------------------
 void TRop::resample(const TRasterP &out, const TRasterCM32P &in,
-                    const TPaletteP palette, const TAffine &aff,
+                    const TPaletteP &palette, const TAffine &aff,
                     TRop::ResampleFilterType filterType, double blur) {
   TRasterP rin      = in;
   TRaster32P rout32 = out;

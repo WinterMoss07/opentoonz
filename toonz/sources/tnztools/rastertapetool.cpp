@@ -213,7 +213,7 @@ public:
 
   //------------------------------------------------------------
   /*-- AutoClose Returns true if executed, false otherwise --*/
-  bool applyAutoclose(const TToonzImageP &ti, const TFrameId fid,
+  bool applyAutoclose(const TToonzImageP &ti, const TFrameId &fid,
                       const TRectD &selRect = TRectD(), TStroke *stroke = 0) {
     if (!ti || !ti->getRaster()) return false;
 
@@ -314,7 +314,7 @@ public:
   //============================================================
 
   void multiApplyAutoclose(TFrameId firstFid, TFrameId lastFid,
-                           TRectD firstRect, TRectD lastRect,
+                           const TRectD &firstRect, const TRectD &lastRect,
                            TStroke *firstStroke = 0, TStroke *lastStroke = 0) {
     bool backward = false;
     if (firstFid > lastFid) {
@@ -835,8 +835,8 @@ public:
     }
   }
 
-  void checkSegments(std::vector<TAutocloser::Segment> &segments, TRectD rect,
-                     const TPoint &delta) {
+  void checkSegments(std::vector<TAutocloser::Segment> &segments,
+                     const TRectD &rect, const TPoint &delta) {
     std::vector<TAutocloser::Segment>::iterator it = segments.begin();
     while (it != segments.end()) {
       bool isContained = false;
@@ -881,7 +881,7 @@ public:
 
   //------------------------------------------------------------------------
 
-  void doClose(double t, const TFrameId id, const TImageP &img,
+  void doClose(double t, const TFrameId &id, const TImageP &img,
                const TVectorImageP &firstImage,
                const TVectorImageP &lastImage) {
     if (t == 0)

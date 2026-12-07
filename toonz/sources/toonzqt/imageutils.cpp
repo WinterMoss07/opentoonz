@@ -587,7 +587,7 @@ void convert(const TFilePath &source, const TFilePath &dest,
 
 //=============================================================================
 
-bool isAAImage(TFilePath path) {
+bool isAAImage(const TFilePath &path) {
   QImage img(path.getQString());
   if (img.isNull()) return false;
 

@@ -47,6 +47,7 @@
 
 // Qt includes
 #include <QCoreApplication>  // Qt translation support
+#include <utility>
 
 //----------------------------------------------------------------------------------
 
@@ -119,7 +120,7 @@ public:
 //************************************************************************
 
 FullColorBrushTool::FullColorBrushTool(std::string name)
-    : TTool(name)
+    : TTool(std::move(name))
     , m_thickness("Size", 1, 1000, 1, 5, false)
     , m_pressure("Pressure", true)
     , m_opacity("Opacity", 0, 100, 100, 100, true)
@@ -865,7 +866,7 @@ void FullColorBrushTool::loadPreset() {
 
 //------------------------------------------------------------------
 
-void FullColorBrushTool::addPreset(QString name) {
+void FullColorBrushTool::addPreset(const QString &name) {
   // Build the preset
   BrushData preset(name.toStdWString());
 

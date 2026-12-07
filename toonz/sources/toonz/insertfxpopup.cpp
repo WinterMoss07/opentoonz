@@ -74,7 +74,7 @@ TFx *createFxByName(const std::string &fxId) {
 
 //-----------------------------------------------------------------------------
 
-TFx *createPresetFxByName(TFilePath path) {
+TFx *createPresetFxByName(const TFilePath &path) {
   const std::string &id = path.getParentDir().getName();
 
   TFx *fx = createFxByName(id);
@@ -90,7 +90,7 @@ TFx *createPresetFxByName(TFilePath path) {
 //-----------------------------------------------------------------------------
 // same as createMacroFxByPath() in addfxcontextmenu.cpp
 
-TFx *createMacroFxByPath(TFilePath path) {
+TFx *createMacroFxByPath(const TFilePath &path) {
   try {
     TIStream is(path);
     TPersist *p = 0;
@@ -307,7 +307,7 @@ void InsertFxPopup::onSearchTextChanged(const QString &text) {
 
 //-------------------------------------------------------------------
 
-void InsertFxPopup::makeItem(QTreeWidgetItem *parent, std::string fxId) {
+void InsertFxPopup::makeItem(QTreeWidgetItem *parent, const std::string &fxId) {
   QTreeWidgetItem *fxItem = new QTreeWidgetItem(
       (QTreeWidget *)0,
       QStringList(QString::fromStdWString(TStringTable::translate(fxId))));
@@ -352,7 +352,7 @@ void InsertFxPopup::loadFolder(QTreeWidgetItem *parent) {
 
 //-------------------------------------------------------------------
 
-bool InsertFxPopup::loadFx(TFilePath fp) {
+bool InsertFxPopup::loadFx(const TFilePath &fp) {
   TIStream is(fp);
   if (!is) return false;
   m_is = &is;

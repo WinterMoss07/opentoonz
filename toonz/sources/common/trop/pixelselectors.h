@@ -50,8 +50,8 @@ public:
   typedef TPixelGR8 value_type;
 
 public:
-  PixelSelector(bool onlyCorners            = true,
-                pixel_type transparentColor = pixel_type::White)
+  PixelSelector(bool onlyCorners                   = true,
+                const pixel_type &transparentColor = pixel_type::White)
       : m_skip(onlyCorners), m_transpColor(transparentColor) {}
 
   value_type transparent() const { return m_transpColor; }
@@ -81,8 +81,8 @@ public:
   typedef TPixelGR16 value_type;
 
 public:
-  PixelSelector(bool onlyCorners            = true,
-                pixel_type transparentColor = pixel_type::White)
+  PixelSelector(bool onlyCorners                   = true,
+                const pixel_type &transparentColor = pixel_type::White)
       : m_skip(onlyCorners), m_transpColor(transparentColor) {}
 
   value_type transparent() const { return m_transpColor; }

@@ -126,7 +126,7 @@ public:
   // rename cells for each columns with correspondent item in the list
   void renameMultiCells(QList<TXshCell> &cells);
 
-  static bool isEnabledCommand(std::string commandId);
+  static bool isEnabledCommand(const std::string &commandId);
 
   void createBlankDrawing(int row, int col, bool multiple);
   void createBlankDrawings();

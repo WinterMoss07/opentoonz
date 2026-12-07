@@ -99,7 +99,7 @@ public:
 
 //------------------------------------------------------------------------------
 template <typename PIXEL, typename CHANNEL_TYPE, int MAX_CHANNEL_VALUE>
-void doRadialBlur(const TRasterPT<PIXEL> rout, const TRasterPT<PIXEL> rin,
+void doRadialBlur(const TRasterPT<PIXEL> &rout, const TRasterPT<PIXEL> &rin,
                   double blur, double radius, TPointD point) {
   /*-センター位置-*/
   int dx = (int)point.x;

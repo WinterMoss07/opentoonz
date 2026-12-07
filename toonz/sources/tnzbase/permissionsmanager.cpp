@@ -1,6 +1,8 @@
 
 #include "permissionsmanager.h"
 
+#include <utility>
+
 // TnzBase includes
 #include "tenv.h"
 
@@ -17,12 +19,12 @@ public:
   std::string m_name;
   std::vector<std::string> m_svnUsernames;
   std::vector<std::string> m_svnPasswords;
-  User(std::string name) : m_name(name) {}
+  User(std::string name) : m_name(std::move(name)) {}
 
-  void addSvnUsername(std::string username) {
+  void addSvnUsername(const std::string &username) {
     m_svnUsernames.push_back(username);
   }
-  void addSvnPassword(std::string password) {
+  void addSvnPassword(const std::string &password) {
     m_svnPasswords.push_back(password);
   }
 
@@ -60,7 +62,7 @@ public:
       delete u->second;
   }
 
-  User *findUser(std::string userName, bool create = true) {
+  User *findUser(const std::string &userName, bool create = true) {
     std::map<std::string, User *>::iterator i = m_users.find(userName);
     if (i != m_users.end()) return i->second;
     if (!create) return 0;

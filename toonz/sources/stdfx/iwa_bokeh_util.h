@@ -13,6 +13,7 @@
 
 #include <QThread>
 #include <QVector>
+#include <utility>
 
 struct double4 {
   double x, y, z, w;
@@ -115,8 +116,8 @@ public:
   // channel value.
   // Store the results in the real part of kiss_fft_cpx.
   template <typename RASTER, typename PIXEL>
-  void setLayerRaster(const RASTER srcRas, kiss_fft_cpx* dstMem,
-                      TDimensionI dim);
+  void setLayerRaster(const RASTER& srcRas, kiss_fft_cpx* dstMem,
+                      const TDimensionI& dim);
 
   void run();
 
@@ -129,7 +130,9 @@ public:
 
   bool checkTerminationAndCleanupThread();
 
-  void setConverter(std::shared_ptr<ExposureConverter> conv) { m_conv = conv; }
+  void setConverter(std::shared_ptr<ExposureConverter> conv) {
+    m_conv = std::move(conv);
+  }
   bool isGammaBased() { return m_conv->isGammaBased(); }
 };
 
@@ -168,13 +171,14 @@ public:
 // normalize the source raster image to 0-1 and set to dstMem
 // returns true if the source is (seems to be) premultiplied
 template <typename RASTER, typename PIXEL>
-void setSourceRaster(const RASTER srcRas, double4* dstMem, TDimensionI dim);
+void setSourceRaster(const RASTER& srcRas, double4* dstMem,
+                     const TDimensionI& dim);
 
 // normalize brightness of the depth reference image to unsigned char
 // and store into dstMem
 template <typename RASTER, typename PIXEL>
-void setDepthRaster(const RASTER srcRas, unsigned char* dstMem,
-                    TDimensionI dim);
+void setDepthRaster(const RASTER& srcRas, unsigned char* dstMem,
+                    const TDimensionI& dim);
 
 // create the depth index map
 void defineSegemntDepth(
@@ -255,11 +259,11 @@ void calcAlfaChannelBokeh(kiss_fft_cpx* kissfft_comp_iris, TTile& layerTile,
 
 // convert to channel value and set to output
 template <typename RASTER, typename PIXEL>
-void setOutputRaster(double4* src, const RASTER dstRas, TDimensionI& dim,
+void setOutputRaster(double4* src, const RASTER& dstRas, TDimensionI& dim,
                      int2 margin);
 
 // Get the pixel size of bokehAmount ( referenced ino_blur.cpp )
-double getBokehPixelAmount(const double bokehAmount, const TAffine affine);
+double getBokehPixelAmount(const double bokehAmount, const TAffine& affine);
 }  // namespace BokehUtils
 
 //-----------------------------------------------------

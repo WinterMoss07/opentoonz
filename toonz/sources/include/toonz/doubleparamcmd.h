@@ -87,7 +87,8 @@ public:
   // set the curve params adaptively by clicking apply button
   void setAllParams(int step, TDoubleKeyframe::Type comboType,
                     const TPointD &speedIn, const TPointD &speedOut,
-                    std::string expressionText, std::string unitName,
+                    const std::string &expressionText,
+                    const std::string &unitName,
                     const TDoubleKeyframe::FileParams &fileParam,
                     double similarShapeOffset);
 

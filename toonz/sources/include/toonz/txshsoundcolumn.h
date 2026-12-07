@@ -10,6 +10,7 @@
 
 #include <QList>
 #include <QTimer>
+#include <utility>
 
 #undef DVAPI
 #undef DVVAR
@@ -51,7 +52,7 @@ public:
 
   //! Overridden from TXshLevel
   TXshSoundLevel *getSoundLevel() const { return m_soundLevel.getPointer(); }
-  void setSoundLevel(TXshSoundLevelP level) { m_soundLevel = level; }
+  void setSoundLevel(TXshSoundLevelP level) { m_soundLevel = std::move(level); }
 
   void loadData(TIStream &is);
   void saveData(TOStream &os);
@@ -181,7 +182,7 @@ Return true if level range is not empty.*/
   TSoundTrackP getCurrentPlaySoundTruck() { return m_currentPlaySoundTrack; }
 
   //! s0 and s1 are samples
-  void play(TSoundTrackP soundtrack, int s0, int s1, bool loop);
+  void play(const TSoundTrackP &soundtrack, int s0, int s1, bool loop);
   /*! Play the whole soundSequence, currentFrame it is used to compute an offset
 when the user play a single level and hence the audio behind..*/
   void play(ColumnLevel *ss, int currentFrame);

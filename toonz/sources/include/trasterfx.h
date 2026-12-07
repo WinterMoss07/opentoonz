@@ -331,7 +331,7 @@ public:
   TRasterFxP() {}
   TRasterFxP(TRasterFx *fx) : DerivedSmartPointer(fx) {}
   TRasterFxP(TFx *fx) : DerivedSmartPointer(TFxP(fx)) {}
-  TRasterFxP(TFxP fx) : DerivedSmartPointer(fx) {}
+  TRasterFxP(const TFxP &fx) : DerivedSmartPointer(fx) {}
   operator TFxP() { return TFxP(m_pointer); }
 };
 
@@ -387,7 +387,7 @@ public:
   TGeometryFxP() {}
   TGeometryFxP(TGeometryFx *fx) : DerivedSmartPointer(fx) {}
   TGeometryFxP(TFx *fx) : DerivedSmartPointer(fx) {}
-  TGeometryFxP(TFxP fx) : DerivedSmartPointer(fx) {}
+  TGeometryFxP(const TFxP &fx) : DerivedSmartPointer(fx) {}
   TGeometryFxP(TRasterFx *fx) : DerivedSmartPointer(TRasterFxP(fx)) {}
   TGeometryFxP(TRasterFxP fx) : DerivedSmartPointer(fx) {}
 

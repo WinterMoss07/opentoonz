@@ -73,7 +73,7 @@ class VectorFreeDeformer final : public FreeDeformer {
 
   bool m_preserveThickness, m_computeRegion, m_flip;
 
-  TThickPoint deform(TThickPoint point);
+  TThickPoint deform(const TThickPoint &point);
 
 public:
   VectorFreeDeformer(TVectorImageP vi, std::set<int> strokeIndexes);

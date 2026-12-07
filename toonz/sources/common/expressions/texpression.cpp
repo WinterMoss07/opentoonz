@@ -87,7 +87,7 @@ const TSyntax::Grammar *TExpression::getGrammar() const {
 
 //--------------------------------------------------------------------------
 
-void TExpression::setText(std::string text) {
+void TExpression::setText(const std::string &text) {
   if (m_imp->m_text != text || m_imp->m_hasReference) {
     m_imp->m_text = text;
     delete m_imp->m_calculator;

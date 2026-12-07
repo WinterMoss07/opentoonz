@@ -168,7 +168,7 @@ wstring getFormattedMessage(DWORD lastError) {
 #endif
 //------------------------------------------------------------
 
-void TSystem::outputDebug(string s) {
+void TSystem::outputDebug(const string &s) {
 #ifdef TNZCORE_LIGHT
 #ifdef _WIN32
   OutputDebugString((LPCWSTR)s.c_str());

@@ -54,7 +54,7 @@ public:
 
   bool addScene(ToonzScene &scene, int r0, int r1);
 
-  void setBackgroundColor(TPixel32 color);
+  void setBackgroundColor(const TPixel32 &color);
   TPixel32 getBackgroundColor();
 
   void setOnionSkin(int columnIndex, const OnionSkinMask &mask);

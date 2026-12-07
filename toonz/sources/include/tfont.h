@@ -38,7 +38,7 @@ private:
   friend class TFontManager;
   Impl *m_pimpl;
 
-  TFont(const std::wstring family, const std::wstring face, int size);
+  TFont(const std::wstring &family, const std::wstring &face, int size);
 
 public:
   ~TFont();
@@ -107,11 +107,11 @@ public:
 
   //! if can not create font, throws TFontCreationError and leave as current the
   //! old one
-  void setFamily(const std::wstring family);
+  void setFamily(const std::wstring &family);
 
   //! if can not create font, throws TFontCreationError and leave as current the
   //! old one
-  void setTypeface(const std::wstring typeface);
+  void setTypeface(const std::wstring &typeface);
 
   std::wstring getCurrentFamily() const;
   std::wstring getCurrentTypeface() const;

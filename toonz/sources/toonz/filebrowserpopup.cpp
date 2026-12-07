@@ -70,7 +70,7 @@
 //***********************************************************************************
 
 FileBrowserPopup::FileBrowserPopup(const QString &title, Options options,
-                                   QString applyButtonTxt,
+                                   const QString &applyButtonTxt,
                                    QWidget *customWidget)
     : QDialog(TApp::instance()->getMainWindow())
     , m_isDirectoryOnly(false)
@@ -1439,7 +1439,8 @@ void LoadLevelPopup::updateBottomGUI() {
 /*! if some option in the preferences is selected, load the level with removing
         six letters of the scene name from the level name
 */
-QString LoadLevelPopup::getLevelNameWithoutSceneNumber(std::string orgName) {
+QString LoadLevelPopup::getLevelNameWithoutSceneNumber(
+    const std::string &orgName) {
   QString levelOrgName = QString::fromStdString(orgName);
 
   // check out the preference

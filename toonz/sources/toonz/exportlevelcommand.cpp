@@ -228,9 +228,9 @@ private:
   void adjust0Dpi(const TRasterImageP &ri);
 
   TRasterImageP exportedImage(TRasterImageP ri);
-  TRasterImageP exportedImage(TToonzImageP ti);
-  TRasterImageP exportedRasterImage(TVectorImageP vi);
-  TToonzImageP exportedToonzImage(TVectorImageP vi);
+  TRasterImageP exportedImage(const TToonzImageP &ti);
+  TRasterImageP exportedRasterImage(const TVectorImageP &vi);
+  TToonzImageP exportedToonzImage(const TVectorImageP &vi);
 };
 
 //===========================================================================
@@ -262,7 +262,7 @@ TRasterImageP ImageExporter::exportedImage(TRasterImageP ri) {
 
 //---------------------------------------------------------------------------
 
-TRasterImageP ImageExporter::exportedImage(TToonzImageP ti) {
+TRasterImageP ImageExporter::exportedImage(const TToonzImageP &ti) {
   // Allocate a suitable fullcolor raster if not already done
   if (!m_rout || m_rout->getSize() != ti->getRaster()->getSize())
     m_rout = TRaster32P(ti->getRaster()->getSize());
@@ -297,7 +297,7 @@ TRasterImageP ImageExporter::exportedImage(TToonzImageP ti) {
 
 //---------------------------------------------------------------------------
 
-TRasterImageP ImageExporter::exportedRasterImage(TVectorImageP vi) {
+TRasterImageP ImageExporter::exportedRasterImage(const TVectorImageP &vi) {
   const TCamera &camera = m_opts.m_camera;
 
   TVectorRenderData rd(TVectorRenderData::ProductionSettings(),
@@ -323,7 +323,7 @@ TRasterImageP ImageExporter::exportedRasterImage(TVectorImageP vi) {
 
 //---------------------------------------------------------------------------
 
-TToonzImageP ImageExporter::exportedToonzImage(TVectorImageP vi) {
+TToonzImageP ImageExporter::exportedToonzImage(const TVectorImageP &vi) {
   // Prepare rendering data
   TPalette *plt = vi->getPalette();
 

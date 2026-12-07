@@ -18,7 +18,7 @@ TXshColumn::ColumnType TXshSoundTextColumn::getColumnType() const {
 //-----------------------------------------------------------------------------
 
 void TXshSoundTextColumn::createSoundTextLevel(int row,
-                                               QList<QString> textList) {
+                                               const QList<QString> &textList) {
   if (textList.isEmpty()) return;
 
   // Level managed by smart pointer; refcount handled via TXshCell

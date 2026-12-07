@@ -156,7 +156,7 @@ public:
 
   void initPresets();
   void loadPreset();
-  void addPreset(QString name);
+  void addPreset(const QString &name);
   void removePreset();
 
   void loadLastBrush();

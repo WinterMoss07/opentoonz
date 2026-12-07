@@ -21,6 +21,7 @@
 // Qt classes
 #include <QRegion>
 #include <QByteArray>
+#include <utility>
 
 // Resources pool manager
 #include "tcacheresourcepool.h"
@@ -455,7 +456,7 @@ bool TCacheResource::canDownloadAll(const TTile &tile) const {
 //! Copies the passed tile in the tile complex. The passed tile \b must
 //! possess integer geometry (ie tile.m_pos must have integer coordinates),
 //! otherwise this function is a no-op.
-bool TCacheResource::upload(const TPoint &pos, TRasterP ras) {
+bool TCacheResource::upload(const TPoint &pos, const TRasterP &ras) {
   int tileType;
   if (!checkRasterType(ras, tileType)) return false;
 
@@ -517,7 +518,7 @@ bool TCacheResource::upload(const TTile &tile) {
 //! Fills the passed tile with the data contained in the complex, returning
 //! the copied region.
 //! The same restriction of the upload() method applies here.
-QRegion TCacheResource::download(const TPoint &pos, TRasterP ras) {
+QRegion TCacheResource::download(const TPoint &pos, const TRasterP &ras) {
   int tileType;
   if (!checkRasterType(ras, tileType)) return QRegion();
 
@@ -569,7 +570,7 @@ QRegion TCacheResource::download(TTile &tile) {
 
 //----------------------------------------------------------------
 
-bool TCacheResource::downloadAll(const TPoint &pos, TRasterP ras) {
+bool TCacheResource::downloadAll(const TPoint &pos, const TRasterP &ras) {
   int tileType;
   if (!checkRasterType(ras, tileType)) return false;
 
@@ -630,7 +631,7 @@ bool TCacheResource::downloadAll(TTile &tile) {
 //! consists of all lattice cells intersecting the passed region, therefore
 //! resulting in a cleared region
 //! typically larger than passed one, up to the lattice granularity.
-void TCacheResource::clear(QRegion region) {
+void TCacheResource::clear(const QRegion &region) {
   if (!m_region.intersects(region)) return;
 
   // Get the region bbox
@@ -677,7 +678,7 @@ bool TCacheResource::uploadPalette(TPaletteP palette) {
     return false;
   }
 
-  m_palette = palette;
+  m_palette = std::move(palette);
   return true;
 }
 

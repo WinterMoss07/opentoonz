@@ -33,10 +33,10 @@ class SVNConfigWriter : public QObject{
 
 public:
   SVNConfigWriter();
-  QString writeSvnUser(QString name);
-  QString writeRepository(QString name);
-  bool writeSvnUser(QString name, QString passwd,bool remove = false);
-  bool writeRepository(QString name, QString repoPath, QString localPath,
-                     bool remove = false);
-
+  QString writeSvnUser(const QString& name);
+  QString writeRepository(const QString& name);
+  bool writeSvnUser(const QString& name, const QString& passwd,
+                    bool remove = false);
+  bool writeRepository(const QString& name, const QString& repoPath,
+                       const QString& localPath, bool remove = false);
 };

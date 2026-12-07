@@ -134,7 +134,7 @@ public:
   void endStroke();
 
   // colormapped
-  void updateDrawing(const TRasterCM32P rasCM, const TRasterCM32P rasBackupCM,
+  void updateDrawing(const TRasterCM32P &rasCM, const TRasterCM32P &rasBackupCM,
                      const TRect &bbox, int styleId, bool lockAlpha) const;
 
   const TRaster32P &getRaster() const { return m_ras; }

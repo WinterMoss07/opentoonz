@@ -7,6 +7,7 @@
 #include "tstream.h"
 
 #include <set>
+#include <utility>
 
 //---------------------------------------------------------
 
@@ -48,7 +49,7 @@ public:
 //---------------------------------------------------------
 
 TParamSet::TParamSet(std::string name)
-    : TParam(name), m_imp(new TParamSetImp(this)) {}
+    : TParam(std::move(name)), m_imp(new TParamSetImp(this)) {}
 
 //---------------------------------------------------------
 

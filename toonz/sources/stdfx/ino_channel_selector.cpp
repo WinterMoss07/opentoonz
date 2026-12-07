@@ -90,8 +90,8 @@ FX_PLUGIN_IDENTIFIER(ino_channel_selector, "inoChannelSelectorFx");
 // #include "igs_channel_selector.h"
 namespace {
 template <typename IN_PIXEL, typename OUT_PIXEL>
-void fx_template(const TRasterPT<IN_PIXEL> in_ras, const int in_sel,
-                 const TRasterPT<OUT_PIXEL> out_ras, const int out_sel) {
+void fx_template(const TRasterPT<IN_PIXEL> &in_ras, const int in_sel,
+                 const TRasterPT<OUT_PIXEL> &out_ras, const int out_sel) {
   for (int yy = 0; yy < out_ras->getLy(); ++yy) {
     IN_PIXEL *sl_in   = in_ras->pixels(yy);
     OUT_PIXEL *sl_out = out_ras->pixels(yy);
@@ -132,7 +132,7 @@ void fx_template(const TRasterPT<IN_PIXEL> in_ras, const int in_sel,
     }
   }
 }
-void fx_(const TRasterP in_ras, const int in_sel, TRasterP out_ras,
+void fx_(const TRasterP &in_ras, const int in_sel, const TRasterP &out_ras,
          const int out_sel) {
   if ((TRaster32P)in_ras && (TRaster32P)out_ras) {
     fx_template<TPixel32, TPixel32>(in_ras, in_sel, out_ras, out_sel);

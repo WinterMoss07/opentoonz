@@ -3,6 +3,8 @@
 #ifndef T_DATA_INCLUDED
 #define T_DATA_INCLUDED
 
+#include <utility>
+
 #include "tsmartpointer.h"
 #include "tfilepath.h"
 
@@ -42,7 +44,7 @@ class DVAPI TTextData final : public TData {
   TString m_text;
 
 public:
-  TTextData(TString text) : m_text(text) {}
+  TTextData(TString text) : m_text(std::move(text)) {}
   TTextData(std::string text);
 
   TDataP clone() const override;

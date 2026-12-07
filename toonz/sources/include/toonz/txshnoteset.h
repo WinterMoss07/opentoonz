@@ -46,7 +46,7 @@ public:
   TXshNoteSet();
   ~TXshNoteSet() {}
 
-  int addNote(Note note);
+  int addNote(const Note &note);
   void removeNote(int index);
 
   int getCount() const;

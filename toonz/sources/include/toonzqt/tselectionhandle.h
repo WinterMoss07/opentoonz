@@ -45,7 +45,8 @@ public:
   void popSelection();
 
   // called by TSelection::enableCommand
-  void enableCommand(std::string cmdId, CommandHandlerInterface *handler);
+  void enableCommand(const std::string &cmdId,
+                     CommandHandlerInterface *handler);
 
   void notifySelectionChanged();
 

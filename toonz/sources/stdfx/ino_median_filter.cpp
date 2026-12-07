@@ -1,4 +1,5 @@
 #include <sstream> /* std::ostringstream */
+#include <utility>
 #include "tfxparam.h"
 #include "stdfx.h"
 
@@ -67,12 +68,12 @@ FX_PLUGIN_IDENTIFIER(ino_median_filter, "inoMedianFilterFx")
 //------------------------------------------------------------
 #include "igs_median_filter.h"
 namespace {
-void fx_(const TRasterP in_ras  // with margin
+void fx_(const TRasterP &in_ras  // with margin
          ,
          const int margin, TRasterP out_ras  // no margin
 
          ,
-         const TRasterP refer_ras, const int refer_mode
+         const TRasterP &refer_ras, const int refer_mode
 
          ,
          const double radius, const int channel) {
@@ -102,7 +103,8 @@ void fx_(const TRasterP in_ras  // with margin
       channel, radius, 0 /* 0=Spread:外は淵のピクセル値が続いているとする */
       );
 
-  ino::arr_to_ras(out_gr8->getRawData(), ino::channels(), out_ras, margin);
+  ino::arr_to_ras(out_gr8->getRawData(), ino::channels(), std::move(out_ras),
+                  margin);
   out_gr8->unlock();
 }
 }

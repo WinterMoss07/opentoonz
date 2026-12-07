@@ -511,7 +511,7 @@ void Iwa_SoapBubbleFx::processShape(double frame, TTile& shape_tile,
                                     float* depth_map_p, float* alpha_map_p,
                                     USHORT* regionIds_p,
                                     QList<QRect>& regionBoundingRects,
-                                    TDimensionI dim,
+                                    const TDimensionI& dim,
                                     const TRenderSettings& settings) {
   TRaster32P shapeRas = shape_tile.getRaster();
   shapeRas->lock();
@@ -589,10 +589,11 @@ void Iwa_SoapBubbleFx::processShape(double frame, TTile& shape_tile,
 
 //------------------------------------
 
-int Iwa_SoapBubbleFx::do_binarize(TRaster32P srcRas, USHORT* dst_p, float thres,
-                                  float* distance_p, float* alpha_map_p,
+int Iwa_SoapBubbleFx::do_binarize(const TRaster32P& srcRas, USHORT* dst_p,
+                                  float thres, float* distance_p,
+                                  float* alpha_map_p,
                                   QList<QRect>& regionBoundingRects,
-                                  TDimensionI dim) {
+                                  const TDimensionI& dim) {
   TPixel32::Channel channelThres =
       (TPixel32::Channel)(thres * (float)TPixel32::maxChannelValue);
   USHORT* tmp_p   = dst_p;
@@ -742,9 +743,9 @@ void Iwa_SoapBubbleFx::do_createBlurFilter(float* dst_p, int size,
 }
 //------------------------------------
 
-void Iwa_SoapBubbleFx::do_applyFilter(float* depth_map_p, TDimensionI dim,
-                                      float* distance_p, USHORT* binarized_p,
-                                      float* blur_filter_p,
+void Iwa_SoapBubbleFx::do_applyFilter(float* depth_map_p,
+                                      const TDimensionI& dim, float* distance_p,
+                                      USHORT* binarized_p, float* blur_filter_p,
                                       int blur_filter_size, double frame,
                                       const TRenderSettings& settings) {
   float power = (float)m_blur_power->getValue(frame);
@@ -780,7 +781,7 @@ void Iwa_SoapBubbleFx::do_applyFilter(float* depth_map_p, TDimensionI dim,
 //------------------------------------
 
 void Iwa_SoapBubbleFx::processNoise(float* thickness_map_p, float* depth_map_p,
-                                    TDimensionI dim, double frame,
+                                    const TDimensionI& dim, double frame,
                                     const TRenderSettings& settings) {
   float noise_depth_mix_ratio = (float)m_noise_depth_mix_ratio->getValue(frame);
   float noise_thickness_mix_ratio =
@@ -880,7 +881,7 @@ void Iwa_SoapBubbleFx::processNoise(float* thickness_map_p, float* depth_map_p,
 //------------------------------------
 
 void Iwa_SoapBubbleFx::calc_norm_angle(float* norm_angle_p, float* depth_map_p,
-                                       TDimensionI dim, int shrink) {
+                                       const TDimensionI& dim, int shrink) {
   struct Locals {
     TDimensionI _dim;
     const float* _depth_p;
@@ -924,7 +925,8 @@ void Iwa_SoapBubbleFx::calc_norm_angle(float* norm_angle_p, float* depth_map_p,
 //------------------------------------
 
 void Iwa_SoapBubbleFx::make_noise_map(float* noise_map_p, float* depth_map_p,
-                                      float* norm_angle_p, TDimensionI dim,
+                                      float* norm_angle_p,
+                                      const TDimensionI& dim,
                                       const QList<int>& noise_amount,
                                       const QList<QSize>& noise_base_resolution,
                                       int noise_sub_depth, float* noise_base) {
@@ -999,7 +1001,7 @@ float Iwa_SoapBubbleFx::noise_interp(int left, int right, int bottom, int top,
 //------------------------------------
 
 void Iwa_SoapBubbleFx::add_noise(float* thickness_map_p, float* depth_map_p,
-                                 TDimensionI dim, float* noise_map_p,
+                                 const TDimensionI& dim, float* noise_map_p,
                                  float noise_thickness_mix_ratio,
                                  float noise_depth_mix_ratio) {
   float one_minus_thickness_ratio = 1.0f - noise_thickness_mix_ratio;
@@ -1021,7 +1023,8 @@ void Iwa_SoapBubbleFx::add_noise(float* thickness_map_p, float* depth_map_p,
 //------------------------------------
 
 void Iwa_SoapBubbleFx::do_distance_transform(float* dst_p, USHORT* binarized_p,
-                                             int regionCount, TDimensionI dim,
+                                             int regionCount,
+                                             const TDimensionI& dim,
                                              double frame) {
   float ar = (float)m_shape_aspect_ratio->getValue(frame);
 
@@ -1089,7 +1092,8 @@ bool Iwa_SoapBubbleFx::checkCancelAndReleaseRaster(
 //------------------------------------
 
 void Iwa_SoapBubbleFx::applyDistanceToAlpha(float* distance_p,
-                                            float* alpha_map_p, TDimensionI dim,
+                                            float* alpha_map_p,
+                                            const TDimensionI& dim,
                                             float center_opacity) {
   float da   = 1.0f - center_opacity;
   float* d_p = distance_p;
@@ -1111,10 +1115,11 @@ void Iwa_SoapBubbleFx::onObsoleteParamLoaded(const std::string& paramName) {
 
 //------------------------------------
 // patch the thickness images to each bounding box of the bubble
-void Iwa_SoapBubbleFx::fitThicknessPatches(TRasterP thickRas,
-                                           TDimensionI thickDim,
+void Iwa_SoapBubbleFx::fitThicknessPatches(const TRasterP& thickRas,
+                                           const TDimensionI& thickDim,
                                            float* thickness_map_p,
-                                           TDimensionI dim, USHORT* regionIds_p,
+                                           const TDimensionI& dim,
+                                           USHORT* regionIds_p,
                                            QList<QRect>& regionBoundingRects) {
   int regionCount = regionBoundingRects.size() - 1;
 

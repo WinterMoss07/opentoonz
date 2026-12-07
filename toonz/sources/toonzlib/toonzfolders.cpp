@@ -149,14 +149,14 @@ TFilePath ToonzFolder::getMyModuleDir() {
                      TSystem::getUserName().toStdWString());
 }
 
-TFilePath ToonzFolder::getModuleFile(TFilePath filename) {
+TFilePath ToonzFolder::getModuleFile(const TFilePath &filename) {
   TFilePath fp = getMyModuleDir() + filename;
   if (TFileStatus(fp).doesExist()) return fp;
   fp = getTemplateModuleDir() + filename;
   return fp;
 }
 
-TFilePath ToonzFolder::getModuleFile(std::string fn) {
+TFilePath ToonzFolder::getModuleFile(const std::string &fn) {
   return ToonzFolder::getModuleFile(TFilePath(fn));
 }
 
@@ -181,14 +181,14 @@ TFilePath ToonzFolder::getMyRoomsDir() {
       TSystem::getUserName().toStdWString());
 }
 
-TFilePath ToonzFolder::getRoomsFile(TFilePath filename) {
+TFilePath ToonzFolder::getRoomsFile(const TFilePath &filename) {
   TFilePath fp = getMyRoomsDir() + filename;
   if (TFileStatus(fp).doesExist()) return fp;
   fp = getTemplateRoomsDir() + filename;
   return fp;
 }
 
-TFilePath ToonzFolder::getRoomsFile(std::string fn) {
+TFilePath ToonzFolder::getRoomsFile(const std::string &fn) {
   return ToonzFolder::getRoomsFile(TFilePath(fn));
 }
 

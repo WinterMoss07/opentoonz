@@ -18,7 +18,7 @@ FileField::BrowserPopupController *FileField::m_browserPopupController = 0;
 // FileField
 //-----------------------------------------------------------------------------
 
-FileField::FileField(QWidget *parent, QString path, bool readOnly,
+FileField::FileField(QWidget *parent, const QString &path, bool readOnly,
                      bool doNotBrowseInitialPath, bool codePath)
     : QWidget(parent)
     , m_filters(QStringList())

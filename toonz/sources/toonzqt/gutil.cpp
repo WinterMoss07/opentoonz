@@ -38,6 +38,7 @@
 #include <QScreen>
 #include <QWindow>
 #include <QDebug>
+#include <utility>
 
 using namespace DVGui;
 
@@ -98,7 +99,7 @@ QPixmap rasterToQPixmap(const TRaster32P &ras, bool premultiplied,
 //-----------------------------------------------------------------------------
 
 TRaster32P rasterFromQImage(
-    QImage image, bool premultiply,
+    const QImage &image, bool premultiply,
     bool mirror)  // no need of const& - Qt uses implicit sharing...
 {
   QImage copyImage = mirror ? image.mirrored() : image;
@@ -111,7 +112,7 @@ TRaster32P rasterFromQImage(
 //-----------------------------------------------------------------------------
 
 TRaster32P rasterFromQPixmap(
-    QPixmap pixmap, bool premultiply,
+    const QPixmap &pixmap, bool premultiply,
     bool mirror)  // no need of const& - Qt uses implicit sharing...
 {
   QImage image = pixmap.toImage();
@@ -121,7 +122,7 @@ TRaster32P rasterFromQPixmap(
 //-----------------------------------------------------------------------------
 
 void drawPolygon(QPainter &p, const std::vector<QPointF> &points, bool fill,
-                 const QColor colorFill, const QColor colorLine) {
+                 const QColor &colorFill, const QColor &colorLine) {
   if (points.size() == 0) return;
   p.setPen(colorLine);
   QPolygonF E0Polygon;
@@ -138,7 +139,7 @@ void drawPolygon(QPainter &p, const std::vector<QPointF> &points, bool fill,
 //-----------------------------------------------------------------------------
 
 void drawArrow(QPainter &p, const QPointF a, const QPointF b, const QPointF c,
-               bool fill, const QColor colorFill, const QColor colorLine) {
+               bool fill, const QColor &colorFill, const QColor &colorLine) {
   std::vector<QPointF> pts;
   pts.push_back(a);
   pts.push_back(b);
@@ -148,8 +149,8 @@ void drawArrow(QPainter &p, const QPointF a, const QPointF b, const QPointF c,
 
 //-----------------------------------------------------------------------------
 
-QPixmap scalePixmapKeepingAspectRatio(QPixmap pixmap, QSize size,
-                                      QColor color) {
+QPixmap scalePixmapKeepingAspectRatio(const QPixmap &pixmap, QSize size,
+                                      const QColor &color) {
   if (pixmap.isNull()) return pixmap;
   if (pixmap.devicePixelRatio() > 1.0) size *= pixmap.devicePixelRatio();
   if (pixmap.size() == size) return pixmap;
@@ -224,7 +225,8 @@ SvgRenderParams calculateSvgRenderParams(const QSize &desiredSize,
 //-----------------------------------------------------------------------------
 
 QPixmap svgToPixmap(const QString &svgFilePath, QSize size,
-                    Qt::AspectRatioMode aspectRatioMode, QColor bgColor) {
+                    Qt::AspectRatioMode aspectRatioMode,
+                    const QColor &bgColor) {
   if (svgFilePath.isEmpty()) return QPixmap();
 
   QSvgRenderer svgRenderer(svgFilePath);
@@ -259,7 +261,7 @@ QPixmap svgToPixmap(const QString &svgFilePath, QSize size,
 //-----------------------------------------------------------------------------
 
 QImage svgToImage(const QString &svgFilePath, QSize size,
-                  Qt::AspectRatioMode aspectRatioMode, QColor bgColor) {
+                  Qt::AspectRatioMode aspectRatioMode, const QColor &bgColor) {
   if (svgFilePath.isEmpty()) return QImage();
 
   QSvgRenderer svgRenderer(svgFilePath);
@@ -290,7 +292,7 @@ QImage svgToImage(const QString &svgFilePath, QSize size,
 
 //-----------------------------------------------------------------------------
 
-QImage colorizeBlackPixels(const QImage &input, const QColor color) {
+QImage colorizeBlackPixels(const QImage &input, const QColor &color) {
   if (input.isNull()) return QImage();
   if (!color.isValid()) return input;
 
@@ -315,7 +317,7 @@ QImage colorizeBlackPixels(const QImage &input, const QColor color) {
 
 // Expand area around pixmap and center it
 QPixmap expandPixmap(const QPixmap &pixmap, const QSize &expandSize,
-                     QColor bgColor) {
+                     const QColor &bgColor) {
   if (pixmap.isNull()) return QPixmap();
   if (pixmap.size() == expandSize) return pixmap;
 
@@ -1006,7 +1008,7 @@ SvgIconEngine::SvgIconEngine(const QString &iconName, bool isForMenuItem,
 //-----------------------------------------------------------------------------
 
 // For temporary icon with command name only
-SvgIconEngine::SvgIconEngine(const QString &commandName, const QImage image)
+SvgIconEngine::SvgIconEngine(const QString &commandName, const QImage &image)
     : SvgIconEngine("") {
   m_iconName               = commandName;
   m_isTemporaryCommandIcon = true;
@@ -1145,7 +1147,7 @@ QPixmap SvgIconEngine::loadPixmap(const QString &iconName, QIcon::Mode mode,
   qreal opacity = getOpacityForModeState(mode, state);
 
   QImage img(svgToImage(path, physicalSize));
-  img = adjustImageOpacity(colorizeBlackPixels(img, color), opacity);
+  img = adjustImageOpacity(colorizeBlackPixels(img, std::move(color)), opacity);
   return QPixmap::fromImage(img);
 }
 

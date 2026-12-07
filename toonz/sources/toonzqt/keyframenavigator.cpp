@@ -459,7 +459,7 @@ namespace {
 //-----------------------------------------------------------------------------
 
 //! Se non c'e' un keyframe successivo ritorna frame
-int getNextKeyframe(TFxP fx, int frame) {
+int getNextKeyframe(const TFxP &fx, int frame) {
   if (!fx) return frame;
   int targetFrame = frame;
   for (int i = 0; i < fx->getParams()->getParamCount(); i++) {
@@ -475,7 +475,7 @@ int getNextKeyframe(TFxP fx, int frame) {
 //-----------------------------------------------------------------------------
 
 //! Se non c'e' un keyframe precedente ritorna frame
-int getPrevKeyframe(TFxP fx, int frame) {
+int getPrevKeyframe(const TFxP &fx, int frame) {
   if (!fx) return frame;
   int targetFrame = frame;
   for (int i = 0; i < fx->getParams()->getParamCount(); i++) {
@@ -490,7 +490,7 @@ int getPrevKeyframe(TFxP fx, int frame) {
 
 //-----------------------------------------------------------------------------
 
-void setKeyframe(TFxP fx, int frame, bool on) {
+void setKeyframe(const TFxP &fx, int frame, bool on) {
   if (fx)
     for (int i = 0; i < fx->getParams()->getParamCount(); i++) {
       TParamP param = fx->getParams()->getParam(i);

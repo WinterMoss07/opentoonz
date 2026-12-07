@@ -43,7 +43,7 @@ int RenderSessionId = 0;
 
 //---------------------------------------------------------
 
-void addMark(const TRasterP &mark, TRasterImageP img) {
+void addMark(const TRasterP &mark, const TRasterImageP &img) {
   TRasterP raster = img->getRaster();
 
   if (raster->getLx() >= mark->getLx() && raster->getLy() >= mark->getLy()) {

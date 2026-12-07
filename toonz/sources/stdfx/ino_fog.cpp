@@ -1,4 +1,5 @@
 #include <sstream> /* std::ostringstream */
+#include <utility>
 #include "tfxparam.h"
 #include "stdfx.h"
 
@@ -45,13 +46,13 @@ public:
                                          1.01 * ino::param_range());
   }
   //------------------------------------------------------------
-  double get_render_real_radius(const double frame, const TAffine affine) {
+  double get_render_real_radius(const double frame, const TAffine &affine) {
     return this->m_radius->getValue(frame) *
            ino::pixel_per_mm()        /* render用単位にする */
            * sqrt(fabs(affine.det())) /* 拡大縮小のGeometryを反映 */
         ;
   }
-  void get_render_enlarge(const double frame, const TAffine affine,
+  void get_render_enlarge(const double frame, const TAffine &affine,
                           TRectD &bBox) {
     const int margin =
         static_cast<int>(ceil(this->get_render_real_radius(frame, affine)));
@@ -92,7 +93,7 @@ public:
 FX_PLUGIN_IDENTIFIER(ino_fog, "inoFogFx");
 //------------------------------------------------------------
 namespace {
-void fx_(const TRasterP in_ras  // with margin
+void fx_(const TRasterP &in_ras  // with margin
          ,
          const int margin, TRasterP out_ras  // no margin
          ,
@@ -123,7 +124,8 @@ void fx_(const TRasterP in_ras  // with margin
       radius, curve, 2, 0.0, power, threshold_min, threshold_max, alp_rend_sw);
   ref_gr8->unlock();
 
-  ino::arr_to_ras(out_gr8->getRawData(), ino::channels(), out_ras, margin);
+  ino::arr_to_ras(out_gr8->getRawData(), ino::channels(), std::move(out_ras),
+                  margin);
   out_gr8->unlock();
 }
 }

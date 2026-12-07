@@ -55,6 +55,7 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QDesktopWidget>
 #include <cassert>
+#include <utility>
 
 //********************************************************************************
 //    Local namespace
@@ -565,7 +566,7 @@ FxPainter::FxPainter(FxSchematicNode *parent, double width, double height,
     , m_width(width)
     , m_height(height)
     , m_type(type)
-    , m_fxType(fxType) {
+    , m_fxType(std::move(fxType)) {
   setFlag(QGraphicsItem::ItemIsMovable, false);
   setFlag(QGraphicsItem::ItemIsSelectable, false);
   setFlag(QGraphicsItem::ItemIsFocusable, false);
@@ -2488,7 +2489,7 @@ void FxSchematicXSheetNode::mousePressEvent(QGraphicsSceneMouseEvent *me) {
 
 // TODO: FX classification, each FX should self-report 2016/1/8 shun_iwasawa
 namespace {
-bool isImageAdjustFx(std::string id) {
+bool isImageAdjustFx(const std::string &id) {
   if (id == "STD_toneCurveFx" || id == "STD_inoChannelSelectorFx" ||
       id == "STD_inoDensityFx" || id == "STD_inohlsAddFx" ||
       id == "STD_inohlsAdjustFx" || id == "STD_inohsvAddFx" ||
@@ -2503,7 +2504,7 @@ bool isImageAdjustFx(std::string id) {
     return false;
 }
 
-bool isLayerBlendingFx(std::string id) {
+bool isLayerBlendingFx(const std::string &id) {
   if (id == "STD_inoOverFx" || id == "STD_inoCrossDissolveFx" ||
       id == "STD_inoDarkenFx" || id == "STD_inoMultiplyFx" ||
       id == "STD_inoColorBurnFx" || id == "STD_inoLinearBurnFx" ||
@@ -2520,7 +2521,7 @@ bool isLayerBlendingFx(std::string id) {
     return false;
 }
 
-bool isMatteFx(std::string id) {
+bool isMatteFx(const std::string &id) {
   if (id == "STD_hsvKeyFx" || id == "inFx" || id == "outFx" ||
       id == "STD_rgbKeyFx" || id == "atopFx")
     return true;
@@ -3403,7 +3404,7 @@ void FxSchematicColumnNode::renameObject(const TStageObjectId &id,
                                          std::string name) {
   FxSchematicScene *fxScene = dynamic_cast<FxSchematicScene *>(scene());
   if (!fxScene) return;
-  TStageObjectCmd::rename(id, name, fxScene->getXsheetHandle());
+  TStageObjectCmd::rename(id, std::move(name), fxScene->getXsheetHandle());
 }
 
 //*****************************************************
@@ -3590,7 +3591,7 @@ void FxSchematicPaletteNode::renameObject(const TStageObjectId &id,
                                           std::string name) {
   FxSchematicScene *fxScene = dynamic_cast<FxSchematicScene *>(scene());
   if (!fxScene) return;
-  TStageObjectCmd::rename(id, name, fxScene->getXsheetHandle());
+  TStageObjectCmd::rename(id, std::move(name), fxScene->getXsheetHandle());
 }
 
 //*****************************************************
@@ -3812,7 +3813,7 @@ void FxGroupNode::resize(bool maximized) {}
 
 //-----------------------------------------------------
 
-bool FxGroupNode::contains(TFxP fx) {
+bool FxGroupNode::contains(const TFxP &fx) {
   int i;
   for (i = 0; i < m_groupedFxs.size(); i++) {
     if (m_groupedFxs[i].getPointer() == fx.getPointer()) return true;

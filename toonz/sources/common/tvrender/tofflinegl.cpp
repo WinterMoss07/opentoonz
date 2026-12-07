@@ -79,7 +79,7 @@ public:
 
   //-----------------------------------------------------------------------------
 
-  WIN32Implementation(TDimension rasterSize,
+  WIN32Implementation(const TDimension &rasterSize,
                       std::shared_ptr<TOfflineGL::Imp> shared)
       : TOfflineGL::Imp(rasterSize.lx, rasterSize.ly) {
     m_offData = 0;
@@ -134,7 +134,7 @@ public:
 
   //-----------------------------------------------------------------------------
 
-  void initBITMAPINFO(BITMAPINFO &info, const TDimension rasterSize) {
+  void initBITMAPINFO(BITMAPINFO &info, const TDimension &rasterSize) {
     memset(&info, 0, sizeof(BITMAPINFOHEADER));
 
     info.bmiHeader.biSize          = sizeof(BITMAPINFOHEADER);
@@ -549,7 +549,8 @@ public:
 
 //--------------------------------------------------
 
-TOfflineGL::TOfflineGL(TDimension dim, const TOfflineGL *shared) : m_imp(0) {
+TOfflineGL::TOfflineGL(const TDimension &dim, const TOfflineGL *shared)
+    : m_imp(0) {
 #if defined(LINUX) || defined(FREEBSD)
   QMutexLocker locker(&linuxImpMutex);
 #endif
@@ -651,7 +652,7 @@ NOTE: This is not an acceptable excuse in our case - as we're NOT USING
 
 //-----------------------------------------------------------------------------
 
-void TOfflineGL::clear(TPixel32 color) {
+void TOfflineGL::clear(const TPixel32 &color) {
   const double maxValue = 255.0;
   makeCurrent();
   glClearColor((double)color.r / maxValue, (double)color.g / maxValue,
@@ -661,7 +662,7 @@ void TOfflineGL::clear(TPixel32 color) {
 
 //-----------------------------------------------------------------------------
 
-void TOfflineGL::draw(TVectorImageP image, const TVectorRenderData &rd,
+void TOfflineGL::draw(const TVectorImageP &image, const TVectorRenderData &rd,
                       bool doInitMatrix) {
   checkErrorsByGL;
   makeCurrent();
@@ -685,7 +686,8 @@ void TOfflineGL::draw(TVectorImageP image, const TVectorRenderData &rd,
 
 //-----------------------------------------------------------------------------
 
-void TOfflineGL::draw(TRasterImageP ri, const TAffine &aff, bool doInitMatrix) {
+void TOfflineGL::draw(const TRasterImageP &ri, const TAffine &aff,
+                      bool doInitMatrix) {
   makeCurrent();
 
   if (doInitMatrix) initMatrix();
@@ -799,7 +801,7 @@ void TOfflineGL::flush() {
 
 //-----------------------------------------------------------------------------
 
-void TOfflineGL::getRaster(TRaster32P raster) {
+void TOfflineGL::getRaster(const TRaster32P &raster) {
   assert(raster->getLx() <= getLx() && raster->getLy() <= getLy());
   if (raster->getWrap() == raster->getLx()) {
     m_imp->getRaster(raster);
@@ -821,7 +823,7 @@ void TOfflineGL::getRaster(TRaster32P raster) {
 
 //-----------------------------------------------------------------------------
 
-void TOfflineGL::getRaster(TRasterP raster) {
+void TOfflineGL::getRaster(const TRasterP &raster) {
   assert(raster->getLx() <= getLx() && raster->getLy() <= getLy());
   TRaster32P ras32 = raster;
   if (ras32 && (raster->getWrap() == raster->getLx())) {
@@ -905,6 +907,6 @@ delete it->second;
 
 //-----------------------------------------------------------------------------
 
-TOfflineGL *TOfflineGL::getStock(const TDimension dim) {
+TOfflineGL *TOfflineGL::getStock(const TDimension &dim) {
   return OglStock::instance()->get(dim);
 }

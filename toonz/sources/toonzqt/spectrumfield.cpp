@@ -47,7 +47,7 @@ using namespace DVGui;
 /*!	\fn void DVGui::SpectrumBar::currentKeyChanged()
                 The signal is emitted when current key index change.
 */
-SpectrumBar::SpectrumBar(QWidget *parent, TPixel32 color)
+SpectrumBar::SpectrumBar(QWidget *parent, const TPixel32 &color)
     : QWidget(parent)
     , m_x0(10)
     , m_currentKeyIndex(0)
@@ -323,7 +323,7 @@ int SpectrumBar::getNearPosKeyIndex(int pos) {
                 \b Example: Spectrum Field.
                 \image html SpectrumField.jpg
 */
-SpectrumField::SpectrumField(QWidget *parent, TPixel32 color)
+SpectrumField::SpectrumField(QWidget *parent, const TPixel32 &color)
     : QWidget(parent), m_margin(0), m_spacing(4) {
   setFixedHeight(60);
 

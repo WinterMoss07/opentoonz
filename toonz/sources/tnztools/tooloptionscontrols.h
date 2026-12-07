@@ -191,7 +191,7 @@ public:
   TEnumProperty *getProperty() const { return m_property; }
 
 public slots:
-  void reloadComboBoxList(std::string);
+  void reloadComboBoxList(const std::string &);
   void loadEntries();
   void onActivated(int);
 };
@@ -343,11 +343,10 @@ protected:
   void focusOutEvent(QFocusEvent *) override;
 
 public:
-  MeasuredValueField(QWidget *parent, QString name = "numfield");
+  MeasuredValueField(QWidget *parent, const QString &name = "numfield");
   ~MeasuredValueField();
 
-  void setMeasure(std::string name);
-
+  void setMeasure(const std::string &name);
 
   TMeasuredValue *getMeasuredValue() const { return m_value; }
 
@@ -464,7 +463,7 @@ public:
   PropertyMenuButton(
       QWidget *parent = 0, TTool *tool = 0,
       QList<TBoolProperty *> properties = QList<TBoolProperty *>(),
-      QIcon icon = QIcon(), QString tooltip = QString());
+      const QIcon &icon = QIcon(), QString tooltip = QString());
   ~PropertyMenuButton() {}
 
   void updateStatus() override;

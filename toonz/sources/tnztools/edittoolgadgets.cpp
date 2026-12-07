@@ -38,7 +38,7 @@ TPointD hadamard(const TPointD &v1, const TPointD &v2) {
 
 #define SPIN_NUMVERTS 72
 
-void drawSpinField(const TRectD geom, const TPointD center,
+void drawSpinField(const TRectD &geom, const TPointD center,
                    const double lineInterval, const double e_aspect_ratio,
                    const double e_angle) {
   static GLdouble vertices[SPIN_NUMVERTS * 2];
@@ -118,7 +118,7 @@ void drawSpinField(const TRectD geom, const TPointD center,
 #define RADIAL_FIELD_NUMSEGMENTS 5
 #define RADIAL_COMPASS_NUMSEGMENTS 20
 
-void drawRadialField(const TRectD geom, const TPointD center,
+void drawRadialField(const TRectD &geom, const TPointD center,
                      const double lineInterval, const double e_aspect_ratio,
                      const double e_angle, const double twist,
                      const double pivot) {
@@ -399,7 +399,7 @@ void FxGadget::setPixelSize() {
 //---------------------------------------------------------------------------
 
 void FxGadget::drawTooltip(const TPointD &tooltipPos,
-                           std::string tooltipPosText) {
+                           const std::string &tooltipPosText) {
   double unit = sqrt(tglGetPixelSize2()) * m_controller->getDevPixRatio();
   glPushMatrix();
   glTranslated(tooltipPos.x, tooltipPos.y, 0.0);
@@ -1403,7 +1403,7 @@ void QuadFxGadget::leftButtonDrag(const TPointD &pos, const TMouseEvent &e) {
       setValue(m_BL, pivot + hadamard((m_startBL - pivot), scaleFac));
   };
 
-  auto doCorner = [&](const TPointParamP point, const TPointD &start,
+  auto doCorner = [&](const TPointParamP &point, const TPointD &start,
                       const TPointD &opposite) {
     if (e.isCtrlPressed())
       setValue(point, start + offset);
@@ -1413,7 +1413,7 @@ void QuadFxGadget::leftButtonDrag(const TPointD &pos, const TMouseEvent &e) {
       scaleShape(start, opposite);
   };
 
-  auto doEdge = [&](const TPointParamP p1, const TPointParamP p2) {
+  auto doEdge = [&](const TPointParamP &p1, const TPointParamP &p2) {
     if (e.isShiftPressed()) {
       if (std::abs(offset.x) > std::abs(offset.y))
         offset.y = 0;

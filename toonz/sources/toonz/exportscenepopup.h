@@ -12,6 +12,7 @@
 
 #include <QTreeView>
 #include <QItemDelegate>
+#include <utility>
 
 // forward declaration
 class QLabel;
@@ -25,7 +26,7 @@ class ExportSceneDvDirModelFileFolderNode : public DvDirModelFileFolderNode {
 public:
   ExportSceneDvDirModelFileFolderNode(DvDirModelNode *parent, std::wstring name,
                                       const TFilePath &path)
-      : DvDirModelFileFolderNode(parent, name, path) {}
+      : DvDirModelFileFolderNode(parent, std::move(name), path) {}
   ExportSceneDvDirModelFileFolderNode(DvDirModelNode *parent,
                                       const TFilePath &path)
       : DvDirModelFileFolderNode(parent, path) {}
@@ -46,7 +47,7 @@ public:
   ExportSceneDvDirModelSpecialFileFolderNode(DvDirModelNode *parent,
                                              std::wstring name,
                                              const TFilePath &path)
-      : ExportSceneDvDirModelFileFolderNode(parent, name, path) {}
+      : ExportSceneDvDirModelFileFolderNode(parent, std::move(name), path) {}
   QPixmap getPixmap(bool isOpen) const override { return m_pixmap; }
   void setPixmap(const QPixmap &pixmap) { m_pixmap = pixmap; }
 };

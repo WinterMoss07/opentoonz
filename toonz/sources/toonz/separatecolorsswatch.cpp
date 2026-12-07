@@ -26,6 +26,7 @@
 #include <QActionGroup>
 #include <QToolBar>
 #include <QLabel>
+#include <utility>
 
 //-------------------------------------------------------------------
 namespace {
@@ -394,10 +395,10 @@ void SeparateSwatch::setRaster(TRasterP orgRas, TRasterP mainRas,
   m_lx    = s.width();
   m_ly    = s.height();
 
-  m_orgRaster  = orgRas;
-  m_mainRaster = mainRas;
-  m_sub1Raster = sub1Ras;
-  m_sub2Raster = sub2Ras;
+  m_orgRaster  = std::move(orgRas);
+  m_mainRaster = std::move(mainRas);
+  m_sub1Raster = std::move(sub1Ras);
+  m_sub2Raster = std::move(sub2Ras);
 
   m_orgSwatch->updateRaster();
   m_mainSwatch->updateRaster();
@@ -431,11 +432,11 @@ void SeparateSwatch::setRaster(TRasterP orgRas, TRasterP mainRas,
   m_lx    = s.width();
   m_ly    = s.height();
 
-  m_orgRaster  = orgRas;
-  m_mainRaster = mainRas;
-  m_sub1Raster = sub1Ras;
-  m_sub2Raster = sub2Ras;
-  m_sub3Raster = sub3Ras;
+  m_orgRaster  = std::move(orgRas);
+  m_mainRaster = std::move(mainRas);
+  m_sub1Raster = std::move(sub1Ras);
+  m_sub2Raster = std::move(sub2Ras);
+  m_sub3Raster = std::move(sub3Ras);
 
   m_orgSwatch->updateRaster();
   m_mainSwatch->updateRaster();

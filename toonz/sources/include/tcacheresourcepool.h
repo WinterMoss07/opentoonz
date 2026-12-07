@@ -52,7 +52,8 @@ public:
 
   static TCacheResourcePool *instance();
 
-  void setPath(QString cacheRoot, QString projectName, QString sceneName);
+  void setPath(const QString &cacheRoot, const QString &projectName,
+               const QString &sceneName);
   const TFilePath &getPath() const;
   void reset();
 
@@ -110,8 +111,8 @@ private:
   void startBacking(TCacheResource *resource);
   void saveResourceInfos(TCacheResource *resource);
   void touchBackingPath(TCacheResource *resource);
-  QString getPoolRoot(QString cacheRoot, QString projectName,
-                      QString sceneName);
+  QString getPoolRoot(const QString &cacheRoot, const QString &projectName,
+                      const QString &sceneName);
   void clearResource(QString path);
 };
 

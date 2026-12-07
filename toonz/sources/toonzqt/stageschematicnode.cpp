@@ -2318,7 +2318,7 @@ void StageSchematicSplineNode::onChangedSize(bool expanded) {
 
 StageSchematicGroupNode::StageSchematicGroupNode(
     StageSchematicScene *scene, TStageObject *root,
-    const QList<TStageObject *> groupedObj)
+    const QList<TStageObject *> &groupedObj)
     : StageSchematicNode(scene, root, 90, 18, true)
     , m_root(root)
     , m_groupedObj(groupedObj) {

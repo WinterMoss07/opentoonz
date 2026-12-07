@@ -42,7 +42,7 @@ std::map<std::string, PluginInformation *> plugin_dict_;
 
 namespace {
 
-TFx *createFxByName(std::string fxId) {
+TFx *createFxByName(const std::string &fxId) {
   if (fxId.find("_ext_") == 0) return TExternFx::create(fxId.substr(5));
   if (fxId.find("_plg_") == 0) {
     std::string id = fxId.substr(5);
@@ -61,7 +61,7 @@ TFx *createFxByName(std::string fxId) {
 
 //-----------------------------------------------------------------------------
 
-TFx *createPresetFxByName(TFilePath path) {
+TFx *createPresetFxByName(const TFilePath &path) {
   std::string id = path.getParentDir().getName();
   TFx *fx        = createFxByName(id);
   if (fx) {
@@ -74,7 +74,7 @@ TFx *createPresetFxByName(TFilePath path) {
 
 //-----------------------------------------------------------------------------
 
-TFx *createMacroFxByPath(TFilePath path, TXsheet *xsheet) {
+TFx *createMacroFxByPath(const TFilePath &path, TXsheet *xsheet) {
   try {
     TIStream is(path);
     TPersist *p = 0;

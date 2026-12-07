@@ -64,9 +64,9 @@ void TCacheResourcePool::invalidateAll() {
 
 //----------------------------------------------------------------------
 
-inline QString TCacheResourcePool::getPoolRoot(QString cacheRoot,
-                                               QString projectName,
-                                               QString sceneName) {
+inline QString TCacheResourcePool::getPoolRoot(const QString &cacheRoot,
+                                               const QString &projectName,
+                                               const QString &sceneName) {
   return QString(cacheRoot + "/render/" + projectName + "/" + sceneName + "/");
 }
 
@@ -76,8 +76,9 @@ inline QString TCacheResourcePool::getPoolRoot(QString cacheRoot,
 //! \warning As this closes the current connection before opening a new one,
 //! make sure that no pool access happens at this point. You should also
 //! verify that no resource from the old pair still exists.
-void TCacheResourcePool::setPath(QString cacheRoot, QString projectName,
-                                 QString sceneName) {
+void TCacheResourcePool::setPath(const QString &cacheRoot,
+                                 const QString &projectName,
+                                 const QString &sceneName) {
   // There should be no resource in memory.
   assert(m_memResources.empty());
 

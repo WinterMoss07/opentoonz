@@ -30,7 +30,7 @@ void FileData::setFiles(std::vector<TFilePath> &files) { m_files = files; }
 
 //-----------------------------------------------------------------------------
 
-void FileData::getFiles(TFilePath folder,
+void FileData::getFiles(const TFilePath &folder,
                         std::vector<TFilePath> &newFiles) const {
   int i;
   for (i = 0; i < (int)m_files.size(); i++) {

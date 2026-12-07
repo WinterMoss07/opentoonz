@@ -133,7 +133,7 @@ public:
         getCurrentObjectParentMatrix2());  // getCurrentObjectParentMatrix());
   }
 
-  void drawText(const TPointD& p, double unit, std::string text);
+  void drawText(const TPointD& p, double unit, const std::string& text);
 
   QString updateEnabled(int rowIndex, int columnIndex) override;
 

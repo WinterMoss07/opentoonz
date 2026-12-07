@@ -13,7 +13,7 @@ namespace igs {
 namespace radial_blur {
 IGS_RADIAL_BLUR_EXPORT void convert(
     const float* in, float* out, const int margin, /* 参照画像(in)がもつ余白 */
-    const TDimension out_dim,             /* 求める画像(out)の大きさ*/
+    const TDimension& out_dim,            /* 求める画像(out)の大きさ*/
     const int channels, const float* ref, /* outと同じ高さ、幅 */
     const TPointD center, const double twist_radian = 0.0,
     const double twist_radius = 0.0,

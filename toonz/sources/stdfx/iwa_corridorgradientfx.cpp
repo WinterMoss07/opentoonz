@@ -128,7 +128,7 @@ double getFactor(const TPointD &p, const BilinearParam &param,
 //------------------------------------------------------------
 
 template <typename RASTER, typename PIXEL>
-void doQuadrangleT(RASTER ras, TDimensionI dim, TPointD pos[2][4],
+void doQuadrangleT(const RASTER &ras, const TDimensionI &dim, TPointD pos[2][4],
                    const TSpectrumT<PIXEL> &spectrum, GradientCurveType type) {
   auto buildPolygon = [&](QPolygonF &pol, Qt::Corner c1, Qt::Corner c2) {
     pol << toQPointF(pos[0][(int)c1]) << toQPointF(pos[1][(int)c1])
@@ -200,7 +200,7 @@ void doQuadrangleT(RASTER ras, TDimensionI dim, TPointD pos[2][4],
 //------------------------------------------------------------
 
 template <typename RASTER, typename PIXEL>
-void doCircleT(RASTER ras, TDimensionI dim, TPointD pos[2][4],
+void doCircleT(const RASTER &ras, const TDimensionI &dim, TPointD pos[2][4],
                const TSpectrumT<PIXEL> &spectrum, GradientCurveType type) {
   auto lerp = [](TPointD p1, TPointD p2, double f) {
     return p1 * (1 - f) + p2 * f;

@@ -1,6 +1,7 @@
 
 
 #include <memory>
+#include <utility>
 
 #include "tmachine.h"
 #include "tsio_wav.h"
@@ -23,7 +24,8 @@ public:
   std::string m_name;
   TINT32 m_length;  // chunk length in bytes
 
-  TWAVChunk(std::string name, TINT32 length) : m_name(name), m_length(length) {}
+  TWAVChunk(std::string name, TINT32 length)
+      : m_name(std::move(name)), m_length(length) {}
 
   virtual ~TWAVChunk() {}
 

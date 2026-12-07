@@ -236,8 +236,8 @@ public:
 //-------------------------------------------------------------------
 
 template <typename PIXEL>
-void doMosaic(TRasterPT<PIXEL> ras, TRasterPT<PIXEL> cellsRas, int step,
-              const TPoint &pos, TPixel32 bgcolor,
+void doMosaic(const TRasterPT<PIXEL> &ras, const TRasterPT<PIXEL> &cellsRas,
+              int step, const TPoint &pos, const TPixel32 &bgcolor,
               mosaic::CellBuilder<PIXEL> &cellBuilder) {
   // Perform the mosaic's flattening operation on each grid cell.
   // Cells are identified directly as we traverse the raster.

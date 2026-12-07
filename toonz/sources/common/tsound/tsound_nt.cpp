@@ -7,6 +7,7 @@
 #endif
 #include "tsop.h"
 #include <set>
+#include <utility>
 #include <vector>
 #include "tsystem.h"
 
@@ -43,7 +44,7 @@ MMRESULT isaFormatSupported(int sampleRate, int channelCount, int bitPerSample,
                             int sampleType, bool input);
 
 DWORD WINAPI MyWaveOutCallbackThread(LPVOID lpParameter);
-void getAmplitude(int &amplitude, const TSoundTrackP st, TINT32 sample);
+void getAmplitude(int &amplitude, const TSoundTrackP &st, TINT32 sample);
 }  // namespace
 
 //==============================================================================
@@ -96,7 +97,7 @@ public:
   ~TSoundOutputDeviceImp();
 
   bool doOpenDevice(const TSoundTrackFormat &format);
-  bool doPlay(WAVEHDR *whdr, const TSoundTrackFormat format);
+  bool doPlay(WAVEHDR *whdr, const TSoundTrackFormat &format);
   bool doCloseDevice();
   bool waitNotifyThread();
 
@@ -429,7 +430,7 @@ bool WavehdrQueue::popFront(int count) {
 void WavehdrQueue::pushBack(WAVEHDR *whdr, TSoundTrackP st) {
   TThread::MutexLocker sl(&m_mutex);
   m_queuedItems.push_back(whdr);
-  m_lastTrack = st;
+  m_lastTrack = std::move(st);
 }
 
 //-----------------------------------------------------------------------------
@@ -536,7 +537,7 @@ bool TSoundOutputDeviceImp::doOpenDevice(const TSoundTrackFormat &format) {
 //----------------------------------------------------------------------------
 
 bool TSoundOutputDeviceImp::doPlay(WAVEHDR *whdr,
-                                   const TSoundTrackFormat format) {
+                                   const TSoundTrackFormat &format) {
   TThread::MutexLocker sl(&m_mutex);
   if (!m_wout || (m_wout && m_currentFormat != format)) doOpenDevice(format);
 
@@ -713,7 +714,7 @@ DWORD WINAPI MyWaveOutCallbackThread(LPVOID lpParameter) {
   return 0;
 }
 
-void getAmplitude(int &amplitude, const TSoundTrackP st, TINT32 sample) {
+void getAmplitude(int &amplitude, const TSoundTrackP &st, TINT32 sample) {
   const TSoundTrackP &snd = st;
   amplitude        = 0;
   int k            = 0;

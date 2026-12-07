@@ -221,7 +221,7 @@ public:
   static void shutdown();
 
   void addTask(RunnableP task);
-  void removeTask(RunnableP task);
+  void removeTask(const RunnableP &task);
   void cancelAll();
 
   void setMaxActiveTasks(int count);

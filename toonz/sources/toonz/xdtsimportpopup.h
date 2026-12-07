@@ -63,8 +63,8 @@ public:
    * @param isUextVersion Whether importing UEXT version.
    * @param isSXF Whether importing SXF format (vs XDTS).
    */
-  explicit XDTSImportPopup(QStringList levelNames, ToonzScene* scene,
-                           TFilePath scenePath, bool isUextVersion,
+  explicit XDTSImportPopup(const QStringList& levelNames, ToonzScene* scene,
+                           const TFilePath& scenePath, bool isUextVersion,
                            bool isSXF = false);
 
   /**

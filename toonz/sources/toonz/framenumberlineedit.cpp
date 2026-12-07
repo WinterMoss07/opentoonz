@@ -79,7 +79,7 @@ QString convertToFrameWithLetter(int value, int length = -1) {
 
 //=============================================================================
 
-FrameNumberLineEdit::FrameNumberLineEdit(QWidget* parent, TFrameId fId,
+FrameNumberLineEdit::FrameNumberLineEdit(QWidget* parent, const TFrameId& fId,
                                          bool acceptLetter)
     : LineEdit(parent)
     , m_regexpValidator(nullptr)
@@ -141,7 +141,7 @@ void FrameNumberLineEdit::updateSize() {
 }
 //-----------------------------------------------------------------------------
 
-void FrameNumberLineEdit::setValue(TFrameId fId) {
+void FrameNumberLineEdit::setValue(const TFrameId& fId) {
   QString str;
   if (Preferences::instance()->isShowFrameNumberWithLettersEnabled()) {
     if (!fId.getLetter().isEmpty()) {

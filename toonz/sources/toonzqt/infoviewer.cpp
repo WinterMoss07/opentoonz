@@ -95,8 +95,8 @@ public:
   InfoViewerImp();
   ~InfoViewerImp();
   void clear();
-  bool setLabel(TPropertyGroup *pg, int index, std::string type);
-  void create(int index, QString str);
+  bool setLabel(TPropertyGroup *pg, int index, const std::string &type);
+  void create(int index, const QString &str);
   void loadPalette(const TFilePath &path);
 
   inline void setVal(int index, const QString &str) {
@@ -159,7 +159,7 @@ void setLabelStyle(QLabel *l) { l->setObjectName("TitleTxtLabel"); }
 
 //----------------------------------------------------------------
 
-void InfoViewerImp::create(int index, QString str) {
+void InfoViewerImp::create(int index, const QString &str) {
   m_labels[index] =
       std::pair<QLabel *, QLabel *>(new QLabel(str), new QLabel(""));
   setLabelStyle(m_labels[index].first);
@@ -298,7 +298,8 @@ void InfoViewerImp::setGeneralFileInfo(const TFilePath &path) {
 
 //----------------------------------------------------------------
 
-bool InfoViewerImp::setLabel(TPropertyGroup *pg, int index, std::string type) {
+bool InfoViewerImp::setLabel(TPropertyGroup *pg, int index,
+                             const std::string &type) {
   TProperty *p = pg->getProperty(type);
   if (!p) return false;
   QString str = QString::fromStdString(p->getValueAsString());

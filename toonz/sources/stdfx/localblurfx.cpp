@@ -161,8 +161,9 @@ void filterLine(Pix *lineIn, int wrapIn, Grey *lineGr, int wrapGr, Pix *lineOut,
 //----------------------------------------------------------------------------
 
 template <typename Pix, typename Grey>
-void doLocalBlur(TRasterPT<Pix> rin, TRasterPT<Pix> rcontrol,
-                 TRasterPT<Pix> rout, double blur, const TPoint &displacement) {
+void doLocalBlur(const TRasterPT<Pix> &rin, const TRasterPT<Pix> &rcontrol,
+                 const TRasterPT<Pix> &rout, double blur,
+                 const TPoint &displacement) {
   assert(rin->getLx() == rcontrol->getLx() &&
          rin->getLy() == rcontrol->getLy());
 

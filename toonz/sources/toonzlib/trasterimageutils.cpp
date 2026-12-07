@@ -92,8 +92,9 @@ void rasterizeWholeStroke(TOfflineGL *&gl, TStroke *stroke, TPalette *palette,
 
 //--------------------------------------------------------------------------
 
-TRect fastAddInkStroke(const TRasterImageP &ri, TStroke *stroke, TRectD clip,
-                       double opacity, bool doAntialiasing) {
+TRect fastAddInkStroke(const TRasterImageP &ri, TStroke *stroke,
+                       const TRectD &clip, double opacity,
+                       bool doAntialiasing) {
   TOfflineGL *gl   = 0;
   TRectD bbox      = stroke->getBBox();
   TRect sBBox      = convert(bbox).enlarge(1);
@@ -120,8 +121,8 @@ TRect fastAddInkStroke(const TRasterImageP &ri, TStroke *stroke, TRectD clip,
 
 //-------------------------------------------------------------------
 
-TRect rasterizeRegion(TOfflineGL *&gl, TRect rasBounds, TRegion *region,
-                      TPalette *palette, TRectD clip) {
+TRect rasterizeRegion(TOfflineGL *&gl, const TRect &rasBounds, TRegion *region,
+                      TPalette *palette, const TRectD &clip) {
   TRectD regionBBox = region->getBBox();
   if (!clip.isEmpty()) regionBBox = regionBBox * clip;
 
@@ -152,7 +153,7 @@ TRect rasterizeRegion(TOfflineGL *&gl, TRect rasBounds, TRegion *region,
 
 void fastAddPaintRegion(const TRasterImageP &ri, TRegion *region,
                         int newPaintId, int maxStyleId,
-                        TRectD clip = TRectD()) {
+                        const TRectD &clip = TRectD()) {
   TRaster32P ras = ri->getRaster();
   TOfflineGL *gl;
   TRect rect =
@@ -177,7 +178,7 @@ void fastAddPaintRegion(const TRasterImageP &ri, TRegion *region,
 //==========================================================================
 
 TRect TRasterImageUtils::addStroke(const TRasterImageP &ri, TStroke *stroke,
-                                   TRectD clip, double opacity,
+                                   const TRectD &clip, double opacity,
                                    bool doAntialiasing) {
   TStroke *s      = new TStroke(*stroke);
   TPoint riCenter = ri->getRaster()->getCenter();
@@ -191,7 +192,7 @@ TRect TRasterImageUtils::addStroke(const TRasterImageP &ri, TStroke *stroke,
 //==========================================================================
 
 TRect TRasterImageUtils::convertWorldToRaster(const TRectD &area,
-                                              const TRasterImageP ri) {
+                                              const TRasterImageP &ri) {
   if (area.isEmpty()) return TRect();
   if (!ri || !ri->getRaster())
     return TRect(tfloor(area.x0), tfloor(area.y0), tfloor(area.x1) - 1,
@@ -205,7 +206,7 @@ TRect TRasterImageUtils::convertWorldToRaster(const TRectD &area,
 //==========================================================================
 
 TRectD TRasterImageUtils::convertRasterToWorld(const TRect &area,
-                                               const TRasterImageP ri) {
+                                               const TRasterImageP &ri) {
   if (area.isEmpty()) return TRectD();
 
   TRectD rect(area.x0, area.y0, area.x1 + 1, area.y1 + 1);

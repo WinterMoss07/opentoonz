@@ -32,14 +32,11 @@ enum toonz_value_unit_enum {
   TOONZ_PARAM_UNIT_MAX = 0x7FFFFFFF
 };
 
-static int set_value_unit(TDoubleParamP param, toonz_value_unit_enum unit);
+static int set_value_unit(const TDoubleParamP &param,
+                          toonz_value_unit_enum unit);
 
-
-
-
-
-
-static int set_value_unit(TDoubleParamP param, toonz_value_unit_enum unit) {
+static int set_value_unit(const TDoubleParamP &param,
+                          toonz_value_unit_enum unit) {
   switch (unit) {
   case TOONZ_PARAM_UNIT_NONE:
     break;

@@ -54,7 +54,7 @@ TFileType::Type TFileType::getInfoFromExtension(const QString &type) {
 
 //--------------------------------------------------------------------------------
 
-void TFileType::declare(std::string extension, Type type) {
+void TFileType::declare(const std::string &extension, Type type) {
   FileTypeData *data       = FileTypeData::instance();
   data->m_table[extension] = type;
 }

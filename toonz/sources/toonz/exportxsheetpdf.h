@@ -258,7 +258,7 @@ protected:
 
 public:
   XsheetPdfPreviewPane(QWidget* parent);
-  void setPixmap(QPixmap pm);
+  void setPixmap(const QPixmap& pm);
   void doZoom(double d_scale);
   void fitScaleTo(QSize size);
 };

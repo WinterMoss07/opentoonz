@@ -493,8 +493,8 @@ class addLevelToCastUndo final : public TUndo {
   std::wstring m_newName, m_oldName;
 
 public:
-  addLevelToCastUndo(TXshLevel *xl, const std::wstring newName = L"",
-                     const std::wstring oldName = L"")
+  addLevelToCastUndo(TXshLevel *xl, const std::wstring &newName = L"",
+                     const std::wstring &oldName = L"")
       : m_xl(xl), m_newName(newName), m_oldName(oldName) {}
 
   void undo() const override {

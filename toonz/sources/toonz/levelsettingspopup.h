@@ -94,8 +94,8 @@ class LevelSettingsPopup final : public DVGui::Dialog {
   QLabel *m_colorSpaceGammaLabel;
   DVGui::DoubleLineEdit *m_colorSpaceGammaFld;
 
-  SelectedLevelType getType(TXshLevelP);
-  LevelSettingsValues getValues(TXshLevelP);
+  SelectedLevelType getType(const TXshLevelP &);
+  LevelSettingsValues getValues(const TXshLevelP &);
 
 public:
   LevelSettingsPopup();

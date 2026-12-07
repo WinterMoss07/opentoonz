@@ -52,6 +52,8 @@
 
 #include "subscenecommand.h"
 
+#include <utility>
+
 //*****************************************************************************
 //    Local namespace
 //*****************************************************************************
@@ -1671,7 +1673,7 @@ protected:
   }
 
 public:
-  CollapseUndo(const std::set<int> indices, int c0, StageObjectsData *data,
+  CollapseUndo(const std::set<int> &indices, int c0, StageObjectsData *data,
                StageObjectsData *newData,
                const QMap<TFx *, QList<TFxPort *>> &columnOutputConnections,
                const QMap<TStageObjectId, QList<TStageObjectId>> &children,
@@ -1725,13 +1727,13 @@ class CollapseFxUndo final : public CollapseUndo {
   QMap<TFx *, FxConnections> m_fxConnections;
 
 public:
-  CollapseFxUndo(const std::set<int> indices, int c0, StageObjectsData *data,
+  CollapseFxUndo(const std::set<int> &indices, int c0, StageObjectsData *data,
                  StageObjectsData *newData,
                  const QMap<TFx *, QList<TFxPort *>> &columnOutputConnections,
-                 const QMap<TStageObjectId, QList<TStageObjectId>> children,
+                 const QMap<TStageObjectId, QList<TStageObjectId>> &children,
                  const QMap<TStageObjectId, TStageObjectId> &parents,
                  const std::set<TFx *> &fxs,
-                 const QMap<TFx *, FxConnections> fxConnections)
+                 const QMap<TFx *, FxConnections> &fxConnections)
       : CollapseUndo(indices, c0, data, newData, columnOutputConnections,
                      children, parents)
       , m_fxs(fxs)
@@ -1838,7 +1840,7 @@ public:
       const QList<TStageObject *> &pegObjects,
       const QMap<TStageObjectSpline *, TStageObjectSpline *> &splines,
       const std::set<TFx *> &oldInternalFxs,
-      const std::set<TOutputFx *> oldOutFxs, TFx *root,
+      const std::set<TOutputFx *> &oldOutFxs, TFx *root,
       const QStack<int> &objGroupIds, const QStack<std::wstring> &objGroupNames)
       : m_newIndexs(newIndexs)
       , m_index(index)
@@ -2126,7 +2128,7 @@ public:
       QList<TStageObject *> pegObjects,
       const QMap<TStageObjectSpline *, TStageObjectSpline *> &splines,
       const std::set<TFx *> &oldInternalFxs,
-      const std::set<TOutputFx *> oldOutFxs, const QStack<int> &objGroupIds,
+      const std::set<TOutputFx *> &oldOutFxs, const QStack<int> &objGroupIds,
       const QStack<std::wstring> &objGroupNames)
       : m_newIndexs(newIndexs)
       , m_index(index)
@@ -2134,7 +2136,7 @@ public:
       , m_to(to)
       , m_cellData(cellData)
       , m_newData(newData)
-      , m_pegObjects(pegObjects)
+      , m_pegObjects(std::move(pegObjects))
       , m_splines(splines)
       , m_oldInternalFxs(oldInternalFxs)
       , m_oldOutFxs(oldOutFxs)

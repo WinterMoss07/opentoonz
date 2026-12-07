@@ -2,6 +2,8 @@
 
 #include "vectorselectiontool.h"
 
+#include <utility>
+
 // TnzTools includes
 #include "tools/toolhandle.h"
 #include "tools/imagegrouping.h"
@@ -95,7 +97,8 @@ FourPoints getFourPointsFromVectorImage(const TVectorImageP &img,
 
 // Get stroke index from position
 bool getStrokeIndexFromPos(UINT &index, const TVectorImageP &vi,
-                           const TPointD &pos, double pixelSize, TAffine aff) {
+                           const TPointD &pos, double pixelSize,
+                           const TAffine &aff) {
   if (!vi) return false;
   double t, dist2 = 0;
   double maxDist   = 5 * pixelSize;
@@ -138,8 +141,8 @@ inline void notifySelectionChanged() {
 VectorFreeDeformer::VectorFreeDeformer(TVectorImageP vi,
                                        std::set<int> strokeIndexes)
     : FreeDeformer()
-    , m_vi(vi)
-    , m_strokeIndexes(strokeIndexes)
+    , m_vi(std::move(vi))
+    , m_strokeIndexes(std::move(strokeIndexes))
     , m_preserveThickness(false)
     , m_computeRegion(false)
     , m_flip(false) {
@@ -242,7 +245,7 @@ void VectorFreeDeformer::deformImage() {
 
 //-----------------------------------------------------------------------------
 
-TThickPoint VectorFreeDeformer::deform(TThickPoint point) {
+TThickPoint VectorFreeDeformer::deform(const TThickPoint &point) {
   double vs  = m_originalP11.x - m_originalP00.x;
   double s   = (vs == 0) ? 0 : (point.x - m_originalP00.x) / vs;
   double vt  = m_originalP11.y - m_originalP00.y;
@@ -1203,7 +1206,7 @@ class UndoEnterGroup final : public TUndo {
 
 public:
   UndoEnterGroup(TVectorImageP vi, int strokeIndex)
-      : m_vi(vi), m_strokeIndex(strokeIndex) {}
+      : m_vi(std::move(vi)), m_strokeIndex(strokeIndex) {}
   void undo() const override {
     m_vi->exitGroup();
     TTool::getApplication()->getCurrentXsheet()->notifyXsheetChanged();
@@ -1225,7 +1228,7 @@ class UndoExitGroup final : public TUndo {
 
 public:
   UndoExitGroup(TVectorImageP vi, int strokeIndex)
-      : m_vi(vi), m_strokeIndex(strokeIndex) {}
+      : m_vi(std::move(vi)), m_strokeIndex(strokeIndex) {}
   void undo() const override {
     m_vi->enterGroup(m_strokeIndex);
     TTool::getApplication()->getCurrentXsheet()->notifyXsheetChanged();
@@ -1256,7 +1259,7 @@ protected:
 
 public:
   UndoReorderStrokes(TXshSimpleLevelP level, ReorderDatas reOrderDatas)
-      : m_level(level), m_reOrderDatas(reOrderDatas) {}
+      : m_level(std::move(level)), m_reOrderDatas(std::move(reOrderDatas)) {}
 
   ~UndoReorderStrokes() {}
 
@@ -1290,7 +1293,7 @@ public:
 };
 
 // With palette Order
-void sortStylesIds(QVector<int> &styles, TPaletteP palette) {
+void sortStylesIds(QVector<int> &styles, const TPaletteP &palette) {
   if (!palette) return;
   QVector<int> tmpStyles = styles;
   styles.clear();

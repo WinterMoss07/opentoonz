@@ -58,7 +58,8 @@ public:
 
   // ritorna il nome del folder creato
   TFilePath createFolder(const TFilePath &parentFolderPath);
-  void createFolder(const TFilePath &parentFolderPath, std::wstring name);
+  void createFolder(const TFilePath &parentFolderPath,
+                    const std::wstring &name);
 
   // ritorna il nome della palette creata;
   // se paletteName != "" prova ad assegnare quel nome. Se esiste gia'
@@ -85,10 +86,10 @@ public:
   bool updateLinkedColors(TPalette *palette);
   void setStylesGlobalNames(TPalette *palette);
 
-  TFilePath getPalettePath(std::wstring paletteId);
+  TFilePath getPalettePath(const std::wstring &paletteId);
   TPalette *getPalette(std::wstring paletteId);
 
-  TColorStyle *getStyle(std::wstring styleId);
+  TColorStyle *getStyle(const std::wstring &styleId);
 
   // se lo stile ha un nome globale restituisce il nome della studio palette e
   // l'indice
@@ -109,8 +110,8 @@ public:
 
   void save(const TFilePath &path, TPalette *palette);
 
-  void removeEntry(const std::wstring paletteId);
-  void addEntry(const std::wstring paletteId, const TFilePath &path);
+  void removeEntry(const std::wstring &paletteId);
+  void addEntry(const std::wstring &paletteId, const TFilePath &path);
 
   // TProjectManager::Listener
   void onProjectSwitched() override;

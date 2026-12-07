@@ -1094,9 +1094,9 @@ void transferColors(const std::list<TEdge *> &oldList,
 
 //-----------------------------------------------------------------------------
 
-void TVectorImage::transferStrokeColors(TVectorImageP sourceImage,
+void TVectorImage::transferStrokeColors(const TVectorImageP &sourceImage,
                                         int sourceStroke,
-                                        TVectorImageP destinationImage,
+                                        const TVectorImageP &destinationImage,
                                         int destinationStroke) {
   std::list<TEdge *> *sourceList =
       &(sourceImage->m_imp->m_strokes[sourceStroke]->m_edgeList);
@@ -1531,7 +1531,7 @@ void TVectorImage::recomputeRegionsIfNeeded() {
 
 //-----------------------------------------------------------------------------
 
-void TVectorImage::eraseStyleIds(const std::vector<int> styleIds) {
+void TVectorImage::eraseStyleIds(const std::vector<int> &styleIds) {
   int j;
   for (j = 0; j < (int)styleIds.size(); j++) {
     int styleId = styleIds[j];

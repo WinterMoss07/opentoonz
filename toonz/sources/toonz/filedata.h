@@ -25,7 +25,8 @@ public:
 
   // data -> files. Create a m_files copy in folder \b folder; get a vector of
   // new files path.
-  void getFiles(TFilePath folder, std::vector<TFilePath> &newFiles) const;
+  void getFiles(const TFilePath &folder,
+                std::vector<TFilePath> &newFiles) const;
 
   FileData *clone() {
     FileData *data = new FileData(this);

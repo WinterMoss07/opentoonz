@@ -7,7 +7,7 @@ namespace {
 //-------------------------------------------------------------------
 
 template <typename PIXEL, typename CHANNEL_TYPE>
-void computeBBox(TRasterPT<PIXEL> ras, TRect &bbox) {
+void computeBBox(const TRasterPT<PIXEL> &ras, TRect &bbox) {
   bbox   = ras->getBounds();
   int lx = ras->getLx();
   int ly = ras->getLy();
@@ -131,7 +131,7 @@ inline bool isTransparent(TPixelCM32 *pix) {
 
 //-------------------------------------------------------------------
 
-void computeBBoxCM32(TRasterCM32P ras, TRect &bbox) {
+void computeBBoxCM32(const TRasterCM32P &ras, TRect &bbox) {
   bbox   = ras->getBounds();
   int lx = ras->getLx();
   int ly = ras->getLy();
@@ -187,7 +187,7 @@ void computeBBoxCM32(TRasterCM32P ras, TRect &bbox) {
 
 //-------------------------------------------------------------------
 
-void TRop::computeBBox(TRasterP ras, TRect &bbox) {
+void TRop::computeBBox(const TRasterP &ras, TRect &bbox) {
   TRaster32P ras32 = ras;
   if (ras32) {
     ::computeBBox<TPixel32, UCHAR>(ras32, bbox);

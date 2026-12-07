@@ -93,7 +93,7 @@ private:
   int m_size;
 
 public:
-  ChannelBar(QWidget *parent = 0, QColor m_color = QColor(),
+  ChannelBar(QWidget *parent = 0, const QColor &m_color = QColor(),
              bool isHorizontal = true);
   ~ChannelBar();
 
@@ -126,7 +126,7 @@ class DVAPI HistogramView final : public QWidget {
   QWidget *m_drawnWidget;
 
 public:
-  HistogramView(QWidget *parent = 0, QColor color = Qt::black);
+  HistogramView(QWidget *parent = 0, const QColor &color = Qt::black);
   ~HistogramView();
 
   const HistogramGraph *histogramGraph() const { return m_histogramGraph; }

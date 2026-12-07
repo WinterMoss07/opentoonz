@@ -33,6 +33,7 @@
 
 // STL includes
 #include <set>
+#include <utility>
 
 #include "toonz/tcenterlinevectorizer.h"
 
@@ -261,7 +262,7 @@ class PolylineReader {
 
 public:
   PolylineReader(TVectorImageP vi, const NewOutlineConfiguration &conf)
-      : m_vi(vi)
+      : m_vi(std::move(vi))
       , m_conf(conf)
       , m_adherenceTol(2.0 * (1.0 - m_conf.m_adherenceTol))
       , m_angleTol(cos(M_PI * m_conf.m_angleTol))
@@ -329,7 +330,7 @@ private:
 
 public:
   BordersReader(const TRasterPT<pixel_type> &ras, LocalMesh *mesh,
-                TVectorImageP vi, const NewOutlineConfiguration &conf)
+                const TVectorImageP &vi, const NewOutlineConfiguration &conf)
       : m_mesh(mesh)
       , m_polylineReader(vi, conf)
       , m_loopReader(vi, conf)
@@ -613,7 +614,7 @@ void ::PolylineReader<RanIt>::closeContainer() {
 namespace {
 
 void discretizeColors(TRaster32P &ras, TPalette *palette, int nColors,
-                      TPixel32 transparentColor) {
+                      const TPixel32 &transparentColor) {
   // Extract the palette
   std::set<TPixel32> colors;
   TColorUtils::buildPalette(colors, ras, nColors);
@@ -664,7 +665,7 @@ typedef BordersReader<TPixelGR16>::stroke_colors_hash stroke_colors_hashCM;
 //===================================================================
 
 void buildColorsRGBM(TRegion *r, const stroke_colors_hashRGBM &scHash,
-                     const TPaletteP palette) {
+                     const TPaletteP &palette) {
   // Build r's color
   UINT i, edgeCount = r->getEdgeCount();
   for (i = 0; i < edgeCount; ++i) {
@@ -696,7 +697,8 @@ void buildColorsRGBM(TRegion *r, const stroke_colors_hashRGBM &scHash,
 
 //-------------------------------------------------------------------
 
-void buildColorsRGBM(TVectorImageP vi, const stroke_colors_hashRGBM &scHash) {
+void buildColorsRGBM(const TVectorImageP &vi,
+                     const stroke_colors_hashRGBM &scHash) {
   // For every region, find its color
   int i, rCount = vi->getRegionCount();
   for (i = 0; i < rCount; ++i)
@@ -731,7 +733,8 @@ void buildColorsCM(TRegion *r, const stroke_colors_hashCM &scHash) {
 
 //-------------------------------------------------------------------
 
-void buildColorsCM(TVectorImageP vi, const stroke_colors_hashCM &scHash) {
+void buildColorsCM(const TVectorImageP &vi,
+                   const stroke_colors_hashCM &scHash) {
   // For every region, find its color
   int i, rCount = vi->getRegionCount();
   for (i = 0; i < rCount; ++i) buildColorsCM(vi->getRegion(i), scHash);

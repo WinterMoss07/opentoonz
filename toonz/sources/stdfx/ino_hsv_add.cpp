@@ -88,8 +88,8 @@ FX_PLUGIN_IDENTIFIER(ino_hsv_add, "inohsvAddFx");
 //------------------------------------------------------------
 #include "igs_hsv_add.h"
 namespace {
-void fx_(TRasterP in_ras, const TRasterP noise_ras, const TRasterP refer_ras,
-         const int refer_mode
+void fx_(const TRasterP &in_ras, const TRasterP &noise_ras,
+         const TRasterP &refer_ras, const int refer_mode
 
          ,
          const int xoffset, const int yoffset, const int from_rgba,

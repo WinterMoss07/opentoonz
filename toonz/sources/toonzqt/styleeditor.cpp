@@ -1780,7 +1780,7 @@ QByteArray PlainColorPage::getSplitterState() {
 
 //-----------------------------------------------------------------------------
 
-void PlainColorPage::setSplitterState(QByteArray state) {
+void PlainColorPage::setSplitterState(const QByteArray &state) {
   m_vSplitter->restoreState(state);
 }
 
@@ -1901,7 +1901,7 @@ void StyleChooserPage::applyFilter() {
 
 //-----------------------------------------------------------------------------
 
-void StyleChooserPage::applyFilter(const QString text) {
+void StyleChooserPage::applyFilter(const QString &text) {
   assert(m_manager);
   m_manager->applyFilter(text);
 }

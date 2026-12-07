@@ -56,8 +56,8 @@ class DVAPI TStageObjectValues {
 
 public:
   TStageObjectValues();
-  TStageObjectValues(TStageObjectId id, TStageObject::Channel a0);
-  TStageObjectValues(TStageObjectId id, TStageObject::Channel a0,
+  TStageObjectValues(const TStageObjectId &id, TStageObject::Channel a0);
+  TStageObjectValues(const TStageObjectId &id, TStageObject::Channel a0,
                      TStageObject::Channel a1);
 
   void setXsheetHandle(TXsheetHandle *xsheetHandle) {
@@ -110,7 +110,7 @@ class DVAPI UndoSetKeyFrame final : public TUndo {
   TStageObject::Keyframe m_key;
 
 public:
-  UndoSetKeyFrame(TStageObjectId objectId, int frame,
+  UndoSetKeyFrame(const TStageObjectId &objectId, int frame,
                   TXsheetHandle *xsheetHandle);
 
   void setXsheetHandle(TXsheetHandle *xsheetHandle) {
@@ -154,7 +154,7 @@ class DVAPI UndoRemoveKeyFrame final : public TUndo {
   TStageObject::Keyframe m_key;
 
 public:
-  UndoRemoveKeyFrame(TStageObjectId objectId, int frame,
+  UndoRemoveKeyFrame(const TStageObjectId &objectId, int frame,
                      TStageObject::Keyframe key, TXsheetHandle *xsheetHandle);
 
   void setXsheetHandle(TXsheetHandle *xsheetHandle) {

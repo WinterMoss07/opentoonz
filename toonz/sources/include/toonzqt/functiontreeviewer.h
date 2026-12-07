@@ -166,7 +166,7 @@ color, which
                       //!< as a curve and numeric column
   public:
     Channel(FunctionTreeModel *model, TDoubleParam *param,
-            std::string paramNamePrefix = "", std::wstring fxId = L"");
+            std::string paramNamePrefix = "", const std::wstring &fxId = L"");
     ~Channel();
 
     TDoubleParam *getParam() const {
@@ -385,7 +385,9 @@ class FunctionTreeView final : public TreeView {
 public:
   FunctionTreeView(FunctionViewer *parent);
 
-  void setCurrentScenePath(TFilePath scenePath) { m_scenePath = scenePath; }
+  void setCurrentScenePath(const TFilePath &scenePath) {
+    m_scenePath = scenePath;
+  }
 
   void openContextMenu(TreeModel::Item *item, const QPoint &globalPos) override;
 

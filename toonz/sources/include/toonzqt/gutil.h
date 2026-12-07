@@ -74,31 +74,31 @@ QPixmap DVAPI rasterToQPixmap(const TRaster32P &ras, bool premultiplied = true,
 
 //-----------------------------------------------------------------------------
 
-TRaster32P DVAPI rasterFromQImage(QImage image, bool premultiply = true,
+TRaster32P DVAPI rasterFromQImage(const QImage &image, bool premultiply = true,
                                   bool mirror = true);
 
 //-----------------------------------------------------------------------------
 
-TRaster32P DVAPI rasterFromQPixmap(QPixmap pixmap, bool premultiply = true,
-                                   bool mirror = true);
+TRaster32P DVAPI rasterFromQPixmap(const QPixmap &pixmap,
+                                   bool premultiply = true, bool mirror = true);
 
 //-----------------------------------------------------------------------------
 
 void DVAPI drawPolygon(QPainter &p, const std::vector<QPointF> &points,
-                       bool fill = false, const QColor colorFill = Qt::white,
-                       const QColor colorLine = Qt::black);
+                       bool fill = false, const QColor &colorFill = Qt::white,
+                       const QColor &colorLine = Qt::black);
 
 //-----------------------------------------------------------------------------
 
 void DVAPI drawArrow(QPainter &p, const QPointF a, const QPointF b,
                      const QPointF c, bool fill = false,
-                     const QColor colorFill = Qt::white,
-                     const QColor colorLine = Qt::black);
+                     const QColor &colorFill = Qt::white,
+                     const QColor &colorLine = Qt::black);
 
 //-----------------------------------------------------------------------------
 
-QPixmap DVAPI scalePixmapKeepingAspectRatio(QPixmap p, QSize size,
-                                            QColor color = Qt::white);
+QPixmap DVAPI scalePixmapKeepingAspectRatio(const QPixmap &p, QSize size,
+                                            const QColor &color = Qt::white);
 
 //-----------------------------------------------------------------------------
 
@@ -111,14 +111,14 @@ SvgRenderParams calculateSvgRenderParams(const QSize &desiredSize,
 QPixmap DVAPI
 svgToPixmap(const QString &svgFilePath, QSize size = QSize(),
             Qt::AspectRatioMode aspectRatioMode = Qt::IgnoreAspectRatio,
-            QColor bgColor                      = Qt::transparent);
+            const QColor &bgColor               = Qt::transparent);
 
 //-----------------------------------------------------------------------------
 
 QImage DVAPI
 svgToImage(const QString &svgFilePath, QSize size = QSize(),
            Qt::AspectRatioMode aspectRatioMode = Qt::IgnoreAspectRatio,
-           QColor bgColor                      = Qt::transparent);
+           const QColor &bgColor               = Qt::transparent);
 
 //-----------------------------------------------------------------------------
 // returns device-pixel ratio. It is 1 for normal monitors and may be
@@ -140,13 +140,13 @@ QPen DVAPI pixelAlignedPen(const QColor &color, qreal logicalWidth,
 //-----------------------------------------------------------------------------
 
 QImage DVAPI colorizeBlackPixels(const QImage &input,
-                                 const QColor color = QColor());
+                                 const QColor &color = QColor());
 
 //-----------------------------------------------------------------------------
 
 QPixmap DVAPI expandPixmap(const QPixmap &pixmap,
                            const QSize &expandSize = QSize(),
-                           const QColor bgColor    = Qt::transparent);
+                           const QColor &bgColor   = Qt::transparent);
 
 //-----------------------------------------------------------------------------
 
@@ -371,7 +371,7 @@ public:
   // Constructors
   SvgIconEngine(const QString &iconName, bool isForMenuItem = false,
                 qreal dpr = 0.0, QSize newSize = QSize());
-  SvgIconEngine(const QString &commandName, const QImage image);
+  SvgIconEngine(const QString &commandName, const QImage &image);
 
   // Cloning
   QIconEngine *clone() const override;

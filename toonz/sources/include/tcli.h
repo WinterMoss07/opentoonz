@@ -4,6 +4,7 @@
 #define TCLI_INCLUDED
 
 #include <memory>
+#include <utility>
 
 //#include "tcommon.h"   contenuto in tconvert.h
 #include "tconvert.h"
@@ -30,25 +31,25 @@ namespace TCli {
 
 //=========================================================
 
-inline bool fromStr(int &value, std::string s) {
+inline bool fromStr(int &value, const std::string &s) {
   if (isInt(s)) {
     value = std::stoi(s);
     return true;
   } else
     return false;
 }
-inline bool fromStr(double &value, std::string s) {
+inline bool fromStr(double &value, const std::string &s) {
   if (isDouble(s)) {
     value = std::stod(s);
     return true;
   } else
     return false;
 }
-inline bool fromStr(std::string &value, std::string s) {
+inline bool fromStr(std::string &value, const std::string &s) {
   value = QString::fromLocal8Bit(s.c_str()).toStdString();
   return true;
 }
-inline bool fromStr(TFilePath &value, std::string s) {
+inline bool fromStr(TFilePath &value, const std::string &s) {
   value = TFilePath(QString::fromLocal8Bit(s.c_str()));
   return true;
 }
@@ -59,7 +60,7 @@ class UsageError {
   std::string m_msg;
 
 public:
-  UsageError(std::string msg) : m_msg(msg){};
+  UsageError(std::string msg) : m_msg(std::move(msg)){};
   ~UsageError(){};
   std::string getError() const { return m_msg; };
 };
@@ -82,7 +83,7 @@ public:
   virtual bool isSwitcher() const { return false; };
   virtual bool isArgument() const { return false; };
   virtual bool isMultiArgument() const { return false; };
-  void setHelp(std::string help) { m_help = help; };
+  void setHelp(std::string help) { m_help = std::move(help); };
 
   virtual void print(std::ostream &out) const;
   virtual void printHelpLine(std::ostream &out) const;
@@ -103,7 +104,7 @@ protected:
 
 public:
   Qualifier(std::string name, std::string help)
-      : UsageElement(name, help), m_switcher(false){};
+      : UsageElement(std::move(name), std::move(help)), m_switcher(false){};
   ~Qualifier(){};
 
   bool isSwitcher() const override { return m_switcher; };
@@ -119,7 +120,8 @@ public:
 
 class DVAPI SimpleQualifier : public Qualifier {
 public:
-  SimpleQualifier(std::string name, std::string help) : Qualifier(name, help){};
+  SimpleQualifier(std::string name, std::string help)
+      : Qualifier(std::move(name), std::move(help)){};
   ~SimpleQualifier(){};
   void fetch(int index, int &argc, char *argv[]) override;
   void dumpValue(std::ostream &out) const override;
@@ -130,7 +132,8 @@ public:
 
 class DVAPI Switcher final : public SimpleQualifier {
 public:
-  Switcher(std::string name, std::string help) : SimpleQualifier(name, help) {
+  Switcher(std::string name, std::string help)
+      : SimpleQualifier(std::move(name), std::move(help)) {
     m_switcher = true;
   };
   ~Switcher(){};
@@ -144,7 +147,7 @@ class QualifierT final : public Qualifier {
 
 public:
   QualifierT<T>(std::string name, std::string help)
-      : Qualifier(name, help), m_value(){};
+      : Qualifier(std::move(name), std::move(help)), m_value(){};
   ~QualifierT<T>(){};
 
   T getValue() const { return m_value; };
@@ -173,7 +176,8 @@ public:
 
 class DVAPI Argument : public UsageElement {
 public:
-  Argument(std::string name, std::string help) : UsageElement(name, help){};
+  Argument(std::string name, std::string help)
+      : UsageElement(std::move(name), std::move(help)){};
   ~Argument(){};
   virtual void fetch(int index, int &argc, char *argv[]);
   virtual bool assign(char *) = 0;
@@ -187,7 +191,8 @@ class ArgumentT final : public Argument {
   T m_value;
 
 public:
-  ArgumentT<T>(std::string name, std::string help) : Argument(name, help){};
+  ArgumentT<T>(std::string name, std::string help)
+      : Argument(std::move(name), std::move(help)){};
   ~ArgumentT<T>(){};
   operator T() const { return m_value; };
   T getValue() const { return m_value; };
@@ -210,7 +215,7 @@ protected:
 
 public:
   MultiArgument(std::string name, std::string help)
-      : Argument(name, help), m_count(0), m_index(0){};
+      : Argument(std::move(name), std::move(help)), m_count(0), m_index(0){};
   ~MultiArgument(){};
   int getCount() const { return m_count; };
 

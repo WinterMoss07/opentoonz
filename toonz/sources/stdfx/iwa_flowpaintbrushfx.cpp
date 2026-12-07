@@ -268,7 +268,7 @@ bool Iwa_FlowPaintBrushFx::doGetBBox(double frame, TRectD &bBox,
 
 //--------------------------------------------------------------
 double Iwa_FlowPaintBrushFx::getSizePixelAmount(const double val,
-                                                const TAffine affine) {
+                                                const TAffine &affine) {
   /*--- Convert to vector --- */
   TPointD vect;
   vect.x = val;

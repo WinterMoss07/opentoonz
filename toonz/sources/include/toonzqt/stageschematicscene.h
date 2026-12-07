@@ -142,7 +142,7 @@ public:
 
 private:
   StageSchematicNode *addStageSchematicNode(TStageObject *pegbar);
-  StageSchematicGroupNode *addStageGroupNode(QList<TStageObject *> objs);
+  StageSchematicGroupNode *addStageGroupNode(const QList<TStageObject *> &objs);
   StageSchematicSplineNode *addSchematicSplineNode(TStageObjectSpline *spline);
   StageSchematicGroupEditor *addEditedGroupedStageSchematicNode(
       int groupId, const QList<SchematicNode *> &groupedObjs);

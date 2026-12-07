@@ -603,7 +603,8 @@ void PlaneViewer::flushRasterBuffer() {
 
 //=========================================================================================
 
-void PlaneViewer::draw(TRasterP ras, double dpiX, double dpiY, TPalette *pal) {
+void PlaneViewer::draw(const TRasterP &ras, double dpiX, double dpiY,
+                       TPalette *pal) {
   TPointD rasCenter(ras->getCenterD());
 
   TRaster32P aux(rasterBuffer());
@@ -646,7 +647,7 @@ however, i've never been able to use them effectively...
 
 //------------------------------------------------------
 
-void PlaneViewer::draw(TRasterImageP ri) {
+void PlaneViewer::draw(const TRasterImageP &ri) {
   double dpiX, dpiY;
   ri->getDpi(dpiX, dpiY);
 
@@ -657,7 +658,7 @@ void PlaneViewer::draw(TRasterImageP ri) {
 
 //------------------------------------------------------
 
-void PlaneViewer::draw(TToonzImageP ti) {
+void PlaneViewer::draw(const TToonzImageP &ti) {
   double dpiX, dpiY;
   ti->getDpi(dpiX, dpiY);
 
@@ -668,7 +669,7 @@ void PlaneViewer::draw(TToonzImageP ti) {
 
 //------------------------------------------------------
 
-void PlaneViewer::draw(TVectorImageP vi) {
+void PlaneViewer::draw(const TVectorImageP &vi) {
   TRectD bbox(vi->getBBox());
   TRect bboxI(tfloor(bbox.x0), tfloor(bbox.y0), tceil(bbox.x1) - 1,
               tceil(bbox.y1) - 1);
@@ -687,7 +688,7 @@ void PlaneViewer::draw(TVectorImageP vi) {
 
 //------------------------------------------------------
 
-void PlaneViewer::draw(TImageP img) {
+void PlaneViewer::draw(const TImageP &img) {
   {
     TRasterImageP ri(img);
     if (ri) {

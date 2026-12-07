@@ -53,7 +53,7 @@ public:
   ExpressionField(QWidget *parent = 0);
   ~ExpressionField();
 
-  void setExpression(std::string expression);
+  void setExpression(const std::string &expression);
   std::string getExpression() const;
 
   void setGrammar(const TSyntax::Grammar *grammar);

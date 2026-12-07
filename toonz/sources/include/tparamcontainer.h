@@ -4,6 +4,7 @@
 #define TPARAMCONTAINER_INCLUDED
 
 #include <memory>
+#include <utility>
 
 #include "tparam.h"
 // #include "tfx.h"
@@ -38,7 +39,7 @@ class DVAPI TParamVar {
 
 public:
   TParamVar(std::string name, bool hidden = false, bool obsolete = false)
-      : m_name(name)
+      : m_name(std::move(name))
       , m_isHidden(hidden)
       , m_isObsolete(obsolete)
       , m_paramObserver(0) {}
@@ -66,7 +67,9 @@ class TParamVarT final : public TParamVar {
 public:
   TParamVarT(std::string name, T *var = nullptr, TParamP pluginVar = 0,
              bool hidden = false, bool obsolete = false)
-      : TParamVar(name, hidden, obsolete), m_var(var), m_pluginVar(pluginVar) {}
+      : TParamVar(std::move(name), hidden, obsolete)
+      , m_var(var)
+      , m_pluginVar(std::move(pluginVar)) {}
   TParamVarT() = delete;
   void setParam(TParam *param) {
     if (m_var)
@@ -103,7 +106,7 @@ public:
   TParam *getParam(int index) const;
   std::string getParamName(int index) const;
   TParam *getParam(std::string name) const;
-  TParamVar *getParamVar(std::string name) const;
+  TParamVar *getParamVar(const std::string &name) const;
   const TParamVar *getParamVar(int index) const;
 
   void unlink();

@@ -45,7 +45,7 @@ namespace {
 static const QByteArray identifierStr("exchangeDigitalTimeSheet Save Data");
 
 // Create color chip icon for cell marks
-QIcon createColorChipIcon(TPixel32 color) {
+QIcon createColorChipIcon(const TPixel32& color) {
   QPixmap pixmap(15, 15);
   pixmap.fill(QColor(color.r, color.g, color.b));
   return QIcon(pixmap);

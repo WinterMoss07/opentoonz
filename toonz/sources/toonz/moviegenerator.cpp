@@ -75,7 +75,7 @@ public:
   int m_columnIndex;
   OnionSkinMask m_osMask;
 
-  Imp(const TFilePath &fp, const TDimension cameraSize, double fps)
+  Imp(const TFilePath &fp, const TDimension &cameraSize, double fps)
       : m_filepath(fp)
       , m_listener(0)
       , m_cameraSize(cameraSize)
@@ -143,7 +143,7 @@ public:
   TPropertyGroup *m_fileOptions;
   int m_status;
 
-  RasterMovieGenerator(const TFilePath &fp, const TDimension cameraSize,
+  RasterMovieGenerator(const TFilePath &fp, const TDimension &cameraSize,
                        TOutputProperties &properties)
       : Imp(fp, cameraSize, properties.getFrameRate())
       , m_frameIndex(1)
@@ -367,7 +367,7 @@ bool MovieGenerator::addScene(ToonzScene &scene, int r0, int r1) {
 
 //-------------------------------------------------------------------
 
-void MovieGenerator::setBackgroundColor(TPixel32 color) {
+void MovieGenerator::setBackgroundColor(const TPixel32 &color) {
   m_imp->m_bgColor = color;
 }
 

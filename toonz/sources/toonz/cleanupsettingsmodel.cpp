@@ -405,7 +405,8 @@ void CleanupSettingsModel::rebuildPreview() {
 
 //-----------------------------------------------------------------------
 
-void CleanupSettingsModel::processFrame(TXshSimpleLevel *sl, TFrameId fid) {
+void CleanupSettingsModel::processFrame(TXshSimpleLevel *sl,
+                                        const TFrameId &fid) {
   assert(sl);
 
   TRasterImageP imageToCleanup = sl->getFrameToCleanup(fid, true);
