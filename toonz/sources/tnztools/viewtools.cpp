@@ -22,7 +22,7 @@ namespace {
 //-----------------------------------------------------------------------------
 
 class ZoomTool final : public TTool {
-  int m_oldX;
+  double m_oldX;
   TPointD m_center;
   bool m_dragging;
   double m_factor;
@@ -40,16 +40,15 @@ public:
   void leftButtonDown(const TPointD &pos, const TMouseEvent &e) override {
     if (!m_viewer) return;
     m_dragging = true;
-    int v      = 1;
-    if (e.isAltPressed()) v = -1;
-    m_oldX = e.m_pos.x;
-    // m_center = getViewer()->winToWorld(e.m_pos);
-    m_center = TPointD(e.m_pos.x, e.m_pos.y);
+    m_oldX     = e.m_pos.x;
+    m_center   = TPointD(e.m_pos.x, e.m_pos.y);
     m_factor = 1;
     invalidate();
   }
   void leftButtonDrag(const TPointD &pos, const TMouseEvent &e) override {
-    int d    = m_oldX - e.m_pos.x;
+    // Tablet positions are subpixel: an int delta was truncated to 0 at
+    // every event in slow drags, so the view stopped zooming.
+    double d = m_oldX - e.m_pos.x;
     m_oldX   = e.m_pos.x;
     double f = exp(-d * 0.01);
     m_factor = f;
