@@ -23,6 +23,8 @@
 #include "toonz/tstageobjecttree.h"
 #include "toonz/txshcolumn.h"
 
+#include <map>
+
 // TnzCore includes
 #include "tundo.h"
 
@@ -273,6 +275,42 @@ public:
   }
 };
 
+//=============================================================================
+//  MoveKeyframesUndo
+//-----------------------------------------------------------------------------
+
+class MoveKeyframesUndo final : public TUndo {
+  int m_col;
+  std::set<int> m_frames;  //!< Before the move.
+  int m_delta;
+
+  static void move(int col, std::set<int> frames, int delta) {
+    TXsheet *xsh = TApp::instance()->getCurrentXsheet()->getXsheet();
+    TStageObject *obj = xsh->getStageObject(
+        col >= 0 ? TStageObjectId::ColumnId(col)
+                 : TStageObjectId::CameraId(xsh->getCameraColumnIndex()));
+    obj->moveKeyframes(frames, delta);
+    TApp::instance()->getCurrentXsheet()->notifyXsheetChanged();
+  }
+
+public:
+  MoveKeyframesUndo(int col, const std::set<int> &frames, int delta)
+      : m_col(col), m_frames(frames), m_delta(delta) {}
+
+  void undo() const override {
+    std::set<int> moved;
+    for (int f : m_frames) moved.insert(f + m_delta);
+    move(m_col, moved, -m_delta);
+  }
+  void redo() const override { move(m_col, m_frames, m_delta); }
+  int getSize() const override { return sizeof(*this); }
+
+  QString getHistoryString() override {
+    if (m_delta > 0) return QObject::tr("Shift Key Frames Down");
+    return QObject::tr("Shift Key Frames Up");
+  }
+};
+
 //-----------------------------------------------------------------------------
 }  // namespace
 //-----------------------------------------------------------------------------
@@ -390,38 +428,45 @@ void TKeyframeSelection::cutKeyframes() {
 //-----------------------------------------------------------------------------
 
 void TKeyframeSelection::shiftKeyframes(int direction) {
-  copyKeyframes();
   if (isEmpty()) return;
 
-  std::set<Position> positions = m_positions;
-
-  int r0 = positions.begin()->first;
-  int c0 = positions.begin()->second;
-
   TXsheet *xsh = TApp::instance()->getCurrentXsheet()->getXsheet();
-  TKeyframeData *data = new TKeyframeData();
-  data->setKeyframes(positions, xsh);
 
-  TUndoManager::manager()->beginBlock();
-
-  XsheetViewer *viewer = TApp::instance()->getCurrentXsheetViewer();
-  TKeyframeSelection *selection = viewer->getKeyframeSelection();
-  selection->selectNone();
-
-  std::set<Position>::iterator it = positions.begin(), itEnd = positions.end();
-  for(; it != itEnd; ++it) {
-    Position position = *it;
-    int r = position.first;
-    int c = position.second;
-
-	TXshColumn *column = xsh->getColumn(c);
-	if (!column || column->isLocked()) continue;
-
-    shiftKeyframes(r, r + direction, c, c, false);
-	selection->select(r + direction, c);
+  // The selected keys of a column move together: one by one, a key was
+  // stopped by the next selected one.
+  std::map<int, std::set<int>> columnFrames;
+  for (const Position &position : m_positions) {
+    TXshColumn *column = xsh->getColumn(position.second);
+    if (!column || column->isLocked()) continue;
+    columnFrames[position.second].insert(position.first);
   }
 
+  // A move blocked by an unselected key is refused, and the selection stays
+  // on the keys that did not move (it used to jump on the blocking key).
+  std::set<Position> newPositions;
+  bool moved = false;
+  TUndoManager::manager()->beginBlock();
+  for (const auto &cf : columnFrames) {
+    int c             = cf.first;
+    TStageObject *obj = xsh->getStageObject(
+        c >= 0 ? TStageObjectId::ColumnId(c)
+               : TStageObjectId::CameraId(xsh->getCameraColumnIndex()));
+    std::set<int> frames = cf.second;
+    bool ok              = obj->moveKeyframes(frames, direction);
+    if (ok) {
+      TUndoManager::manager()->add(
+          new MoveKeyframesUndo(c, cf.second, direction));
+      moved = true;
+    }
+    for (int f : cf.second)
+      newPositions.insert(Position(ok ? f + direction : f, c));
+  }
   TUndoManager::manager()->endBlock();
+
+  m_positions = newPositions;
+  if (!moved) return;
+  TApp::instance()->getCurrentScene()->setDirtyFlag(true);
+  TApp::instance()->getCurrentXsheet()->notifyXsheetChanged();
 }
 
 //-----------------------------------------------------------------------------
