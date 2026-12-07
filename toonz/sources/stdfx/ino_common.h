@@ -99,6 +99,15 @@ protected:
                            const bool alpha_rendering_sw = true,
                            const bool do_clamp           = true) = 0;
 
+  // Applies brendKernel with the down pixel as a clipping mask: the blend is
+  // computed as if the down pixel were opaque, then masked by its alpha, so
+  // the up layer can neither add coverage nor bleed its own alpha into
+  // partially transparent down pixels.
+  void clippedKernel(double& dnr, double& dng, double& dnb, double& dna,
+                     const double upr, double upg, double upb, double upa,
+                     const double upopacity, const bool alpha_rendering_sw,
+                     const bool do_clamp, const bool premultiplied = true);
+
   void computeUpAndDown(TTile& tile, double frame, const TRenderSettings& rs,
                         TRasterP& dn_ras, TRasterP& up_ras,
                         bool upComputesWholeTile = false);

@@ -655,6 +655,30 @@ void TBlendForeBackRasterFx::doComputeFx(
 }
 
 //------------------------------------------------------------
+void TBlendForeBackRasterFx::clippedKernel(
+    double& dnr, double& dng, double& dnb, double& dna, const double upr,
+    double upg, double upb, double upa, const double upopacity,
+    const bool alpha_rendering_sw, const bool do_clamp,
+    const bool premultiplied) {
+  if (dna <= 0.0) return;  // fully clipped
+  const double mask = dna;
+  if (premultiplied) {
+    dnr /= mask;
+    dng /= mask;
+    dnb /= mask;
+  }
+  dna = 1.0;
+  brendKernel(dnr, dng, dnb, dna, upr, upg, upb, upa, upopacity,
+              alpha_rendering_sw, do_clamp);
+  if (premultiplied) {
+    dnr *= mask;
+    dng *= mask;
+    dnb *= mask;
+  }
+  dna *= mask;
+}
+
+//------------------------------------------------------------
 template <class T, class Q>
 void TBlendForeBackRasterFx::nonlinearTmpl(TRasterPT<T> dn_ras_out,
                                            const TRasterPT<T>& up_ras,
@@ -682,9 +706,12 @@ void TBlendForeBackRasterFx::nonlinearTmpl(TRasterPT<T> dn_ras_out,
       double dng = static_cast<double>(out_pix->g) / maxi;
       double dnb = static_cast<double>(out_pix->b) / maxi;
       double dna = static_cast<double>(out_pix->m) / maxi;
-      brendKernel(dnr, dng, dnb, dna, upr, upg, upb, upa,
-                  clipping_mask_sw ? up_opacity * dna : up_opacity,
-                  alpha_rendering_sw, true);
+      if (clipping_mask_sw)
+        clippedKernel(dnr, dng, dnb, dna, upr, upg, upb, upa, up_opacity,
+                      alpha_rendering_sw, true);
+      else
+        brendKernel(dnr, dng, dnb, dna, upr, upg, upb, upa, up_opacity,
+                    alpha_rendering_sw, true);
       out_pix->r = static_cast<Q>(dnr * (maxi + 0.999999));
       out_pix->g = static_cast<Q>(dng * (maxi + 0.999999));
       out_pix->b = static_cast<Q>(dnb * (maxi + 0.999999));
@@ -714,9 +741,12 @@ void TBlendForeBackRasterFx::nonlinearTmpl<TPixelF, float>(
       double dng = static_cast<double>(out_pix->g);
       double dnb = static_cast<double>(out_pix->b);
       double dna = static_cast<double>(out_pix->m);
-      brendKernel(dnr, dng, dnb, dna, up_pix->r, up_pix->g, up_pix->b,
-                  up_pix->m, clipping_mask_sw ? up_opacity * dna : up_opacity,
-                  alpha_rendering_sw, false);
+      if (clipping_mask_sw)
+        clippedKernel(dnr, dng, dnb, dna, up_pix->r, up_pix->g, up_pix->b,
+                      up_pix->m, up_opacity, alpha_rendering_sw, false);
+      else
+        brendKernel(dnr, dng, dnb, dna, up_pix->r, up_pix->g, up_pix->b,
+                    up_pix->m, up_opacity, alpha_rendering_sw, false);
       out_pix->r = dnr;
       out_pix->g = dng;
       out_pix->b = dnb;
@@ -751,8 +781,8 @@ void TBlendForeBackRasterFx::linearTmpl(TRasterPT<T> dn_ras_out,
       }
 
       double dna         = static_cast<double>(out_pix->m) / maxi;
-      double tmp_opacity = clipping_mask_sw ? up_opacity * dna : up_opacity;
-      if (tmp_opacity <= 0) continue;
+      if (clipping_mask_sw && dna <= 0.0) continue;
+      double tmp_opacity = up_opacity;
 
       double dnBGR[3];
       dnBGR[0]        = static_cast<double>(out_pix->b) / maxi;
@@ -787,8 +817,14 @@ void TBlendForeBackRasterFx::linearTmpl(TRasterPT<T> dn_ras_out,
       double upXYZ[3];
       to_xyz(upXYZ, upBGR);
 
-      brendKernel(dnXYZ[0], dnXYZ[1], dnXYZ[2], dna, upXYZ[0], upXYZ[1],
-                  upXYZ[2], upa, tmp_opacity, alpha_rendering_sw, false);
+      if (clipping_mask_sw)
+        clippedKernel(dnXYZ[0], dnXYZ[1], dnXYZ[2], dna, upXYZ[0], upXYZ[1],
+                      upXYZ[2], upa, tmp_opacity, alpha_rendering_sw, false,
+                      premultiplied_sw);
+      else
+        brendKernel(dnXYZ[0], dnXYZ[1], dnXYZ[2], dna, upXYZ[0], upXYZ[1],
+                    upXYZ[2], upa, tmp_opacity, alpha_rendering_sw, false);
+      if (dna <= 0.0) continue;
 
       to_bgr(dnBGR, dnXYZ);
 
@@ -838,8 +874,8 @@ void TBlendForeBackRasterFx::linearTmpl<TPixelF, float>(TRasterFP dn_ras_out,
       }
 
       double dna         = static_cast<double>(out_pix->m);
-      double tmp_opacity = clipping_mask_sw ? up_opacity * dna : up_opacity;
-      if (tmp_opacity <= 0.) continue;
+      if (clipping_mask_sw && dna <= 0.0) continue;
+      double tmp_opacity = up_opacity;
 
       double dnBGR[3];
       dnBGR[0]        = static_cast<double>(out_pix->b);
@@ -873,8 +909,14 @@ void TBlendForeBackRasterFx::linearTmpl<TPixelF, float>(TRasterFP dn_ras_out,
       double upXYZ[3];
       to_xyz(upXYZ, upBGR);
 
-      brendKernel(dnXYZ[0], dnXYZ[1], dnXYZ[2], dna, upXYZ[0], upXYZ[1],
-                  upXYZ[2], upa, tmp_opacity, alpha_rendering_sw, false);
+      if (clipping_mask_sw)
+        clippedKernel(dnXYZ[0], dnXYZ[1], dnXYZ[2], dna, upXYZ[0], upXYZ[1],
+                      upXYZ[2], upa, tmp_opacity, alpha_rendering_sw, false,
+                      premultiplied_sw);
+      else
+        brendKernel(dnXYZ[0], dnXYZ[1], dnXYZ[2], dna, upXYZ[0], upXYZ[1],
+                    upXYZ[2], upa, tmp_opacity, alpha_rendering_sw, false);
+      if (dna <= 0.0) continue;
 
       to_bgr(dnBGR, dnXYZ);
 
