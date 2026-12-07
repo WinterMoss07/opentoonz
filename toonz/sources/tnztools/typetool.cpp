@@ -941,7 +941,7 @@ glPushMatrix();
   }
 
   // draw textbox
-  double pixelSize = sqrt(tglGetPixelSize2());
+  double pixelSize = sqrt(tglGetPixelSize2()) * getViewer()->getDevPixRatio();
   if (!isAlmostZero(pixelSize - m_pixelSize)) {
     m_textBox   = m_textBox.enlarge((pixelSize - m_pixelSize) * cBorderSize);
     m_pixelSize = pixelSize;

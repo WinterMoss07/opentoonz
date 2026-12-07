@@ -401,6 +401,17 @@ void Room::load(const TFilePath &fp, RoomLoadParams &params) {
 
   layout->restoreState(state);
 
+  // A geometry saved for another room size (display scale or resolution
+  // changed since) covers only part of the room or lies outside it: fit it
+  // to the current size as a window resize does.
+  if (!layout->regions().empty()) {
+    QSizeF saved     = layout->regions().front()->getGeometry().size();
+    QSize current    = layout->contentsRect().size();
+    bool sizeDiffers = std::abs(saved.width() - current.width()) > 1 ||
+                       std::abs(saved.height() - current.height()) > 1;
+    if (sizeDiffers) layout->redistribute();
+  }
+
   m_initialized = true;
 }
 
