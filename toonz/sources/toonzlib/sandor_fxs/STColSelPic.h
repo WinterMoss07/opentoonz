@@ -126,11 +126,16 @@ public:
         } else {
           // Tone color
           int p = isInCIL((int)((ci32 >> 8) & 0x00000fff), paint);
-          if (p >= 0)
-            if (isInCIL((int)((ci32 >> 20) & 0x00000fff), ink) >= 0) {
-              *pSel = 255 - p;
-              nbSel++;
-            }
+          int i = isInCIL((int)((ci32 >> 20) & 0x00000fff), ink);
+          if (p >= 0 && i >= 0) {
+            *pSel = 255 - p;
+            nbSel++;
+          } else if (i >= 0 && (ci32 & 0x000000ff) < 0x80) {
+            // Mostly ink: antialiased or thin lines have few or no pure ink
+            // pixels, select them as ink too
+            *pSel = 255 - i;
+            nbSel++;
+          }
         }
       }
     return nbSel;
