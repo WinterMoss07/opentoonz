@@ -40,6 +40,7 @@
 #include <QMouseEvent>
 #include <QWheelEvent>
 #include <QBoxLayout>
+#include <QScrollArea>
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QLabel>
@@ -160,7 +161,16 @@ FunctionViewer::FunctionViewer(QWidget *parent, Qt::WindowFlags flags)
   rightLayout->setContentsMargins(0, 0, 0, 0);
   rightLayout->setSpacing(5);
   {
-    rightLayout->addWidget(m_segmentViewer, 0);
+    // The segment fields scroll instead of being clipped when the panel is
+    // short (#1078).
+    QScrollArea *segmentScroll = new QScrollArea(rightPanel);
+    segmentScroll->setWidget(m_segmentViewer);
+    segmentScroll->setWidgetResizable(true);
+    segmentScroll->setFrameShape(QFrame::NoFrame);
+    segmentScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    segmentScroll->setSizePolicy(QSizePolicy::Preferred,
+                                 QSizePolicy::Maximum);
+    rightLayout->addWidget(segmentScroll, 0);
     rightLayout->addWidget(m_treeView, 1);
   }
   rightPanel->setLayout(rightLayout);
