@@ -1236,8 +1236,9 @@ void SceneViewer::initializeGL() {
 //-----------------------------------------------------------------------------
 
 void SceneViewer::resizeGL(int w, int h) {
-  w *= getDevPixRatio();
-  h *= getDevPixRatio();
+  m_resizeDevPixRatio = getDevPixRatio();
+  w *= m_resizeDevPixRatio;
+  h *= m_resizeDevPixRatio;
   glViewport(0, 0, w, h);
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
@@ -1858,6 +1859,13 @@ void SceneViewer::drawViewerIndicators() {
 // #define FPS_HISTOGRAM
 
 void SceneViewer::paintGL() {
+  // The projection is built in resizeGL for the screen scale of that moment.
+  // A viewer moved to a screen of another scale without being resized (room
+  // switch of a floating viewer, #4311) or a Windows scale change (#3077)
+  // kept the old one: rebuild it.
+  if (getDevPixRatio() != m_resizeDevPixRatio)
+    resizeGL(QOpenGLWidget::width(), QOpenGLWidget::height());
+
 #ifdef _DEBUG
   if (!check_framebuffer_status()) {
     /* QGLWidget's widget creation/destruction timing (depending on platform?)
