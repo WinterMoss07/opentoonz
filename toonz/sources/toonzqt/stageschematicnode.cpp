@@ -830,7 +830,15 @@ bool StageSchematicNodePort::linkTo(SchematicPort *port, bool checkOnly) {
     return false;
 
   if (parentPegbar == pegbar || parentPegbar->isAncestor(pegbar)) return false;
-  if (parentPegbar->isGrouped() || pegbar->isGrouped()) return false;
+  // Grouped nodes can only be linked to each other, inside the group being
+  // edited (opened).
+  if (parentPegbar->isGrouped() || pegbar->isGrouped()) {
+    int editingGroupId = pegbar->getEditingGroupId();
+    if (!parentPegbar->isGrouped() || !pegbar->isGrouped() ||
+        editingGroupId == -1 ||
+        parentPegbar->getEditingGroupId() != editingGroupId)
+      return false;
+  }
   if (checkOnly) return true;
 
   StageSchematicNodePort *dstPort =
@@ -853,7 +861,9 @@ SchematicPort *StageSchematicNodePort::searchPort(const QPointF &scenePos) {
     if (linkingTo) {
       StageSchematicNode *node =
           dynamic_cast<StageSchematicNode *>(linkingTo->getNode());
-      if (!node->getStageObject()->isGrouped()) return linkingTo;
+      TStageObject *obj = node->getStageObject();
+      if (!obj->isGrouped() || obj->getEditingGroupId() != -1)
+        return linkingTo;
     }
   }
   return 0;
