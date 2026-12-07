@@ -16,6 +16,8 @@
 #include <QMouseEvent>
 #include <QImage>
 
+#include <algorithm>
+
 using namespace DVGui;
 
 //=============================================================================
@@ -138,7 +140,7 @@ double SpectrumBar::posToSpectrumValue(int pos) {
 /*! Return widget position from spectrum value \b spectrumValue.
 */
 int SpectrumBar::spectrumValueToPos(double spectrumValue) {
-  return m_x0 + int(0.5 + spectrumValue * (width() - 2 * m_x0));
+  return m_x0 + int(0.5 + spectrumValue * (width() - 2 * m_x0 - 1));
 }
 
 //-----------------------------------------------------------------------------
@@ -151,7 +153,7 @@ void SpectrumBar::paintEvent(QPaintEvent *e) {
 
   int h          = height() - 1;
   int y1         = height() / 2;
-  int x1         = width() - m_x0;
+  int x1         = width() - m_x0 - 1;
   QRectF rectBar = QRectF(m_x0, 0, x1 - m_x0 + 1, y1);
 
   // Build the linear gradient
@@ -199,7 +201,7 @@ void SpectrumBar::mousePressEvent(QMouseEvent *e) {
   int spectrumSize = m_spectrum.getKeyCount();
   if (x < m_x0)
     index = getMinPosKeyIndex();
-  else if (x > width() - m_x0)
+  else if (x > width() - m_x0 - 1)
     index = getMaxPosKeyIndex();
   else
     index = getNearPosKeyIndex(x);
@@ -217,9 +219,8 @@ void SpectrumBar::mousePressEvent(QMouseEvent *e) {
 */
 void SpectrumBar::mouseMoveEvent(QMouseEvent *e) {
   QPoint pos = e->pos();
-  int x      = pos.x();
+  int x      = std::min(std::max(pos.x(), m_x0), width() - m_x0 - 1);
   int y      = pos.y();
-  if (x < m_x0 || x > width() - m_x0 - 1) return;
 
   // Se il valore della y e' maggiore dell'altezza widget, cioe' va fuori dal
   // widget
@@ -247,10 +248,8 @@ void SpectrumBar::mouseMoveEvent(QMouseEvent *e) {
 void SpectrumBar::mouseReleaseEvent(QMouseEvent *e) {
   if (m_currentKeyIndex == -1) return;
   QPoint pos = e->pos();
-  int x      = pos.x();
-  int y      = pos.y();
-  if (x < m_x0 || x > width() - m_x0 - 1) return;
-  if (y > height()) return;
+  int x      = std::min(std::max(pos.x(), m_x0), width() - m_x0 - 1);
+  if (pos.y() > height()) return;
 
   setCurrentPos(x, false);
 }
