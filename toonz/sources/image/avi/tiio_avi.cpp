@@ -206,7 +206,14 @@ TLevelWriterAvi::~TLevelWriterAvi() {
   }
 
   if (m_st) {
-    doSaveSoundTrack();
+    // Destructors must not throw (it would terminate the app), so only log.
+    try {
+      doSaveSoundTrack();
+    } catch (const TException &e) {
+      TSystem::outputDebug("AVI writer: " + ::to_string(e.getMessage()) +
+                           " in " +
+                           ::to_string(getFilePath().getWideString()));
+    }
     m_st = 0;
   }
 
