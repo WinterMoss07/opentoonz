@@ -2,6 +2,9 @@
 
 #include "trop.h"
 
+#include <algorithm>
+#include <cmath>
+
 /*
 See Alexander Reshetov's "Morphological Antialiasing" paper on Intel Labs site.
 
@@ -46,7 +49,10 @@ private:
   int m_thresh;
 
 public:
-  PixelSelector(int thresh) : m_thresh(thresh) {}
+  bool m_gammaMix;  // mix colors in linear light (the raster is sRGB)
+
+  PixelSelector(int thresh, bool gammaMix = true)
+      : m_thresh(thresh), m_gammaMix(gammaMix) {}
 
   bool areEqual(const PIX &a, const PIX &b) const {
     return std::max({abs((int)a.r - b.r), abs((int)a.g - b.g),
@@ -65,7 +71,9 @@ private:
   int m_thresh;
 
 public:
-  PixelSelector(int thresh) : m_thresh(thresh) {}
+  bool m_gammaMix = false;  // tones are coverage, mixed as they are
+
+  PixelSelector(int thresh, bool = false) : m_thresh(thresh) {}
 
   bool areEqual(const TPixelCM32 &a, const TPixelCM32 &b) const {
     return (a.getInk() == b.getInk()) &&
@@ -75,13 +83,46 @@ public:
 
 //-----------------------------------------------------------------------------------------
 
+// sRGB <-> linear light, on [0, 1]
+inline double toLinear(double v) {
+  return (v <= 0.04045) ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
+}
+inline double toSRGB(double v) {
+  return (v <= 0.0031308) ? v * 12.92
+                          : 1.055 * std::pow(v, 1.0 / 2.4) - 0.055;
+}
+
+// Mixes the two (premultiplied) pixels in linear light: mixing the encoded
+// values darkens the transition between contrasting colors (#6592).
 template <typename PIX>
 inline void weightPix(PIX *out, const PIX *a, const PIX *b, double weightA,
-                      double weightB) {
-  out->r = a->r * weightA + b->r * weightB;
-  out->g = a->g * weightA + b->g * weightB;
-  out->b = a->b * weightA + b->b * weightB;
-  out->m = a->m * weightA + b->m * weightB;
+                      double weightB, bool gammaMix) {
+  if (!gammaMix) {  // already linear
+    out->r = a->r * weightA + b->r * weightB;
+    out->g = a->g * weightA + b->g * weightB;
+    out->b = a->b * weightA + b->b * weightB;
+    out->m = a->m * weightA + b->m * weightB;
+    return;
+  }
+  const double maxi = (double)PIX::maxChannelValue;
+  double am = a->m / maxi, bm = b->m / maxi;
+  double m  = am * weightA + bm * weightB;
+  if (m <= 0.0) {
+    out->r = out->g = out->b = out->m = 0;
+    return;
+  }
+  auto mix = [&](double ca, double cb) {
+    double la = (am > 0.0) ? toLinear(std::min(ca / maxi / am, 1.0)) * am : 0.0;
+    double lb = (bm > 0.0) ? toLinear(std::min(cb / maxi / bm, 1.0)) * bm : 0.0;
+    double v  = toSRGB(std::min((la * weightA + lb * weightB) / m, 1.0)) * m;
+    return (typename PIX::Channel)tround(v * maxi);
+  };
+  typename PIX::Channel r = mix(a->r, b->r), g = mix(a->g, b->g),
+                        bl = mix(a->b, b->b);
+  out->r = r;
+  out->g = g;
+  out->b = bl;
+  out->m = (typename PIX::Channel)tround(m * maxi);
 }
 
 //-----------------------------------------------------------------------------------------
@@ -89,7 +130,7 @@ inline void weightPix(PIX *out, const PIX *a, const PIX *b, double weightA,
 template <>
 inline void weightPix<TPixelCM32>(TPixelCM32 *out, const TPixelCM32 *a,
                                   const TPixelCM32 *b, double weightA,
-                                  double weightB) {
+                                  double weightB, bool) {
   *out =
       TPixelCM32(out->isPurePaint() ? b->getInk() : a->getInk(), a->getPaint(),
                  a->getTone() * weightA + b->getTone() * weightB);
@@ -144,7 +185,7 @@ inline bool checkNeighbourHood(int x, int y, PIX *pix, int lx, int ly, int dx,
 template <typename PIX>
 inline void filterLine(PIX *inLPix, PIX *inUPix, PIX *outLPix, PIX *outUPix,
                        int ll, int inDl, int outLDl, int outUDl, double hStart,
-                       double slope, bool filterLower) {
+                       double slope, bool filterLower, bool gammaMix) {
   assert(hStart >= 0.0 && slope > 0.0);
 
   double h0   = hStart, h1, area;
@@ -157,13 +198,13 @@ inline void filterLine(PIX *inLPix, PIX *inUPix, PIX *outLPix, PIX *outUPix,
          ++i, h0 = h1, inLPix += inDl, inUPix += inDl, outLPix += outLDl) {
       h1   = h0 - slope;
       area = 0.5 * (h0 + h1);
-      weightPix(outLPix, outLPix, inUPix, 1.0 - area, area);
+      weightPix(outLPix, outLPix, inUPix, 1.0 - area, area, gammaMix);
     }
 
     if (i < ll) {
       double remnant = base - end;
       area           = 0.5 * remnant * h0;
-      weightPix(outLPix, outLPix, inUPix, 1.0 - area, area);
+      weightPix(outLPix, outLPix, inUPix, 1.0 - area, area, gammaMix);
     }
   } else {
     // Filter upper line
@@ -171,13 +212,13 @@ inline void filterLine(PIX *inLPix, PIX *inUPix, PIX *outLPix, PIX *outUPix,
          ++i, h0 = h1, inLPix += inDl, inUPix += inDl, outUPix += outUDl) {
       h1   = h0 - slope;
       area = 0.5 * (h0 + h1);
-      weightPix(outUPix, outUPix, inLPix, 1.0 - area, area);
+      weightPix(outUPix, outUPix, inLPix, 1.0 - area, area, gammaMix);
     }
 
     if (i < ll) {
       double remnant = base - end;
       area           = 0.5 * remnant * h0;
-      weightPix(outUPix, outUPix, inLPix, 1.0 - area, area);
+      weightPix(outUPix, outUPix, inLPix, 1.0 - area, area, gammaMix);
     }
   }
 }
@@ -249,7 +290,7 @@ void processLine(int r, int lx, int ly, PIX *inLRow, PIX *inURow, PIX *outLRow,
                         do1Line, sel))
           filterLine(inLR_1, inUR_1, outLRow + x * outLDx, outURow + x * outUDx,
                      lLine, -inDx, -outLDx, -outUDx, hStart,
-                     slope / (lLine << 1), uniteUR);
+                     slope / (lLine << 1), uniteUR, sel.m_gammaMix);
       }
     }
 
@@ -288,7 +329,8 @@ void processLine(int r, int lx, int ly, PIX *inLRow, PIX *inURow, PIX *outLRow,
       if (checkLength(lLine, r, ly, inDy, inLL_1, inUL_1, inLL, inUL, uniteUL,
                       do1Line, sel))
         filterLine(inLL, inUL, outLRow + x * outLDx, outURow + x * outUDx,
-                   lLine, inDx, outLDx, outUDx, hStart, slope / lLine, uniteUL);
+                   lLine, inDx, outLDx, outUDx, hStart, slope / lLine, uniteUL,
+                   sel.m_gammaMix);
     }
 
     // Then, filter right to left
@@ -305,7 +347,7 @@ void processLine(int r, int lx, int ly, PIX *inLRow, PIX *inURow, PIX *outLRow,
                       do1Line, sel))
         filterLine(inLR_1, inUR_1, outLRow + x * outLDx, outURow + x * outUDx,
                    lLine, -inDx, -outLDx, -outUDx, hStart, slope / lLine,
-                   uniteUR);
+                   uniteUR, sel.m_gammaMix);
     }
 
     // Update lefts - search for a new line start
@@ -333,7 +375,7 @@ void processLine(int r, int lx, int ly, PIX *inLRow, PIX *inURow, PIX *outLRow,
                       do1Line, sel))
         filterLine(inLL, inUL, outLRow + x * outLDx, outURow + x * outUDx,
                    lLine, inDx, outLDx, outUDx, hStart, slope / (lLine << 1),
-                   uniteUL);
+                   uniteUL, sel.m_gammaMix);
     }
   }
 }
@@ -352,7 +394,7 @@ void makeAntialias(const TRasterPT<PIX> &src, TRasterPT<PIX> &dst,
   src->lock();
   dst->lock();
 
-  PixelSelector<PIX> sel(threshold);
+  PixelSelector<PIX> sel(threshold, !src->isLinear());
 
   // First, filter by rows
   int x, y, lx = src->getLx(), ly = src->getLy(), lx_1 = lx - 1, ly_1 = ly - 1;
