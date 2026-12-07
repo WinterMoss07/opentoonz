@@ -462,7 +462,7 @@ public:
       , m_noAntialiasing(noAntialiasing)
       , m_undoImageId("")
       , m_frameId(currentSelection->getFrameId()) {
-    TImageP image(currentSelection->getCurrentImage());
+    const TImageP &image(currentSelection->getCurrentImage());
     if (!image) return;
 
     m_imageId = "UndoPasteImage_" + std::to_string(m_id);

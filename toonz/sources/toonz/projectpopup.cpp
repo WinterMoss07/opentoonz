@@ -103,7 +103,7 @@ void ProjectDvDirModelRootNode::refreshChildren() {
 
     int i;
     for (i = 0; i < (int)projectRoots.size(); i++) {
-      TFilePath projectRoot = projectRoots[i];
+      const TFilePath &projectRoot = projectRoots[i];
       std::wstring rootDir  = projectRoot.getWideString();
       ProjectDvDirModelSpecialFileFolderNode *projectRootNode =
           new ProjectDvDirModelSpecialFileFolderNode(
@@ -119,7 +119,7 @@ void ProjectDvDirModelRootNode::refreshChildren() {
         VersionControl::instance()->getRepositories();
     int count = repositories.size();
     for (int i = 0; i < count; i++) {
-      SVNRepository repo = repositories.at(i);
+      const SVNRepository &repo = repositories.at(i);
 
       ProjectDvDirModelSpecialFileFolderNode *node =
           new ProjectDvDirModelSpecialFileFolderNode(
@@ -363,7 +363,7 @@ Note that this mode uses regular expression for file name validation and may slo
       pm->getFolderNames(folderNames);
       int i;
       for (i = 0; i < (int)folderNames.size(); i++) {
-        std::string name = folderNames[i];
+        const std::string &name = folderNames[i];
         QString qName    = QString::fromStdString(name);
         FileField *ff    = new FileField(0, qName);
         m_folderFlds.append(qMakePair(name, ff));
@@ -448,7 +448,7 @@ void ProjectPopup::updateChooseProjectCombo() {
 
     TFilePathSet::iterator it;
     for (it = fps.begin(); it != fps.end(); ++it) {
-      TFilePath fp(*it);
+      const TFilePath &fp(*it);
       if (pm->isProject(fp)) {
         m_projectPaths.push_back(pm->projectFolderToProjectPath(fp));
         TFilePath prjFile = pm->getProjectPathByProjectFolder(fp);

@@ -350,7 +350,7 @@ public:
 
     TUndoManager::manager()->beginBlock();
     for (int i = 0; i < m; ++i) {
-      TFrameId fid     = fids[i];
+      const TFrameId &fid = fids[i];
       TToonzImageP img = (TToonzImageP)m_level->getFrame(fid, true);
       if (!img) continue;
       double t = m > 1 ? (double)i / (double)(m - 1) : 1.0;

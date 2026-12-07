@@ -194,7 +194,7 @@ public:
       : m_path(path), m_pathSet(pathSet), m_paletteList() {
     for (TFilePathSet::const_iterator it = m_pathSet.begin();
          it != m_pathSet.end(); it++) {
-      TFilePath path = *it;
+      const TFilePath &path = *it;
       if (path.getType() == "tpl")
         m_paletteList.push_back(StudioPalette::instance()->getPalette(path));
     }
@@ -206,7 +206,7 @@ public:
     int paletteCount = -1;
     for (TFilePathSet::const_iterator it = m_pathSet.begin();
          it != m_pathSet.end(); it++) {
-      TFilePath path = *it;
+      const TFilePath &path = *it;
       if (path.getType() == "tpl")  // Is a palette
         trySetStudioPalette(path, m_paletteList.at(++paletteCount)->clone(),
                             true);
@@ -659,7 +659,7 @@ void StudioPaletteCmd::updateAllLinkedStyles(TPaletteHandle *paletteHandle,
         sl->getFids(fids);
         std::vector<TFrameId>::iterator it;
         for (it = fids.begin(); it != fids.end(); ++it) {
-          TFrameId fid   = *it;
+          const TFrameId &fid = *it;
           std::string id = sl->getImageId(fid);
         }
       }

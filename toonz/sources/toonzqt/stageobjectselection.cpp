@@ -86,7 +86,7 @@ public:
       TXshColumnP column = xsh->getColumn(it.key().getIndex());
       assert(column);
       TFx *columnFx          = column->getFx();
-      QList<TFxPort *> ports = it.value();
+      const QList<TFxPort *> &ports = it.value();
       int i;
       for (i = 0; i < ports.size(); i++) ports[i]->setFx(columnFx);
     }

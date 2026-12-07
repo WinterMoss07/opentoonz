@@ -384,7 +384,7 @@ bool InsertFxPopup::loadPreset(QTreeWidgetItem *item) {
     if (!presets.empty()) {
       for (TFilePathSet::iterator it2 = presets.begin(); it2 != presets.end();
            ++it2) {
-        TFilePath presetPath = *it2;
+        const TFilePath &presetPath = *it2;
         QString name(presetPath.getName().c_str());
         QTreeWidgetItem *presetItem =
             new QTreeWidgetItem((QTreeWidget *)0, QStringList(name));
@@ -416,7 +416,7 @@ void InsertFxPopup::loadMacro() {
       m_fxTree->addTopLevelItem(macroFolder);
       for (TFilePathSet::iterator it = macros.begin(); it != macros.end();
            ++it) {
-        TFilePath macroPath = *it;
+        const TFilePath &macroPath = *it;
         QString name(macroPath.getName().c_str());
         QTreeWidgetItem *macroItem =
             new QTreeWidgetItem((QTreeWidget *)0, QStringList(name));

@@ -1861,7 +1861,7 @@ void stepFilmstripFrames(const TXshSimpleLevelP &sl,
   }
   sl->renumber(fids);
   for (int idx : insertIndices) {
-    TFrameId fid = fids[idx];
+    const TFrameId &fid = fids[idx];
     TImageP img  = sl->getFrame(fid, false);
     if (img) {
       for (int h = 1; h < step; ++h) {

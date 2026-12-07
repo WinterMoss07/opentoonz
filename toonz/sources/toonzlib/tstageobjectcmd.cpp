@@ -1270,7 +1270,7 @@ void TStageObjectCmd::setParentHandle(const std::vector<TStageObjectId> &ids,
                                       std::string handle,
                                       TXsheetHandle *xshHandle) {
   for (int i = 0; i < (int)ids.size(); i++) {
-    TStageObjectId id = ids[i];
+    const TStageObjectId &id = ids[i];
     TStageObject *peg = xshHandle->getXsheet()->getStageObject(id);
     if (!peg) continue;
     std::string oldHandle = peg->getParentHandle();
@@ -1400,7 +1400,7 @@ void TStageObjectCmd::setAsActiveCamera(TXsheetHandle *xshHandle,
   TXsheet *xsh                   = xshHandle->getXsheet();
   TStageObjectId currentPegbarId = objHandle->getObjectId();
   assert(currentPegbarId.isCamera());
-  TStageObjectId newCameraId = currentPegbarId;
+  const TStageObjectId &newCameraId = currentPegbarId;
   TStageObjectId oldCameraId = xsh->getStageObjectTree()->getCurrentCameraId();
 
   xsh->getStageObjectTree()->setCurrentCameraId(newCameraId);

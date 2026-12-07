@@ -74,7 +74,7 @@ namespace {
 // ritorna un raster vuoto
 TRaster32P makeTexture(const TRaster32P &ras) {
   if (!ras || ras->getLx() < 2 || ras->getLy() < 2) return TRaster32P();
-  TRaster32P ras32 = ras;
+  const TRaster32P &ras32 = ras;
   if (!ras32) return TRaster32P();
   TDimension d(2, 2);
   while (d.lx < 256 && d.lx * 2 <= ras32->getLx()) d.lx *= 2;

@@ -187,7 +187,7 @@ void TPluginManager::loadPlugins(const TFilePath &dir) {
 
   for (TFilePathSet::iterator it = dirContent.begin(); it != dirContent.end();
        it++) {
-    TFilePath fp = *it;
+    const TFilePath &fp = *it;
     if (fp.getType() != extension) continue;
     std::wstring fullpath = fp.getWideString();
 

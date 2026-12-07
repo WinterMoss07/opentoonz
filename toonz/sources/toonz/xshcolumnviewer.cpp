@@ -461,7 +461,7 @@ void ChangeObjectParent::refresh() {
                             xsh->getStageObject(id)) != children.end());
     if (id == currentObjectId || found) continue;
 
-    TStageObjectId newTextID = id;
+    const TStageObjectId &newTextID = id;
     QString newTextTr;
     if (tree->getStageObject(i)->hasSpecifiedName())
       newTextTr = QString::fromStdString(tree->getStageObject(i)->getName());
@@ -611,7 +611,7 @@ void ChangeObjectHandle::onItemSelected(QListWidgetItem *item) {
   assert(m_objectHandle);
   QString text                   = item->text();
   TStageObjectId currentObjectId = m_objectHandle->getObjectId();
-  QString handle                 = text;
+  const QString &handle          = text;
   if (handle.isEmpty()) return;
   std::vector<TStageObjectId> ids;
   ids.push_back(currentObjectId);
@@ -2057,7 +2057,7 @@ void ColumnTransparencyPopup::setColumn(TXshColumn *column) {
                                                      ->getColorFilters();
 
   for (int f = 0; f < filters.size(); f++) {
-    TSceneProperties::ColorFilter filter = filters.at(f);
+    const TSceneProperties::ColorFilter &filter = filters.at(f);
     if (f == 0)
       m_filterColorCombo->addItem(filter.name, f);
     else if (!filter.name.isEmpty())

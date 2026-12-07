@@ -373,7 +373,7 @@ void Painter::doFlushRasterImages(const TRasterP &rin, int bg,
 
   TRasterP ras;
   // TRaster32P ras;
-  TRasterP _rin = rin;
+  const TRasterP &_rin = rin;
   TAffine aff;
   GLenum bpcType = TGL_TYPE;
   // is16bpc = false;

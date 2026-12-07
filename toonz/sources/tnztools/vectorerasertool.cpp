@@ -929,7 +929,7 @@ void EraserTool::multiEraseRect(TFrameId firstFrameId, TFrameId lastFrameId,
 
   TUndoManager::manager()->beginBlock();
   for (int i = 0; i < m; ++i) {
-    TFrameId fid = fids[i];
+    const TFrameId &fid = fids[i];
     assert(firstFrameId <= fid && fid <= lastFrameId);
     TVectorImageP img = (TVectorImageP)m_level->getFrame(fid, true);
     assert(img);
@@ -1612,7 +1612,7 @@ void EraserTool::doMultiErase(TFrameId &firstFrameId, TFrameId &lastFrameId,
 
   TUndoManager::manager()->beginBlock();
   for (int i = 0; i < m; ++i) {
-    TFrameId fid = fids[i];
+    const TFrameId &fid = fids[i];
     assert(firstFrameId <= fid && fid <= lastFrameId);
     double t = m > 1 ? (double)i / (double)(m - 1) : 1.0;
     t        = TInbetween::interpolation(t, algorithm);

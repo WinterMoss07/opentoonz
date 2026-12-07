@@ -41,7 +41,7 @@ void insertIndexes(std::vector<std::string> items,
   for (int i = 0; i < (int)items.size(); i++) {
     char *starttoken, *endtoken;
     char subseps[]  = "-";
-    std::string tmp = items[i];
+    const std::string &tmp = items[i];
 #ifdef _MSC_VER
     char *context = 0;
     starttoken    = strtok_s((char *)tmp.c_str(), subseps, &context);

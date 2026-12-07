@@ -219,7 +219,7 @@ bool ExpressionReferenceManager::refreshParamsRef(TDoubleParam* curve,
   QSet<int> colRef;
   QSet<TDoubleParam*> paramsRef;
   for (int k = 0; k < curve->getKeyframeCount(); k++) {
-    TDoubleKeyframe keyframe = curve->getKeyframe(k);
+    const TDoubleKeyframe& keyframe = curve->getKeyframe(k);
 
     if (keyframe.m_type != TDoubleKeyframe::Expression &&
         keyframe.m_type != TDoubleKeyframe::SimilarShape)
@@ -798,8 +798,8 @@ void ExpressionReferenceManager::transferReference(
   // First, check the stage objects
   for (auto obj_itr = idTable.constBegin(); obj_itr != idTable.constEnd();
        obj_itr++) {
-    TStageObjectId fromId = obj_itr.key();
-    TStageObjectId toId   = obj_itr.value();
+    const TStageObjectId& fromId = obj_itr.key();
+    const TStageObjectId& toId   = obj_itr.value();
 
     // register column indices replacement table ( register even if fromId and
     // toId are identical )

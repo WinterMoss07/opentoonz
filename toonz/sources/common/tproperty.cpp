@@ -191,7 +191,7 @@ public:
     attr["value"] = ::to_string(p->getValue());
     if (TEnumProperty::isRangeSavingEnabled()) {
       m_os.openChild("property", attr);
-      std::vector<std::wstring> range = p->getRange();
+      const std::vector<std::wstring> &range = p->getRange();
       for (int i = 0; i < (int)range.size(); i++) {
         attr.clear();
         attr["value"] = ::to_string(range[i]);

@@ -82,7 +82,7 @@ void updateOnionSkinSize(const PlayerSet &players) {
   int maxOnionSkinFrontValue = 0, maxOnionSkinBackValue = 0,
       firstFrontOnionSkin = 0, firstBackOnionSkin = 0, lastBackVisibleSkin = 0;
   for (i = 0; i < (int)players.size(); i++) {
-    Player player = players[i];
+    const Player &player = players[i];
     if (player.m_onionSkinDistance == c_noOnionSkin) continue;
     if (player.m_onionSkinDistance > 0 &&
         maxOnionSkinFrontValue < player.m_onionSkinDistance)

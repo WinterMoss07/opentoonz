@@ -88,7 +88,7 @@ TStageObject *getRoot(const QList<TStageObject *> &objs,
 void keepSubgroup(QMap<int, QList<SchematicNode *>> &editedGroup) {
   QMap<int, QList<SchematicNode *>>::iterator it;
   for (it = editedGroup.begin(); it != editedGroup.end(); it++) {
-    QList<SchematicNode *> groupedNodes = it.value();
+    const QList<SchematicNode *> &groupedNodes = it.value();
     int i;
     for (i = 0; i < groupedNodes.size(); i++) {
       StageSchematicNode *node =

@@ -818,7 +818,7 @@ void EraserTool::multiUpdate(const TXshSimpleLevelP &level, TFrameId firstFid,
   /*-- For each frame in the FrameRange --*/
   TUndoManager::manager()->beginBlock();
   for (int i = 0; i < m; ++i) {
-    TFrameId fid = fids[i];
+    const TFrameId &fid = fids[i];
     assert(firstFid <= fid && fid <= lastFid);
     TToonzImageP ti = level->getFrame(fid, true);
     if (!ti) continue;
@@ -1633,7 +1633,7 @@ void EraserTool::multiAreaEraser(const TXshSimpleLevelP &sl, TFrameId &firstFid,
   assert(m > 0);
   TUndoManager::manager()->beginBlock();
   for (int i = 0; i < m; ++i) {
-    TFrameId fid = fids[i];
+    const TFrameId &fid = fids[i];
     assert(firstFid <= fid && fid <= lastFid);
     TImageP img = sl->getFrame(fid, true);
     double t    = m > 1 ? (double)i / (double)(m - 1) : 1.0;

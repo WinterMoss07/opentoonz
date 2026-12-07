@@ -1096,7 +1096,7 @@ void TCleanupper::preprocessColors(const TRasterCM32P &outRas,
   }
 
   // Extract the 'black' Value
-  TargetColor black = colors.getColor(1);
+  const TargetColor &black = colors.getColor(1);
   TargetColorData blackData(black);
   blackData.m_hsv.m_v += (1.0 - black.m_threshold / 100.0);
   blackData.m_saturationLower = sq(1.0 - black.m_hRange / 100.0);

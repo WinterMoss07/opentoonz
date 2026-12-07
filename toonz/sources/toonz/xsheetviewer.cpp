@@ -143,7 +143,7 @@ void XsheetViewer::getColumnColor(QColor &color, QColor &sideColor, int index,
       color     = m_soundColumnColor;
       sideColor = m_soundColumnBorderColor;
     } else {
-      TXshCell cell = xsh->getCell(r0, index);
+      const TXshCell &cell = xsh->getCell(r0, index);
       int ltype;
       getCellTypeAndColors(ltype, color, sideColor, cell);
     }

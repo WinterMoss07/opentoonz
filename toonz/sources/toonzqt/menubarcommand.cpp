@@ -551,7 +551,7 @@ void DVMenuAction::setActions(QList<QString> actions) {
   clear();
   int i;
   for (i = 0; i < actions.size(); i++) {
-    QString actionId = actions.at(i);
+    const QString &actionId = actions.at(i);
     // Se l'azione e' definita da un CommandId la aggiungo.
     QAction *action =
         CommandManager::instance()->getAction(actionId.toStdString().c_str());

@@ -288,7 +288,7 @@ void DvDirModelFileFolderNode::refreshChildren() {
   std::vector<DvDirModelNode *>::iterator j;
   int i;
   for (i = 0; i < (int)names.size(); i++) {
-    std::wstring name = names[i];
+    const std::wstring &name = names[i];
     for (j = oldChildren.begin();
          j != oldChildren.end() && (*j)->getName() != name; ++j) {
     }
@@ -416,7 +416,7 @@ QStringList DvDirVersionControlNode::getMissingFiles(
   QStringList list;
   QMap<QString, SVNStatus>::const_iterator i = m_statusMap.constBegin();
   for (; i != m_statusMap.constEnd(); i++) {
-    SVNStatus s = i.value();
+    const SVNStatus &s = i.value();
     if (s.m_item == "missing" ||
         (s.m_item == "none" && s.m_repoStatus == "added")) {
       TFilePath path(s.m_path.toStdWString());
@@ -528,7 +528,7 @@ QStringList DvDirVersionControlNode::refreshVersionControl(
   QStringList checkPartialLockList;
 
   for (int i = 0; i < listSize; i++) {
-    SVNStatus s = status.at(i);
+    const SVNStatus &s = status.at(i);
 
     // It is not needed to check and cache SVNStatus for files that are
     // "outside" the node "scope"
@@ -937,7 +937,7 @@ void DvDirModelRootNode::refreshChildren() {
 
     int i;
     for (i = 0; i < (int)projectRoots.size(); i++) {
-      TFilePath projectRoot = projectRoots[i];
+      const TFilePath &projectRoot = projectRoots[i];
       std::wstring rootDir  = projectRoot.getWideString();
       DvDirModelSpecialFileFolderNode *projectRootNode =
           new DvDirModelSpecialFileFolderNode(
@@ -960,7 +960,7 @@ void DvDirModelRootNode::refreshChildren() {
         VersionControl::instance()->getRepositories();
     int count = repositories.size();
     for (int i = 0; i < count; i++) {
-      SVNRepository repo                = repositories.at(i);
+      const SVNRepository &repo         = repositories.at(i);
       DvDirVersionControlRootNode *node = new DvDirVersionControlRootNode(
           this, repo.m_name.toStdWString(),
           TFilePath(repo.m_localPath.toStdWString()));

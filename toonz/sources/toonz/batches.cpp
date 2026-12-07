@@ -1081,7 +1081,7 @@ QString MyLocalController::execute(const std::vector<QString> &argv) {
     taskProgress(argv[1], step, stepCount, frameNumber, state);
     return "";
   } else if (argv.size() > 2 && argv[0] == "taskCompleted") {
-    QString taskId = argv[1];
+    const QString &taskId = argv[1];
     int exitCode;
     fromStr(exitCode, argv[2]);
 

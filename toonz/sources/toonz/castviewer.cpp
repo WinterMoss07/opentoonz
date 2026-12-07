@@ -182,7 +182,7 @@ void CastTreeViewer::populateFolder(QTreeWidgetItem *folder) {
   getLevelSet()->listFolders(folders, folderPath);
   int i;
   for (i = 0; i < (int)folders.size(); i++) {
-    TFilePath fp   = folders[i];
+    const TFilePath &fp = folders[i];
     QString fpQstr = QString::fromStdWString(fp.getWideString());
     QString name =
         QString::fromStdWString(fp.withoutParentDir().getWideString());

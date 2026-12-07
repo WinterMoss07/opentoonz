@@ -577,7 +577,7 @@ void SVNCommitDialog::onStatusRetrievedAfterAdd(const QString &xmlResponse) {
 
   int statusCount = status.size();
   for (int i = 0; i < statusCount; i++) {
-    SVNStatus s = status.at(i);
+    const SVNStatus &s = status.at(i);
     if (s.m_item == QLatin1String("added")) {
       // Note: the svn:needs-lock property (or any property) cannot be set on
       // folders Remove folder from files to Add
@@ -691,7 +691,7 @@ void SVNCommitDialog::addUnversionedFolders(const QDir &dir,
   QIcon folderIcon = QIcon(createQIcon("folder_vc", true));
 
   for (int i = 0; i < count; i++) {
-    QString entry = entries.at(i);
+    const QString &entry = entries.at(i);
     QFileInfo fi(m_workingDir + "/" + relativePath + "/" + entry);
 
     // Don't add hidden files and folders
@@ -914,7 +914,7 @@ void SVNCommitDialog::onCommitSceneContentsToggled(bool checked) {
             vc->getSceneContents(m_workingDir, fileName);
         QDir workingDir(m_workingDir);
         for (int s = 0; s < sceneContents.size(); s++) {
-          QString resource     = sceneContents.at(s);
+          const QString &resource = sceneContents.at(s);
           QString relativePath = workingDir.relativeFilePath(resource);
           m_sceneResourcesToCommit.append(relativePath);
         }

@@ -1131,7 +1131,7 @@ void StudioPaletteTreeViewer::dragEnterEvent(QDragEnterEvent *event) {
     bool isPalette = false;
     int i;
     for (i = 0; i < count; i++) {
-      QUrl url = urls[i];
+      const QUrl &url = urls[i];
       TFilePath path(url.toLocalFile().toStdWString());
       if (!path.isEmpty() && isInStudioPalette(path) &&
           (path.getType() == "tpl" || path.getType() == "pli" ||
@@ -1240,7 +1240,7 @@ void StudioPaletteTreeViewer::dropEvent(QDropEvent *event) {
   bool paletteMoved = false;
   TUndoManager::manager()->beginBlock();
   for (int i = 0; i < palettePaths.size(); i++) {
-    TFilePath path = palettePaths[i];
+    const TFilePath &path = palettePaths[i];
     if (isInStudioPalette(path)) {
       TFilePath newPalettePath =
           newPath +

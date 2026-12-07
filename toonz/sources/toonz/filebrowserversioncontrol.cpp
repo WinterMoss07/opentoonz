@@ -93,7 +93,7 @@ void FileBrowser::setupVersionControlCommand(QStringList &files, QString &path,
 
   int fileCount = filePaths.size();
   for (int i = 0; i < fileCount; i++) {
-    TFilePath fp = filePaths[i];
+    const TFilePath &fp = filePaths[i];
     if (fp.getDots() == "..") {
       QStringList levelNames = getLevelFileNames(fp);
 

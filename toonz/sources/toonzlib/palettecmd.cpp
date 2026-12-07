@@ -846,7 +846,7 @@ int loadRefImage(TPaletteHandle *paletteHandle,
     const TLevel::Table *table = level->getTable();
 
     for (int f = 0; f < fids.size(); f++) {
-      TFrameId fid = fids.at(f);
+      const TFrameId &fid = fids.at(f);
       if (table->find(fid) != table->end()) {
         TImageP img = lr->getFrameReader(fid)->load();
         if (img) {

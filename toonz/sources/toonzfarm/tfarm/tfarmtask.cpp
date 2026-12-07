@@ -422,7 +422,6 @@ void TFarmTask::parseCommandLine(QString commandLine) {
   m_shrink = 1;
 
   while (i < l.size()) {
-    QString str = l.at(i);
     if (l.at(i) == "-o")
       m_outputPath = getFilePath(l, ++i);
     else if (l.at(i) == "-range") {
@@ -439,12 +438,12 @@ void TFarmTask::parseCommandLine(QString commandLine) {
       m_multimedia = (l.at(i + 1).toInt());
       i += 2;
     } else if (l.at(i) == "-nthreads") {
-      QString str(l.at(i + 1));
+      const QString &str(l.at(i + 1));
 
       m_threadsIndex = (str == "single") ? 0 : (str == "half") ? 1 : 2;
       i += 2;
     } else if (l.at(i) == "-maxtilesize") {
-      QString str(l.at(i + 1));
+      const QString &str(l.at(i + 1));
 
       const QString maxTileSizeIndexes[3] = {
           QString::number(TOutputProperties::LargeVal),

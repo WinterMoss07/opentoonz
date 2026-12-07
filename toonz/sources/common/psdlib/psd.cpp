@@ -458,7 +458,7 @@ void TPSDReader::load(TRasterImageP &img, int layerId) {
     }  // Happens if layer image has 0 rows and (or?)
     // cols (dont ask me why, but I've seen it)
     TRect layerSaveBox = m_layersSavebox[layerId];
-    TRect savebox(layerSaveBox);
+    const TRect &savebox(layerSaveBox);
     TDimension imgSize(rasP->getLx(), rasP->getLy());
     assert(TRect(imgSize).contains(savebox));
 

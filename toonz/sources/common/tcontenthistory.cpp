@@ -91,7 +91,7 @@ static QString getLine(int counter, const QDateTime &date,
     QStringList list = QProcess::systemEnvironment();
     int j;
     for (j = 0; j < list.size(); j++) {
-      QString value = list.at(j);
+      const QString &value = list.at(j);
       if (value.startsWith("USERNAME="))
         user = blanks(value.right(value.size() - 9));
       else if (value.startsWith("COMPUTERNAME="))

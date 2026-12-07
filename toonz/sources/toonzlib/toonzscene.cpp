@@ -561,7 +561,7 @@ public:
 void ToonzScene::save(const TFilePath &fp, TXsheet *subxsh,
                       bool saveSceneIcon) {
   TFilePath oldScenePath = getScenePath();
-  TFilePath newScenePath = fp;
+  const TFilePath &newScenePath = fp;
 
   if (newScenePath != oldScenePath)
     TProjectManager::instance()->loadSceneProject(fp, &m_standAlone);

@@ -409,7 +409,7 @@ void resetColumns(
   QMap<TStageObjectId, QList<TStageObjectId>>::const_iterator it3;
   for (it3 = columnObjChildren.begin(); it3 != columnObjChildren.end();
        it3++) {  // Children
-    QList<TStageObjectId> children = it3.value();
+    const QList<TStageObjectId> &children = it3.value();
     int i;
     for (i = 0; i < children.size(); i++) {
       TStageObject *child = xsh->getStageObject(children[i]);

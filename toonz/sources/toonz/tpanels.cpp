@@ -193,7 +193,7 @@ void SchematicScenePanel::onExplodeChild(const QList<TFxP> &fxs) {
 
 void SchematicScenePanel::onExplodeChild(QList<TStageObjectId> ids) {
   for (int i = 0; i < ids.size(); i++) {
-    TStageObjectId id = ids[i];
+    const TStageObjectId &id = ids[i];
     if (id.isColumn()) SubsceneCmd::explode(id.getIndex());
   }
 }
@@ -248,7 +248,7 @@ void SchematicScenePanel::onDeleteStageObjects(
 
   TApp *app = TApp::instance();
   // Safe conversion QList → std::vector (avoids std::length_error crash)
-  const QList<TStageObjectId> objList = selection->getObjects();
+  const QList<TStageObjectId> &objList = selection->getObjects();
   std::vector<TStageObjectId> objects(objList.begin(), objList.end());
 
   TStageObjectCmd::deleteSelection(

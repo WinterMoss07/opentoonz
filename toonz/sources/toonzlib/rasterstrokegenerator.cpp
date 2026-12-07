@@ -27,7 +27,7 @@ RasterStrokeGenerator::RasterStrokeGenerator(const TRasterCM32P &raster,
     , m_doAnArc(false)
     , m_isPaletteOrder(isPaletteOrder)
     , m_modifierLockAlpha(lockAlpha) {
-  TThickPoint pp = p;
+  const TThickPoint &pp = p;
   m_points.push_back(pp);
   if (task == ERASE) m_styleId = m_eraseStyle;
 }
@@ -39,7 +39,7 @@ RasterStrokeGenerator::~RasterStrokeGenerator() {}
 //-----------------------------------------------------------
 
 void RasterStrokeGenerator::add(const TThickPoint &p) {
-  TThickPoint pp = p;
+  const TThickPoint &pp = p;
   TThickPoint mid((m_points.back() + pp) * 0.5,
                   (p.thick + m_points.back().thick) * 0.5);
   m_points.push_back(mid);

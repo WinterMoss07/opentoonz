@@ -539,7 +539,7 @@ int main(int argc, char *argv[]) {
         VersionControl::instance()->getRepositories();
     int count = repositories.size();
     for (int i = 0; i < count; i++) {
-      SVNRepository r = repositories.at(i);
+      const SVNRepository &r = repositories.at(i);
 
       TFilePath localPath(r.m_localPath.toStdWString());
       if (!TFileStatus(localPath).doesExist()) {

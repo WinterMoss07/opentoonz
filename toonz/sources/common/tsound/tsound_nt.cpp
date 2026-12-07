@@ -714,7 +714,7 @@ DWORD WINAPI MyWaveOutCallbackThread(LPVOID lpParameter) {
 }
 
 void getAmplitude(int &amplitude, const TSoundTrackP st, TINT32 sample) {
-  TSoundTrackP snd = st;
+  const TSoundTrackP &snd = st;
   amplitude        = 0;
   int k            = 0;
   for (k = 0; k < snd->getChannelCount(); ++k)

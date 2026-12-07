@@ -397,7 +397,7 @@ void TUndoManager::popUndo(int n, bool forward) {
     if (n == -1)
       end = m_imp->m_undoList.end();
     else {
-      UndoListIterator it = start;
+      const UndoListIterator &it = start;
       end                 = it;
       int i               = 0;
       while (i != n && end != m_imp->m_undoList.end()) {

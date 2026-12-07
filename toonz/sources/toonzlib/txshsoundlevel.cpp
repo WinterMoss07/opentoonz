@@ -78,7 +78,7 @@ void TXshSoundLevel::loadSoundTrack() {
 void TXshSoundLevel::loadSoundTrack(const TFilePath &fileName) {
   try {
     TSoundTrackP st;
-    TFilePath path(fileName);
+    const TFilePath &path(fileName);
     bool ret = TSoundTrackReader::load(path, st);
     if (ret) {
       m_duration = st->getDuration();

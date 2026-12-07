@@ -199,7 +199,7 @@ void TXshSoundColumn::assignLevels(const TXshSoundColumn *src) {
   for (r = src->getFirstRow(); r <= src->getMaxFrame(); r++) {
     int r0, r1;
     if (!src->getLevelRange(r, r0, r1)) continue;
-    TXshCell cell = src->getCell(r);
+    const TXshCell &cell = src->getCell(r);
     if (cell.isEmpty()) continue;
     TXshSoundLevel *soundLevel = cell.m_level->getSoundLevel();
     assert(!!soundLevel);

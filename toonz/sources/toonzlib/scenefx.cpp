@@ -619,7 +619,7 @@ QString getNoteText(TXsheet *xsh, double row, int col, int noteColumnIndex,
   TXshColumn *column = xsh->getColumn(colIndex);
   if (!column || !column->getSoundTextColumn()) return QString();
 
-  TXshCell cell = xsh->getCell(row, colIndex);
+  const TXshCell &cell = xsh->getCell(row, colIndex);
   if (cell.isEmpty() || !cell.getSoundTextLevel()) return QString();
 
   return cell.getSoundTextLevel()->getFrameText(cell.m_frameId.getNumber() - 1);

@@ -443,7 +443,7 @@ void doDespeckleGR(const TRasterPT<PIXEL> &ras, int sizeThreshold) {
 
 static void doDespeckleCM32(const TRasterPT<TPixelCM32> &ras, int sizeThreshold,
                             bool check) {
-  TRasterCM32P rasCM(ras);
+  const TRasterCM32P &rasCM(ras);
   rasCM->lock();
 
   InkSelectorCM32 selector;

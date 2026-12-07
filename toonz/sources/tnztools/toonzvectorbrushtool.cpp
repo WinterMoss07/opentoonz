@@ -1311,7 +1311,7 @@ bool ToonzVectorBrushTool::doFrameRangeStrokes(
                       : -1;
   TFrameId cFid = getApplication()->getCurrentFrame()->getFid();
   for (int i = 0; i < m; ++i) {
-    TFrameId fid = fids[i];
+    const TFrameId &fid = fids[i];
     assert(firstFrameId <= fid && fid <= lastFrameId);
 
     // This is an attempt to divide the tween evenly

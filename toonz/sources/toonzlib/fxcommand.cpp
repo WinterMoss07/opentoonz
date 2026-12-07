@@ -2033,7 +2033,7 @@ QString DeleteLinksUndo::getHistoryString() {
     std::list<TFxCommand::Link>::const_iterator it;
     for (it = m_normalLinks.begin(); it != m_normalLinks.end(); it++) {
       if (it != m_normalLinks.begin()) str += QString(",  ");
-      TFxCommand::Link boundingFxs = *it;
+      const TFxCommand::Link &boundingFxs = *it;
       str +=
           QString("%1- -%2")
               .arg(QString::fromStdWString(boundingFxs.m_inputFx->getName()))

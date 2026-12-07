@@ -68,7 +68,7 @@ public:
 void keepSubgroup(QMap<int, QList<SchematicNode *>> &editedGroup) {
   QMap<int, QList<SchematicNode *>>::iterator it;
   for (it = editedGroup.begin(); it != editedGroup.end(); it++) {
-    QList<SchematicNode *> groupedNodes = it.value();
+    const QList<SchematicNode *> &groupedNodes = it.value();
     int i;
     for (i = 0; i < groupedNodes.size(); i++) {
       FxSchematicNode *node = dynamic_cast<FxSchematicNode *>(groupedNodes[i]);
@@ -124,7 +124,7 @@ void findBoundariesFxs(TFx *&inputFx, TFx *&outputFx,
 //-----------------------------------------------------------
 
 bool canDisconnectSelection(FxSelection *selection) {
-  QList<TFxP> selectedFx = selection->getFxs();
+  const QList<TFxP> &selectedFx = selection->getFxs();
   int i;
   for (i = 0; i < selectedFx.size(); i++)  // .....
   {
@@ -1612,7 +1612,7 @@ void FxSchematicScene::mousePressEvent(QGraphicsSceneMouseEvent *me) {
   QList<TFxP> selectedFxs = m_selection->getFxs();
   int i;
   for (i = 0; i < selectedFxs.size(); i++) {
-    TFxP selectedFx = selectedFxs[i];
+    const TFxP &selectedFx = selectedFxs[i];
     TPointD pos     = selectedFx->getAttributes()->getDagNodePos();
     m_selectionOldPos.append(QPair<TFxP, TPointD>(selectedFx, pos));
   }

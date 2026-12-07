@@ -1729,7 +1729,7 @@ void TXsheet::autoInputCellNumbers(int increment, int interval, int step,
   // for each column
   for (int c = 0; c < (int)columnIndices.size(); c++) {
     int columnIndex  = columnIndices.at(c);
-    TXshLevelP level = levels.at(c);
+    const TXshLevelP &level = levels.at(c);
 
     // on insertion, insert empty cells first
     if (!isOverwrite) insertCells(r0, columnIndex, rowsCount);

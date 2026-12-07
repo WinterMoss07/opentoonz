@@ -1090,7 +1090,7 @@ void SVNFrameRangeLockInfoDialog::onPropGetDone(const QString &xmlResponse) {
       QString temp;
       for (int i = 0; i < lockInfos.size(); i++) {
         if (i != 0) temp.append("\n\n");
-        SVNPartialLockInfo lock = lockInfos.at(i);
+        const SVNPartialLockInfo &lock = lockInfos.at(i);
         temp.append(tr("%1 on %2 is editing frames from %3 to %4.")
                         .arg(lock.m_userName)
                         .arg(lock.m_hostName)
@@ -1180,7 +1180,7 @@ void SVNMultiFrameRangeLockInfoDialog::onStatusRetrieved(
   info.m_from = 0;
   int count   = status.size();
   for (int i = 0; i < count; i++) {
-    SVNStatus s = status.at(i);
+    const SVNStatus &s = status.at(i);
     if (s.m_isLocked) {
       if (info.m_userName != s.m_lockOwner && info.m_userName != "") {
         lockInfos.append(info);
@@ -1203,7 +1203,7 @@ void SVNMultiFrameRangeLockInfoDialog::onStatusRetrieved(
     QString temp;
     for (int i = 0; i < lockInfos.size(); i++) {
       if (i != 0) temp.append("\n\n");
-      SVNPartialLockInfo lock = lockInfos.at(i);
+      const SVNPartialLockInfo &lock = lockInfos.at(i);
       temp.append(tr("%1 is editing frames from %2 to %3")
                       .arg(lock.m_userName)
                       .arg(lock.m_from)

@@ -174,7 +174,7 @@ void PerlinNoiseFx::transform(double frame, int port,
                               TRectD &rectOnInput,
                               TRenderSettings &infoOnInput) {
   infoOnInput = infoOnOutput;
-  TRectD rectOut(rectOnOutput);
+  const TRectD &rectOut(rectOnOutput);
 
   double scale = sqrt(fabs(infoOnInput.m_affine.det()));
   int brad     = (int)m_intensity->getValue(frame) * scale;

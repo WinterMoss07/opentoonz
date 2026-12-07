@@ -35,7 +35,7 @@ int findStroke(const TVectorImageP &img, TStroke *stroke, const TAffine &aff) {
 TAffine findOffset(const TVectorImageP &srcImg, const TVectorImageP &img) {
   TAffine offset;
 
-  TVectorImageP tarImg = img;
+  const TVectorImageP &tarImg = img;
   if (!tarImg) return offset;
   if (tarImg->getStrokeCount() == 0 || srcImg->getStrokeCount() == 0)
     return offset;

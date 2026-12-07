@@ -91,13 +91,13 @@ int OCAData::frameLen(TXshCellColumn *column, const QList<int> &rows,
 }
 
 bool OCAData::isBlank(TXshCellColumn *column, int row) {
-  TXshCell cell = column->getCell(row);
+  const TXshCell &cell = column->getCell(row);
   return cell.isEmpty();
 }
 
 bool OCAData::getLayerName(TXshCellColumn *column, QString &out) {
   // Layer name will be the first cel that occur on the column
-  TXshCell cell = column->getCell(column->getFirstRow());
+  const TXshCell &cell = column->getCell(column->getFirstRow());
   if (cell.isEmpty()) return false;
 
   out = QString::fromStdWString(cell.m_level->getName());
@@ -105,7 +105,7 @@ bool OCAData::getLayerName(TXshCellColumn *column, QString &out) {
 }
 
 bool OCAData::getCellName(TXshCellColumn *column, int row, QString &out) {
-  TXshCell cell = column->getCell(row);
+  const TXshCell &cell = column->getCell(row);
   if (cell.isEmpty()) return false;
 
   TFilePath fp(cell.m_level->getName());
@@ -116,7 +116,7 @@ bool OCAData::getCellName(TXshCellColumn *column, int row, QString &out) {
 
 bool OCAData::saveCell(TXshCellColumn *column, int row, const QString &cellname,
                        OCAAsset &out) {
-  TXshCell cell       = column->getCell(row);
+  const TXshCell &cell = column->getCell(row);
   TXshSimpleLevel *sl = cell.getSimpleLevel();
 
   std::string format = m_raEXR ? "exr" : "png";
@@ -161,7 +161,7 @@ bool OCAData::saveCell(TXshCellColumn *column, int row, const QString &cellname,
 }
 
 bool OCAData::isGroup(TXshCellColumn *column) {
-  TXshCell firstcell = column->getCell(column->getFirstRow());
+  const TXshCell &firstcell = column->getCell(column->getFirstRow());
   TXshChildLevel *cl = firstcell.getChildLevel();
   return cl;
 }

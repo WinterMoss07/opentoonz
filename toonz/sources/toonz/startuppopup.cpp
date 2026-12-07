@@ -624,7 +624,7 @@ void StartupPopup::updateProjectCB() {
 
     TFilePathSet::iterator it;
     for (it = fps.begin(); it != fps.end(); ++it) {
-      TFilePath fp(*it);
+      const TFilePath &fp(*it);
       if (pm->isProject(fp)) {
         m_projectPaths.push_back(pm->projectFolderToProjectPath(fp));
         TFilePath prjFile = pm->getProjectPathByProjectFolder(fp);

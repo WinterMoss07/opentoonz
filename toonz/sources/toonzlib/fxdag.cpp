@@ -287,7 +287,7 @@ void FxDag::loadData(TIStream &is) {
           std::vector<TFxP> fxs = macroFx->getFxs();
           int j;
           for (j = 0; j < (int)fxs.size(); j++) {
-            TFxP inMacroFx = fxs[j];
+            const TFxP &inMacroFx = fxs[j];
             fxTypeCount    = getFxTypeCount(inMacroFx.getPointer());
             maxFxTypeId =
                 std::max(fxTypeCount, inMacroFx->getAttributes()->getId());

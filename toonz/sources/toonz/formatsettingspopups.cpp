@@ -181,7 +181,7 @@ void FormatSettingsPopup::buildPropertyComboBox(int index,
   std::wstring defaultVal    = prop->getValue();
 
   for (int i = 0; i < (int)range.size(); i++) {
-    std::wstring nameProp = range[i];
+    const std::wstring &nameProp = range[i];
 
     if (nameProp.find(L"16(GREYTONES)") !=
         -1)  // pezza per il tif: il 16 lo scrive male, e il 48 lo legge male...
@@ -347,7 +347,7 @@ void FormatSettingsPopup::showEvent(QShowEvent *se) {
     QMap<std::wstring, bool> usableCodecs =
         AviCodecRestrictions::getUsableCodecs(res);
     for (int i = 0; i < (int)range.size(); i++) {
-      std::wstring nameProp = range[i];
+      const std::wstring &nameProp = range[i];
       if (nameProp == L"Uncompressed" ||
           (usableCodecs.contains(nameProp) && usableCodecs[nameProp])) {
         if (nameProp == defaultVal) currIndex = m_codecComboBox->count();

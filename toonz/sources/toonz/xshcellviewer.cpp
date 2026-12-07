@@ -107,7 +107,7 @@ bool selectionContainTlvImage(TCellSelection *selection, TXsheet *xsheet,
   int c, r;
   for (c = c0; c <= c1; c++)
     for (r = r0; r <= r1; r++) {
-      TXshCell cell = xsheet->getCell(r, c);
+      const TXshCell &cell = xsheet->getCell(r, c);
       TXshSimpleLevel *level =
           cell.isEmpty() ? (TXshSimpleLevel *)0 : cell.getSimpleLevel();
       if (!level) continue;
@@ -130,7 +130,7 @@ bool selectionContainRasterImage(TCellSelection *selection, TXsheet *xsheet,
   int c, r;
   for (c = c0; c <= c1; c++)
     for (r = r0; r <= r1; r++) {
-      TXshCell cell = xsheet->getCell(r, c);
+      const TXshCell &cell = xsheet->getCell(r, c);
       TXshSimpleLevel *level =
           cell.isEmpty() ? (TXshSimpleLevel *)0 : cell.getSimpleLevel();
       if (!level) continue;
@@ -152,7 +152,7 @@ bool selectionContainLevelImage(TCellSelection *selection, TXsheet *xsheet) {
   int c, r;
   for (c = c0; c <= c1; c++)
     for (r = r0; r <= r1; r++) {
-      TXshCell cell = xsheet->getCell(r, c);
+      const TXshCell &cell = xsheet->getCell(r, c);
       TXshSimpleLevel *level =
           cell.isEmpty() ? (TXshSimpleLevel *)0 : cell.getSimpleLevel();
       if (!level) continue;

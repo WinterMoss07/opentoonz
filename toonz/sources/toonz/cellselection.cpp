@@ -911,7 +911,7 @@ void pasteDrawingsInCellWithoutUndo(TXsheet *xsh, TXshSimpleLevelP level,
   std::set<TFrameId>::const_iterator it;
   int r = r0;
   // Use smart pointer to ensure the level stays alive during the operation
-  TXshSimpleLevelP levelRef = level;
+  const TXshSimpleLevelP &levelRef = level;
   for (it = frameIds.begin(); it != frameIds.end(); it++, r++) {
     TXshCell cell(levelRef.getPointer(), *it);
     xsh->setCell(r, c0, cell);

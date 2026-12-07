@@ -148,7 +148,7 @@ QString TSystem::getHostName() { return QHostInfo::localHostName(); }
 QString TSystem::getUserName() {
   QStringList list = QProcess::systemEnvironment();
   for (int j = 0; j < list.size(); j++) {
-    QString value = list.at(j);
+    const QString &value = list.at(j);
     QString user;
 #ifdef _WIN32
     if (value.startsWith("USERNAME=")) user = value.right(value.size() - 9);

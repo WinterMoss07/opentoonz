@@ -163,7 +163,7 @@ void writeRoomList(std::vector<TFilePath> &roomPaths) {
   Tofstream os(fp);
   if (!os) return;
   for (int i = 0; i < (int)roomPaths.size(); i++) {
-    TFilePath roomPath = roomPaths[i];
+    const TFilePath &roomPath = roomPaths[i];
     assert(roomPath.getParentDir() == fp.getParentDir());
     os << roomPath.withoutParentDir() << "\n";
   }
@@ -655,7 +655,7 @@ void MainWindow::readSettings(const QString &argumentLayoutFileName) {
   CustomPanelManager::instance()->loadCustomPanelEntries();
 
   for (int i = 0; i < (int)roomPaths.size(); i++) {
-    TFilePath roomPath = roomPaths[i];
+    const TFilePath &roomPath = roomPaths[i];
     if (TFileStatus(roomPath).doesExist()) {
       Room *room = new Room(this);
       room->load(roomPath, params);
@@ -1540,7 +1540,7 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     TSystem::readDirectory(fps, outputsDir);
     TFilePathSet::iterator fpsIt;
     for (fpsIt = fps.begin(); fpsIt != fps.end(); ++fpsIt) {
-      TFilePath fp = *fpsIt;
+      const TFilePath &fp = *fpsIt;
       if (TSystem::doesExistFileOrLevel(fp)) {
         try {
           TSystem::removeFileOrLevel(fp);

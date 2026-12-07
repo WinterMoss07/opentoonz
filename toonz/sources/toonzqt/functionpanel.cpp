@@ -457,7 +457,7 @@ QPainterPath FunctionPanel::getSegmentPainterPath(TDoubleParam *curve,
                                     kCount - 1));  // after last keyframe
     else {
       // between keyframes
-      TDoubleKeyframe kf = curve->getKeyframe(segmentIndex);
+      const TDoubleKeyframe &kf = curve->getKeyframe(segmentIndex);
       frame0             = std::max(frame0, kf.m_frame);
       double f           = curve->keyframeIndexToFrame(segmentIndex + 1);
       frame1             = std::min(frame1, f);

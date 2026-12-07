@@ -1828,8 +1828,8 @@ void TXshSimpleLevel::renumber(const std::vector<TFrameId>& fids) {
   std::map<TFrameId, TFrameId> newRenumberTable;
 
   for (int i = 0; i < n; ++i) {
-    TFrameId oldFrameId = oldFids[i];
-    TFrameId newFrameId = fids[i];
+    const TFrameId& oldFrameId = oldFids[i];
+    const TFrameId& newFrameId = fids[i];
     table[oldFrameId]   = newFrameId;
     for (const auto& renumber : m_renumberTable) {
       if (renumber.second == oldFrameId) {
@@ -1845,7 +1845,7 @@ void TXshSimpleLevel::renumber(const std::vector<TFrameId>& fids) {
 
   m_frames.clear();
   for (int i = 0; i < n; ++i) {
-    TFrameId fid(fids[i]);
+    const TFrameId& fid(fids[i]);
     assert(m_frames.count(fid) == 0);
     m_frames.insert(fid);
   }

@@ -805,7 +805,7 @@ void RasterSelectionTool::drawFloatingSelection() {
   std::vector<TStroke> strokes = m_rasterSelection.getStrokes();
   int i;
   for (i = 0; i < (int)strokes.size(); i++) {
-    TStroke stroke = strokes[i];
+    const TStroke &stroke = strokes[i];
     glEnable(GL_LINE_STIPPLE);
     glLineStipple(1, 0xF0F0);
     tglColor(TPixel32::Black);

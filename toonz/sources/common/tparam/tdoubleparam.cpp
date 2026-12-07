@@ -683,7 +683,7 @@ bool TDoubleParam::setValue(double frame, double value) {
   if (it != keyframes.end() && it->m_frame == frame) {
     // changing a keyframe value
     index                             = std::distance(keyframes.begin(), it);
-    TActualDoubleKeyframe oldKeyframe = *it;
+    const TActualDoubleKeyframe &oldKeyframe = *it;
     if (oldKeyframe.m_type == TDoubleKeyframe::Expression ||
         oldKeyframe.m_type == TDoubleKeyframe::File)
       return false;

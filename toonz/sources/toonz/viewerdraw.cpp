@@ -554,7 +554,7 @@ void ViewerDraw::drawSafeArea() {
   double uy = 0.5 * rect.getLy();
 
   for (int i = 0; i < sizeList.size(); i++) {
-    QList<double> curSize = sizeList.at(i);
+    const QList<double> &curSize = sizeList.at(i);
     if (curSize.size() == 5)
       tglColor(
           TPixel((int)curSize.at(2), (int)curSize.at(3), (int)curSize.at(4)));

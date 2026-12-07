@@ -89,7 +89,7 @@ TFilePath searchPalette(TFilePath path, std::wstring paletteId) {
   }
 
   for (TFilePathSet::iterator i = q.begin(); i != q.end(); ++i) {
-    TFilePath fp = *i;
+    const TFilePath &fp = *i;
     if (fp.getType() == "tpl") {
       std::wstring gname = readPaletteGlobalName(fp);
       if (gname == paletteId) return fp;

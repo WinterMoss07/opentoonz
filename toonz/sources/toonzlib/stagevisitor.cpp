@@ -960,7 +960,7 @@ void RasterPainter::onVectorImage(TVectorImage *vi,
  */
 void RasterPainter::onRasterImage(TRasterImage *ri,
                                   const Stage::Player &player) {
-  TRasterP r = ri->getRaster();
+  const TRasterP &r = ri->getRaster();
 
   TAffine aff;
   aff = m_viewAff * player.m_placement * player.m_dpiAff;

@@ -1528,7 +1528,7 @@ std::string TLevelColumnFx::getAlias(double frame,
   std::string rdata;
   std::vector<TRasterFxRenderDataP>::const_iterator it = info.m_data.begin();
   for (; it != info.m_data.end(); ++it) {
-    TRasterFxRenderDataP data = *it;
+    const TRasterFxRenderDataP &data = *it;
     if (data) rdata += data->toString();
   }
 

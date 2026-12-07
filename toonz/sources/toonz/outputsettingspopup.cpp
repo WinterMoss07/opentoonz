@@ -1676,7 +1676,7 @@ void OutputSettingsPopup::onAddPresetButtonPressed() {
   std::vector<std::string> fileExtensions;
   prop->getFileFormatPropertiesExtensions(fileExtensions);
   for (int i = 0; i < (int)fileExtensions.size(); i++) {
-    std::string ext    = fileExtensions[i];
+    const std::string &ext = fileExtensions[i];
     TPropertyGroup *pg = prop->getFileFormatProperties(ext);
     assert(pg);
     std::map<std::string, std::string> attr;

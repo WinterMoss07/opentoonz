@@ -1228,7 +1228,7 @@ QMenu *FileBrowser::getContextMenu(QWidget *parent, int index) {
         connect(action, &QAction::triggered, this,
                 &FileBrowser::editVersionControl);
 
-        TFilePath path       = files.at(0);
+        const TFilePath &path = files.at(0);
         std::string fileType = path.getType();
         if (fileType == "tlv" || fileType == "pli" || path.getDots() == "..") {
           action = vcMenu->addAction(tr("Edit Frame Range..."));
@@ -1268,7 +1268,7 @@ QMenu *FileBrowser::getContextMenu(QWidget *parent, int index) {
 
       if (files.size() == 1) {
         action         = vcMenu->addAction(tr("Get Revision..."));
-        TFilePath path = files.at(0);
+        const TFilePath &path = files.at(0);
         if (path.getDots() == "..")
           connect(action, &QAction::triggered, this,
                   &FileBrowser::getRevisionVersionControl);
@@ -1312,7 +1312,7 @@ QMenu *FileBrowser::getContextMenu(QWidget *parent, int index) {
       if (files.size() == 1) {
         vcMenu->addSeparator();
         action         = vcMenu->addAction(tr("Revision History..."));
-        TFilePath path = files.at(0);
+        const TFilePath &path = files.at(0);
         if (path.getDots() == "..")
           connect(action, &QAction::triggered, this,
                   &FileBrowser::getRevisionVersionControl);

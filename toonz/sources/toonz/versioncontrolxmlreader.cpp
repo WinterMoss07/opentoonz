@@ -82,10 +82,10 @@ void SVNPartialLockReader::readPartialLock(const QString &text) {
 
   int count = entries.size();
   for (int i = 0; i < count; i++) {
-    QString entry      = entries.at(i);
+    const QString &entry = entries.at(i);
     QStringList values = entry.split(":");
     if (values.size() == 3) {
-      QString identifier   = values.at(0);
+      const QString &identifier = values.at(0);
       QStringList userData = identifier.split("@");
 
       if (userData.size() == 2) {

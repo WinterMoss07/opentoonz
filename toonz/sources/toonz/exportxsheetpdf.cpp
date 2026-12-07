@@ -1372,7 +1372,7 @@ void XSheetPDFTemplate::drawXsheetContents(QPainter& painter, int framePage,
       return true;
     else if (m_info.continuousLineMode == Line_None)
       return false;
-    TXshCell cell = column->getCell(f);
+    const TXshCell& cell = column->getCell(f);
     // check subsequent cells and see if more than 3 cells continue.
     int tmp_r = r + 1;
     for (int tmp_f = f + 1; tmp_f <= f + 3; tmp_f++, tmp_r++) {

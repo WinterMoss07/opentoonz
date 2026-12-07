@@ -1457,7 +1457,7 @@ void FullColorEraserTool::multiUpdate(const TRectD firstRect,
 
   TUndoManager::manager()->beginBlock();
   for (int i = 0; i < m; ++i) {
-    TFrameId fid = fids[i];
+    const TFrameId &fid = fids[i];
     assert(firstFid <= fid && fid <= lastFid);
     TRasterImageP ri = m_level->getFrame(fid, true);
     assert(ri);
@@ -1528,7 +1528,7 @@ void FullColorEraserTool::multiAreaEraser(TFrameId &firstFid, TFrameId &lastFid,
   assert(m > 0);
   TUndoManager::manager()->beginBlock();
   for (int i = 0; i < m; ++i) {
-    TFrameId fid = fids[i];
+    const TFrameId &fid = fids[i];
     assert(firstFid <= fid && fid <= lastFid);
     TImageP img = m_level->getFrame(fid, true);
     double t    = m > 1 ? (double)i / (double)(m - 1) : 1.0;

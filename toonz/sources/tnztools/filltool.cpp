@@ -961,7 +961,7 @@ void drawReferImage(TRaster32P &ras, TXsheet *xsh, int col, int row,
 
   TStageObject *curPegbar = xsh->getStageObject(TStageObjectId::ColumnId(col));
   TAffine curAff          = curPegbar->getPlacement(row);
-  TXshCell curCell        = xsh->getCell(row, col);
+  const TXshCell &curCell = xsh->getCell(row, col);
   TPointD curDpi          = curCell.getSimpleLevel()->getDpi();
   // Convert from stage units (stageInches) to pixel units
   applyStageToPixel(curAff, curDpi);
@@ -970,7 +970,7 @@ void drawReferImage(TRaster32P &ras, TXsheet *xsh, int col, int row,
     if (colIndex == col) continue;
     TXshColumn *column = xsh->getColumn(colIndex);
     if (!column->isCamstandVisible()) continue;
-    TXshCell cell = xsh->getCell(row, colIndex);
+    const TXshCell &cell = xsh->getCell(row, colIndex);
     if (cell.isEmpty()) continue;
     TXshSimpleLevel *sl = cell.getSimpleLevel();
     if (!sl) continue;

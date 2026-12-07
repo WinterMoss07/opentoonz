@@ -203,7 +203,7 @@ void ExportSceneDvDirModelRootNode::refreshChildren() {
 
   int i;
   for (i = 0; i < (int)projectRoots.size(); i++) {
-    TFilePath projectRoot = projectRoots[i];
+    const TFilePath &projectRoot = projectRoots[i];
     std::wstring rootDir  = projectRoot.getWideString();
     ExportSceneDvDirModelSpecialFileFolderNode *projectRootNode =
         new ExportSceneDvDirModelSpecialFileFolderNode(
@@ -225,7 +225,7 @@ void ExportSceneDvDirModelRootNode::refreshChildren() {
       VersionControl::instance()->getRepositories();
   int count = repositories.size();
   for (int i = 0; i < count; i++) {
-    SVNRepository repo = repositories.at(i);
+    const SVNRepository &repo = repositories.at(i);
 
     ExportSceneDvDirModelSpecialFileFolderNode *node =
         new ExportSceneDvDirModelSpecialFileFolderNode(

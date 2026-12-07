@@ -447,7 +447,7 @@ bool AddFxContextMenu::loadPreset(const std::string &name, QMenu *insertFxGroup,
 
       for (TFilePathSet::iterator it2 = presets.begin(); it2 != presets.end();
            ++it2) {
-        TFilePath presetName = *it2;
+        const TFilePath &presetName = *it2;
         QString qPresetName = QString::fromStdWString(presetName.getWideName());
 
         insertAction  = new QAction(qPresetName, inserMenu);
@@ -495,7 +495,7 @@ void AddFxContextMenu::loadMacro() {
 
       for (TFilePathSet::iterator it = macros.begin(); it != macros.end();
            ++it) {
-        TFilePath macroPath = *it;
+        const TFilePath &macroPath = *it;
         QString name        = QString::fromStdWString(macroPath.getWideName());
 
         QAction *insertAction  = new QAction(name, insertMacroMenu);

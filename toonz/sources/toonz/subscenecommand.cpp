@@ -256,7 +256,7 @@ bool mustRemoveColumn(int &from, int &to, TXshChildLevel *childLevel,
   int i, r0, r1;
   xsh->getColumn(col)->getRange(r0, r1);
   for (i = r0; i <= r1; i++) {
-    TXshCell cell       = xsh->getCell(i, col);
+    const TXshCell &cell = xsh->getCell(i, col);
     TXshChildLevel *app = cell.getChildLevel();
     if (app != childLevel) {
       removeColumn = false;
@@ -401,7 +401,7 @@ void setColumnOutputConnections(
   for (it = columnOutputConnections.begin();
        it != columnOutputConnections.end(); it++) {
     TFx *columnFx          = it.key();
-    QList<TFxPort *> ports = it.value();
+    const QList<TFxPort *> &ports = it.value();
     int i;
     for (i = 0; i < ports.size(); i++) ports.at(i)->setFx(columnFx);
   }
@@ -413,7 +413,7 @@ void setChildren(const QMap<TStageObjectId, QList<TStageObjectId>> &children) {
   TXsheet *xsh = TApp::instance()->getCurrentXsheet()->getXsheet();
   QMap<TStageObjectId, QList<TStageObjectId>>::const_iterator it;
   for (it = children.begin(); it != children.end(); it++) {
-    TStageObjectId id                 = it.key();
+    const TStageObjectId &id          = it.key();
     QList<TStageObjectId> childrenIds = it.value();
     QList<TStageObjectId>::iterator it2;
     for (it2 = childrenIds.begin(); it2 != childrenIds.end(); it2++)
@@ -1257,7 +1257,7 @@ void bringPegbarsInsideChildXsheet(
 
   std::set<TStageObjectId>::iterator pegbarIt;
   for (pegbarIt = pegbarIds.begin(); pegbarIt != pegbarIds.end(); ++pegbarIt) {
-    TStageObjectId id        = *pegbarIt;
+    const TStageObjectId &id = *pegbarIt;
     TStageObjectParams *data = xsh->getStageObject(id)->getParams();
     TStageObject *obj        = childXsh->getStageObject(id);
     obj->assignParams(data);

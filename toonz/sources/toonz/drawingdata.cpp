@@ -159,7 +159,7 @@ void DrawingData::setLevelFrames(TXshSimpleLevel *sl,
   std::set<TFrameId>::iterator it;
 
   for (it = frames.begin(); it != frames.end(); ++it) {
-    TFrameId frameId = *it;
+    const TFrameId &frameId = *it;
 
     // Retrieve the image to be stored in this instance
     TImageP img =

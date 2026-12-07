@@ -591,8 +591,8 @@ void CameraSettingsWidget::useLevelSettings() {
 }
 
 void CameraSettingsWidget::setFields(const TCamera *camera) {
-  TDimensionD sz = camera->getSize();
-  TDimension res = camera->getRes();
+  const TDimensionD &sz = camera->getSize();
+  const TDimension &res = camera->getRes();
   m_lxFld->setValue(sz.lx);
   m_lyFld->setValue(sz.ly);
 

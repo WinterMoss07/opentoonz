@@ -239,7 +239,7 @@ public:
       static inline double compute(const TDoubleParam &param, double f) {
         if (param.getKeyframeCount() >= 2 &&
             f < param.keyframeIndexToFrame(0)) {
-          TDoubleKeyframe kf = param.getKeyframe(0);
+          const TDoubleKeyframe &kf = param.getKeyframe(0);
           if (kf.m_type == TDoubleKeyframe::Expression ||
               kf.m_type == TDoubleKeyframe::SimilarShape)
             return param.getDefaultValue();

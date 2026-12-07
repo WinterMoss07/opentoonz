@@ -338,7 +338,7 @@ void TSceneProperties::saveData(TOStream &os) const {
     std::vector<std::string> fileExtensions;
     out.getFileFormatPropertiesExtensions(fileExtensions);
     for (int i = 0; i < (int)fileExtensions.size(); i++) {
-      std::string ext    = fileExtensions[i];
+      const std::string &ext = fileExtensions[i];
       TPropertyGroup *pg = out.getFileFormatProperties(ext);
       assert(pg);
       std::map<std::string, std::string> attr;

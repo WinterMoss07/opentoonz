@@ -84,7 +84,7 @@ void FdgManager::loadFieldGuideInfo() {
     TFilePathSet fps =
         TSystem::readDirectory(TEnv::getConfigDir() + "fdg", false);
     for (TFilePathSet::iterator it = fps.begin(); it != fps.end(); ++it) {
-      TFilePath fname = *it;
+      const TFilePath &fname = *it;
       if (fname.getType() != "fdg") continue;
       fp = fopen(::to_string(fname.getWideString()).c_str(), "r");
       if (!fp) continue;

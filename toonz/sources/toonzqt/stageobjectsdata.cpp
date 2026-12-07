@@ -646,7 +646,7 @@ void StageObjectsData::storeObjects(const std::vector<TStageObjectId> &ids,
 
   std::map<int, TStageObjectId> cameraIds, columnIds, pegbarIds;
   for (i = 0; i < objCount; ++i) {
-    TStageObjectId id = ids[i];
+    const TStageObjectId &id = ids[i];
     if (id.isColumn())
       columnIds[id.getIndex()] = id;
     else if (id.isPegbar())
@@ -1135,7 +1135,7 @@ std::vector<TStageObjectId> StageObjectsData::restoreObjects(
   // Paste any associated spline (not stored im m_splines)
   std::map<TStageObjectSpline *, TStageObjectSpline *> splines;
   for (i = 0; i < (int)restoredIds.size(); ++i) {
-    TStageObjectId id = restoredIds[i];
+    const TStageObjectId &id = restoredIds[i];
     TStageObject *obj = xsh->getStageObject(id);
 
     TStageObjectSpline *spline = obj->getSpline();
@@ -1184,7 +1184,7 @@ std::vector<TStageObjectId> StageObjectsData::restoreObjects(
     int count = 0;
 
     for (i = 0; i < (int)restoredIds.size(); ++i) {
-      TStageObjectId id = restoredIds[i];
+      const TStageObjectId &id = restoredIds[i];
       TStageObject *obj = xsh->getStageObject(id);
 
       TPointD oldPos = obj->getDagNodePos();
@@ -1198,7 +1198,7 @@ std::vector<TStageObjectId> StageObjectsData::restoreObjects(
     TPointD offset = pos - middlePos;
 
     for (i = 0; i < (int)restoredIds.size(); ++i) {
-      TStageObjectId id = restoredIds[i];
+      const TStageObjectId &id = restoredIds[i];
       TStageObject *obj = xsh->getStageObject(id);
 
       TPointD oldPos = obj->getDagNodePos();

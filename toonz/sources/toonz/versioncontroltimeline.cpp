@@ -278,7 +278,7 @@ void SVNTimeline::onLogDone(const QString &xmlResponse) {
 
       TFilePathSet::iterator it;
       for (it = fpset.begin(); it != fpset.end(); ++it) {
-        TFilePath fp = *it;
+        const TFilePath &fp = *it;
         if (fp.getType() == "tpl") {
           QString tmpFileName = QDir::tempPath() + "/svn_temp_img_" +
                                 QString::number(i) + "." +

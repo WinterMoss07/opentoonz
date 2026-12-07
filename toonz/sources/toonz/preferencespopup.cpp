@@ -467,7 +467,7 @@ QList<ComboBoxItem> PreferencesPopup::buildSvnRepList() const {
   QList<ComboBoxItem> repList;
   QList<SVNRepository> repositories = instance->getRepositories();
   for (int i = 0; i < repositories.size(); i++) {
-    SVNRepository r = repositories.at(i);
+    const SVNRepository& r = repositories.at(i);
     repList.append(ComboBoxItem(r.m_name, r.m_name));
   }
   return repList;

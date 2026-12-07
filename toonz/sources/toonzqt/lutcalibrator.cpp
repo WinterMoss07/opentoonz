@@ -88,7 +88,7 @@ QStringList getMonitorNames() {
 
   // for each subPath ( it may become more than one when using submonitor )
   for (int sp = 0; sp < subPathSet.size(); sp++) {
-    QString subPath = subPathSet.at(sp);
+    const QString& subPath = subPathSet.at(sp);
 
     HKEY handle = 0;
 

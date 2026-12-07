@@ -54,7 +54,7 @@ std::vector<TFxP> sortFxs(const std::vector<TFxP> &fxs) {
   // find fxs that could be in back of the vector.
   int i;
   for (i = 0; i < (int)fxs.size(); i++) {
-    TFxP fx = fxs[i];
+    const TFxP &fx = fxs[i];
     int j, count = (int)fx->getOutputConnectionCount();
     if (count == 0) {
       roots.push_back(fx);
@@ -101,7 +101,7 @@ bool TMacroFx::analyze(const std::vector<TFxP> &fxs, TFxP &root,
     roots.clear();
     std::vector<TFxP>::const_iterator it = fxs.begin();
     for (; it != fxs.end(); ++it) {
-      TFxP fx                      = *it;
+      const TFxP &fx               = *it;
       int inputInternalConnection  = 0;
       int inputExternalConnection  = 0;
       int outputInternalConnection = 0;
@@ -340,7 +340,7 @@ TMacroFx *TMacroFx::create(const std::vector<TFxP> &fxs) {
   // i nodi di ingresso vengono messi in collegamento con le
   // porte di ingresso della macro
   for (int i = 0; i < (int)leafs.size(); i++) {
-    TFxP fx   = leafs[i];
+    const TFxP &fx = leafs[i];
     int k     = 0;
     int count = fx->getInputPortCount();
     for (; k < count; k++) {

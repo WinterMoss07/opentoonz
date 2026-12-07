@@ -56,8 +56,8 @@ TAffine getDpiAffine(TXshSimpleLevel *level, const TFrameId &fid,
 TAffine getDpiAffine(TCamera *camera) {
   const double factor = Stage::inch;
 
-  TDimensionD size = camera->getSize();
-  TDimension res   = camera->getRes();
+  const TDimensionD &size = camera->getSize();
+  const TDimension &res   = camera->getRes();
   double sx        = factor * size.lx / res.lx;
   double sy        = factor * size.ly / res.ly;
   return TScale(sx, sy);

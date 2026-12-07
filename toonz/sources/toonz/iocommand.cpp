@@ -580,7 +580,7 @@ public:
 
 TXshLevel *loadPalette(ToonzScene *scene, TFilePath actualPath,
                        TFilePath castFolder, int row, int &col) {
-  TFilePath palettePath     = actualPath;
+  const TFilePath &palettePath = actualPath;
   TXsheet *xsh              = scene->getXsheet();
   TXshPaletteColumn *column = new TXshPaletteColumn;
   xsh->insertColumn(col, column);
