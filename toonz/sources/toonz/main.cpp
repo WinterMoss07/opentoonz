@@ -688,11 +688,11 @@ int main(int argc, char *argv[]) {
 
   // Qt have started to support Windows Ink from 5.12.
   // Unlike WinTab API used in Qt 5.9 the tablet behaviors are different and
-  // are (at least, for OT) problematic. The customized Qt5.15.2 are made with
-  // cherry-picking the WinTab feature to be officially introduced from 6.0.
-  // See https://github.com/shun-iwasawa/qt5/releases/tag/v5.15.2_wintab for
-  // details. The following feature can only be used with the customized Qt,
-  // with WITH_WINTAB build option, and in Windows-x64 build.
+  // are (at least, for OT) problematic. The prebuilt Qt 5.15 has the WinTab
+  // switch of Qt 6 cherry-picked (see qt/patches in
+  // https://github.com/WinterMoss07/opentoonz-thirdparty). The following
+  // feature can only be used with that Qt, with WITH_WINTAB build option, and
+  // in Windows-x64 build.
 
 #ifdef WITH_WINTAB
   bool useQtNativeWinInk = Preferences::instance()->isQtNativeWinInkEnabled();

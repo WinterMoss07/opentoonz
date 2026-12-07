@@ -9,9 +9,9 @@
 set(OT_TP_URL "https://github.com/WinterMoss07/opentoonz-thirdparty/releases/download")
 
 # Qt 5.15 with the WinTab / Windows Ink switch, MSVC 2019 x64
-set(OT_TP_QT_TAG     qt-5.15.19-1)
+set(OT_TP_QT_TAG     qt-5.15.19-2)
 set(OT_TP_QT_NAME    qt-5.15.19-wintab-msvc2019_64)
-set(OT_TP_QT_SHA256  1f44a10c21d674585af711604ad76f6ba8535ca634b7bbc08ac88569ca3ccf5f)
+set(OT_TP_QT_SHA256  6b1ecbacc5fcea6fcde4b94e27c0c29280dda0e8a03f96addb65ecfd5f852fd8)
 
 # zlib-ng, libdeflate, zstd, libjpeg-turbo, libpng, libtiff, tinyexr and the
 # Boost headers, static, /MD
