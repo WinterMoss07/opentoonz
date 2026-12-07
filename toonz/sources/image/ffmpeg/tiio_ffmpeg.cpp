@@ -596,9 +596,6 @@ void Ffmpeg::getFramesFromMovie(int frame) {
       preIFrameArgs << "-vcodec" << "libvpx";
     } else if (codecName.contains("av1", Qt::CaseInsensitive)) {
       preIFrameArgs << "-vcodec" << "libdav1d";
-    } else if (codecName == "h264" || codecName == "hevc") {
-      // GPU decoding where available; FFmpeg falls back to the CPU otherwise
-      preIFrameArgs << "-hwaccel" << "auto";
     }
 
     preIFrameArgs << "-threads" << "auto" << "-i" << m_path.getQString();
