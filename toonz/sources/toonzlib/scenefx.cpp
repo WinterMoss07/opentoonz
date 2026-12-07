@@ -306,6 +306,45 @@ TFxP timeShuffle(TFxP fx, int frame, TFxTimeRegion timeRegion,
   return timeShuffle;
 };
 
+//-------------------------------------------------------------------
+
+/*! The Fx Intensity of an fx is applied by the render-tree builder, which
+    blends the fx with its input (see FxBuilder::makePFfromUnaryFx()). A macro
+    computes its inner fxs from its root instead, so the blends are put in
+    the graph of the macro clone used for the render.
+*/
+void applyMacroGlobalControls(TMacroFx *macro, double frame) {
+  // The blends are added while the list is read: copy it.
+  std::vector<TFxP> fxs = macro->getFxs();
+  for (const TFxP &fxP : fxs) {
+    TFx *fx = fxP.getPointer();
+    if (!fx->getAttributes()->hasGlobalControl() ||
+        !fx->getAttributes()->isEnabled() || fx->getInputPortCount() == 0)
+      continue;
+    GlobalControllableFx *gcFx = dynamic_cast<GlobalControllableFx *>(fx);
+    if (!gcFx) continue;
+    double val = gcFx->getGrobalControlValue(frame);
+    if (val >= 1.0) continue;
+    TFx *inputFx = fx->getInputPort(fx->getPreferredInputPort())->getFx();
+    if (!inputFx) continue;
+
+    TFxP blendFx = TFx::create("blendFx");
+    if (!blendFx) continue;
+
+    // What read the fx inside the macro reads the blend
+    std::vector<TFxPort *> outputs;
+    for (int i = 0; i < fx->getOutputConnectionCount(); ++i)
+      outputs.push_back(fx->getOutputConnection(i));
+    for (TFxPort *port : outputs) port->setFx(blendFx.getPointer());
+    if (macro->getRoot() == fx) macro->setRoot(blendFx.getPointer());
+
+    blendFx->connect("Source1", fx);
+    blendFx->connect("Source2", inputFx);
+    dynamic_cast<TDoubleParam *>(blendFx->getParams()->getParam("value"))
+        ->setDefaultValue(val * 100.0);
+  }
+}
+
 }  // namespace
 
 //***************************************************************************************************
@@ -1121,6 +1160,9 @@ PlacedFx FxBuilder::makePFfromUnaryFx(TFx *fx) {
 
     pf.m_fx = fx;
 
+    if (TMacroFx *macro = dynamic_cast<TMacroFx *>(fx))
+      applyMacroGlobalControls(macro, m_frame);
+
     if (fx->getAttributes()->isSpeedAware()) {
       /*-- スピードでなく、軌跡を取得する場合 --*/
       MotionAwareBaseFx *mabfx = dynamic_cast<MotionAwareBaseFx *>(fx);
@@ -1262,6 +1304,9 @@ PlacedFx FxBuilder::makePFfromGenericFx(TFx *fx) {
   // specified by the fx, and there is no input fx attached to it.
   if (pf.m_fx->getXsheetPort() && pf.m_fx->getXsheetPort()->getFx() == 0)
     pf.m_leftXsheetPort = pf.m_fx->getXsheetPort();
+
+  if (TMacroFx *macro = dynamic_cast<TMacroFx *>(pf.m_fx.getPointer()))
+    applyMacroGlobalControls(macro, m_frame);
 
   return pf;
 }
