@@ -191,7 +191,7 @@ public:
                  const TRenderSettings &ri) override {
     Status status = getFxStatus(m_light, m_lighted);
 
-    if (status & NoPortsConnected)
+    if (status == NoPortsConnected)
       // If no port, just do nothing :)
       return;
 
@@ -300,7 +300,7 @@ public:
   void doDryCompute(TRectD &rect, double frame,
                     const TRenderSettings &info) override {
     Status status = getFxStatus(m_light, m_lighted);
-    if (status & NoPortsConnected) return;
+    if (status == NoPortsConnected) return;
 
     if (status & Port1Connected) m_lighted->dryCompute(rect, frame, info);
 
