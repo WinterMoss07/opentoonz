@@ -51,6 +51,7 @@
 
 // TnzQt includes
 #include "toonzqt/tselectionhandle.h"
+#include "toonzqt/functionselection.h"
 #include "toonzqt/gutil.h"
 #include "toonzqt/menubarcommand.h"
 #include "toonzqt/stageobjectsdata.h"
@@ -1767,6 +1768,16 @@ public:
       : MenuItemHandler(cmdId), m_type(type) {}
 
   void execute() override {
+    // In the Function Editor, only the selected curve segments change, as
+    // with the segment type menu there (the xsheet command changes every
+    // channel of the current object).
+    if (FunctionSelection *functionSelection =
+            dynamic_cast<FunctionSelection *>(TSelection::getCurrent())) {
+      if (!functionSelection->isEmpty())
+        functionSelection->setSegmentType(m_type);
+      return;
+    }
+
     TApp *app    = TApp::instance();
     TXsheet *xsh = app->getCurrentXsheet()->getXsheet();
     int row      = app->getCurrentFrame()->getFrame();
