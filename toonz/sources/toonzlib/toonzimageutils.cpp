@@ -28,6 +28,14 @@ const int BackgroundStyle = 0;
 
 //-------------------------------------------------------------------
 
+bool isZeroThick(const TStroke *s) {
+  for (int i = 0; i < s->getControlPointCount(); i++)
+    if (s->getControlPoint(i).thick != 0) return false;
+  return true;
+}
+
+//-------------------------------------------------------------------
+
 TRect rasterizeStroke(TOfflineGL *&gl, const TRect &rasBounds, TStroke *stroke,
                       TPalette *palette, const TRectD &clip, bool doAntialias) {
   TRectD bbox = clip * stroke->getBBox();
@@ -432,6 +440,12 @@ TToonzImageP ToonzImageUtils::vectorToToonzImage(
           if (color.m != 0) visible = true;
         }
       }
+      // At render (fxs given), zero-thickness solid strokes are hidden like
+      // in the regular vector render: drawing them as inks made them show up
+      // under Toonz-level fxs such as Color Blending (#2429).
+      if (visible && fxs && isZeroThick(stroke) &&
+          dynamic_cast<TSolidColorStyle *>(style.getPointer()))
+        visible = false;
       if (visible)
         fastAddInkStroke(ti, stroke, std::min(maxStyleId, stroke->getStyle()),
                          false, false, clip, 
