@@ -920,7 +920,7 @@ static void calculateNearest(std::vector<double> target,
   // to the final one (...). This mean that we may have to solve sub-problems of
   // this same kind, with less variable coordinates.
 
-  unsigned int max;
+  unsigned int max = 0;
   double distance, maxDistance = 0;
 
   for (i = 0; i < target.size(); ++i) {
@@ -1430,12 +1430,27 @@ bool DockLayout::restoreState(const State &state) {
     Region *r       = 0, *newRegion;
     int orientation = !vars[1].toInt();
 
+    // A damaged room file (unbalanced brackets, item index out of range)
+    // made this loop dereference a null region or read past m_items.
+    bool valid = true;
     int i;
-    for (i = 2; i < vars.size(); ++i) {
+    for (i = 2; i < vars.size() && valid; ++i) {
       if (vars[i] == "]") {
         // End region and get parent
+        if (!r) {
+          valid = false;
+          break;
+        }
         r = r->getParent();
       } else {
+        bool isNumber = true;
+        int itemIdx   = (vars[i] == "[") ? -1 : vars[i].toInt(&isNumber);
+        if (vars[i] != "[" &&
+            (!isNumber || itemIdx < 0 || itemIdx >= (int)m_items.size())) {
+          valid = false;
+          break;
+        }
+
         // Allocate new Region
         newRegion = new Region(this);
         newHierarchy.push_back(newRegion);
@@ -1449,13 +1464,17 @@ bool DockLayout::restoreState(const State &state) {
         } else {
           // newRegion has item
           newRegion->m_item =
-              static_cast<DockWidget *>(m_items[vars[i].toInt()]->widget());
+              static_cast<DockWidget *>(m_items[itemIdx]->widget());
         }
       }
     }
+    if (!valid) {
+      for (Region *region : newHierarchy) delete region;
+      return false;
+    }
 
     // Check if size constraints are satisfied
-    newHierarchy[0]->calculateExtremalSizes();
+    if (!newHierarchy.empty()) newHierarchy[0]->calculateExtremalSizes();
   }
 
   unsigned int j;
@@ -1515,7 +1534,7 @@ bool DockLayout::restoreState(const State &state) {
   for (j = 0; j < m_items.size(); ++j) {
     item = static_cast<DockWidget *>(m_items[j]->widget());
 
-    if (item->m_saveIndex > 0) {
+    if (item->m_saveIndex >= 0) {  // floating (docked ones were set to -1)
       // Ensure that floating panels are not placed in
       // unavailable positions
       if ((geoms[j] & QApplication::desktop()->availableGeometry(item))
@@ -1543,7 +1562,7 @@ bool DockLayout::restoreState(const State &state) {
   applyGeometry();
 
   // Finally, set maximized dock widget
-  if (maximizedItem != -1) {
+  if (maximizedItem >= 0 && maximizedItem < (int)m_items.size()) {
     item = static_cast<DockWidget *>(m_items[maximizedItem]->widget());
 
     // Problem: During data loading, the contentsRect of the layout
