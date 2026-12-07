@@ -239,7 +239,6 @@ void applyDeleteMatchline(TXshSimpleLevel *sl,
 //-----------------------------------------------------------------------------
 
 void MatchlinesDialog::accept() {
-  QSettings settings;
   bool ok;
   int value = m_inkIndex->text().toInt(&ok);
 

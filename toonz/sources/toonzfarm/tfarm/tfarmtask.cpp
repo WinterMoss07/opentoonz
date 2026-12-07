@@ -14,7 +14,7 @@
 
 // QT includes
 #include <QStringList>
-#include <QSettings>
+#include <QCoreApplication>
 
 // MACOSX includes
 #ifdef _WIN32
@@ -532,7 +532,7 @@ QString TFarmTask::getCommandLineArguments() const {
       QString::number(TOutputProperties::SmallVal)};
   cmdline += " -maxtilesize " + maxTileSizes[m_maxTileSizeIndex];
 
-  QString appname = QSettings().applicationName();
+  QString appname = QCoreApplication::applicationName();
 
   return cmdline;
 }
@@ -585,7 +585,7 @@ QStringList TFarmTask::getCommandLineArgumentsList() const {
       QString::number(TOutputProperties::SmallVal)};
   ret << "-maxtilesize" << maxTileSizes[m_maxTileSizeIndex];
 
-  QString appname = QSettings().applicationName();
+  QString appname = QCoreApplication::applicationName();
 
   return ret;
 }
