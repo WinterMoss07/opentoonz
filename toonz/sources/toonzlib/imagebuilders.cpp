@@ -72,6 +72,40 @@ bool ImageLoader::getInfo(TImageInfo &info, int imFlags, void *extData) {
 
 //-------------------------------------------------------------------------
 
+namespace {
+
+template <typename PIX>
+TRasterP shrinkRaster(const TRasterPT<PIX> &ras, int shrink) {
+  // Same sampling as TImageReader::load(): every shrink-th pixel
+  TRasterPT<PIX> out((ras->getLx() - 1) / shrink + 1,
+                     (ras->getLy() - 1) / shrink + 1);
+  ras->lock();
+  out->lock();
+  for (int y = 0; y < out->getLy(); ++y) {
+    const PIX *src = ras->pixels(y * shrink);
+    PIX *dst       = out->pixels(y);
+    for (int x = 0; x < out->getLx(); ++x, src += shrink) *dst++ = *src;
+  }
+  out->unlock();
+  ras->unlock();
+  return out;
+}
+
+//! The movie readers (mp4, webm, gif, avi...) ignore the shrink asked for by
+//! the subsampling. Returns the shrunk raster, or none if it can't be done.
+TRasterP shrinkRaster(const TRasterP &ras, int shrink) {
+  if (TRaster32P ras32 = ras) return shrinkRaster(ras32, shrink);
+  if (TRaster64P ras64 = ras) return shrinkRaster(ras64, shrink);
+  if (TRasterGR8P rasGR8 = ras) return shrinkRaster(rasGR8, shrink);
+  if (TRasterGR16P rasGR16 = ras) return shrinkRaster(rasGR16, shrink);
+  if (TRasterFP rasF = ras) return shrinkRaster(rasF, shrink);
+  return TRasterP();
+}
+
+}  // namespace
+
+//-------------------------------------------------------------------------
+
 inline int ImageLoader::buildSubsampling(int imFlags, BuildExtData *data) {
   return (imFlags & ImageManager::toBeModified) ? 1
          : (data->m_subs > 0)                   ? data->m_subs
@@ -140,11 +174,29 @@ TImageP ImageLoader::build(int imFlags, void *extData) {
     if (palette) img->setPalette(palette);
 
     if (subsampling > 1) {
+      // A reader that ignored the shrink gave the image at full size: the
+      // subsampling stored with it then drew it that many times too big.
+      if (TRasterImageP ri = img) {
+        const TImageInfo *info = ir->getImageInfo();
+        if (!info) info = lr->getImageInfo();  // AVI frame readers have none
+        TRasterP ras = ri->getRaster();
+        if (ras && info && info->m_lx > 1 && ras->getLx() == info->m_lx &&
+            ras->getLy() == info->m_ly) {
+          TRasterP shrunk = shrinkRaster(ras, subsampling);
+          if (shrunk)
+            ri->setRaster(shrunk);
+          else
+            subsampling = 1;
+        }
+      }
+
       // Store the subsampling info in the image
-      if (TRasterImageP ri = img)
-        ri->setSubsampling(subsampling);
-      else if (TToonzImageP ti = img)
-        ti->setSubsampling(subsampling);
+      if (subsampling > 1) {
+        if (TRasterImageP ri = img)
+          ri->setSubsampling(subsampling);
+        else if (TToonzImageP ti = img)
+          ti->setSubsampling(subsampling);
+      }
     }
 
     // In case the image will be cached, store its subsampling and 64 bit
