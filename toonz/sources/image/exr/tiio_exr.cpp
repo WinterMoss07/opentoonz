@@ -1,14 +1,18 @@
-#define TINYEXR_USE_MINIZ 0
-#include "zlib.h"
-
-#define TINYEXR_IMPLEMENTATION
-#include "tinyexr.h"
+#include "exr.h"
 
 #include "tiio_exr.h"
 #include "tpixel.h"
 
 #include <QMap>
 #include <QString>
+
+#include <algorithm>
+#include <cassert>
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
 
 namespace {
 inline unsigned char ftouc(float f, float gamma = 2.2f) {
@@ -38,26 +42,34 @@ inline float toNonlinear(float f, float gamma = 2.2f) {
   return std::pow(f, 1.f / gamma);
 }
 
-inline float toLinear(float f, float gamma = 2.2f) {
-  if (f < 0.f) return f;
-  return std::pow(f, gamma);
-}
-
 const QMap<int, std::wstring> ExrCompTypeStr = {
-    {TINYEXR_COMPRESSIONTYPE_NONE, L"None"},
-    {TINYEXR_COMPRESSIONTYPE_RLE, L"RLE"},
-    {TINYEXR_COMPRESSIONTYPE_ZIPS, L"ZIPS"},
-    {TINYEXR_COMPRESSIONTYPE_ZIP, L"ZIP"},
-    {TINYEXR_COMPRESSIONTYPE_PIZ, L"PIZ"}};
+    {EXR_COMPRESSION_NONE, L"None"},  {EXR_COMPRESSION_RLE, L"RLE"},
+    {EXR_COMPRESSION_ZIPS, L"ZIPS"},  {EXR_COMPRESSION_ZIP, L"ZIP"},
+    {EXR_COMPRESSION_PIZ, L"PIZ"}};
 
 const std::wstring EXR_STORAGETYPE_SCANLINE = L"Store Image as Scanlines";
 const std::wstring EXR_STORAGETYPE_TILE     = L"Store Image as Tiles";
 
-//! Throws tinyexr's error message, or fallback when there is none.
-[[noreturn]] void throwExrError(const char *err, const char *fallback) {
-  std::string msg(err ? err : fallback);
-  if (err) FreeEXRErrorMessage(err);
-  throw msg;
+[[noreturn]] void throwExrError(exr_result r, const char* what) {
+  throw std::string(what) + ": " + exr_result_string(r);
+}
+
+// Converts one planar channel of a decoded part to floats
+void planeToFloat(const exr_part& part, int c, std::vector<float>& out) {
+  size_t n = (size_t)part.width * part.height;
+  out.resize(n);
+  const void* src = part.images[c];
+  switch (part.header.channels[c].pixel_type) {
+  case EXR_PIXEL_HALF:
+    exr_half_to_float((const uint16_t*)src, out.data(), n);
+    break;
+  case EXR_PIXEL_FLOAT:
+    memcpy(out.data(), src, n * sizeof(float));
+    break;
+  default:
+    for (size_t i = 0; i < n; ++i) out[i] = (float)((const uint32_t*)src)[i];
+    break;
+  }
 }
 }  // namespace
 
@@ -66,37 +78,40 @@ const std::wstring EXR_STORAGETYPE_TILE     = L"Store Image as Tiles";
 //**************************************************************************
 
 class ExrReader final : public Tiio::Reader {
-  float* m_rgbaBuf;
-  int m_row;
   std::vector<unsigned char> m_data;  // file content, until the image loads
-
+  exr_reader* m_reader;
+  std::vector<float> m_rgba;  // interleaved RGBA, once loaded
+  int m_row;
   float m_colorSpaceGamma;
 
 public:
-  ExrReader();
-  ~ExrReader();
+  ExrReader() : m_reader(nullptr), m_row(0), m_colorSpaceGamma(2.2f) {}
+  ~ExrReader() {
+    if (m_reader) exr_reader_close(m_reader);
+  }
 
   void open(FILE* file) override;
-  Tiio::RowOrder getRowOrder() const override;
-  bool read16BitIsEnabled() const override;
-  int skipLines(int lineCount) override;
-  ;
+  Tiio::RowOrder getRowOrder() const override { return Tiio::TOP2BOTTOM; }
+  bool read16BitIsEnabled() const override { return true; }
+  int skipLines(int lineCount) override {
+    m_row += lineCount;
+    return lineCount;
+  }
   void readLine(char* buffer, int x0, int x1, int shrink) override;
   void readLine(short* buffer, int x0, int x1, int shrink) override;
   void readLine(float* buffer, int x0, int x1, int shrink) override;
-  void loadImage();
   void setColorSpaceGamma(const double gamma) override {
     assert(gamma > 0);
     m_colorSpaceGamma = static_cast<float>(gamma);
   }
+
+private:
+  void loadImage();
+  const float* row() {
+    if (m_rgba.empty()) loadImage();
+    return m_rgba.data() + (size_t)m_row * m_info.m_lx * 4;
+  }
 };
-
-ExrReader::ExrReader()
-    : m_rgbaBuf(nullptr), m_row(0), m_colorSpaceGamma(2.2f) {}
-
-ExrReader::~ExrReader() {
-  if (m_rgbaBuf) free(m_rgbaBuf);
-}
 
 void ExrReader::open(FILE* file) {
   // tinyexr reads from memory: the whole file is loaded once
@@ -108,166 +123,152 @@ void ExrReader::open(FILE* file) {
   if (fread(m_data.data(), 1, size, file) != (size_t)size)
     throw std::string("Cannot read the file");
 
-  EXRVersion version;
-  if (ParseEXRVersionFromMemory(&version, m_data.data(), m_data.size()) !=
-      TINYEXR_SUCCESS)
-    throw std::string("Not an EXR file");
-  if (version.multipart || version.non_image)
-    throw std::string("Multipart and deep EXR files are not supported");
-
-  EXRHeader header;
-  InitEXRHeader(&header);
-  const char* err = nullptr;
-  if (ParseEXRHeaderFromMemory(&header, &version, m_data.data(), m_data.size(),
-                               &err) != TINYEXR_SUCCESS)
-    throwExrError(err, "Cannot read the EXR header");
-
-  bool valid = header.num_channels >= 1 &&
-               header.data_window.max_x >= header.data_window.min_x &&
-               header.data_window.max_y >= header.data_window.min_y;
-  int pixelType = valid ? header.pixel_types[0] : TINYEXR_PIXELTYPE_HALF;
-  if (valid) {
-    m_info.m_lx = header.data_window.max_x - header.data_window.min_x + 1;
-    m_info.m_ly = header.data_window.max_y - header.data_window.min_y + 1;
-    m_info.m_samplePerPixel = header.num_channels;
+  exr_result res =
+      exr_reader_open_memory(m_data.data(), m_data.size(), nullptr, &m_reader);
+  if (!EXR_OK(res)) {
+    m_reader = nullptr;
+    throwExrError(res, "Not an EXR file");
   }
-  FreeEXRHeader(&header);
-  if (!valid) throw std::string("Invalid EXR header");
+  res = exr_reader_parse_header(m_reader);
+  if (!EXR_OK(res)) throwExrError(res, "Cannot read the EXR header");
+  if (exr_reader_num_parts(m_reader) < 1) throw std::string("Empty EXR file");
 
-  int bps = 16;
-  switch (pixelType) {
-  case TINYEXR_PIXELTYPE_UINT:
-  case TINYEXR_PIXELTYPE_FLOAT:
-    bps = 32;
-    break;
-  case TINYEXR_PIXELTYPE_HALF:
-    // bps = 16;
-    bps = 32;  // set 32bps in order to return float raster
-    break;
-  }
-  m_info.m_bitsPerSample = bps;
-}
+  // Multipart files: the first part is shown
+  const exr_header* h = exr_reader_part_header(m_reader, 0);
+  if (!h) throw std::string("Invalid EXR header");
+  if (h->part_type == EXR_PART_DEEP_SCANLINE ||
+      h->part_type == EXR_PART_DEEP_TILED)
+    throw std::string("Deep EXR files are not supported");
+  if (h->compression == EXR_COMPRESSION_DWAA ||
+      h->compression == EXR_COMPRESSION_DWAB)
+    throw std::string("DWAA and DWAB compressed EXR files are not supported");
+  const exr_box2i& dw = h->data_window;
+  if (h->num_channels < 1 || dw.max_x < dw.min_x || dw.max_y < dw.min_y)
+    throw std::string("Invalid EXR header");
 
-Tiio::RowOrder ExrReader::getRowOrder() const { return Tiio::TOP2BOTTOM; }
-
-bool ExrReader::read16BitIsEnabled() const { return true; }
-
-int ExrReader::skipLines(int lineCount) {
-  m_row += lineCount;
-  return lineCount;
+  m_info.m_lx             = dw.max_x - dw.min_x + 1;
+  m_info.m_ly             = dw.max_y - dw.min_y + 1;
+  m_info.m_samplePerPixel = std::min(h->num_channels, 4);
+  // 32 bits for every pixel type, in order to return float rasters
+  m_info.m_bitsPerSample = 32;
 }
 
 void ExrReader::loadImage() {
-  assert(!m_rgbaBuf);
-  const char* err = nullptr;
-  int width = 0, height = 0;
-  int ret   = LoadEXRFromMemory(&m_rgbaBuf, &width, &height, m_data.data(),
-                                m_data.size(), &err);
+  exr_part part;
+  memset(&part, 0, sizeof(part));
+  exr_result res = exr_reader_read_part(m_reader, 0, &part);
+  exr_reader_close(m_reader);
+  m_reader = nullptr;
   std::vector<unsigned char>().swap(m_data);
-  if (ret != TINYEXR_SUCCESS) {
-    m_rgbaBuf = nullptr;
-    throwExrError(err, "Cannot read the EXR image");
-  }
-  if (width != m_info.m_lx || height != m_info.m_ly) {
-    free(m_rgbaBuf);
-    m_rgbaBuf = nullptr;
+  if (!EXR_OK(res)) throwExrError(res, "Cannot read the EXR image");
+
+  struct PartGuard {
+    exr_part* p;
+    ~PartGuard() { exr_part_free(nullptr, p); }
+  } guard{&part};
+  if (part.width != m_info.m_lx || part.height != m_info.m_ly || !part.images)
     throw std::string("Invalid EXR image size");
+
+  size_t n = (size_t)part.width * part.height;
+
+  if (exr_part_is_luminance_chroma(&part)) {
+    float* rgba = nullptr;
+    int w = 0, h = 0;
+    res = exr_part_yc_to_rgba_float(nullptr, &part, &rgba, &w, &h);
+    if (!EXR_OK(res)) throwExrError(res, "Cannot read the EXR image");
+    m_rgba.assign(rgba, rgba + n * 4);
+    free(rgba);
+    return;
+  }
+
+  // Look up R, G, B, A; a single Y (or unnamed) channel is grey
+  int idx[4] = {-1, -1, -1, -1}, grey = -1;
+  const exr_header& hd = part.header;
+  for (int c = 0; c < hd.num_channels; ++c) {
+    const exr_channel& ch = hd.channels[c];
+    if (ch.x_sampling != 1 || ch.y_sampling != 1) continue;
+    if (!strcmp(ch.name, "R"))
+      idx[0] = c;
+    else if (!strcmp(ch.name, "G"))
+      idx[1] = c;
+    else if (!strcmp(ch.name, "B"))
+      idx[2] = c;
+    else if (!strcmp(ch.name, "A"))
+      idx[3] = c;
+    else if (!strcmp(ch.name, "Y") || grey < 0)
+      grey = c;
+  }
+  if (idx[0] < 0 && idx[1] < 0 && idx[2] < 0 && grey >= 0)
+    idx[0] = idx[1] = idx[2] = grey;
+
+  m_rgba.assign(n * 4, 0.0f);
+  std::vector<float> plane;
+  for (int k = 0; k < 4; ++k) {
+    if (idx[k] < 0) {
+      if (k == 3)  // no alpha: opaque
+        for (size_t i = 0; i < n; ++i) m_rgba[4 * i + 3] = 1.0f;
+      continue;
+    }
+    planeToFloat(part, idx[k], plane);
+    for (size_t i = 0; i < n; ++i) m_rgba[4 * i + k] = plane[i];
   }
 }
 
 void ExrReader::readLine(char* buffer, int x0, int x1, int shrink) {
-  const int pixelSize = 4;
   if (m_row < 0 || m_row >= m_info.m_ly) {
-    memset(buffer, 0, (x1 - x0 + 1) * pixelSize);
+    memset(buffer, 0, (x1 - x0 + 1) * 4);
     m_row++;
     return;
   }
-
-  if (!m_rgbaBuf) loadImage();
-
-  TPixel32* pix = (TPixel32*)buffer;
-  float* v      = m_rgbaBuf + (size_t)m_row * m_info.m_lx * 4;
-
-  pix += x0;
-  v += x0 * 4;
-
+  TPixel32* pix  = (TPixel32*)buffer + x0;
+  const float* v = row() + x0 * 4;
   int width =
       (x1 < x0) ? (m_info.m_lx - 1) / shrink + 1 : (x1 - x0) / shrink + 1;
-
-  for (int i = 0; i < width; i++) {
+  for (int i = 0; i < width; i++, v += shrink * 4, pix += shrink) {
     pix->r = ftouc(v[0], m_colorSpaceGamma);
     pix->g = ftouc(v[1], m_colorSpaceGamma);
     pix->b = ftouc(v[2], m_colorSpaceGamma);
     pix->m = ftouc(v[3], 1.0f);
-
-    v += shrink * 4;
-    pix += shrink;
   }
-
   m_row++;
 }
 
 void ExrReader::readLine(short* buffer, int x0, int x1, int shrink) {
-  const int pixelSize = 8;
   if (m_row < 0 || m_row >= m_info.m_ly) {
-    memset(buffer, 0, (x1 - x0 + 1) * pixelSize);
+    memset(buffer, 0, (x1 - x0 + 1) * 8);
     m_row++;
     return;
   }
-
-  if (!m_rgbaBuf) loadImage();
-
-  TPixel64* pix = (TPixel64*)buffer;
-  float* v      = m_rgbaBuf + (size_t)m_row * m_info.m_lx * 4;
-
-  pix += x0;
-  v += x0 * 4;
-
+  TPixel64* pix  = (TPixel64*)buffer + x0;
+  const float* v = row() + x0 * 4;
   int width =
       (x1 < x0) ? (m_info.m_lx - 1) / shrink + 1 : (x1 - x0) / shrink + 1;
-
-  for (int i = 0; i < width; i++) {
+  for (int i = 0; i < width; i++, v += shrink * 4, pix += shrink) {
     pix->r = ftous(v[0], m_colorSpaceGamma);
     pix->g = ftous(v[1], m_colorSpaceGamma);
     pix->b = ftous(v[2], m_colorSpaceGamma);
     pix->m = ftous(v[3], 1.0f);
-
-    v += shrink * 4;
-    pix += shrink;
   }
-
   m_row++;
 }
 
 void ExrReader::readLine(float* buffer, int x0, int x1, int shrink) {
-  const int pixelSize = 16;
   if (m_row < 0 || m_row >= m_info.m_ly) {
-    memset(buffer, 0, (x1 - x0 + 1) * pixelSize);
+    memset(buffer, 0, (x1 - x0 + 1) * 16);
     m_row++;
     return;
   }
-
-  if (!m_rgbaBuf) loadImage();
-
-  TPixelF* pix = (TPixelF*)buffer;
-  float* v     = m_rgbaBuf + (size_t)m_row * m_info.m_lx * 4;
-
-  pix += x0;
-  v += x0 * 4;
-
+  TPixelF* pix   = (TPixelF*)buffer + x0;
+  const float* v = row() + x0 * 4;
   int width =
       (x1 < x0) ? (m_info.m_lx - 1) / shrink + 1 : (x1 - x0) / shrink + 1;
-  // いったんノンリニアで読み込む。リニア計算のときはあとでリニアに戻す
-  for (int i = 0; i < width; i++) {
+  // Read as nonlinear; linear computing converts it back later
+  for (int i = 0; i < width; i++, v += shrink * 4, pix += shrink) {
     pix->r = toNonlinear(v[0], m_colorSpaceGamma);
     pix->g = toNonlinear(v[1], m_colorSpaceGamma);
     pix->b = toNonlinear(v[2], m_colorSpaceGamma);
     pix->m = toNonlinear(v[3], 1.0f);
-
-    v += shrink * 4;
-    pix += shrink;
   }
-
   m_row++;
 }
 
@@ -284,20 +285,12 @@ Tiio::ExrWriterProperties::ExrWriterProperties()
   m_bitsPerPixel.addValue(L"96(RGB)_F");
   m_bitsPerPixel.addValue(L"128(RGBA)_F");
   m_bitsPerPixel.setValue(L"128(RGBA)_HF");
-  // m_bitsPerPixel.addValue(L"48(RGB)");
-  // m_bitsPerPixel.addValue(L"64(RGBA)");
-  // m_bitsPerPixel.setValue(L"64(RGBA)");
 
-  m_compressionType.addValue(
-      ExrCompTypeStr.value(TINYEXR_COMPRESSIONTYPE_NONE));
-  m_compressionType.addValue(ExrCompTypeStr.value(TINYEXR_COMPRESSIONTYPE_RLE));
-  m_compressionType.addValue(
-      ExrCompTypeStr.value(TINYEXR_COMPRESSIONTYPE_ZIPS));
-  m_compressionType.addValue(ExrCompTypeStr.value(TINYEXR_COMPRESSIONTYPE_ZIP));
-  m_compressionType.addValue(ExrCompTypeStr.value(TINYEXR_COMPRESSIONTYPE_PIZ));
-
-  m_compressionType.setValue(
-      ExrCompTypeStr.value(TINYEXR_COMPRESSIONTYPE_NONE));
+  for (int type : {EXR_COMPRESSION_NONE, EXR_COMPRESSION_RLE,
+                   EXR_COMPRESSION_ZIPS, EXR_COMPRESSION_ZIP,
+                   EXR_COMPRESSION_PIZ})
+    m_compressionType.addValue(ExrCompTypeStr.value(type));
+  m_compressionType.setValue(ExrCompTypeStr.value(EXR_COMPRESSION_NONE));
 
   m_storageType.addValue(EXR_STORAGETYPE_SCANLINE);
   m_storageType.addValue(EXR_STORAGETYPE_TILE);
@@ -316,24 +309,19 @@ void Tiio::ExrWriterProperties::updateTranslation() {
   m_bitsPerPixel.setItemUIName(L"128(RGBA)_HF", tr("64(RGBA Half Float)"));
   m_bitsPerPixel.setItemUIName(L"96(RGB)_F", tr("96(RGB Float)"));
   m_bitsPerPixel.setItemUIName(L"128(RGBA)_F", tr("128(RGBA Float)"));
-  // m_bitsPerPixel.setItemUIName(L"48(RGB)", tr("48(RGB Half Float)"));
-  // m_bitsPerPixel.setItemUIName(L"64(RGBA)", tr("64(RGBA Half Float)"));
 
   m_compressionType.setQStringName(tr("Compression Type"));
+  m_compressionType.setItemUIName(ExrCompTypeStr.value(EXR_COMPRESSION_NONE),
+                                  tr("No compression"));
+  m_compressionType.setItemUIName(ExrCompTypeStr.value(EXR_COMPRESSION_RLE),
+                                  tr("Run Length Encoding (RLE)"));
+  m_compressionType.setItemUIName(ExrCompTypeStr.value(EXR_COMPRESSION_ZIPS),
+                                  tr("ZIP compression per Scanline (ZIPS)"));
   m_compressionType.setItemUIName(
-      ExrCompTypeStr.value(TINYEXR_COMPRESSIONTYPE_NONE), tr("No compression"));
-  m_compressionType.setItemUIName(
-      ExrCompTypeStr.value(TINYEXR_COMPRESSIONTYPE_RLE),
-      tr("Run Length Encoding (RLE)"));
-  m_compressionType.setItemUIName(
-      ExrCompTypeStr.value(TINYEXR_COMPRESSIONTYPE_ZIPS),
-      tr("ZIP compression per Scanline (ZIPS)"));
-  m_compressionType.setItemUIName(
-      ExrCompTypeStr.value(TINYEXR_COMPRESSIONTYPE_ZIP),
+      ExrCompTypeStr.value(EXR_COMPRESSION_ZIP),
       tr("ZIP compression per scanline band (ZIP)"));
-  m_compressionType.setItemUIName(
-      ExrCompTypeStr.value(TINYEXR_COMPRESSIONTYPE_PIZ),
-      tr("PIZ-based wavelet compression (PIZ)"));
+  m_compressionType.setItemUIName(ExrCompTypeStr.value(EXR_COMPRESSION_PIZ),
+                                  tr("PIZ-based wavelet compression (PIZ)"));
 
   m_storageType.setQStringName(tr("Storage Type"));
   m_storageType.setItemUIName(EXR_STORAGETYPE_SCANLINE, tr("Scan-line based"));
@@ -345,16 +333,21 @@ void Tiio::ExrWriterProperties::updateTranslation() {
 //============================================================
 
 class ExrWriter final : public Tiio::Writer {
-  std::vector<float> m_imageBuf[4];
-  EXRHeader m_header;
-  EXRImage m_image;
+  std::vector<float> m_planes[4];  // R, G, B, A
   int m_row;
   FILE* m_fp;
   int m_bpp;
+  bool m_half, m_tiled;
+  exr_compression m_compression;
 
 public:
-  ExrWriter();
-  ~ExrWriter();
+  ExrWriter()
+      : m_row(0)
+      , m_fp(nullptr)
+      , m_bpp(128)
+      , m_half(true)
+      , m_tiled(false)
+      , m_compression(EXR_COMPRESSION_NONE) {}
 
   void open(FILE* file, const TImageInfo& info) override;
   void writeLine(char* buffer) override;
@@ -362,189 +355,139 @@ public:
   void writeLine(float* buffer) override;
 
   void flush() override;
-  void save();
 
   Tiio::RowOrder getRowOrder() const override { return Tiio::TOP2BOTTOM; }
 
   // m_bpp is set to "Bits Per Pixel" property value in the function open()
   bool writeAlphaSupported() const override { return m_bpp == 128; }
   bool writeInLinearColorSpace() const override { return true; }
+
+private:
+  template <class Pix, class Conv>
+  void storeLine(const Pix* pix, Conv conv) {
+    if (m_row >= m_info.m_ly) return;
+    size_t off = (size_t)m_row * m_info.m_lx;
+    bool alpha = m_bpp == 128;
+    for (int x = 0; x < m_info.m_lx; ++x, ++pix) {
+      m_planes[0][off + x] = conv(pix->r, false);
+      m_planes[1][off + x] = conv(pix->g, false);
+      m_planes[2][off + x] = conv(pix->b, false);
+      if (alpha) m_planes[3][off + x] = conv(pix->m, true);
+    }
+    m_row++;
+  }
 };
-
-ExrWriter::ExrWriter() : m_row(0), m_bpp(96) {}
-
-ExrWriter::~ExrWriter() {
-  free(m_header.channels);
-  free(m_header.pixel_types);
-  free(m_header.requested_pixel_types);
-}
 
 void ExrWriter::open(FILE* file, const TImageInfo& info) {
   m_fp   = file;
   m_info = info;
-  InitEXRHeader(&m_header);
-  InitEXRImage(&m_image);
 
   if (!m_properties) m_properties = new Tiio::ExrWriterProperties();
 
   TEnumProperty* bitsPerPixel =
       (TEnumProperty*)(m_properties->getProperty("Bits Per Pixel"));
-  m_bpp = bitsPerPixel ? std::stoi(bitsPerPixel->getValue()) : 128;
+  std::wstring bpp = bitsPerPixel ? bitsPerPixel->getValue() : L"128(RGBA)_HF";
+  m_bpp            = std::stoi(bpp);
   assert(m_bpp == 96 || m_bpp == 128);
+  m_half = QString::fromStdWString(bpp).endsWith("_HF");
 
-  std::wstring compressionType =
-      ((TEnumProperty*)(m_properties->getProperty("Compression Type")))
-          ->getValue();
-  m_header.compression_type = ExrCompTypeStr.key(compressionType);
+  TEnumProperty* compression =
+      (TEnumProperty*)(m_properties->getProperty("Compression Type"));
+  m_compression =
+      compression ? (exr_compression)ExrCompTypeStr.key(compression->getValue(),
+                                                        EXR_COMPRESSION_NONE)
+                  : EXR_COMPRESSION_NONE;
 
-  std::wstring storageType =
-      ((TEnumProperty*)(m_properties->getProperty("Storage Type")))->getValue();
-  if (storageType == EXR_STORAGETYPE_TILE) {
-    m_header.tiled           = 1;
-    m_header.tile_size_x     = 128;
-    m_header.tile_size_y     = 128;
-    m_header.tile_level_mode = TINYEXR_TILE_ONE_LEVEL;
-  } else
-    m_header.tiled = 0;
+  TEnumProperty* storage =
+      (TEnumProperty*)(m_properties->getProperty("Storage Type"));
+  m_tiled = storage && storage->getValue() == EXR_STORAGETYPE_TILE;
 
-  m_image.num_channels = (m_bpp == 128) ? 4 : 3;
-
-  for (int c = 0; c < m_image.num_channels; c++)
-    m_imageBuf[c].resize((size_t)m_info.m_lx * m_info.m_ly);
-
-  m_image.width  = m_info.m_lx;
-  m_image.height = m_info.m_ly;
-
-  m_header.num_channels = m_image.num_channels;
-  m_header.channels =
-      (EXRChannelInfo*)malloc(sizeof(EXRChannelInfo) * m_header.num_channels);
-  // Must be BGR(A) order, since most of EXR viewers expect this channel order.
-  if (m_bpp == 128) {
-    strncpy(m_header.channels[0].name, "B", 255);
-    m_header.channels[0].name[strlen("B")] = '\0';
-    strncpy(m_header.channels[1].name, "G", 255);
-    m_header.channels[1].name[strlen("G")] = '\0';
-    strncpy(m_header.channels[2].name, "R", 255);
-    m_header.channels[2].name[strlen("R")] = '\0';
-    strncpy(m_header.channels[3].name, "A", 255);
-    m_header.channels[3].name[strlen("A")] = '\0';
-  } else {
-    strncpy(m_header.channels[0].name, "B", 255);
-    m_header.channels[0].name[strlen("B")] = '\0';
-    strncpy(m_header.channels[1].name, "G", 255);
-    m_header.channels[1].name[strlen("G")] = '\0';
-    strncpy(m_header.channels[2].name, "R", 255);
-    m_header.channels[2].name[strlen("R")] = '\0';
-  }
-
-  int requested_pixel_type =
-      (QString::fromStdWString(bitsPerPixel->getValue()).endsWith("_HF"))
-          ? TINYEXR_PIXELTYPE_HALF
-          : TINYEXR_PIXELTYPE_FLOAT;
-
-  m_header.pixel_types = (int*)malloc(sizeof(int) * m_header.num_channels);
-  m_header.requested_pixel_types =
-      (int*)malloc(sizeof(int) * m_header.num_channels);
-  for (int i = 0; i < m_header.num_channels; i++) {
-    m_header.pixel_types[i] =
-        TINYEXR_PIXELTYPE_FLOAT;  // pixel type of input image
-    m_header.requested_pixel_types[i] =
-        requested_pixel_type;  // pixel type of output image to be stored in
-                               // .EXR
-  }
+  size_t n = (size_t)m_info.m_lx * m_info.m_ly;
+  for (int c = 0; c < (m_bpp == 128 ? 4 : 3); c++) m_planes[c].assign(n, 0.0f);
 }
 
 // unused
 void ExrWriter::writeLine(char* buffer) {
-  TPixel32* pix    = (TPixel32*)buffer;
-  TPixel32* endPix = pix + m_info.m_lx;
-
-  float* r_p = &m_imageBuf[0][(size_t)m_row * m_info.m_lx];
-  float* g_p = &m_imageBuf[1][(size_t)m_row * m_info.m_lx];
-  float* b_p = &m_imageBuf[2][(size_t)m_row * m_info.m_lx];
-  float* a_p;
-  if (m_bpp == 128) a_p = &m_imageBuf[3][(size_t)m_row * m_info.m_lx];
-  while (pix < endPix) {
-    *r_p++ = uctof(pix->r);
-    *g_p++ = uctof(pix->g);
-    *b_p++ = uctof(pix->b);
-    if (m_bpp == 128) *a_p++ = uctof(pix->m, 1.0f);
-    pix++;
-  }
-  m_row++;
+  storeLine((const TPixel32*)buffer, [](unsigned char v, bool alpha) {
+    return uctof(v, alpha ? 1.0f : 2.2f);
+  });
 }
+
 // unused
 void ExrWriter::writeLine(short* buffer) {
-  TPixel64* pix    = (TPixel64*)buffer;
-  TPixel64* endPix = pix + m_info.m_lx;
-
-  float* r_p = &m_imageBuf[0][(size_t)m_row * m_info.m_lx];
-  float* g_p = &m_imageBuf[1][(size_t)m_row * m_info.m_lx];
-  float* b_p = &m_imageBuf[2][(size_t)m_row * m_info.m_lx];
-  float* a_p;
-  if (m_bpp == 128) a_p = &m_imageBuf[3][(size_t)m_row * m_info.m_lx];
-  while (pix < endPix) {
-    *r_p++ = ustof(pix->r);
-    *g_p++ = ustof(pix->g);
-    *b_p++ = ustof(pix->b);
-    if (m_bpp == 128) *a_p++ = ustof(pix->m, 1.0f);
-    pix++;
-  }
-  m_row++;
+  storeLine((const TPixel64*)buffer, [](unsigned short v, bool alpha) {
+    return ustof(v, alpha ? 1.0f : 2.2f);
+  });
 }
 
 void ExrWriter::writeLine(float* buffer) {
-  TPixelF* pix    = (TPixelF*)buffer;
-  TPixelF* endPix = pix + m_info.m_lx;
-
-  float* r_p = &m_imageBuf[0][(size_t)m_row * m_info.m_lx];
-  float* g_p = &m_imageBuf[1][(size_t)m_row * m_info.m_lx];
-  float* b_p = &m_imageBuf[2][(size_t)m_row * m_info.m_lx];
-  float* a_p;
-  if (m_bpp == 128) a_p = &m_imageBuf[3][(size_t)m_row * m_info.m_lx];
-  while (pix < endPix) {
-    // raster is already linearized (see  MovieRenderer::Imp::postProcessImage()
-    // in movierenderer.cpp)
-    *r_p++ = pix->r;
-    *g_p++ = pix->g;
-    *b_p++ = pix->b;
-    if (m_bpp == 128) *a_p++ = pix->m;
-    //*r_p++ = toLinear(pix->r);
-    //*g_p++ = toLinear(pix->g);
-    //*b_p++ = toLinear(pix->b);
-    // if (m_bpp == 128) *a_p++ = toLinear(pix->m, 1.0f);
-    pix++;
-  }
-  m_row++;
-}
-
-void ExrWriter::save() {
-  unsigned char* mem = nullptr;
-  const char* err    = nullptr;
-  size_t size        = SaveEXRImageToMemory(&m_image, &m_header, &mem, &err);
-  if (size == 0) throwExrError(err, "Cannot encode the EXR image");
-  bool written = fwrite(mem, 1, size, m_fp) == size;
-  free(mem);
-  if (!written) throw std::string("Cannot write the EXR file");
+  // the raster is already linearized (see MovieRenderer::Imp::
+  // postProcessImage() in movierenderer.cpp)
+  storeLine((const TPixelF*)buffer, [](float v, bool) { return v; });
 }
 
 void ExrWriter::flush() {
-  if (m_bpp == 128) {
-    float* image_ptr[4];
-    image_ptr[0]   = &(m_imageBuf[2].at(0));  // B
-    image_ptr[1]   = &(m_imageBuf[1].at(0));  // G
-    image_ptr[2]   = &(m_imageBuf[0].at(0));  // R
-    image_ptr[3]   = &(m_imageBuf[3].at(0));  // A
-    m_image.images = (unsigned char**)image_ptr;
-    save();
-  } else {
-    float* image_ptr[3];
-    image_ptr[0]   = &(m_imageBuf[2].at(0));  // B
-    image_ptr[1]   = &(m_imageBuf[1].at(0));  // G
-    image_ptr[2]   = &(m_imageBuf[0].at(0));  // R
-    m_image.images = (unsigned char**)image_ptr;
-    save();
+  size_t n = (size_t)m_info.m_lx * m_info.m_ly;
+
+  // Channels in name order (A, B, G, R), as the format stores them
+  static const char* names[4] = {"A", "B", "G", "R"};
+  static const int planes[4]  = {3, 2, 1, 0};
+  int first = (m_bpp == 128) ? 0 : 1, count = 4 - first;
+
+  exr_channel channels[4];
+  void* images[4];
+  std::vector<uint16_t> half[4];
+  memset(channels, 0, sizeof(channels));
+  for (int i = 0; i < count; ++i) {
+    int k = first + i;
+    strcpy(channels[i].name, names[k]);
+    channels[i].pixel_type = m_half ? EXR_PIXEL_HALF : EXR_PIXEL_FLOAT;
+    channels[i].x_sampling = channels[i].y_sampling = 1;
+    float* src = m_planes[planes[k]].data();
+    if (m_half) {
+      half[i].resize(n);
+      exr_float_to_half(src, half[i].data(), n);
+      images[i] = half[i].data();
+    } else
+      images[i] = src;
   }
+
+  exr_part part;
+  memset(&part, 0, sizeof(part));
+  exr_header& h         = part.header;
+  h.part_type           = m_tiled ? EXR_PART_TILED : EXR_PART_SCANLINE;
+  h.compression         = m_compression;
+  h.line_order          = EXR_LINEORDER_INCREASING_Y;
+  h.data_window         = {0, 0, m_info.m_lx - 1, m_info.m_ly - 1};
+  h.display_window      = h.data_window;
+  h.pixel_aspect_ratio  = 1.0f;
+  h.screen_window_width = 1.0f;
+  h.num_channels        = count;
+  h.channels            = channels;
+  if (m_tiled) {
+    h.tiled         = 1;
+    h.tile_x_size   = 128;
+    h.tile_y_size   = 128;
+    h.level_mode    = EXR_TILE_ONE_LEVEL;
+    h.rounding_mode = EXR_TILE_ROUND_DOWN;
+  }
+  part.width  = m_info.m_lx;
+  part.height = m_info.m_ly;
+  part.images = images;
+
+  exr_image img;
+  memset(&img, 0, sizeof(img));
+  img.num_parts = 1;
+  img.parts     = &part;
+
+  void* mem   = nullptr;
+  size_t size = 0;
+  exr_result res =
+      exr_save_to_memory(&mem, &size, nullptr, &img, m_compression);
+  if (!EXR_OK(res)) throwExrError(res, "Cannot encode the EXR image");
+  bool written = fwrite(mem, 1, size, m_fp) == size;
+  free(mem);
+  if (!written) throw std::string("Cannot write the EXR file");
 }
 
 //============================================================
