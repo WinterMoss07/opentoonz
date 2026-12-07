@@ -52,7 +52,7 @@ struct Tif16Layout {
   int lx = 0, ly = 0, spp = 0, rowsPerBlock = 0, blockWidth = 0;
   bool grey = false, minIsWhite = false, alpha = false, unassociated = false;
   bool separate = false, tiled = false;
-  bool linear = true;  // float samples: linear light (vs. display encoded)
+  bool linear = true;  // linear light samples (vs. display encoded)
   int bytesPerSample() const { return kind == Float ? 4 : 2; }
 };
 
@@ -83,14 +83,14 @@ float halfToFloat(uint16_t h) {
 }
 
 //! Whether the embedded ICC profile has a linear tone curve. Krita writes
-//! its float images with a linear (g10) profile by default; files without a
-//! profile are taken as linear, as EXR files are.
-bool iccIsLinear(TIFF *tif) {
+//! its float images, and integer ones in a linear color space, with a linear
+//! (g10) profile. Without a profile, returns noProfile.
+bool iccIsLinear(TIFF *tif, bool noProfile) {
   uint32_t size = 0;
   void *data    = 0;
   if (!TIFFGetField(tif, TIFFTAG_ICCPROFILE, &size, &data) || !data ||
       size < 132)
-    return true;
+    return noProfile;
   const unsigned char *p = (const unsigned char *)data;
   auto be32 = [p](uint32_t o) {
     return (uint32_t)p[o] << 24 | (uint32_t)p[o + 1] << 16 |
@@ -181,7 +181,9 @@ bool getTif16Layout(TIFF *tif, Tif16Layout &l) {
     l.blockWidth   = w;
     l.rowsPerBlock = (rps == 0) ? h : std::min(rps, h);
   }
-  if (l.kind != Tif16Layout::UInt16) l.linear = iccIsLinear(tif);
+  // Float files without a profile are linear, as EXR files are; integer
+  // ones are display encoded
+  l.linear = iccIsLinear(tif, l.kind != Tif16Layout::UInt16);
   return (long long)l.lx * l.rowsPerBlock <= 0x7fffffff / 16;
 }
 
@@ -348,6 +350,7 @@ class TifReader final : public Tiio::Reader {
   Tif16Layout m_layout16;
   std::vector<uint16_t> m_block16;
   std::vector<float> m_blockF;  // half and float files
+  std::vector<uint16_t> m_encodeLut;
   float m_colorSpaceGamma;
 
   bool isFloat() const {
@@ -355,6 +358,7 @@ class TifReader final : public Tiio::Reader {
   }
   const float *floatRow();
   float encode(float c, float m) const;
+  void encodeBlock16();
 
 public:
   TifReader();
@@ -374,7 +378,10 @@ public:
   void readLine(float *buffer, int x0, int x1, int shrink) override;
 
   void setColorSpaceGamma(const double gamma) override {
-    if (gamma > 0) m_colorSpaceGamma = (float)gamma;
+    if (gamma > 0 && (float)gamma != m_colorSpaceGamma) {
+      m_colorSpaceGamma = (float)gamma;
+      m_encodeLut.clear();
+    }
   }
 };
 
@@ -771,6 +778,8 @@ void TifReader::readLine(short *buffer, int x0, int x1, int shrink) {
     m_stripIndex = block;
     if (!readTif16Block(m_tiff, m_layout16, block, m_block16))
       m_block16.assign((size_t)m_info.m_lx * m_rowsPerStrip * 4, 0);
+    else if (m_layout16.linear)
+      encodeBlock16();
   }
 
   const uint16_t *v =
@@ -801,6 +810,31 @@ const float *TifReader::floatRow() {
 //------------------------------------------------------------
 // Premultiplied color component as OpenToonz loads it: display encoded. Linear
 // files are encoded with the color space gamma, as EXR files are.
+
+void TifReader::encodeBlock16() {
+  // Opaque pixels, the usual case, go through a table
+  if (m_encodeLut.empty()) {
+    m_encodeLut.resize(65536);
+    for (int i = 0; i < 65536; ++i)
+      m_encodeLut[i] = (uint16_t)(
+          std::pow(i / 65535.0f, 1.0f / m_colorSpaceGamma) * 65535.0f + 0.5f);
+  }
+  for (size_t i = 0; i + 3 < m_block16.size(); i += 4) {
+    uint16_t *p = &m_block16[i];
+    if (p[3] == 65535) {
+      for (int k = 0; k < 3; ++k) p[k] = m_encodeLut[p[k]];
+      continue;
+    }
+    float m = p[3] / 65535.0f;
+    for (int k = 0; k < 3; ++k)
+      p[k] = (uint16_t)(std::min(std::max(encode(p[k] / 65535.0f, m), 0.0f),
+                                 1.0f) *
+                            65535.0f +
+                        0.5f);
+  }
+}
+
+//------------------------------------------------------------
 
 float TifReader::encode(float c, float m) const {
   if (!m_layout16.linear) return c;
