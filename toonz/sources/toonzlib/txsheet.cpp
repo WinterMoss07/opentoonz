@@ -1330,6 +1330,11 @@ void TXsheet::insertColumn(int col, TXshColumn *column) {
 void TXsheet::removeColumn(int col) {
   TXshColumn *column = getColumn(col);
   if (column) {
+    // A removed column is kept alive by the undo: its sound, started from the
+    // column header, would go on playing.
+    if (TXshSoundColumn *soundColumn = column->getSoundColumn())
+      soundColumn->stop();
+
     TFx *fx = column->getFx();
     if (fx) {
       getFxDag()->removeFromXsheet(fx);
