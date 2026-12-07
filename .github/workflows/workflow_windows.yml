@@ -76,7 +76,7 @@ jobs:
           @echo on
           cl 2>&1 | findstr /C:"Version"
           cd toonz\build
-          ninja || exit /b 1
+          ninja -k 0 || exit /b 1
         shell: cmd
 
       # Image readers and writers on files like Krita's exports
