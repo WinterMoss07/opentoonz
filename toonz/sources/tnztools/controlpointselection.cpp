@@ -262,11 +262,14 @@ TThickPoint ControlPointEditorStroke::getPureDependentPoint(int index) const {
   // ratio of distances went past 1 when the point was off the handles' line
   // (non-smooth joins, Tape tool), and the point was then put beyond the
   // handles: the curve leaned more on every drag. Projected and clamped now.
+  // The point stays away from both handles: next to one, the curve pinched
+  // there, and once closer than MIN_DISTANCE the join was taken for a cusp
+  // and turned into a new control point when the stroke was read again.
   TPointD handles = oldSpeedOutP - oldSpeedInP;
   double len2     = handles * handles;
-  double t        = (len2 > 1e-8) ? ((convert(oldP) - oldSpeedInP) * handles) / len2
-                                  : 0.5;
-  t               = std::min(1.0, std::max(0.0, t));
+  double t =
+      (len2 > 1e-8) ? ((convert(oldP) - oldSpeedInP) * handles) / len2 : 0.5;
+  t = std::min(0.8, std::max(0.2, t));
 
   TPointD speedOutPoint(getSpeedOutPoint(index));
   TPointD nextSpeedInPoint(getSpeedInPoint(nextIndex));
