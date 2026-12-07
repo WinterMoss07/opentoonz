@@ -20,39 +20,19 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 360
     env:
-      QT_PATH: ${{ github.workspace }}\thirdparty\qt\5.15.2_wintab\msvc2019_64
-      BOOST_TOOLSET: "14.3"
-      BOOST_VERSION: "1.87.0"
-      BOOST_ROOT: C:\local\boost_1_87_0
       SCCACHE_GHA_ENABLED: "true"
     steps:
       - uses: actions/checkout@v6
         with:
           lfs: false
 
-      - name: Cache Boost
-        id: cache-deps
+      # Prebuilt Qt, libraries and FFmpeg, downloaded by CMake
+      # (toonz/cmake/ThirdPartyPackages.cmake)
+      - name: Cache third party packages
         uses: actions/cache@v5
         with:
-          path: |
-            ${{ env.BOOST_ROOT }}
-          key: ${{ runner.os }}-boost-${{ env.BOOST_VERSION }}
-          restore-keys: |
-            ${{ runner.os }}-boost-
-
-      - name: Install Boost if cache is missing
-        if: steps.cache-deps.outputs.cache-hit != 'true'
-        run: |
-          choco install boost-msvc-${{ env.BOOST_TOOLSET }} --version=${{ env.BOOST_VERSION }} -y
-        shell: cmd
-
-      - name: Install custom Qt 5.15.2 with WinTab support
-        run: |
-          mkdir thirdparty\qt
-          curl -fsSL -o Qt5.15.2_wintab.zip https://github.com/shun-iwasawa/qt5/releases/download/v5.15.2_wintab/Qt5.15.2_wintab.zip
-          7z x Qt5.15.2_wintab.zip
-          move Qt5.15.2_wintab\5.15.2_wintab thirdparty\qt
-        shell: cmd
+          path: thirdparty/prebuilt
+          key: thirdparty-${{ hashFiles('toonz/cmake/ThirdPartyPackages.cmake') }}
 
       - uses: ilammy/msvc-dev-cmd@v1
         with:
@@ -61,15 +41,13 @@ jobs:
 
       - uses: mozilla-actions/sccache-action@v0.0.9
 
-      - uses: ilammy/setup-nasm@v1  # SIMD for libjpeg-turbo
-
       - name: CMake configuration
         run: |
           cd toonz
           mkdir build
           cd build
           set EXTRA=-DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
-          cmake ..\sources -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl %EXTRA% -DQT_PATH="%QT_PATH%" -DBOOST_ROOT="%BOOST_ROOT%" -DWITH_WINTAB=Y -DWITH_TRANSLATION=OFF || exit /b 1
+          cmake ..\sources -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl %EXTRA% -DWITH_WINTAB=Y -DWITH_TRANSLATION=OFF || exit /b 1
         shell: cmd
 
       - name: Build

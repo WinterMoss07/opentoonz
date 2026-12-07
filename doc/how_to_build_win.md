@@ -10,22 +10,18 @@ This software can be built using Visual Studio 2019 and Qt 5.x
 
 ### CMake
 - https://cmake.org/download/
-- This will be used to create the `MSVC 2019` project file.
+- CMake 3.18 or later. This will be used to create the `MSVC 2019` project file.
 
-### Qt
-- https://www.qt.io/download-open-source/
-- Qt is a cross-platform GUI framework.
-- Install Qt 5.15 (64-bit version, tested up to 5.15.2) with the [Qt Online Installer for Windows](http://download.qt.io/official_releases/online_installers/qt-unified-windows-x86-online.exe).
+### Qt, Boost and the other libraries
+Nothing to install: CMake downloads the prebuilt packages of
+[opentoonz-thirdparty](https://github.com/WinterMoss07/opentoonz-thirdparty)
+(Qt 5.15 with WinTab support, Boost headers, zlib-ng, libjpeg-turbo, libpng,
+libtiff, tinyexr and FFmpeg), checks their SHA-256 and extracts them once to
+`$opentoonz/thirdparty/prebuilt`. Their versions and hashes are in
+`toonz/cmake/ThirdPartyPackages.cmake`.
 
-#### Customized Qt v5.15.2 with WinTab support
-- Qt have started to support Windows Ink from 5.12. Unlike WinTab API used until Qt 5.9 , the tablet behaviors are different and are (at least, for OT) problematic.
-- The customized Qt5.15.2 are made with cherry-picking the WinTab feature to be officially introduced from 6.0.
-- You can build OT with WinTab support by using the prebuilt package of the customized version of Qt for MSVC2019-x64 provided [here](https://github.com/shun-iwasawa/qt5/releases/tag/v5.15.2_wintab) and checking the `WITH_WINTAB` checkbox in CMake to build.
-
-### boost
-- Boost 1.55.0 or later is required (tested up to 1.73.0).
-- http://www.boost.org/users/history/version_1_73_0.html
-- Download boost_1_73_0.zip from the above link. Extract all contents to the - '$opentoonz/thirdparty/boost' directory.
+The packages are Release builds: build OpenToonz in `Release` or
+`RelWithDebInfo`.
 
 ## Acquiring the Source Code
 - Note: You can also perform these next commands with Github for Desktop client.
@@ -46,16 +42,13 @@ This software can be built using Visual Studio 2019 and Qt 5.x
 - If the build directory is in the git repository, be sure to add the directory to .gitignore
 - If the build directory is different from the one above, be sure to change to the specified directory where appropriate below.
 -Click on Configure and select the version of Visual Studio you are using.
--If Qt was installed to a directory other than the default, and the error Specify QT_PATH properly appears, navigate to the `QT_DIR` install folder and specify the path to `msvc2019_64`. Rerun Configure.
+-`QT_PATH` can point to another Qt 5.15 (MSVC 2019 x64) instead of the downloaded one.
 -If red lines appear in the bottom box, you can safely ignore them.
 -Click Generate
 -Should the CMakeLists.txt file change, such as during automatic build cleanup, there is no need to rerun CMake.
 
-## Third Party Libraries
-All the libraries in `$opentoonz/thirdparty` are built from source with OpenToonz, nothing has to be installed or copied. Install [NASM](https://www.nasm.us/) and add it to the `PATH` so that libjpeg-turbo is built with its SIMD code.
-
 ## Building
-- Open `$opentoonz/toonz/build/OpenToonz.sln` and change to `Debug` or `Release` in the top bar.
+- Open `$opentoonz/toonz/build/OpenToonz.sln` and change to `Release` or `RelWithDebInfo` in the top bar.
 - Compile the build.
 - The output will be in the corresponding folder in `$opentoonz/toonz/build/`
 
@@ -73,7 +66,7 @@ To run the program with Canon DSLR camera support, you will need to copy the .dl
 ### Setting Up the Program's Path
 1. Copy the entire contents of $opentoonz/toonz/build/Release to an appropriate folder.
 
-2. Open a Command Prompt and navigate to `QT_DIR/msvc2015_64/bin`. Run the Qt program `windeployqt.exe` with the path for `OpenToonz.exe` as an argument. (Another way to do this is navigate to the exe that was created in your Release folder and drag and drop the Opentoonz.exe on top of the windeployqt.exe This will automatically generate the QT files and folders you will need.)
+2. Open a Command Prompt and navigate to `$opentoonz/thirdparty/prebuilt/qt-<version>-wintab-msvc2019_64/bin`. Run the Qt program `windeployqt.exe` with the path for `OpenToonz.exe` as an argument. (Another way to do this is navigate to the exe that was created in your Release folder and drag and drop the Opentoonz.exe on top of the windeployqt.exe This will automatically generate the QT files and folders you will need.)
  - The necessary Qt library files should be in the same folder as `OpenToonz.exe`
   - These include:
     - `D3Dcompiler_**.dll`
@@ -83,8 +76,6 @@ To run the program with Canon DSLR camera support, you will need to copy the .dl
     - `Qt5Network.dll`
     - `Qt5OpenGL.dll`
     - `Qt5PrintSupport.dll`
-    - `Qt5Script.dll`
-    - `Qt5SerialPort.dll`
     - `Qt5Svg.dll`
     - `Qt5Widgets.dll`
     - `Qt5Xml.dll`
@@ -123,6 +114,8 @@ To run the program with Canon DSLR camera support, you will need to copy the .dl
 └── styles
     └── qwindowsvistastyled.dll
 ```
+
+3. Copy the `bin` folder of `$opentoonz/thirdparty/prebuilt/ffmpeg-<version>-win64` as an `ffmpeg` folder next to `OpenToonz.exe` (without the `.lib` files): OpenToonz uses it to import and export videos.
 
 ### Creating the stuff Folder
 If a previous binary of OpenToonz was already installed, this step and the following about creating a registry key has already been dealt with.  So feel free to skip these parts.

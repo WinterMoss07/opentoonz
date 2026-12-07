@@ -40,12 +40,6 @@ void initialize() {
 
 //-----------------------------------------------------------------------------
 
-
-//-----------------------------------------------------------------------------
-
-
-//-----------------------------------------------------------------------------
-
 bool findFFmpeg(QString dir) {
   // Relative path
   if (dir.isEmpty() || dir.at(0) == ".") {
@@ -115,11 +109,14 @@ QString autodetectFFmpeg() {
   QString dir = Preferences::instance()->getFfmpegPath();
   if (findFFmpeg(dir)) return dir;
 
+  // The FFmpeg shipped with OpenToonz first: it has the decoders and encoders
+  // OpenToonz asks for
+  if (findFFmpeg("./ffmpeg")) return "./ffmpeg";
+
   QString pathDir = autodetectFFmpegViaPath();
   if (!pathDir.isEmpty()) return pathDir;
 
   if (findFFmpeg(".")) return ".";
-  if (findFFmpeg("./ffmpeg")) return "./ffmpeg";
   if (findFFmpeg("./ffmpeg/bin")) return "./ffmpeg/bin";
   if (findFFmpeg("./FFmpeg")) return "./FFmpeg";
   if (findFFmpeg("./FFmpeg/bin")) return "./FFmpeg/bin";
@@ -135,9 +132,6 @@ QString autodetectFFmpeg() {
 
 //-----------------------------------------------------------------------------
 
-
-//-----------------------------------------------------------------------------
-
 void setFFmpegDir(const QString &dir) {
   QString path = Preferences::instance()->getFfmpegPath();
   if (path != dir) Preferences::instance()->setValue(ffmpegPath, dir);
@@ -148,9 +142,6 @@ void setFFmpegDir(const QString &dir) {
 int getFFmpegTimeout() {
   return Preferences::instance()->getIntValue(ffmpegTimeout);
 }
-
-//-----------------------------------------------------------------------------
-
 
 //-----------------------------------------------------------------------------
 

@@ -37,54 +37,20 @@ jobs:
     permissions:
       contents: write
     env:
-      # QT related variable
       SCCACHE_GHA_ENABLED: "true"
-
-      QT_PATH: ${{ github.workspace }}\thirdparty\qt\5.15.2_wintab\msvc2019_64  # Path to custom Qt
-
-      # Visual Studio related variables
-      MSVCVERSION: "Visual Studio 17 2022"  # Visual Studio version
-      
-      # Boost-related variables      
-      BOOST_TOOLSET: "14.3"                 # Boost MSVC Toolset version
-      BOOST_VERSION: "1.87.0"               # Boost version
-      BOOST_ROOT: C:\local\boost_1_87_0     # Path to Boost library root
-      
 
     steps:
       - uses: actions/checkout@v6
         with:
           lfs: false
 
-      # Cache Boost libraries
-      - name: Cache Boost
-        id: cache-deps
+      # Prebuilt Qt, libraries and FFmpeg, downloaded by CMake
+      # (toonz/cmake/ThirdPartyPackages.cmake)
+      - name: Cache third party packages
         uses: actions/cache@v5
         with:
-          path: |
-            ${{ env.BOOST_ROOT }}
-          key: ${{ runner.os }}-boost-${{ env.BOOST_VERSION }}
-          restore-keys: |
-            ${{ runner.os }}-boost-
-
-      # Install Boost if the cache is missing
-      - name: Install Boost if cache is missing
-        if: steps.cache-deps.outputs.cache-hit != 'true'
-        run: |
-          @echo on
-          choco install boost-msvc-${{ env.BOOST_TOOLSET }} --version=${{ env.BOOST_VERSION }} -y
-        shell: cmd
-
-      # Install custom Qt 5.15.2 with WinTab support
-      - name: Install custom Qt 5.15.2 with WinTab support
-        run: |
-          @echo on
-          mkdir thirdparty\qt
-          curl -fsSL -o Qt5.15.2_wintab.zip https://github.com/WinterMoss07/opentoonz-thirdparty/releases/download/sources/Qt5.15.2_wintab.zip
-          powershell -NoProfile -Command "if ((Get-FileHash Qt5.15.2_wintab.zip -Algorithm SHA256).Hash -ne 'EBA1A5DA9CB631CCD11991E38E0AAB6CD7ECB506436389B397ABB6CCF591111A') { exit 1 }" || exit /b 1
-          7z x Qt5.15.2_wintab.zip
-          move Qt5.15.2_wintab\5.15.2_wintab thirdparty\qt
-        shell: cmd
+          path: thirdparty/prebuilt
+          key: thirdparty-${{ hashFiles('toonz/cmake/ThirdPartyPackages.cmake') }}
 
       - uses: ilammy/msvc-dev-cmd@v1
         with:
@@ -92,9 +58,6 @@ jobs:
           toolset: 14.29
 
       - uses: mozilla-actions/sccache-action@v0.0.9
-
-      # CMake configuration step
-      - uses: ilammy/setup-nasm@v1  # SIMD for libjpeg-turbo
 
       - name: CMake configuration
         run: |
@@ -104,7 +67,7 @@ jobs:
           mkdir build
           cd build
 
-          cmake ..\sources -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded -DQT_PATH="%QT_PATH%" -DBOOST_ROOT="%BOOST_ROOT%" -DWITH_WINTAB=Y -DWITH_TRANSLATION=OFF
+          cmake ..\sources -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded -DWITH_WINTAB=Y -DWITH_TRANSLATION=OFF
         shell: cmd
 
       # Build Opentoonz using Ninja
@@ -147,11 +110,19 @@ jobs:
           copy /Y *.dll Opentoonz\
           
           
+          call thirdparty_paths.bat
+
           REM Deploy Qt dependencies
           "%QT_PATH%\bin\windeployqt.exe" --opengl --no-translations Opentoonz\Opentoonz.exe Opentoonz\tcomposer.exe Opentoonz\tcleanup.exe Opentoonz\tnzcore.dll Opentoonz\tnzbase.dll Opentoonz\toonzlib.dll Opentoonz\tnzstdfx.dll Opentoonz\sound.dll Opentoonz\image.dll Opentoonz\toonzqt.dll Opentoonz\tnztools.dll || exit /b 1
           
           del /Q Opentoonz\*.pdb  REM Remove .pdb files
           del /Q Opentoonz\vc_redist.x64.exe REM Remove vc_redist.x64.exe file
+
+          REM FFmpeg, found by OpenToonz in its ffmpeg folder
+          mkdir Opentoonz\ffmpeg
+          copy /Y "%FFMPEG_DIR%\bin\*.exe" Opentoonz\ffmpeg\ || exit /b 1
+          copy /Y "%FFMPEG_DIR%\bin\*.dll" Opentoonz\ffmpeg\ || exit /b 1
+          copy /Y "%FFMPEG_DIR%\LICENSE.txt" Opentoonz\ffmpeg\ || exit /b 1
           
           REM Create portablestuff directory and copy stuff folder
           mkdir Opentoonz\portablestuff

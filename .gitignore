@@ -9,11 +9,10 @@ GeneratedFiles
 *.suo
 *.user
 build*
-!/thirdparty/libtiff/build/
 Thumbs.db
 
 # bundled thirdparty libraries
-/thirdparty/boost
+/thirdparty/prebuilt
 /thirdparty/Lz4/Lz4_131
 
 .clang_complete

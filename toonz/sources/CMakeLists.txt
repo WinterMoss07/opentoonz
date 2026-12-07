@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.18)
 
 set(CMAKE_BUILD_TYPE_INIT Release)
 
@@ -62,7 +62,7 @@ endif()
 # Build Options
 
 option(WITH_TRANSLATION "Generate translation projects as well" ON)
-option(WITH_WINTAB "(Windows only) Build with customized Qt with WinTab support. https://github.com/shun-iwasawa/qt5/releases/tag/v5.15.2_wintab" OFF)
+option(WITH_WINTAB "(Windows only) Build with customized Qt with WinTab support (the prebuilt Qt package has it)" ON)
 
 # end option(...)
 
@@ -104,13 +104,18 @@ endif()
 
 message(STATUS "Thirdparty Library Search path:" ${THIRDPARTY_LIBS_HINTS})
 
+# Prebuilt Qt, libraries and FFmpeg
+include(ThirdPartyPackages)
+
 if(BUILD_ENV_MSVC)
     if(NOT DEFINED QT_PATH OR NOT EXISTS ${QT_PATH})
-        set(QT_PATH "C:/Qt/5.15.2/msvc2019${PLATFORM2}" CACHE PATH "Qt installation directory")
-        if(NOT EXISTS ${QT_PATH})
-            message(FATAL_ERROR "QT_PATH not found: ${QT_PATH}. Specify QT_PATH properly.")
-        endif()
+        set(QT_PATH ${OT_TP_QT_DIR} CACHE PATH "Qt installation directory" FORCE)
     endif()
+    # For packaging scripts: windeployqt and the FFmpeg to ship
+    file(TO_NATIVE_PATH ${QT_PATH} _qt)
+    file(TO_NATIVE_PATH ${OT_TP_FFMPEG_DIR} _ffmpeg)
+    file(WRITE ${CMAKE_BINARY_DIR}/thirdparty_paths.bat
+        "set QT_PATH=${_qt}\nset FFMPEG_DIR=${_ffmpeg}\n")
     set(QT_LIB_PATH ${QT_PATH})
     set(CMAKE_PREFIX_PATH "${CMAKE_PREFIX_PATH};${QT_PATH}/lib/cmake/")
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} /wd4251")
@@ -355,30 +360,7 @@ endif()
 
 
 if(BUILD_ENV_MSVC OR BUILD_ENV_APPLE)
-    # Handle CMake 3.30+/4.x: Force legacy module for prebuilt Boost (no config files)
-    if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.30)
-        cmake_policy(SET CMP0167 OLD)  # Use FindBoost module, not config
-    endif()
-    # Set hints/ROOT for both branches
-    set(Boost_NO_BOOST_CMAKE ON)  # Explicitly disable config search
-    find_path(
-        BOOST_ROOT
-        include/boost
-        boost
-        HINTS
-            ${BOOST_ROOT}  # From -D or env
-            ${THIRDPARTY_LIBS_HINTS}
-            PATH_SUFFIXES
-                boost/boost_1_89_0/  # Added recent versions (e.g., Homebrew 1.89)
-                boost/boost_1_87_0/
-                boost/boost_1_86_0/
-                boost/boost_1_85_0/
-                boost/boost_1_75_0/
-                boost/boost_1_74_0/
-                boost/boost_1_73_0/
-                boost/boost_1_72_0/
-      )
-    find_package(Boost 1.55 REQUIRED)
+    # Boost headers: from the libs package (see ThirdParty.cmake)
 else()
     find_package(Boost)
 endif()
