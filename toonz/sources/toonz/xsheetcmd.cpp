@@ -48,6 +48,7 @@
 #include "toonz/tcolumnfx.h"
 #include "tdoubleparam.h"
 #include "tparamset.h"
+#include "tparamcontainer.h"
 
 // TnzQt includes
 #include "toonzqt/tselectionhandle.h"
