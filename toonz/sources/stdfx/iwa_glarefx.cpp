@@ -405,6 +405,7 @@ void Iwa_GlareFx::doCompute(TTile& tile, double frame,
       tile.getRaster()->setLinear(true);
       TRop::tosRGB(tile.getRaster(), settings.m_colorSpaceGamma);
     }
+    glare_pattern_ras->unlock();
     return;
   }
 
@@ -461,6 +462,7 @@ void Iwa_GlareFx::doCompute(TTile& tile, double frame,
     kissfft_comp_tmp_ras->unlock();
     kissfft_comp_glare_ras->unlock();
     kissfft_comp_source_ras->unlock();
+    glare_pattern_ras->unlock();
     return;
   }
 
@@ -542,6 +544,8 @@ void Iwa_GlareFx::doCompute(TTile& tile, double frame,
 
   kissfft_comp_source_ras->unlock();
   kissfft_comp_glare_ras->unlock();
+  kissfft_comp_tmp_ras->unlock();
+  glare_pattern_ras->unlock();
 }
 
 //------------------------------------------------
