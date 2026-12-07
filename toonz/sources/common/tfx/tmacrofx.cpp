@@ -449,6 +449,16 @@ void TMacroFx::compatibilityTranslatePort(int major, int minor,
 
 //--------------------------------------------------
 
+bool TMacroFx::isInternalPort(TFxPort *port) const {
+  for (int i = 0; i < getInputPortCount(); ++i)
+    if (getInputPort(i) == port) return true;
+  TFx *fx = port->getFx();
+  return fx && std::find_if(m_fxs.begin(), m_fxs.end(), MatchesFx(fx)) !=
+                   m_fxs.end();
+}
+
+//--------------------------------------------------
+
 void TMacroFx::loadData(TIStream &is) {
   VersionNumber tnzVersion = is.getVersion();
   std::string tagName;
@@ -509,8 +519,11 @@ void TMacroFx::loadData(TIStream &is) {
             for (int i = 0; i < (int)m_fxs.size(); i++) {
               std::wstring fxId = m_fxs[i]->getFxId();
               if (fxId == ::to_wstring(inFxId)) {
-                if (TFxPort *port = m_fxs[i]->getInputPort(inPortName))
-                  addInputPort(name, *port);
+                // As in create(): a port linked to an fx of the macro is
+                // not an input of the macro, and a port is listed once.
+                // Scenes saved with such ports showed an extra macro port.
+                TFxPort *port = m_fxs[i]->getInputPort(inPortName);
+                if (port && !isInternalPort(port)) addInputPort(name, *port);
               }
             }
           }

@@ -65,6 +65,10 @@ public:
   // macroFx
   const std::vector<TFxP> &getFxs() const;
 
+  //! Whether \b port is already a port of the macro, or is linked to one of
+  //! its fxs.
+  bool isInternalPort(TFxPort *port) const;
+
   std::string getMacroFxType() const;
 
   bool canHandle(const TRenderSettings &info, double frame) override;
