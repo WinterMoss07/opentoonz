@@ -453,13 +453,8 @@ void SceneViewer::onEnter() {
 
   TApp *app = TApp::instance();
   app->setActiveViewer(this);
-  TTool *tool      = app->getCurrentTool()->getTool();
-  TXshLevel *level = app->getCurrentLevel()->getLevel();
-  if (level && level->getSimpleLevel())
-    m_dpiScale =
-        getCurrentDpiScale(level->getSimpleLevel(), tool->getCurrentFid());
-  else
-    m_dpiScale = TPointD(1, 1);
+  TTool *tool = app->getCurrentTool()->getTool();
+  updateDpiScale();
 
   if (m_freezedStatus != NO_FREEZED) return;
 

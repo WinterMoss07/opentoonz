@@ -254,6 +254,7 @@ public:
   double projectToZ(const TPointD &delta) override;
 
   TPointD getDpiScale() const override { return m_dpiScale; }
+  void updateDpiScale();  //!< Scale from the stage to the current level.
   void zoomQt(bool forward, bool reset);
   TAffine getNormalZoomScale();
 

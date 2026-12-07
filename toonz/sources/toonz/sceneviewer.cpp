@@ -2868,31 +2868,55 @@ void SceneViewer::setActualPixelSize() {
 
 //-----------------------------------------------------------------------------
 
-void SceneViewer::onLevelChanged() {
-  TTool *tool = TApp::instance()->getCurrentTool()->getTool();
-  if (tool) {
-    TXshLevel *level = TApp::instance()->getCurrentLevel()->getLevel();
-    if (level && level->getSimpleLevel())
-      m_dpiScale =
-          getCurrentDpiScale(level->getSimpleLevel(), tool->getCurrentFid());
-    else
-      m_dpiScale = TPointD(1, 1);
+void SceneViewer::updateDpiScale() {
+  TApp *app   = TApp::instance();
+  TTool *tool = app->getCurrentTool()->getTool();
+  if (!tool) return;
+  m_dpiScale = TPointD(1, 1);
+
+  TXshLevel *level = app->getCurrentLevel()->getLevel();
+  if (level && level->getSimpleLevel()) {
+    m_dpiScale =
+        getCurrentDpiScale(level->getSimpleLevel(), tool->getCurrentFid());
+    return;
   }
+
+  // On an empty cell, a raster tool works at the resolution of the level its
+  // first stroke will create, so that its cursor has the right size.
+  int targetType = tool->getTargetType();
+  if (!(targetType & TTool::EmptyTarget) ||
+      !(targetType & (TTool::ToonzImage | TTool::RasterImage)) ||
+      (targetType & TTool::VectorImage) ||
+      !app->getCurrentFrame()->isEditingScene() ||
+      app->getCurrentObject()->isSpline() ||
+      !Preferences::instance()->isAutoCreateEnabled())
+    return;
+
+  ToonzScene *scene = app->getCurrentScene()->getScene();
+  TXsheet *xsh      = app->getCurrentXsheet()->getXsheet();
+  int col           = app->getCurrentColumn()->getColumnIndex();
+  if (!scene || !xsh || col < 0 || !xsh->isColumnEmpty(col)) return;
+
+  Preferences *pref = Preferences::instance();
+  TPointD dpi;
+  if (pref->isNewLevelSizeToCameraSizeEnabled())
+    dpi = scene->getCurrentCamera()->getDpi();
+  else
+    dpi = TPointD(pref->getDefLevelDpi(), pref->getDefLevelDpi());
+  if (dpi.x > 0 && dpi.y > 0)
+    m_dpiScale = TPointD(Stage::inch / dpi.x, Stage::inch / dpi.y);
 }
+
+//-----------------------------------------------------------------------------
+
+void SceneViewer::onLevelChanged() { updateDpiScale(); }
 //-----------------------------------------------------------------------------
 /*! when level is switched, update m_dpiScale in order to show white background
  * for Ink&Paint work properly
  */
 void SceneViewer::onLevelSwitched() {
   invalidateToolStatus();
-  TApp *app        = TApp::instance();
-  TTool *tool      = app->getCurrentTool()->getTool();
-  TXshLevel *level = app->getCurrentLevel()->getLevel();
-  if (level && level->getSimpleLevel())
-    m_dpiScale =
-        getCurrentDpiScale(level->getSimpleLevel(), tool->getCurrentFid());
-  else
-    m_dpiScale = TPointD(1, 1);
+  updateDpiScale();
 }
 
 //-----------------------------------------------------------------------------
