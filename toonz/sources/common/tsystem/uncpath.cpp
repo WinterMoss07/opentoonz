@@ -147,7 +147,7 @@ TFilePath TSystem::toLocalPath(const TFilePath &fp) {
   std::string pathStr = ::to_string(fp);
 
   // estrae hostname e il nome dello share dal path UNC
-  std::string::size_type idx = pathStr.find_first_of("\\", 2);
+  std::string::size_type idx = pathStr.find_first_of('\\', 2);
   if (idx == std::string::npos)
     throw TException("The path specified is not a valid UNC path");
 
@@ -156,7 +156,7 @@ TFilePath TSystem::toLocalPath(const TFilePath &fp) {
   if (toLower(hostname) != toLower(TSystem::getHostName().toStdString()))
     throw TException("The UNC path specified does not refer to the local host");
 
-  std::string::size_type idx2 = pathStr.find_first_of("\\", idx + 1);
+  std::string::size_type idx2 = pathStr.find_first_of('\\', idx + 1);
   if (idx2 == std::string::npos)
     throw TException("The path specified is not a valid UNC path");
 

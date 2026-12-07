@@ -26,7 +26,7 @@ namespace {
 std::wstring removeSpaces(const std::wstring &str) {
   std::wstring result;
   std::wstring::size_type a = 0, b;
-  while ((b = str.find_first_of(L" ", a)) != std::wstring::npos) {
+  while ((b = str.find_first_of(L' ', a)) != std::wstring::npos) {
     result += str.substr(a, b - a);
     a = b + 1;
   }

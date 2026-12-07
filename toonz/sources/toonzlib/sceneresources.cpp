@@ -656,7 +656,7 @@ TFilePath ResourceImporter::codePath(const TFilePath &oldPath,
 std::string ResourceImporter::extractPsdSuffix(TFilePath &path) {
   if (path.getType() != "psd") return "";
   std::string name = path.getName();
-  int i            = name.find("#");
+  int i            = name.find('#');
   if (i == std::string::npos) return "";
   std::string suffix = name.substr(i);
   path               = path.withName(name.substr(0, i));

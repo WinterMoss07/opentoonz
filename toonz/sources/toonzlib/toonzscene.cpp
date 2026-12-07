@@ -425,7 +425,7 @@ void ToonzScene::loadTnzFile(const TFilePath &fp) {
       std::string rootTagName = tagName;
       std::string v           = is.getTagAttribute("version");
       VersionNumber versionNumber(0, 0);
-      int k = v.find(".");
+      int k = v.find('.');
       if (k != (int)std::string::npos && 0 < k && k < (int)v.length()) {
         versionNumber.first  = std::stoi(v.substr(0, k));
         versionNumber.second = std::stoi(v.substr(k + 1));

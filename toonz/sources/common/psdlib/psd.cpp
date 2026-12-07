@@ -1279,7 +1279,7 @@ int TPSDParser::getLevelIndexById(int layerId) {
   return layerIndex;
 }
 int TPSDParser::getLevelIdByName(std::string levelName) {
-  int pos     = levelName.find_last_of(LEVEL_NAME_INDEX_SEP);
+  int pos     = levelName.find_last_of('@');
   int counter = 0;
   if (pos != std::string::npos) {
     counter   = atoi(levelName.substr(pos + 1).c_str());

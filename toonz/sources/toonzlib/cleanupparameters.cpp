@@ -413,8 +413,8 @@ void CleanupParameters::loadData(TIStream &is, bool globalParams) {
       if (s != "" && isInt(s)) m_pegSide = (PEGS_SIDE)std::stoi(s);
     } else if (tagName == "transform") {
       std::string s = is.getTagAttribute("flip");
-      m_flipx       = (s.find("x") != std::string::npos);
-      m_flipy       = (s.find("y") != std::string::npos);
+      m_flipx       = (s.find('x') != std::string::npos);
+      m_flipy       = (s.find('y') != std::string::npos);
       s             = is.getTagAttribute("rotate");
       if (s != "" && isInt(s)) m_rotate = std::stoi(s);
       s = is.getTagAttribute("xoff");

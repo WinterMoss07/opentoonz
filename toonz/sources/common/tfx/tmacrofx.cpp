@@ -505,16 +505,16 @@ void TMacroFx::loadData(TIStream &is) {
             name = is.getTagAttribute("name_inFx");
             if (tnzVersion < VersionNumber(1, 17) &&
                 tnzVersion != VersionNumber(0, 0))
-              name.insert(name.find("_"), "_" + std::to_string(i));
+              name.insert(name.find('_'), "_" + std::to_string(i));
 
             compatibilityTranslatePort(tnzVersion.first, tnzVersion.second,
                                        name);
 
             std::string inPortName = name;
-            inPortName.erase(inPortName.find("_"), inPortName.size() - 1);
+            inPortName.erase(inPortName.find('_'), inPortName.size() - 1);
 
             std::string inFxId = name;
-            inFxId.erase(0, inFxId.find_last_of("_") + 1);
+            inFxId.erase(0, inFxId.find_last_of('_') + 1);
 
             for (int i = 0; i < (int)m_fxs.size(); i++) {
               std::wstring fxId = m_fxs[i]->getFxId();

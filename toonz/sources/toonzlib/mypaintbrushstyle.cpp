@@ -219,12 +219,12 @@ static std::string mybToVersion3(std::string origStr) {
       outStr += ",\n";
 
     int startPos = 0;
-    int pipe     = line.find("|");
+    int pipe     = line.find('|');
 
     std::string settingInfo = line.substr(startPos, pipe);
-    std::string setting     = settingInfo.substr(startPos, line.find(" "));
+    std::string setting     = settingInfo.substr(startPos, line.find(' '));
     std::string baseValue =
-        settingInfo.substr(setting.length(), settingInfo.find_last_not_of(" "));
+        settingInfo.substr(setting.length(), settingInfo.find_last_not_of(' '));
     outStr += "        \"" + setting + "\": {\n";
     outStr += "            \"base_value\": " + baseValue + ",\n";
     if (pipe == std::string::npos)
@@ -234,14 +234,14 @@ static std::string mybToVersion3(std::string origStr) {
       while (pipe != line.length()) {
         if (startPos > 0) outStr += ",\n";
         startPos = pipe + 1;
-        pipe     = line.find("|", startPos);
+        pipe     = line.find('|', startPos);
         if (pipe == std::string::npos) pipe = line.length();
         settingInfo      = line.substr(startPos, pipe - startPos);
-        int firstCharPos = settingInfo.find_first_not_of(" ");
+        int firstCharPos = settingInfo.find_first_not_of(' ');
         setting          = settingInfo.substr(firstCharPos,
-                                              settingInfo.find(" ", firstCharPos) - 1);
+                                              settingInfo.find(' ', firstCharPos) - 1);
         outStr += "                \"" + setting + "\": [\n";
-        firstCharPos = settingInfo.find_first_not_of(" ", setting.length() + 1);
+        firstCharPos = settingInfo.find_first_not_of(' ', setting.length() + 1);
         baseValue    = settingInfo.substr(firstCharPos, pipe - startPos);
         int comma    = baseValue.find(", ");
         if (comma == std::string::npos) comma = baseValue.length();

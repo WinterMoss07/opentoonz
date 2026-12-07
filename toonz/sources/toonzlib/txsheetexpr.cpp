@@ -446,10 +446,10 @@ public:
     for (i = 0; i < paramSet->getParamCount(); i++) {
       TParam *param         = paramSet->getParam(i).getPointer();
       std::string paramName = param->getName();
-      int i                 = paramName.find(" ");
+      int i                 = paramName.find(' ');
       while (i != std::string::npos) {
         paramName.erase(i, 1);
-        i = paramName.find(" ");
+        i = paramName.find(' ');
       }
       std::string paramNameToCheck = token.getText();
       if (paramName == paramNameToCheck ||

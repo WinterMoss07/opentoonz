@@ -356,8 +356,8 @@ bool TFilePath::operator<(const TFilePath &fp) const {
   std::wstring iName = m_path;
   std::wstring jName = fp.m_path;
   int i1 = 0, j1 = 0;
-  int i2 = m_path.find(L"\\");
-  int j2 = fp.m_path.find(L"\\");
+  int i2 = m_path.find(L'\\');
+  int j2 = fp.m_path.find(L'\\');
   if (i2 == j2 && j2 == -1)
 #ifdef _WIN32
     return _wcsicmp(m_path.c_str(), fp.m_path.c_str()) < 0;
@@ -366,11 +366,11 @@ bool TFilePath::operator<(const TFilePath &fp) const {
 #endif
   if (!i2) {
     ++i1;
-    i2 = m_path.find(L"\\", i1);
+    i2 = m_path.find(L'\\', i1);
   }
   if (!j2) {
     ++j1;
-    j2 = fp.m_path.find(L"\\", j1);
+    j2 = fp.m_path.find(L'\\', j1);
   }
   while (i2 != -1 || j2 != -1) {
     iName = (i2 != -1) ? m_path.substr(i1, i2 - i1) : m_path;
@@ -387,8 +387,8 @@ bool TFilePath::operator<(const TFilePath &fp) const {
 #endif
     i1 = (i2 != -1) ? i2 + 1 : m_path.size();
     j1 = (j2 != -1) ? j2 + 1 : fp.m_path.size();
-    i2 = m_path.find(L"\\", i1);
-    j2 = fp.m_path.find(L"\\", j1);
+    i2 = m_path.find(L'\\', i1);
+    j2 = fp.m_path.find(L'\\', j1);
   }
 
   iName = m_path.substr(i1, m_path.size() - i1);
@@ -580,12 +580,12 @@ std::string TFilePath::getDots() const {
   int i            = getLastSlash(m_path);
   std::wstring str = m_path.substr(i + 1);
   // I could also have a.b.c.d where d is the extension
-  i = str.rfind(L".");
+  i = str.rfind(L'.');
   if (i == (int)std::wstring::npos || str == L"..") return "";
 
-  int j = str.substr(0, i).rfind(L".");
+  int j = str.substr(0, i).rfind(L'.');
   if (j == (int)std::wstring::npos && m_underscoreFormatAllowed)
-    j = str.substr(0, i).rfind(L"_");
+    j = str.substr(0, i).rfind(L'_');
 
   if (j != (int)std::wstring::npos)
     return (j == i - 1 || (TFileType::isSequenceExtension(type) && isNumbers(str, j, i))) ? ".."
@@ -604,10 +604,10 @@ QChar TFilePath::getSepChar() const {
   int i            = getLastSlash(m_path);
   std::wstring str = m_path.substr(i + 1);
   // I could also have a.b.c.d where d is the extension
-  i = str.rfind(L".");
+  i = str.rfind(L'.');
   if (i == (int)std::wstring::npos || str == L"..") return QChar();
 
-  int j = str.substr(0, i).rfind(L".");
+  int j = str.substr(0, i).rfind(L'.');
 
   if (j != (int)std::wstring::npos)
     return (j == i - 1 || (TFileType::isSequenceExtension(type) && isNumbers(str, j, i)))
@@ -615,7 +615,7 @@ QChar TFilePath::getSepChar() const {
                : QChar();
   if (!m_underscoreFormatAllowed) return QChar();
 
-  j = str.substr(0, i).rfind(L"_");
+  j = str.substr(0, i).rfind(L'_');
   if (j != (int)std::wstring::npos)
     return (j == i - 1 || (TFileType::isSequenceExtension(type) && isNumbers(str, j, i)))
                ? QChar('_')
@@ -637,7 +637,7 @@ std::string TFilePath::getDottedType()
 
   int i            = getLastSlash(m_path);
   std::wstring str = m_path.substr(i + 1);
-  i                = str.rfind(L".");
+  i                = str.rfind(L'.');
   if (i == (int)std::wstring::npos) return "";
 
   return toLower(::to_string(str.substr(i)));
@@ -657,7 +657,7 @@ std::string TFilePath::getUndottedType() const  // returns extension without DOT
 
   size_t i         = getLastSlash(m_path);
   std::wstring str = m_path.substr(i + 1);
-  i                = str.rfind(L".");
+  i                = str.rfind(L'.');
   if (i == std::wstring::npos || i == str.length() - 1) return "";
   return toLower(::to_string(str.substr(i + 1)));
 }
@@ -673,13 +673,13 @@ std::wstring TFilePath::getWideName() const  // noDot! noSlash!
   QString type     = QString::fromStdString(getType()).toLower();
   int i            = getLastSlash(m_path);  // look for the last slash
   std::wstring str = m_path.substr(i + 1);
-  i                = str.rfind(L".");
+  i                = str.rfind(L'.');
   if (i == (int)std::wstring::npos) return str;
-  int j = str.substr(0, i).rfind(L".");
+  int j = str.substr(0, i).rfind(L'.');
   if (j != (int)std::wstring::npos) {
     if (TFileType::isSequenceExtension(type) && isNumbers(str, j, i)) i = j;
   } else if (m_underscoreFormatAllowed) {
-    j = str.substr(0, i).rfind(L"_");
+    j = str.substr(0, i).rfind(L'_');
     if (j != (int)std::wstring::npos && TFileType::isSequenceExtension(type) &&
         isNumbers(str, j, i))
       i = j;
@@ -717,7 +717,7 @@ std::wstring TFilePath::getLevelNameW() const {
   std::wstring str = m_path.substr(i + 1);  // str is m_path without directory
   QString type     = QString::fromStdString(getType()).toLower();
   if (isFfmpegType()) return str;
-  int j = str.rfind(L".");                       // str[j..] = ".type"
+  int j = str.rfind(L'.');                       // str[j..] = ".type"
   if (j == (int)std::wstring::npos) return str;  // no frame; no type
   i = str.substr(0, j).rfind(L'.');
   if (i == (int)std::wstring::npos && m_underscoreFormatAllowed)
@@ -881,9 +881,9 @@ TFilePath TFilePath::withName(const std::wstring &name) const {
   }
   int k;
 
-  k = str.substr(0, j).rfind(L".");
+  k = str.substr(0, j).rfind(L'.');
   if (k == (int)std::wstring::npos && m_underscoreFormatAllowed)
-    k = str.substr(0, j).rfind(L"_");
+    k = str.substr(0, j).rfind(L'_');
 
   if (k == (int)(std::wstring::npos))
     k = j;
