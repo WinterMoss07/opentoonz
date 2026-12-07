@@ -3,9 +3,7 @@
 #include "toonzqt/fxhistogramrender.h"
 #include "toonzqt/histogram.h"
 #include "tsystem.h"
-#include "timagecache.h"
 #include "trasterfx.h"
-#include "trasterimage.h"
 #include "toutputproperties.h"
 #include "toonz/txsheethandle.h"
 #include "toonz/tfxhandle.h"
@@ -18,6 +16,7 @@
 #include "toonz/txshlevel.h"
 
 #include <QMetaType>
+#include <QTimer>
 
 //*******************************************************************************************************
 // FxHistogramRenderPort
@@ -49,7 +48,8 @@ FxHistogramRender::FxHistogramRender()
     , m_lastFrameInfo()
     , m_scene()
     , m_histograms()
-    , m_isCameraViewMode(false) {
+    , m_isCameraViewMode(false)
+    , m_pendingFrame(-1) {
   m_renderPort = new FxHistogramRenderPort();
   m_renderer.enablePrecomputing(false);
   m_renderer.addPort(m_renderPort);
@@ -59,6 +59,13 @@ FxHistogramRender::FxHistogramRender()
   qRegisterMetaType<UINT>("UINT");
   connect(m_renderPort, SIGNAL(renderCompleted(const TRasterP &, UINT)), this,
           SLOT(onRenderCompleted(const TRasterP &, UINT)));
+
+  // Frame changes come in bursts during playback or scrubbing: render the
+  // histogram source only once the frame has settled.
+  m_computeTimer = new QTimer(this);
+  m_computeTimer->setSingleShot(true);
+  m_computeTimer->setInterval(150);
+  connect(m_computeTimer, SIGNAL(timeout()), this, SLOT(onComputeTimeout()));
 }
 
 //-----------------------------------------------------------------------------
@@ -82,9 +89,23 @@ void FxHistogramRender::setHistograms(Histograms *histograms) {
 void FxHistogramRender::computeHistogram(TFxP fx, int frame) {
   if (!m_histograms || !m_scene) return;
   if (!fx.getPointer()) {
+    m_computeTimer->stop();
+    m_pendingFx = TFxP();
     m_histograms->setRaster(0);
     return;
   }
+  m_pendingFx    = fx;
+  m_pendingFrame = frame;
+  m_computeTimer->start();
+}
+
+//-----------------------------------------------------------------------------
+
+void FxHistogramRender::onComputeTimeout() {
+  TFxP fx = m_pendingFx;
+  int frame = m_pendingFrame;
+  m_pendingFx = TFxP();
+  if (!m_histograms || !m_scene || !fx.getPointer()) return;
 
   TSceneProperties *sceneProperties = m_scene->getProperties();
   if (!sceneProperties) return;
@@ -101,28 +122,32 @@ void FxHistogramRender::computeHistogram(TFxP fx, int frame) {
   if (!buildedFx.getPointer()) return;
   TRasterFxP rasterFx(buildedFx);
   if (!rasterFx) return;
-  std::string alias = rasterFx->getAlias(frame, rs);
-  if (!TImageCache::instance()->isCached(alias + ".noext" +
-                                         std::to_string(frame))) {
-    TDimension size = m_scene->getCurrentCamera()->getRes();
-    TRectD area(TPointD(-0.5 * size.lx, -0.5 * size.ly),
-                TDimensionD(size.lx, size.ly));
-    m_renderPort->setRenderArea(area);
-    TFxPair fxPair;
-    fxPair.m_frameA = buildedFx;
-    m_lastFrameInfo.m_renderId =
-        m_renderer.startRendering((double)frame, rs, fxPair);
-    if (m_lastFrameInfo.m_renderId == (UINT)-1) return;
 
-    m_lastFrameInfo.m_frame   = frame;
-    m_lastFrameInfo.m_fx      = fx;
-    m_lastFrameInfo.m_fxAlias = alias;
-  } else {
-    std::string id =
-        std::to_string(fx->getIdentifier()) + ".noext" + std::to_string(frame);
-    TRasterImageP img = TImageCache::instance()->get(id, false);
-    m_histograms->setRaster(img->getRaster());
-  }
+  abortLastRender();
+
+  TDimension size = m_scene->getCurrentCamera()->getRes();
+  TRectD area(TPointD(-0.5 * size.lx, -0.5 * size.ly),
+              TDimensionD(size.lx, size.ly));
+  m_renderPort->setRenderArea(area);
+  TFxPair fxPair;
+  fxPair.m_frameA = buildedFx;
+  m_lastFrameInfo.m_renderId =
+      m_renderer.startRendering((double)frame, rs, fxPair);
+  if (m_lastFrameInfo.m_renderId == (UINT)-1) return;
+
+  m_lastFrameInfo.m_frame   = frame;
+  m_lastFrameInfo.m_fx      = fx;
+  m_lastFrameInfo.m_fxAlias = rasterFx->getAlias(frame, rs);
+}
+
+//-----------------------------------------------------------------------------
+
+void FxHistogramRender::abortLastRender() {
+  UINT renderId = m_lastFrameInfo.m_renderId;
+  if (renderId == (UINT)-1) return;
+  m_renderer.abortRendering(renderId);
+  m_abortedRendering.append(renderId);
+  m_lastFrameInfo.m_renderId = (UINT)-1;
 }
 
 //-----------------------------------------------------------------------------
@@ -141,17 +166,8 @@ void FxHistogramRender::updateRenderer(int frame) {
     m_histograms->setRaster(0);
     return;
   }
-  // abort old render
-  UINT renderId = m_lastFrameInfo.m_renderId;
-  m_renderer.abortRendering(renderId);
-  m_abortedRendering.append(renderId);
+  abortLastRender();
 
-  int i;
-  for (i = 0; i < m_scene->getFrameCount(); i++) {
-    std::string id = std::to_string(m_lastFrameInfo.m_fx->getIdentifier()) +
-                     ".noext" + std::to_string(i);
-    TImageCache::instance()->remove(id);
-  }
   m_lastFrameInfo.m_frame = frame;
   remakeRender();
 }
@@ -195,11 +211,9 @@ void FxHistogramRender::onRenderCompleted(const TRasterP &raster,
     return;
   }
 
-  QMutexLocker sl(&m_mutex);
-  TRasterImageP img(raster);
-  std::string id = std::to_string(m_lastFrameInfo.m_fx->getIdentifier()) +
-                   ".noext" + std::to_string(m_lastFrameInfo.m_frame);
-  TImageCache::instance()->add(id, img, true);
+  if (renderId != m_lastFrameInfo.m_renderId) return;
+  m_lastFrameInfo.m_renderId = (UINT)-1;
 
+  QMutexLocker sl(&m_mutex);
   m_histograms->setRaster(raster);
 }

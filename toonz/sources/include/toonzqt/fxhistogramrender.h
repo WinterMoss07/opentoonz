@@ -21,6 +21,7 @@
 #endif
 
 // forward declaration
+class QTimer;
 class Histograms;
 class TFxHandle;
 class TFrameHandle;
@@ -82,6 +83,10 @@ private:
   Histograms *m_histograms;
   bool m_isCameraViewMode;
 
+  QTimer *m_computeTimer;
+  TFxP m_pendingFx;
+  int m_pendingFrame;
+
 public:
   FxHistogramRender();
   ~FxHistogramRender();
@@ -100,11 +105,13 @@ public:
   void invalidateFrame(int frame);
 
 private:
+  void abortLastRender();
   void remakeRender();
   void updateRenderer(int frame);
 
 protected slots:
   void onRenderCompleted(const TRasterP &, UINT);
+  void onComputeTimeout();
 };
 
 #endif  // FXHISTOGRAMRENDER_H
