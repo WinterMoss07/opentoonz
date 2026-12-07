@@ -35,6 +35,9 @@ struct TStageObjectTree::TStageObjectTreeImp {
   //! The vector contains all spline \b TStageObjectSpline of pegbar tree.
   std::map<int, TStageObjectSpline *> m_splines;
 
+  //! Returned for invalid ids, out of the tree (see getStageObject()).
+  TStageObject *m_invalidObject;
+
   int m_cameraCount;
   int m_groupIdCount;
   int m_splineCount;
@@ -61,6 +64,7 @@ Destroys the TStageObjectTreeImp object.
 TStageObjectTree::TStageObjectTreeImp::TStageObjectTreeImp()
     : m_currentCameraId(TStageObjectId::CameraId(0))
     , m_currentPreviewCameraId(TStageObjectId::CameraId(0))
+    , m_invalidObject(0)
     , m_cameraCount(0)
     , m_groupIdCount(0)
     , m_splineCount(0)
@@ -76,6 +80,7 @@ TStageObjectTree::TStageObjectTreeImp::~TStageObjectTreeImp() {
   std::map<int, TStageObjectSpline *>::iterator it;
   for (it = m_splines.begin(); it != m_splines.end(); it++)
     it->second->release();
+  if (m_invalidObject) m_invalidObject->release();
   delete m_grammar;
 }
 
@@ -165,6 +170,18 @@ TStageObject *TStageObjectTree::getStageObject(const TStageObjectId &id,
     TStageObject *pegbar = it->second;
     return pegbar;
   } else if (create) {
+    // An invalid id (ColumnId(-1) for the camera column, NoneId...) used to
+    // create a "BadPegbar" in the tree, shown in the Function Editor and the
+    // Animate tool and saved with the scene. Callers expect an object: they
+    // get one that is not part of the tree.
+    if (!id.isColumn() && !id.isPegbar() && !id.isTable() && !id.isCamera()) {
+      if (!m_imp->m_invalidObject) {
+        m_imp->m_invalidObject = new TStageObject(this, id);
+        m_imp->m_invalidObject->addRef();
+      }
+      return m_imp->m_invalidObject;
+    }
+
     TStageObject *pegbar = new TStageObject(this, id);
     if (id.isColumn()) {
       int index = id.getIndex();
