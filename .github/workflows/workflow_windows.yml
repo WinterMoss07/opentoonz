@@ -80,7 +80,8 @@ jobs:
         run: |
           @echo on
           mkdir thirdparty\qt
-          curl -fsSL -o Qt5.15.2_wintab.zip https://github.com/shun-iwasawa/qt5/releases/download/v5.15.2_wintab/Qt5.15.2_wintab.zip
+          curl -fsSL -o Qt5.15.2_wintab.zip https://github.com/WinterMoss07/opentoonz-thirdparty/releases/download/sources/Qt5.15.2_wintab.zip
+          powershell -NoProfile -Command "if ((Get-FileHash Qt5.15.2_wintab.zip -Algorithm SHA256).Hash -ne 'EBA1A5DA9CB631CCD11991E38E0AAB6CD7ECB506436389B397ABB6CCF591111A') { exit 1 }" || exit /b 1
           7z x Qt5.15.2_wintab.zip
           move Qt5.15.2_wintab\5.15.2_wintab thirdparty\qt
         shell: cmd
