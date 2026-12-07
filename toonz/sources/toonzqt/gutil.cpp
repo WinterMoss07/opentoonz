@@ -42,29 +42,12 @@
 using namespace DVGui;
 
 namespace {
-inline bool hasScreensWithDifferentDevPixRatio() {
-  static bool ret     = false;
-  static bool checked = false;
-  if (!checked) {  // check once
-    int dpr = QApplication::desktop()->devicePixelRatio();
-    for (auto screen : QGuiApplication::screens()) {
-      if ((int)screen->devicePixelRatio() != dpr) {
-        ret = true;
-        break;
-      }
-    }
-    checked = true;
-  }
-  return ret;
-}
 
 int getHighestDevicePixelRatio() {
-  static int highestDevPixRatio = 0;
-  if (highestDevPixRatio == 0) {
-    for (auto screen : QGuiApplication::screens())
-      highestDevPixRatio =
-          std::max(highestDevPixRatio, (int)screen->devicePixelRatio());
-  }
+  int highestDevPixRatio = 1;
+  for (auto screen : QGuiApplication::screens())
+    highestDevPixRatio =
+        std::max(highestDevPixRatio, (int)screen->devicePixelRatio());
   return highestDevPixRatio;
 }
 }  // namespace
@@ -191,11 +174,10 @@ QPixmap scalePixmapKeepingAspectRatio(QPixmap pixmap, QSize size,
 //-----------------------------------------------------------------------------
 
 int getDevicePixelRatio(const QWidget *widget) {
-  if (hasScreensWithDifferentDevPixRatio() && widget) {
-    return widget->screen()->devicePixelRatio();
-  }
-  static int devPixRatio = QApplication::desktop()->devicePixelRatio();
-  return devPixRatio;
+  // Read every time: a cached value broke the viewers after a change of the
+  // Windows scale while running (#3077).
+  if (widget && widget->screen()) return widget->screen()->devicePixelRatio();
+  return QApplication::desktop()->devicePixelRatio();
 }
 
 //-----------------------------------------------------------------------------
