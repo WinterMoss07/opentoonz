@@ -20,9 +20,9 @@ set(OT_TP_LIBS_NAME   libs-msvc2019_64)
 set(OT_TP_LIBS_SHA256 988a929ef5a353a4add323053b5b549738983d5a754379e2be8a4204d31c2dab)
 
 # ffmpeg.exe and ffprobe.exe, shipped in the ffmpeg folder of the package
-set(OT_TP_FFMPEG_TAG    ffmpeg-9.1-1)
+set(OT_TP_FFMPEG_TAG    ffmpeg-9.1-2)
 set(OT_TP_FFMPEG_NAME   ffmpeg-9.1-win64)
-set(OT_TP_FFMPEG_SHA256 b6dd6c70e9c416e784f0ed8b6a58c7e17f32d6eed34ad9797640798867378125)
+set(OT_TP_FFMPEG_SHA256 233e197a92f4ab61b2a71f4757ea82eba70191193a559be4d09796f33fecae7d)
 
 set(OT_THIRDPARTY_DIR "${SDKROOT}/prebuilt" CACHE PATH
     "Where the prebuilt third party packages are extracted")
