@@ -1793,6 +1793,37 @@ void FxSchematicPort::mouseReleaseEvent(QGraphicsSceneMouseEvent *me) {
   TZeraryColumnFx *colFx = dynamic_cast<TZeraryColumnFx *>(targetOwnerFx);
   if (colFx) targetOwnerFx = colFx->getZeraryFx();
 
+  // dropping an input port on another input port of the same fx switches
+  // their links (the ports of one dynamic group are reordered below instead)
+  if (targetOwnerFx && targetOwnerFx == m_ownerFx && m_type == eFxInputPort &&
+      targetPort->getType() == eFxInputPort && targetPort != this &&
+      getLink(0)) {
+    FxSchematicNode *node = dynamic_cast<FxSchematicNode *>(getNode());
+    int thisId            = node->getInputDockId(getDock());
+    int targetId          = node->getInputDockId(targetPort->getDock());
+    TFxPort *thisFxPort   = targetOwnerFx->getInputPort(thisId);
+    TFxPort *targetFxPort = targetOwnerFx->getInputPort(targetId);
+    if (thisFxPort && targetFxPort &&
+        (thisFxPort->getGroupIndex() < 0 ||
+         thisFxPort->getGroupIndex() != targetFxPort->getGroupIndex())) {
+      TFx *thisInput   = thisFxPort->getFx();
+      TFx *targetInput = targetFxPort->getFx();
+      // Clears the drag (the link to the same node is refused) before the
+      // scene is rebuilt by the change signals.
+      SchematicPort::mouseReleaseEvent(me);
+      if (thisInput != targetInput) {
+        TFx *parentFx = colFx ? colFx : targetOwnerFx;
+        TUndoManager::manager()->beginBlock();
+        linkEffects(thisInput, parentFx, targetId);
+        linkEffects(targetInput, parentFx, thisId);
+        TUndoManager::manager()->endBlock();
+        emit sceneChanged();
+        emit xsheetChanged();
+      }
+      return;
+    }
+  }
+
   // if the target fx has no dynamic port or has dynamic ports but the target
   // port is not an input port: do nothing!
   if (!targetOwnerFx || !targetOwnerFx->hasDynamicPortGroups() ||
