@@ -535,6 +535,9 @@ void TifReader::open(FILE *file) {
   case COMPRESSION_DEFLATE:
     prop->m_compressionType.setValue(TNZ_INFO_COMPRESS_DEFLATE);
     break;
+  case COMPRESSION_ZSTD:
+    prop->m_compressionType.setValue(TNZ_INFO_COMPRESS_ZSTD);
+    break;
   /*default :
 prop->m_compressionType.setValue(TNZ_INFO_COMPRESS_UNKNOWN);
 break;*/
@@ -1007,6 +1010,7 @@ Tiio::TifWriterProperties::TifWriterProperties()
 #else
   m_byteOrdering.setValue(L"Mac");
 #endif
+  m_compressionType.addValue(TNZ_INFO_COMPRESS_ZSTD);
   m_compressionType.addValue(TNZ_INFO_COMPRESS_LZW);
   m_compressionType.addValue(TNZ_INFO_COMPRESS_NONE);
   m_compressionType.addValue(TNZ_INFO_COMPRESS_PACKBITS);
@@ -1023,7 +1027,10 @@ Tiio::TifWriterProperties::TifWriterProperties()
   m_compressionType.addValue(TNZ_INFO_COMPRESS_DEFLATE);
   m_compressionType.addValue(TNZ_INFO_COMPRESS_UNKNOWN);
 
-  m_compressionType.setValue(TNZ_INFO_COMPRESS_LZW);
+  // Zstandard writes 10-20 times faster than LZW, reads faster and gives files
+  // about half as big, but some applications cannot read it (Photoshop,
+  // After Effects)
+  m_compressionType.setValue(TNZ_INFO_COMPRESS_ZSTD);
 
   m_bitsPerPixel.addValue(L"24(RGB)");
   m_bitsPerPixel.addValue(L"48(RGB)");
@@ -1058,6 +1065,8 @@ Tiio::TifWriterProperties::TifWriterProperties()
 void Tiio::TifWriterProperties::updateTranslation() {
   m_byteOrdering.setQStringName(tr("Byte Ordering"));
   m_compressionType.setQStringName(tr("Compression Type"));
+  m_compressionType.setItemUIName(TNZ_INFO_COMPRESS_ZSTD,
+                                  tr("Zstandard (fast, small files)"));
   m_bitsPerPixel.setQStringName(tr("Bits Per Pixel"));
   m_bitsPerPixel.setItemUIName(L"24(RGB)", tr("24(RGB)"));
   m_bitsPerPixel.setItemUIName(L"48(RGB)", tr("48(RGB)"));
@@ -1225,13 +1234,25 @@ void TifWriter::open(FILE *file, const TImageInfo &info) {
   TIFFSetField(m_tiff, TIFFTAG_SAMPLESPERPIXEL, m_bpp / bitsPerSample);
   TIFFSetField(m_tiff, TIFFTAG_ORIENTATION, orientation);
 
+  bool zstd = false;
   if (m_bpp == 1)
     TIFFSetField(m_tiff, TIFFTAG_COMPRESSION, COMPRESSION_CCITTFAX4);
   else {
     std::wstring compressionType =
         ((TEnumProperty *)(m_properties->getProperty("Compression Type")))
             ->getValue();
-    if (compressionType == TNZ_INFO_COMPRESS_LZW || compressionType == TNZ_INFO_COMPRESS_LZW_LEG)
+    if (compressionType == TNZ_INFO_COMPRESS_ZSTD) {
+      zstd = TIFFIsCODECConfigured(COMPRESSION_ZSTD);
+      if (zstd) {
+        // Level 1: as small as the higher levels on painted images, several
+        // times faster to write; reading speed does not depend on the level
+        TIFFSetField(m_tiff, TIFFTAG_COMPRESSION, COMPRESSION_ZSTD);
+        TIFFSetField(m_tiff, TIFFTAG_ZSTD_LEVEL, 1);
+        TIFFSetField(m_tiff, TIFFTAG_PREDICTOR, PREDICTOR_HORIZONTAL);
+      } else
+        TIFFSetField(m_tiff, TIFFTAG_COMPRESSION, COMPRESSION_LZW);
+    } else if (compressionType == TNZ_INFO_COMPRESS_LZW ||
+               compressionType == TNZ_INFO_COMPRESS_LZW_LEG)
       TIFFSetField(m_tiff, TIFFTAG_COMPRESSION, COMPRESSION_LZW);
     else if (compressionType == TNZ_INFO_COMPRESS_PACKBITS)
       TIFFSetField(m_tiff, TIFFTAG_COMPRESSION, COMPRESSION_PACKBITS);
@@ -1263,7 +1284,16 @@ void TifWriter::open(FILE *file, const TImageInfo &info) {
   TIFFSetField(m_tiff, TIFFTAG_XRESOLUTION, m_info.m_dpix);
   TIFFSetField(m_tiff, TIFFTAG_YRESOLUTION, m_info.m_dpiy);
   TIFFSetField(m_tiff, TIFFTAG_RESOLUTIONUNIT, RESUNIT_INCH);
-  TIFFSetField(m_tiff, TIFFTAG_ROWSPERSTRIP, TIFFDefaultStripSize(m_tiff, 0));
+  // Zstandard compresses better with strips of about 1 MB than with the
+  // default 8 KB
+  uint32_t rowsPerStrip = TIFFDefaultStripSize(m_tiff, 0);
+  if (zstd) {
+    tmsize_t rowSize = TIFFScanlineSize(m_tiff);
+    if (rowSize > 0)
+      rowsPerStrip =
+          (uint32_t)std::max<tmsize_t>(1, ((tmsize_t)1 << 20) / rowSize);
+  }
+  TIFFSetField(m_tiff, TIFFTAG_ROWSPERSTRIP, rowsPerStrip);
 
   m_row = 0;
   if (m_bpp == 1)
