@@ -245,6 +245,11 @@ void Toolbar::showEvent(QShowEvent *e) {
   connect(TApp::instance()->getCurrentScene(),
           SIGNAL(preferenceChanged(const QString &)), this,
           SLOT(onPreferenceChanged(const QString &)));
+
+  // Hiding, showing or locking a column from the column header only notifies
+  // the scene, not the xsheet, so as not to restart the preview.
+  connect(TApp::instance()->getCurrentScene(), SIGNAL(sceneChanged()), this,
+          SLOT(updateToolbar()));
 }
 
 //-----------------------------------------------------------------------------
@@ -268,6 +273,8 @@ void Toolbar::hideEvent(QHideEvent *e) {
   disconnect(TApp::instance()->getCurrentScene(),
              SIGNAL(preferenceChanged(const QString &)), this,
              SLOT(onPreferenceChanged(const QString &)));
+  disconnect(TApp::instance()->getCurrentScene(), SIGNAL(sceneChanged()),
+             this, SLOT(updateToolbar()));
 }
 
 //-----------------------------------------------------------------------------
