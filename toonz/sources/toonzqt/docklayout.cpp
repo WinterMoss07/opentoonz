@@ -9,6 +9,8 @@
 #include <QTextStream>
 #include <QApplication>
 #include <QDesktopWidget>
+#include <QCursor>
+#include <QToolTip>
 
 //========================================================
 // TO DO:
@@ -569,8 +571,17 @@ void DockLayout::calculateDockPlaceholders(DockWidget *item) {
       // Then insert a root placeholder only
       item->m_placeholders.push_back(item->m_decoAllocator->newPlaceBuilt(
           item, 0, 0, DockPlaceholder::root));
-      return;
+    } else {
+      // The first panel of a room fills it: a fixed-size panel (Toolbar...)
+      // cannot. Say so instead of silently showing no dock place (#4535).
+      QToolTip::showText(
+          QCursor::pos(),
+          QObject::tr("This panel has a fixed size and cannot fill an empty "
+                      "room.\nDock a resizable panel (Viewer, Xsheet...) "
+                      "first, then dock this one beside it."),
+          parentWidget());
     }
+    return;
   }
 
   // For all regions (and for all insertion index), check if
