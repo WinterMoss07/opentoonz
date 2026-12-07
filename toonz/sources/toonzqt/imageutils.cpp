@@ -724,6 +724,17 @@ void convertNaa2Tlv(const TFilePath &source, const TFilePath &dest,
 double ZoomFactors[ZOOMLEVELS] = {
     0.015625, 0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64};
 
+double getClampedZoomFactor(double zoomScale, double factor) {
+  // A zoom already out of the range (fitting a big image...) may stay there,
+  // but not go further.
+  double minZoom = std::min(ZoomFactors[0], zoomScale);
+  double maxZoom = std::max(ZoomFactors[ZOOMLEVELS - 1], zoomScale);
+  double newZoom = std::min(std::max(zoomScale * factor, minZoom), maxZoom);
+  return newZoom / zoomScale;
+}
+
+//-----------------------------------------------------------------------------
+
 double getQuantizedZoomFactor(double zf, bool forward) {
   if (forward && (zf > ZoomFactors[ZOOMLEVELS - 1] ||
                   areAlmostEqual(zf, ZoomFactors[ZOOMLEVELS - 1], 1e-5)))

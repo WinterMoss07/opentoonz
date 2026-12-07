@@ -121,6 +121,10 @@ void DVAPI convertNaa2Tlv(
 
 double DVAPI getQuantizedZoomFactor(double zf, bool forward);
 
+//! The factor to apply to \b zoomScale for a continuous zoom by \b factor
+//! (zoom tool, pinch), kept within the zoom levels used by the zoom commands.
+double DVAPI getClampedZoomFactor(double zoomScale, double factor);
+
 void DVAPI getFillingInformationOverlappingArea(
     const TVectorImageP &vi, std::vector<TFilledRegionInf> &regs,
     const TRectD &area1, const TRectD &area2 = TRectD());

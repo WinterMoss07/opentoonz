@@ -707,10 +707,14 @@ void ImageViewer::panQt(const QPoint &delta) {
 void ImageViewer::zoomQt(const QPoint &center, double factor) {
   if (factor == 1.0) return;
   TPointD delta(center.x(), center.y());
-  double scale2 = fabs(m_viewAff.det());
-  if ((scale2 < 100000 || factor < 1) && (scale2 > 0.001 * 0.05 || factor > 1))
-    setViewAff(TTranslation(delta) * TScale(factor) * TTranslation(-delta) *
-               m_viewAff);
+  // Same limits as the zoom commands
+  double zoomScale = sqrt(fabs(m_viewAff.det()));
+  if (zoomScale > 0.0) {
+    double f = ImageUtils::getClampedZoomFactor(zoomScale, factor);
+    if (!areAlmostEqual(f, 1.0, 1e-9))
+      setViewAff(TTranslation(delta) * TScale(f) * TTranslation(-delta) *
+                 m_viewAff);
+  }
   update();
 }
 

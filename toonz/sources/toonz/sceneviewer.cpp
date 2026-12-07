@@ -2502,23 +2502,21 @@ void SceneViewer::zoomQt(const QPoint &center, double factor) {
       m_pan3D = -(m_zoomScale3D / oldZoomScale) * (delta - m_pan3D) + delta;
     }
   } else {
-    int i;
-    for (i = 0; i < 2; i++) {
+    // Same limits as the zoom commands (mouse wheel, +/- buttons): the zoom
+    // tool and the pinch used other ones, not based on the pixel zoom.
+    double dpiFactor = getDpiFactor();
+    for (int i = 0; i < 2; i++) {
       TAffine &viewAff = m_viewAff[i];
-      double scale2    = fabs(viewAff.det());
-      if ((scale2 < 100000 || factor < 1) &&
-          (scale2 > 0.001 * 0.05 || factor > 1)) {
-        if (i == m_viewMode) {
-          // viewAff = TTranslation(delta) * TScale(factor) *
-          // TTranslation(-delta) * viewAff;
-          setViewMatrix(TTranslation(delta) * TScale(factor) *
-                            TTranslation(-delta) * viewAff,
-                        i);
-        } else {
-          // viewAff = TScale(factor) * viewAff;
-          setViewMatrix(TScale(factor) * viewAff, i);
-        }
-      }
+      double zoomScale = sqrt(fabs(viewAff.det())) * dpiFactor;
+      if (zoomScale <= 0.0) continue;
+      double f = ImageUtils::getClampedZoomFactor(zoomScale, factor);
+      if (areAlmostEqual(f, 1.0, 1e-9)) continue;
+      if (i == m_viewMode)
+        setViewMatrix(
+            TTranslation(delta) * TScale(f) * TTranslation(-delta) * viewAff,
+            i);
+      else
+        setViewMatrix(TScale(f) * viewAff, i);
     }
   }
 
