@@ -36,7 +36,6 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
-#include <QRegularExpression>
 
 //=============================================================================
 // CommandItem
@@ -47,12 +46,7 @@ CommandItem::CommandItem(QTreeWidgetItem* parent, QAction* action)
   setFlags(Qt::ItemIsSelectable | Qt::ItemIsDragEnabled | Qt::ItemIsEnabled |
            Qt::ItemNeverHasChildren);
 
-  QString tempText = m_action->text();
-  // Removing accelerator key indicator
-  QRegularExpression accelRegex("&([^& ])");
-  tempText = tempText.replace(accelRegex, "\\1");
-  // Removing doubled &s
-  tempText = tempText.replace("&&", "&");
+  QString tempText = removeMnemonics(m_action->text());
 
   setText(0, tempText);
   setToolTip(0, QObject::tr("[Drag] to move position"));
@@ -276,8 +270,7 @@ void CommandListTree::mousePressEvent(QMouseEvent* event) {
     if (commandItem) {
       dragStr =
           CommandManager::instance()->getIdFromAction(commandItem->getAction());
-      dragPixmapTxt = commandItem->getAction()->text();
-      dragPixmapTxt.remove('&');
+      dragPixmapTxt = removeMnemonics(commandItem->getAction()->text());
     } else {
       dragStr       = "separator";
       dragPixmapTxt = tr("----Separator----");

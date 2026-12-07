@@ -57,6 +57,10 @@ class TStroke;
 
 QString DVAPI fileSizeString(qint64 size, int precision = 2);
 
+//! Action or menu text as displayed: accelerator markers removed and
+//! doubled ampersands turned into a single literal '&'.
+QString DVAPI removeMnemonics(const QString &text);
+
 //-----------------------------------------------------------------------------
 
 QImage DVAPI rasterToQImage(const TRasterP &ras, bool premultiplied = true,

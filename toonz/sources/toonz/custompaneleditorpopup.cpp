@@ -37,7 +37,6 @@
 #include <QTextStream>
 #include <QBuffer>
 #include <QToolButton>
-#include <QRegularExpression>
 
 namespace {
 const TFilePath CustomPanelTemplateFolderName("custom panel templates");
@@ -108,14 +107,7 @@ bool CustomPanelUIField::setCommand(const QString& commandId) {
   }
 
   m_commandId      = commandId;
-  QString tempText = action->text();
-
-  // Remove accelerator key indicator
-  QRegularExpression re("&([^& ])");
-  tempText = tempText.replace(re, "\\1");
-
-  // Remove doubled &s
-  tempText = tempText.replace("&&", "&");
+  QString tempText = removeMnemonics(action->text());
 
   setText(tempText);
   setStyleSheet("background-color: rgb(230, 230, 230); color: black;");

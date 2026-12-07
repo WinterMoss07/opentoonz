@@ -1284,3 +1284,15 @@ QSize SvgIconEngine::getBestToolbarSizeByDpr(const QSize &requestedSize) {
 
   return bestSize;
 }
+
+//-----------------------------------------------------------------------------
+
+QString removeMnemonics(const QString &text) {
+  QString result;
+  result.reserve(text.size());
+  for (int i = 0; i < text.size(); ++i) {
+    if (text[i] == '&' && i + 1 < text.size()) ++i;  // "&x" -> "x", "&&" -> "&"
+    result += text[i];
+  }
+  return result;
+}

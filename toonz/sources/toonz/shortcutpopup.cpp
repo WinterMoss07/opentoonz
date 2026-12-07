@@ -89,12 +89,7 @@ public:
     updateText();
   }
   void updateText() {
-    QString text = m_action->text();
-    // removing accelerator key indicator
-    QRegularExpression regex("&([^& ])");
-    text = text.replace(regex, "\\1");
-    // removing doubled &s
-    text = text.replace("&&", "&");
+    QString text = removeMnemonics(m_action->text());
     setText(0, text);
     QString shortcut = m_action->shortcut().toString();
     setText(1, shortcut);

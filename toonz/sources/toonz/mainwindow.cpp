@@ -2684,7 +2684,7 @@ void MainWindow::defineActions() {
   createAction(MI_PaintBrushLines, QT_TR_NOOP("Paint Brush - Lines"), "",
                ToolCommandType, "paintbrush_mode_lines");
   createAction(MI_PaintBrushLinesAndAreas,
-               QT_TR_NOOP("Paint Brush - Lines & Areas"), "", ToolCommandType,
+               QT_TR_NOOP("Paint Brush - Lines && Areas"), "", ToolCommandType,
                "paintbrush_mode_lines_areas");
 
   /*-- Fill tool + type/mode switching shortcuts --*/
@@ -2706,7 +2706,7 @@ void MainWindow::defineActions() {
                ToolCommandType, "fill_mode_areas");
   createAction(MI_FillLines, QT_TR_NOOP("Fill Tool - Lines"), "",
                ToolCommandType, "fill_mode_lines");
-  createAction(MI_FillLinesAndAreas, QT_TR_NOOP("Fill Tool - Lines & Areas"),
+  createAction(MI_FillLinesAndAreas, QT_TR_NOOP("Fill Tool - Lines && Areas"),
                "", ToolCommandType, "fill_mode_lines_areas");
 
   /*-- Eraser tool + type switching shortcuts --*/
@@ -2750,7 +2750,7 @@ void MainWindow::defineActions() {
   createAction(MI_PickStyleLines, QT_TR_NOOP("Style Picker Tool - Lines"), "",
                ToolCommandType, "stylepicker_lines");
   createAction(MI_PickStyleLinesAndAreas,
-               QT_TR_NOOP("Style Picker Tool - Lines & Areas"), "",
+               QT_TR_NOOP("Style Picker Tool - Lines && Areas"), "",
                ToolCommandType, "stylepicker_lines_areas");
 
   /*-- RGB Picker tool + type switching shortcuts --*/
