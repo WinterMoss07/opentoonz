@@ -548,11 +548,17 @@ void PaintBrushTool::leftButtonDown(const TPointD &pos, const TMouseEvent &e) {
   if (m_colorType.getValue() == AREAS) m_colorTypeBrush = PAINT;
   if (m_colorType.getValue() == ALL) m_colorTypeBrush = INKNPAINT;
 
+  // Selective, Empty Only, Lock Alpha and Paint by Filling only apply to
+  // areas: they are hidden in Lines mode, but their shortcuts still toggle
+  // them.
+  bool areaOptions = m_colorTypeBrush != INK;
+  bool selective   = areaOptions && m_selective.getValue();
+
   if (TToonzImageP ti = image) {
     TRasterCM32P ras = ti->getRaster();
     if (ras) {
       int pickedStyle = 0;
-      if (m_pick.getValue() || m_selective.getValue()) {
+      if (m_pick.getValue() || selective) {
         TApplication *app = getApplication();
         pickedStyle       = pick(ti, pos,
                            app->getCurrentFrame()->isEditingLevel()
@@ -570,8 +576,10 @@ void PaintBrushTool::leftButtonDown(const TPointD &pos, const TMouseEvent &e) {
       m_rasterTrack         = new RasterStrokeGenerator(
           ras, PAINTBRUSH, m_colorTypeBrush, styleId,
           TThickPoint(m_mousePos + convert(ras->getCenter()), thickness),
-          m_selective.getValue(), pickedStyle, m_modifierLockAlpha.getValue(),
-          m_fillingMode.getValue(), m_emptyOnly.getValue());
+          selective, pickedStyle,
+          areaOptions && m_modifierLockAlpha.getValue(),
+          areaOptions && m_fillingMode.getValue(),
+          areaOptions && m_emptyOnly.getValue());
       /*-- 現在のFidを記憶 --*/
       m_workingFrameId = getFrameId();
       m_tileSaver->save(m_rasterTrack->getLastRect());
