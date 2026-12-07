@@ -2,6 +2,8 @@
 
 #include "pane.h"
 
+#include <algorithm>
+
 // Tnz6 includes
 #include "tapp.h"
 #include "mainwindow.h"
@@ -784,8 +786,13 @@ void TPanelTitleBar::paintEvent(QPaintEvent *) {
   }
 
   if (dw->getOrientation() == TDockWidget::vertical) {
+    // Stop the title before the first right-anchored widget (#3844).
+    int textRight = rect.width() - 50;
+    for (const auto &[pos, widget] : m_buttons)
+      if (pos.x() < 0 && widget->isVisible())
+        textRight = std::min(textRight, widget->x() - 4);
     const QString titleText = painter.fontMetrics().elidedText(
-        dw->windowTitle(), Qt::ElideRight, rect.width() - 50);
+        dw->windowTitle(), Qt::ElideRight, std::max(0, textRight - 8));
 
     painter.setBrush(Qt::NoBrush);
     painter.setPen(isPanelActive ? m_activeTitleColor : m_titleColor);
@@ -912,10 +919,38 @@ void TPanelTitleBar::add(const QPoint &pos, QWidget *widget) {
 
 void TPanelTitleBar::resizeEvent(QResizeEvent *e) {
   QWidget::resizeEvent(e);
+  layoutButtons();
+}
+
+//-----------------------------------------------------------------------------
+// Widgets are placed from the left (x >= 0) or from the right edge (x < 0).
+// When the bar is too narrow they overlapped (#3844): right-anchored widgets
+// that would cover the left ones are hidden, those closest to the left
+// first, and shown again once there is room. Widgets hidden by their owner
+// are left alone.
+
+void TPanelTitleBar::layoutButtons() {
+  static const char *hiddenProp = "_titleBarNoRoom";
+  auto isOwnerHidden = [&](QWidget *w) {
+    return w->isHidden() && !w->property(hiddenProp).toBool();
+  };
+
+  int leftEdge = 0;
   for (const auto &[pos, widget] : m_buttons) {
-    QPoint p = pos;
-    if (p.x() < 0) p.setX(p.x() + width());
+    if (pos.x() < 0 || isOwnerHidden(widget)) continue;
+    widget->move(pos);
+    leftEdge = std::max(leftEdge, pos.x() + widget->width());
+  }
+
+  for (const auto &[pos, widget] : m_buttons) {
+    if (pos.x() >= 0 || isOwnerHidden(widget)) continue;
+    QPoint p(pos.x() + width(), pos.y());
     widget->move(p);
+    bool fits = (p.x() >= leftEdge);
+    if (fits == widget->property(hiddenProp).toBool()) {
+      widget->setProperty(hiddenProp, !fits);
+      widget->setVisible(fits);
+    }
   }
 }
 

@@ -249,6 +249,8 @@ protected:
   void mouseDoubleClickEvent(QMouseEvent *) override;
 
 private:
+  void layoutButtons();
+
   bool m_closeButtonHighlighted;
   std::vector<std::pair<QPoint, QWidget *>> m_buttons;
 
