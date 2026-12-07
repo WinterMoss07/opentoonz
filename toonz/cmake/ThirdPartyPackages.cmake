@@ -15,9 +15,9 @@ set(OT_TP_QT_SHA256  1f44a10c21d674585af711604ad76f6ba8535ca634b7bbc08ac88569ca3
 
 # zlib-ng, libdeflate, zstd, libjpeg-turbo, libpng, libtiff, tinyexr and the
 # Boost headers, static, /MD
-set(OT_TP_LIBS_TAG    libs-1)
+set(OT_TP_LIBS_TAG    libs-2)
 set(OT_TP_LIBS_NAME   libs-msvc2019_64)
-set(OT_TP_LIBS_SHA256 5d608dbc91c284f8c0b1b16bbd5d1af656f811f23aec3b3a91d1238c968f1da1)
+set(OT_TP_LIBS_SHA256 988a929ef5a353a4add323053b5b549738983d5a754379e2be8a4204d31c2dab)
 
 # ffmpeg.exe and ffprobe.exe, shipped in the ffmpeg folder of the package
 set(OT_TP_FFMPEG_TAG    ffmpeg-9.1-1)

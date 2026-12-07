@@ -140,8 +140,11 @@ void ExrReader::open(FILE* file) {
       h->part_type == EXR_PART_DEEP_TILED)
     throw std::string("Deep EXR files are not supported");
   if (h->compression == EXR_COMPRESSION_DWAA ||
-      h->compression == EXR_COMPRESSION_DWAB)
-    throw std::string("DWAA and DWAB compressed EXR files are not supported");
+      h->compression == EXR_COMPRESSION_DWAB ||
+      h->compression == EXR_COMPRESSION_HTJ2K256 ||
+      h->compression == EXR_COMPRESSION_HTJ2K32)
+    throw std::string(
+        "DWAA, DWAB and HTJ2K compressed EXR files are not supported");
   const exr_box2i& dw = h->data_window;
   if (h->num_channels < 1 || dw.max_x < dw.min_x || dw.max_y < dw.min_y)
     throw std::string("Invalid EXR header");
