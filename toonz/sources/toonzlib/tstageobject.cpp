@@ -1584,8 +1584,12 @@ void TStageObject::loadData(TIStream &is) {
       if (m_camera) m_camera->setRes(res);
     }
     //***** camera parameters toonz 6.1 ******** november 2009
-    else if (tagName == "camera")
-      m_camera->loadData(is);
+    else if (tagName == "camera") {
+      if (m_camera)
+        m_camera->loadData(is);
+      else
+        TCamera().loadData(is);
+    }
     else if (tagName == "groupIds") {
       int groupId;
       while (!is.eos()) {
