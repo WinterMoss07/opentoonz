@@ -23,9 +23,9 @@ TMsgCore::TMsgCore() : m_tcpServer(0), m_clientSocket(0) {}
 
 void TMsgCore::OnNewConnection()  // server side
 {
-  QTcpSocket *socket;
-  if (m_tcpServer) socket = m_tcpServer->nextPendingConnection();
-  assert(socket);
+  QTcpSocket *socket =
+      m_tcpServer ? m_tcpServer->nextPendingConnection() : nullptr;
+  if (!socket) return;
 
   bool ret = connect(socket, SIGNAL(readyRead()), SLOT(OnReadyRead()));
   ret = ret && connect(socket, SIGNAL(disconnected()), SLOT(OnDisconnected()));
