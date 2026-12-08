@@ -87,6 +87,8 @@ TOutputProperties::~TOutputProperties() {
 //-------------------------------------------------------------------
 
 TOutputProperties &TOutputProperties::operator=(const TOutputProperties &src) {
+  if (this == &src) return *this;
+
   m_path        = src.m_path;
   m_from        = src.m_from;
   m_to          = src.m_to;
@@ -105,6 +107,7 @@ TOutputProperties &TOutputProperties::operator=(const TOutputProperties &src) {
 
   std::for_each(m_formatProperties.begin(), m_formatProperties.end(),
                 ::deleteValue);
+  m_formatProperties.clear();
 
   std::map<std::string, TPropertyGroup *>::const_iterator sft,
       sfEnd = src.m_formatProperties.end();
