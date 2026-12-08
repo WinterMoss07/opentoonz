@@ -680,7 +680,7 @@ public:
                                  : 0;
     return sizeof(*this) +
            m_regionFillInformation->capacity() *
-               sizeof(m_regionFillInformation) +
+               sizeof((*m_regionFillInformation)[0]) +
            500 + size;
   }
 };
