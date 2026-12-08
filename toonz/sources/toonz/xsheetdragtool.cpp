@@ -1918,8 +1918,11 @@ public:
       , m_enabled(false) {
     TXshColumn *column           = viewer->getXsheet()->getColumn(m_index);
     m_enabled                    = column != 0 && !column->isLocked();
-    TXshSoundColumn *soundColumn = column->getSoundColumn();
-    assert(soundColumn);
+    TXshSoundColumn *soundColumn = column ? column->getSoundColumn() : 0;
+    if (!soundColumn) {
+      m_enabled = false;
+      return;
+    }
     if (soundColumn->isPlaying()) {
       viewer->update();
       // soundColumn->stop();
