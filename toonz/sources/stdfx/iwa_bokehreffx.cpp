@@ -50,7 +50,7 @@ void Iwa_BokehRefFx::setDepthRaster(const RASTER srcRas, unsigned char* dstMem,
                     (double)pix->b * 0.11) /
                    (double)PIXEL::maxChannelValue;
       // convert to unsigned char
-      (*depth_p) = (unsigned char)(val * (double)UCHAR_MAX + 0.5);
+      (*depth_p) = (unsigned char)tround(val * (double)UCHAR_MAX);
     }
   }
 }
@@ -66,7 +66,7 @@ void Iwa_BokehRefFx::setDepthRasterGray(const RASTER srcRas,
       // normalize brightness to 0-1
       double val = (double)pix->value / (double)PIXEL::maxChannelValue;
       // convert to unsigned char
-      (*depth_p) = (unsigned char)(val * (double)UCHAR_MAX + 0.5);
+      (*depth_p) = (unsigned char)tround(val * (double)UCHAR_MAX);
     }
   }
 }
@@ -154,8 +154,7 @@ void Iwa_BokehRefFx::doCompute(TTile& tile, double frame,
                                          tile.getRaster()->getLy()));
   rectOut = rectOut.enlarge(static_cast<double>(margin));
 
-  TDimensionI dimOut(static_cast<int>(rectOut.getLx() + 0.5),
-                     static_cast<int>(rectOut.getLy() + 0.5));
+  TDimensionI dimOut(tround(rectOut.getLx()), tround(rectOut.getLy()));
 
   // Enlarge the size to the "fast size" for kissfft which has no factors other
   // than 2,3, or 5.
@@ -197,8 +196,7 @@ void Iwa_BokehRefFx::doCompute(TTile& tile, double frame,
   TTile irisTile;
   m_iris->allocateAndCompute(
       irisTile, irisBBox.getP00(),
-      TDimension(static_cast<int>(irisBBox.getLx() + 0.5),
-                 static_cast<int>(irisBBox.getLy() + 0.5)),
+      TDimension(tround(irisBBox.getLx()), tround(irisBBox.getLy())),
       tile.getRaster(), frame, settings);
 
   // cancel check

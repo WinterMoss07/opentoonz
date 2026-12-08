@@ -629,8 +629,8 @@ void LutManager::convert(TPixel32& col) {
   float g = (float)col.g / 255.0;
   float b = (float)col.b / 255.0;
   convert(r, g, b);
-  col = TPixel32((int)(r * 255.0 + 0.5), (int)(g * 255.0 + 0.5),
-                 (int)(b * 255.0 + 0.5), col.m);
+  col =
+      TPixel32(tround(r * 255.0), tround(g * 255.0), tround(b * 255.0), col.m);
 }
 
 //-----------------------------------------------------------------------------

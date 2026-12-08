@@ -207,7 +207,7 @@ void doLayerBlending(PIXEL *pixin, PIXEL *pixout, CHANNEL *pixmatte, int inLx,
   double CROP_VAL    = PIXEL::maxChannelValue;
   CHANNEL U_CROP_VAL = PIXEL::maxChannelValue;
 
-  int const_transp = CROP_VAL * transp + 0.5;
+  int const_transp = tround(CROP_VAL * transp);
   double val_r, val_g, val_b, val_m;
   int blur_val;
 
@@ -223,8 +223,8 @@ void doLayerBlending(PIXEL *pixin, PIXEL *pixout, CHANNEL *pixmatte, int inLx,
       if (pixin->m != 0)  // where the image is transparent, no shadow
       {
         blur_val     = *(pixmatte + dy * inLx + dx);
-        shadow_matte = (blur_val) ? (int)((CROP_VAL - blur_val) * transp + 0.5)
-                                  : const_transp;
+        shadow_matte =
+            (blur_val) ? tround((CROP_VAL - blur_val) * transp) : const_transp;
 
         k     = (double)(CROP_VAL - shadow_matte) / CROP_VAL;
         val_r = pixin->r * k + 0.5;

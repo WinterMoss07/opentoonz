@@ -291,8 +291,8 @@ void ino_radial_blur::doCompute(TTile &tile, double frame,
   this->m_input->allocateAndCompute(
       enlarge_tile, tile_with_margin.getP00(),
       TDimensionI(/* Pixel単位で四捨五入 */
-                  static_cast<int>(tile_with_margin.getLx() + 0.5),
-                  static_cast<int>(tile_with_margin.getLy() + 0.5)),
+                  tround(tile_with_margin.getLx()),
+                  tround(tile_with_margin.getLy())),
       tile.getRaster(), frame, ri);
   /*------ 参照画像生成 --------------------------------------*/
   TTile refer_tile;

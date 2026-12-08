@@ -785,8 +785,8 @@ void Iwa_MotionBlurCompFx::doCompute(TTile &tile, double frame,
   //	" Bottom:"<<marginBottom<<" Top:"<<marginTop<<std::endl;
 
   TDimensionI enlargedDimIn(/* Rounded to the nearest Pixel */
-                            (int)(enlargedBBox.getLx() + 0.5),
-                            (int)(enlargedBBox.getLy() + 0.5));
+                            tround(enlargedBBox.getLx()),
+                            tround(enlargedBBox.getLy()));
 
   TTile enlarge_tile;
   m_input->allocateAndCompute(enlarge_tile, enlargedBBox.getP00(),

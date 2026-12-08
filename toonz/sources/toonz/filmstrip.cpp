@@ -1858,12 +1858,10 @@ void Filmstrip::onSliderMoved(int val) {
   int oneFrameWidth =
       m_frames->getIconSize().width() + fs_frameSpacing + fs_iconMarginLR;
   if (m_isVertical) {
-    int tmpVal =
-        (int)((float)val / (float)oneFrameHeight + 0.5f) * oneFrameHeight;
+    int tmpVal = tround((float)val / (float)oneFrameHeight) * oneFrameHeight;
     m_frameArea->verticalScrollBar()->setValue(tmpVal);
   } else {
-    int tmpVal =
-        (int)((float)val / (float)oneFrameWidth + 0.5f) * oneFrameWidth;
+    int tmpVal = tround((float)val / (float)oneFrameWidth) * oneFrameWidth;
     m_frameArea->horizontalScrollBar()->setValue(tmpVal);
   }
 }

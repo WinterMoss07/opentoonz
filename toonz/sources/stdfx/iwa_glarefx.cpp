@@ -301,8 +301,7 @@ void Iwa_GlareFx::doCompute(TTile& tile, double frame,
     // Compute the iris tile.
     m_iris->allocateAndCompute(
         irisTile, irisBBox.getP00(),
-        TDimension(static_cast<int>(irisBBox.getLx() + 0.5),
-                   static_cast<int>(irisBBox.getLy() + 0.5)),
+        TDimension(tround(irisBBox.getLx()), tround(irisBBox.getLy())),
         tile.getRaster(), frame, settings);
     irisRas = irisTile.getRaster();
   } else {
@@ -416,8 +415,7 @@ void Iwa_GlareFx::doCompute(TTile& tile, double frame,
                                           tile.getRaster()->getLy()));
   _rectOut = _rectOut.enlarge(static_cast<double>(dimIris / 2));
 
-  TDimensionI dimOut(static_cast<int>(_rectOut.getLx() + 0.5),
-                     static_cast<int>(_rectOut.getLy() + 0.5));
+  TDimensionI dimOut(tround(_rectOut.getLx()), tround(_rectOut.getLy()));
 
   // Enlarge the size to the "fast size" for kissfft which has no factors other
   // than 2,3, or 5.

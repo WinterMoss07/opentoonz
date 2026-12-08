@@ -194,8 +194,8 @@ void ino_hls_noise::doCompute(TTile &tile, double frame,
   /*--- カメラの範囲をノイズを掛ける範囲としておく(余白含ず) -*/
   int camera_x = 0;
   int camera_y = 0;
-  int camera_w = static_cast<int>(rend_sets.m_cameraBox.getLx() + 0.5);
-  int camera_h = static_cast<int>(rend_sets.m_cameraBox.getLy() + 0.5);
+  int camera_w = tround(rend_sets.m_cameraBox.getLx());
+  int camera_h = tround(rend_sets.m_cameraBox.getLy());
   /*--- カメラ範囲外へのmargin付き(たぶん)はノイズ範囲から外す -*/
   const int margin_w = tile.getRaster()->getLx() - camera_w;
   const int margin_h = tile.getRaster()->getLy() - camera_h;

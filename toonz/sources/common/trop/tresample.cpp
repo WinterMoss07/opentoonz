@@ -205,14 +205,14 @@ inline double affMV2(const TAffine &aff, double v1, double v2) {
 #ifndef USE_DOUBLE_TO_INT
 #define ROUND(x)                                                               \
   ((int)(((int)(-0.9F) == 0 && (x) < 0.0F) ? ((x)-0.5F) : ((x) + 0.5F)))
-#define ROUNDP(x) ((int)((x) + 0.5F))
+#define ROUNDP(x) ROUND(x)
 #define FLOOR(x) ((int)(x) > (x) ? (int)(x)-1 : (int)(x))
 #define CEIL(x) ((int)(x) < (x) ? (int)(x) + 1 : (int)(x))
 #else
 #define ROUND(x)                                                               \
   (DOUBLE_TO_INT32(((int)(-0.9F) == 0 && (x) < 0.0F) ? ((x)-0.5F)              \
                                                      : ((x) + 0.5F)))
-#define ROUNDP(x) (DOUBLE_TO_INT32((x) + 0.5F))
+#define ROUNDP(x) ROUND(x)
 #define FLOOR(x)                                                               \
   (DOUBLE_TO_INT32(x) > (x) ? DOUBLE_TO_INT32(x) - 1 : DOUBLE_TO_INT32(x))
 #define CEIL(x)                                                                \

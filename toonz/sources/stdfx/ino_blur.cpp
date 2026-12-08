@@ -199,8 +199,7 @@ TTile &tile
   this->m_input->allocateAndCompute(
       enlarge_tile, bBox.getP00(),
       TDimensionI(/* Pixel単位に四捨五入 */
-                  static_cast<int>(bBox.getLx() + 0.5),
-                  static_cast<int>(bBox.getLy() + 0.5)),
+                  tround(bBox.getLx()), tround(bBox.getLy())),
       tile.getRaster(), frame, rend_sets);
 
   /*------ 参照画像生成 --------------------------------------*/

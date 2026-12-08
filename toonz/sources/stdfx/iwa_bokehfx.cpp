@@ -148,8 +148,7 @@ void Iwa_BokehFx::doCompute(TTile& tile, double frame,
                                           tile.getRaster()->getLy()));
   _rectOut = _rectOut.enlarge(static_cast<double>(margin));
 
-  TDimensionI dimOut(static_cast<int>(_rectOut.getLx() + 0.5),
-                     static_cast<int>(_rectOut.getLy() + 0.5));
+  TDimensionI dimOut(tround(_rectOut.getLx()), tround(_rectOut.getLy()));
 
   // Enlarge the size to the "fast size" for kissfft which has no factors other
   // than 2,3, or 5.
@@ -187,8 +186,7 @@ void Iwa_BokehFx::doCompute(TTile& tile, double frame,
   TTile irisTile;
   m_iris->allocateAndCompute(
       irisTile, irisBBox.getP00(),
-      TDimension(static_cast<int>(irisBBox.getLx() + 0.5),
-                 static_cast<int>(irisBBox.getLy() + 0.5)),
+      TDimension(tround(irisBBox.getLx()), tround(irisBBox.getLy())),
       tile.getRaster(), frame, settings);
 
   double masterGamma;

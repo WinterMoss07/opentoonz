@@ -55,9 +55,9 @@ typedef struct {
 
 #define I_ROUND(x)                                                             \
   ((int)(((int)(-0.9F) == 0 && (x) < 0.0F) ? ((x)-0.5F) : ((x) + 0.5F)))
-#define I_ROUNDP(x) ((int)((x) + 0.5F))
-#define UC_ROUND(x) ((unsigned char)((x) + 0.5F))
-#define US_ROUND(x) ((unsigned short)((x) + 0.5F))
+#define I_ROUNDP(x) I_ROUND(x)
+#define UC_ROUND(x) ((unsigned char)I_ROUND(x))
+#define US_ROUND(x) ((unsigned short)I_ROUND(x))
 
 #define I_CUT_0_255(x) ((x) < 0 ? 0 : ((x) > 255 ? 255 : (x)))
 #define I_CUT_0_65535(x) ((x) < 0 ? 0 : ((x) > 65535 ? 65535 : (x)))

@@ -99,10 +99,9 @@ public:
   int get_render_margin(const double frame, const TAffine &affine) {
     TPointD rend_vect;
     this->get_render_vector(frame, affine, rend_vect);
-    return static_cast<int>(ceil((fabs(rend_vect.x) < fabs(rend_vect.y))
-                                     ? fabs(rend_vect.y)
-                                     : fabs(rend_vect.x)) +
-                            0.5);
+    return tround(ceil((fabs(rend_vect.x) < fabs(rend_vect.y))
+                           ? fabs(rend_vect.y)
+                           : fabs(rend_vect.x)));
   }
   void get_render_enlarge(const double frame, const TAffine &affine,
                           TRectD &bBox) {
@@ -253,10 +252,9 @@ void ino_motion_blur::doCompute(TTile &tile, double frame,
   TPointD rend_vect;
   this->get_render_vector(frame, rend_sets.m_affine, rend_vect);
   /* ------ 参照マージンの大きさを得る ---------------------- */
-  const int margin = static_cast<int>(
-      ceil((fabs(rend_vect.x) < fabs(rend_vect.y)) ? fabs(rend_vect.y)
-                                                   : fabs(rend_vect.x)) +
-      0.5);
+  const int margin =
+      tround(ceil((fabs(rend_vect.x) < fabs(rend_vect.y)) ? fabs(rend_vect.y)
+                                                          : fabs(rend_vect.x)));
   /* ------ 参照マージン含めた画像を生成 -------------------- */
   TRectD bBox =
       TRectD(tile.m_pos /* Render画像上(Pixel単位)の位置 */
@@ -271,8 +269,7 @@ void ino_motion_blur::doCompute(TTile &tile, double frame,
   this->m_input->allocateAndCompute(
       enlarge_tile, bBox.getP00(),
       TDimensionI(/* Pixel単位のdouble -> intにしてセット */
-                  static_cast<int>(bBox.getLx() + 0.5),
-                  static_cast<int>(bBox.getLy() + 0.5)),
+                  tround(bBox.getLx()), tround(bBox.getLy())),
       tile.getRaster(), frame, rend_sets);
 
   /* ------ 保存すべき画像メモリを塗りつぶしクリア ---------- */

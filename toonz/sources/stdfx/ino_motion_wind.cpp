@@ -159,7 +159,7 @@ public:
     const double length_max =
         this->m_length_max->getValue(frame) * mm2scale_shrink_pixel;
     const int enlarge_pixel =
-        (int)(ceil((length_min < length_max) ? length_max : length_min) + 0.5);
+        tround(ceil((length_min < length_max) ? length_max : length_min));
     return TRasterFx::memorySize(rect.enlarge(enlarge_pixel), info.m_bpp);
   }
   void doCompute(TTile &tile, double frame,
@@ -358,7 +358,7 @@ void ino_motion_wind::doCompute(TTile &tile, double frame,
                          tile.getRaster()->getLx(), tile.getRaster()->getLy()));
   /* BBoxの拡大 Pixel単位 */
   const int enlarge_pixel =
-      (int)(ceil((length_min < length_max) ? length_max : length_min) + 0.5);
+      tround(ceil((length_min < length_max) ? length_max : length_min));
   enlarge_rect = enlarge_rect.enlarge(enlarge_pixel);
 
   /*	void TRasterFx::allocateAndCompute(
@@ -380,8 +380,7 @@ void ino_motion_wind::doCompute(TTile &tile, double frame,
   this->m_input->allocateAndCompute(
       enlarge_tile, enlarge_rect.getP00(),
       TDimensionI(/* Pixel単位のdouble -> intにしてセット */
-                  (int)(enlarge_rect.getLx() + 0.5),
-                  (int)(enlarge_rect.getLy() + 0.5)),
+                  tround(enlarge_rect.getLx()), tround(enlarge_rect.getLy())),
       tile.getRaster(), frame, rend_sets);
 
   /* ------ 保存すべき画像メモリを塗りつぶしクリア ---------- */
@@ -398,8 +397,7 @@ void ino_motion_wind::doCompute(TTile &tile, double frame,
         ,
         enlarge_rect.getP00(),
         TDimensionI(/* Pixel単位のdouble -> intにしてセット */
-                    (int)(enlarge_rect.getLx() + 0.5),
-                    (int)(enlarge_rect.getLy() + 0.5)),
+                    tround(enlarge_rect.getLx()), tround(enlarge_rect.getLy())),
         tile.getRaster(), frame, rend_sets);
   }
 

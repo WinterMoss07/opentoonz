@@ -60,13 +60,13 @@ void doLocalTransparency(TRasterPT<T> out, TRasterPT<T> src, TRasterPT<T> ref,
     while (outPix < endPix) {
       double local_transp = 1 - (Q::from(*refPix).value) * factor;
       if (local_transp > 0.0) {
-        int val   = (int)(local_transp * srcPix->r + 0.5);
+        int val   = tround(local_transp * srcPix->r);
         outPix->r = (P)((val < cropVal) ? val : cropVal);
-        val       = (int)(local_transp * srcPix->g + 0.5);
+        val       = tround(local_transp * srcPix->g);
         outPix->g = (P)((val < cropVal) ? val : cropVal);
-        val       = (int)(local_transp * srcPix->b + 0.5);
+        val       = tround(local_transp * srcPix->b);
         outPix->b = (P)((val < cropVal) ? val : cropVal);
-        val       = (int)(local_transp * srcPix->m + 0.5);
+        val       = tround(local_transp * srcPix->m);
         outPix->m = (P)((val < cropVal) ? val : cropVal);
       } else {
         outPix->r = outPix->g = outPix->b = outPix->m = 0;

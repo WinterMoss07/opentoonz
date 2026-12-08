@@ -94,7 +94,7 @@ typedef struct { double x, y; } TDPOINT;
 #define ROUND(x)                                                               \
   ((int)(((int)(-0.9F) == 0 && (x) < 0.0F) ? ((x)-0.5F) : ((x) + 0.5F)))
 /* solo per argomenti positivi: */
-#define ROUNDP(x) ((int)((x) + 0.5F))
+#define ROUNDP(x) ROUND(x)
 
 /* equivalenti a (int)floor() e (int)ceil() (ma piu' veloci)
    solo se la risoluzione dell'argomento e' inferiore ad 1 */

@@ -114,7 +114,7 @@ inline int tround(double x) {
 /*! roundp(x) is like round(x), but the result if x<0 is
     platform dependent
         /sa round() */
-inline int troundp(double x) { return ((int)((x) + 0.5F)); }
+inline int troundp(double x) { return (tround((x))); }
 
 /*! byteFromUshort(u) converts integer from [0..65535] to [0..255] */
 inline UCHAR byteFromUshort(USHORT u) {

@@ -173,7 +173,7 @@ Pixelの半分幅足す(+0.5)	|-------->
 直径(+1)		<-------|-------|------->
 -->odd_diameter
   */
-  return (static_cast<int>(ceil(outer_radius + 0.5) + 0.5) - 1) * 2 + 1;
+  return ((int)std::lround(ceil(outer_radius + 0.5)) - 1) * 2 + 1;
 }
 const double igs::maxmin::outer_radius_from_radius(
     const double radius, const double smooth_outer_range) {

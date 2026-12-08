@@ -380,14 +380,14 @@ static void do_convert(const TRaster32P &dst, const TRasterFP &src) {
     TPixelF *inPix    = src->pixels(y);
     TPixelF *inEndPix = inPix + lx;
     for (; inPix < inEndPix; ++outPix, ++inPix) {
-      outPix->r = (TPixel32::Channel)(
-          clamp01(inPix->r) * (float)TPixel32::maxChannelValue + 0.5f);
-      outPix->g = (TPixel32::Channel)(
-          clamp01(inPix->g) * (float)TPixel32::maxChannelValue + 0.5f);
-      outPix->b = (TPixel32::Channel)(
-          clamp01(inPix->b) * (float)TPixel32::maxChannelValue + 0.5f);
-      outPix->m = (TPixel32::Channel)(
-          clamp01(inPix->m) * (float)TPixel32::maxChannelValue + 0.5f);
+      outPix->r = (TPixel32::Channel)tround(clamp01(inPix->r) *
+                                            (float)TPixel32::maxChannelValue);
+      outPix->g = (TPixel32::Channel)tround(clamp01(inPix->g) *
+                                            (float)TPixel32::maxChannelValue);
+      outPix->b = (TPixel32::Channel)tround(clamp01(inPix->b) *
+                                            (float)TPixel32::maxChannelValue);
+      outPix->m = (TPixel32::Channel)tround(clamp01(inPix->m) *
+                                            (float)TPixel32::maxChannelValue);
     }
   }
 }
@@ -405,14 +405,14 @@ static void do_convert(const TRaster64P &dst, const TRasterFP &src) {
     TPixelF *inPix    = src->pixels(y);
     TPixelF *inEndPix = inPix + lx;
     for (; inPix < inEndPix; ++outPix, ++inPix) {
-      outPix->r = (TPixel64::Channel)(
-          clamp01(inPix->r) * (float)TPixel64::maxChannelValue + 0.5f);
-      outPix->g = (TPixel64::Channel)(
-          clamp01(inPix->g) * (float)TPixel64::maxChannelValue + 0.5f);
-      outPix->b = (TPixel64::Channel)(
-          clamp01(inPix->b) * (float)TPixel64::maxChannelValue + 0.5f);
-      outPix->m = (TPixel64::Channel)(
-          clamp01(inPix->m) * (float)TPixel64::maxChannelValue + 0.5f);
+      outPix->r = (TPixel64::Channel)tround(clamp01(inPix->r) *
+                                            (float)TPixel64::maxChannelValue);
+      outPix->g = (TPixel64::Channel)tround(clamp01(inPix->g) *
+                                            (float)TPixel64::maxChannelValue);
+      outPix->b = (TPixel64::Channel)tround(clamp01(inPix->b) *
+                                            (float)TPixel64::maxChannelValue);
+      outPix->m = (TPixel64::Channel)tround(clamp01(inPix->m) *
+                                            (float)TPixel64::maxChannelValue);
     }
   }
 }

@@ -431,8 +431,7 @@ void Iwa_SoapBubbleFx::doCompute(TTile& tile, double frame,
                                                  tile.getRaster()->getLy()));
     // Compute the thickness tile.
     TTile thicknessTile;
-    TDimension thickDim(static_cast<int>(thickBBox.getLx() + 0.5),
-                        static_cast<int>(thickBBox.getLy() + 0.5));
+    TDimension thickDim(tround(thickBBox.getLx()), tround(thickBBox.getLy()));
     m_input->allocateAndCompute(thicknessTile, thickBBox.getP00(), thickDim,
                                 tile.getRaster(), frame, settings);
 

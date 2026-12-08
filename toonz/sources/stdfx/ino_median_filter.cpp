@@ -146,7 +146,7 @@ void ino_median_filter::doCompute(TTile &tile, double frame,
              TDimensionD(/* int --> doubleにしてセット */
                          tile.getRaster()->getLx(), tile.getRaster()->getLy()));
   /* BBoxの拡大 Pixel単位 */
-  const int enlarge_pixel = (int)(ceil(radius) + 0.5);
+  const int enlarge_pixel = tround(ceil(radius));
   enlarge_rect            = enlarge_rect.enlarge(enlarge_pixel);
 
   /*	void TRasterFx::allocateAndCompute(
@@ -168,8 +168,7 @@ void ino_median_filter::doCompute(TTile &tile, double frame,
   this->m_input->allocateAndCompute(
       enlarge_tile, enlarge_rect.getP00(),
       TDimensionI(/* Pixel単位のdouble -> intにしてセット */
-                  (int)(enlarge_rect.getLx() + 0.5),
-                  (int)(enlarge_rect.getLy() + 0.5)),
+                  tround(enlarge_rect.getLx()), tround(enlarge_rect.getLy())),
       tile.getRaster(), frame, rend_sets);
 
   /*------ 参照画像生成 --------------------------------------*/

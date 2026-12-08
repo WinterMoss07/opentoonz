@@ -388,9 +388,8 @@ TPixelF toPixelF(const TPixelGR8 &src) {
 namespace {
 template <class T, class Q>
 Q toLin(Q val, double gamma) {
-  return (Q)((T::maxChannelValue)*std::pow(
-                 (double)val / (double)(T::maxChannelValue), gamma) +
-             0.5);
+  return (Q)tround((T::maxChannelValue)*std::pow(
+      (double)val / (double)(T::maxChannelValue), gamma));
 }
 template <>
 float toLin<TPixelF, float>(float val, double gamma) {

@@ -743,8 +743,7 @@ Convert a TRectD into a TRect
 */
 
 inline TRect convert(const TRectD &r) {
-  return TRect((int)(r.x0 + 0.5), (int)(r.y0 + 0.5), (int)(r.x1 + 0.5),
-               (int)(r.y1 + 0.5));
+  return TRect(tround(r.x0), tround(r.y0), tround(r.x1), tround(r.y1));
 }
 /*!
 \relates TRectT

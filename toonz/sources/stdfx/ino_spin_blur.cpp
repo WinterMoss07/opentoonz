@@ -252,8 +252,7 @@ void ino_spin_blur::doCompute(TTile &tile, double frame,
   this->m_input->allocateAndCompute(
       enlarge_tile, bBox.getP00(),
       TDimensionI(/* Pixel単位で四捨五入 */
-                  static_cast<int>(bBox.getLx() + 0.5),
-                  static_cast<int>(bBox.getLy() + 0.5)),
+                  tround(bBox.getLx()), tround(bBox.getLy())),
       tile.getRaster(), frame, ri);
   /*------ 参照画像生成 --------------------------------------*/
   TTile refer_tile;

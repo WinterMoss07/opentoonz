@@ -460,7 +460,7 @@ public:
   void process(const TRasterP &up, const TRasterP &down,
                double frame) override {
     double value     = 0.01 * m_value->getValue(frame);
-    UCHAR matteValue = (UCHAR)(value * 255.0 + 0.5);
+    UCHAR matteValue = (UCHAR)tround(value * 255.0);
 
     TRop::crossDissolve(up, down, down, matteValue);
   }

@@ -469,7 +469,7 @@ void BokehUtils::setDepthRaster(const RASTER& srcRas, unsigned char* dstMem,
       val = std::min(1., std::max(0., val));
 
       // convert to unsigned char
-      (*depth_p) = (unsigned char)(val * (double)UCHAR_MAX + 0.5);
+      (*depth_p) = (unsigned char)tround(val * (double)UCHAR_MAX);
     }
   }
 }

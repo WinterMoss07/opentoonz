@@ -248,8 +248,7 @@ void Iwa_BloomFx::doCompute(TTile &tile, double frame,
   TRectD _rect(tile.m_pos, TDimensionD(tile.getRaster()->getLx(),
                                        tile.getRaster()->getLy()));
   _rect = _rect.enlarge(static_cast<double>(margin));
-  TDimensionI dimSrc(static_cast<int>(_rect.getLx() + 0.5),
-                     static_cast<int>(_rect.getLy() + 0.5));
+  TDimensionI dimSrc(tround(_rect.getLx()), tround(_rect.getLy()));
 
   // obtain the source tile
   TTile sourceTile;

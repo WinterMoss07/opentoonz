@@ -143,19 +143,17 @@ of the ray we're tracing
         // Write the corresponding destination pixel
         if (lightness > 0.0) {
           if (radius == 0.0) {
-            value = (int)(factor * lightness /
-                              (rayPos.x *
-                               pow((double)(sq(rayPos.x) + sq(rayPos.y) + sq_z),
-                                   decay)) +
-                          0.5);  // * ^-d...  0.5 rounds
+            value = tround(
+                factor * lightness /
+                (rayPos.x * pow((double)(sq(rayPos.x) + sq(rayPos.y) + sq_z),
+                                decay)));  // * ^-d...  0.5 rounds
           } else {
             double ratio = std::max(0.001, 1.0 - radius / norm(rayPos));
-            value        = (int)(factor * lightness /
-                              (rayPos.x * ratio *
-                               pow((double)(sq(rayPos.x * ratio) +
-                                            sq(rayPos.y * ratio) + sq_z),
-                                          decay)) +
-                          0.5);  // * ^-d...  0.5 rounds
+            value        = tround(factor * lightness /
+                                  (rayPos.x * ratio *
+                            pow((double)(sq(rayPos.x * ratio) +
+                                         sq(rayPos.y * ratio) + sq_z),
+                                       decay)));  // * ^-d...  0.5 rounds
           }
         } else
           value = 0;
@@ -470,11 +468,11 @@ void performColorRaylit(T *bufIn, T *bufOut, int dxIn, int dyIn, int dxOut,
         // and then linearly interpolated between those... Have to profile this
         // before resorting to that...
 
-        val_r += l = (int)(fac * lightness_r + 0.5);
+        val_r += l = tround(fac * lightness_r);
         l_max      = l;
-        val_g += l = (int)(fac * lightness_g + 0.5);
+        val_g += l = tround(fac * lightness_g);
         l_max      = std::max(l, l_max);
-        val_b += l = (int)(fac * lightness_b + 0.5);
+        val_b += l = tround(fac * lightness_b);
         l_max      = std::max(l, l_max);
         val_m += l_max;
 

@@ -172,8 +172,8 @@ void Iwa_DirectionalBlurFx::doCompute(TTile &tile, double frame,
                       bBox.x1 + (double)marginH, bBox.y1 + (double)marginV);
 
   TDimensionI enlargedDimIn(/*- Pixel単位に四捨五入 -*/
-                            (int)(enlargedBBox.getLx() + 0.5),
-                            (int)(enlargedBBox.getLy() + 0.5));
+                            tround(enlargedBBox.getLx()),
+                            tround(enlargedBBox.getLy()));
 
   TTile enlarge_tile;
   m_input->allocateAndCompute(enlarge_tile, enlargedBBox.getP00(),

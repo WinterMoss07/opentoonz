@@ -783,8 +783,8 @@ void TifReader::readLine(short *buffer, int x0, int x1, int shrink) {
     const float *v = floatRow();
     for (int i = 0, x = x0; i < width && x < m_info.m_lx; ++i, x += shrink) {
       const float *s = v + 4 * (m_mirror16 ? m_info.m_lx - 1 - x : x);
-      auto us = [](float f) {
-        return (USHORT)(std::min(std::max(f, 0.0f), 1.0f) * 65535.0f + 0.5f);
+      auto us        = [](float f) {
+        return (USHORT)tround(std::min(std::max(f, 0.0f), 1.0f) * 65535.0f);
       };
       float m   = s[3];
       pix[x].r  = us(encode(s[0], m));
@@ -839,8 +839,8 @@ void TifReader::encodeBlock16() {
   if (m_encodeLut.empty()) {
     m_encodeLut.resize(65536);
     for (int i = 0; i < 65536; ++i)
-      m_encodeLut[i] = (uint16_t)(
-          std::pow(i / 65535.0f, 1.0f / m_colorSpaceGamma) * 65535.0f + 0.5f);
+      m_encodeLut[i] = (uint16_t)tround(
+          std::pow(i / 65535.0f, 1.0f / m_colorSpaceGamma) * 65535.0f);
   }
   for (size_t i = 0; i + 3 < m_block16.size(); i += 4) {
     uint16_t *p = &m_block16[i];
@@ -850,10 +850,9 @@ void TifReader::encodeBlock16() {
     }
     float m = p[3] / 65535.0f;
     for (int k = 0; k < 3; ++k)
-      p[k] = (uint16_t)(std::min(std::max(encode(p[k] / 65535.0f, m), 0.0f),
-                                 1.0f) *
-                            65535.0f +
-                        0.5f);
+      p[k] = (uint16_t)tround(
+          std::min(std::max(encode(p[k] / 65535.0f, m), 0.0f), 1.0f) *
+          65535.0f);
   }
 }
 

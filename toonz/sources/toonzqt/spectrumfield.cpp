@@ -140,7 +140,7 @@ double SpectrumBar::posToSpectrumValue(int pos) {
 /*! Return widget position from spectrum value \b spectrumValue.
 */
 int SpectrumBar::spectrumValueToPos(double spectrumValue) {
-  return m_x0 + int(0.5 + spectrumValue * (width() - 2 * m_x0 - 1));
+  return m_x0 + tround(spectrumValue * (width() - 2 * m_x0 - 1));
 }
 
 //-----------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+#include <cmath>
 #include "igs_os_type.h"
 #include <stdio.h>
 #include <math.h>
@@ -5126,8 +5127,8 @@ void igs_line_blur_brush_curve_line_get_image_template_(
     int i32_blur_count, double *xp_array, double *yp_array,
     double *linepixels_array, double xp, double yp) {
   for (int ii = 0; ii < i32_blur_count; ++ii) {
-    const int xx = (int)(xp_array[ii] + xp + 0.5);
-    const int yy = (int)(yp_array[ii] + yp + 0.5);
+    const int xx = (int)std::lround(xp_array[ii] + xp);
+    const int yy = (int)std::lround(yp_array[ii] + yp);
     if ((0 <= xx) && (xx < width) && (0 <= yy) && (yy < height)) {
       for (int zz = 0; zz < channels; ++zz) {
         linepixels_array[ii * CHANNEL_COUNT + zz] =

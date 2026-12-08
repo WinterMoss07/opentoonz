@@ -261,8 +261,7 @@ void ino_warp_hv::doCompute(TTile &tile, double frame,
   this->m_input->allocateAndCompute(
       enlarge_tile, bBox.getP00(),
       TDimensionI(/* Pixel単位のdouble -> intにしてセット */
-                  static_cast<int>(bBox.getLx() + 0.5),
-                  static_cast<int>(bBox.getLy() + 0.5)),
+                  tround(bBox.getLx()), tround(bBox.getLy())),
       tile.getRaster(), frame, rend_sets);
   /*------ 参照画像生成 --------------------------------------*/
   TTile hori_tile;
@@ -274,14 +273,14 @@ void ino_warp_hv::doCompute(TTile &tile, double frame,
     this->m_hori->allocateAndCompute(
         hori_tile, bBox.getP00(),
         TDimensionI(/* Pixel単位のdouble -> intにしてセット */
-                    (int)(bBox.getLx() + 0.5), (int)(bBox.getLy() + 0.5)),
+                    tround(bBox.getLx()), tround(bBox.getLy())),
         tile.getRaster(), frame, rend_sets);
   }
   if (vert_cn_is) {
     this->m_vert->allocateAndCompute(
         vert_tile, bBox.getP00(),
         TDimensionI(/* Pixel単位のdouble -> intにしてセット */
-                    (int)(bBox.getLx() + 0.5), (int)(bBox.getLy() + 0.5)),
+                    tround(bBox.getLx()), tround(bBox.getLy())),
         tile.getRaster(), frame, rend_sets);
   }
   /*------ 保存すべき画像メモリを塗りつぶしクリア ------------*/

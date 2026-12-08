@@ -137,8 +137,8 @@ namespace {
  ) {
 	if (curve <= 0.0) { return; } /* blur効果なしならなにもしない */
 
-	int xv = static_cast<int>(x_vector * vector_scale + 0.5);
-	int yv = static_cast<int>(y_vector * vector_scale + 0.5);
+	int xv = (int)std::lround(x_vector * vector_scale);
+	int yv = (int)std::lround(y_vector * vector_scale);
 
 	int size;
 	if (abs(xv) <= abs(yv))	{ size = abs(yv) + 1; }
@@ -509,7 +509,7 @@ T pixel_value(const T *image_array, const int height, const int width,
           return (unsigned short)0xffff;
   }*/
 
-  return static_cast<T>(accum / ratio_accum + 0.5);
+  return static_cast<T>(std::lround(accum / ratio_accum));
 }
 template <class T>
 void convert_template_(const T *in, T *image_out, const int hh, const int ww,

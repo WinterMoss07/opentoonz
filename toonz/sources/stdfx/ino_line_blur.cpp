@@ -178,8 +178,7 @@ void ino_line_blur::doCompute(
   this->m_input->allocateAndCompute(
       in_tile, bBox.getP00(),
       TDimensionI(/* Pixel単位に四捨五入 */
-                  static_cast<int>(bBox.getLx() + 0.5),
-                  static_cast<int>(bBox.getLy() + 0.5)),
+                  tround(bBox.getLx()), tround(bBox.getLy())),
       tile.getRaster(), frame, rend_sets);
   /*--- 保存すべき画像メモリを塗りつぶしクリア ---------------*/
   tile.getRaster()->clear();

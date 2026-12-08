@@ -91,7 +91,7 @@ public:
     double inspace = (double)(insteps);
     for (int i = 0; i <= insteps; i++)
       m_table.push_back(
-          (Q)((outsteps) * (pow(i / inspace, 1.0 / gamma)) + 0.5));
+          (Q)tround((outsteps) * (pow(i / inspace, 1.0 / gamma))));
   }
   Gamma_Lut(int insteps, double gamma) {  // compute in 0-1
     float inspace = (float)(insteps);
@@ -456,7 +456,7 @@ public:
     double inspace = (double)(insteps);
     for (int i = 0; i <= insteps; i++) {
       m_table.push_back(
-          (Q)((outsteps)*toLinear((double)i / inspace, gamma) + 0.5));
+          (Q)tround((outsteps)*toLinear((double)i / inspace, gamma)));
     }
   }
   Linear_Lut(int insteps, double gamma) {  // compute in 0-1
@@ -534,7 +534,7 @@ public:
     double inspace = (double)(insteps);
     for (int i = 0; i <= insteps; i++) {
       m_table.push_back(
-          (Q)((outsteps)*to_sRGB((double)i / inspace, gamma) + 0.5));
+          (Q)tround((outsteps)*to_sRGB((double)i / inspace, gamma)));
     }
   }
   sRGB_Lut(int insteps, double gamma) {  // compute in 0-1
