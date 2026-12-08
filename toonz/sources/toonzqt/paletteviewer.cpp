@@ -1119,6 +1119,9 @@ void PaletteViewer::saveStudioPalette() {
           DVGui::warning(QString::fromStdWString(se.getMessage()));
           return;
         } catch (...) {
+          QApplication::restoreOverrideCursor();
+          DVGui::warning(QObject::tr("It is not possible to save the palette."));
+          return;
         }
       }
     }
