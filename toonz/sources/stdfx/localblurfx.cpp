@@ -71,10 +71,10 @@ struct Sums {
     int i, i_1;
 
     for (pix = line, i_1 = 0, i = 1; i < n; pix += wrap, i_1 = i++) {
-      m_sumsIX_r[i] = m_sumsIX_r[i_1] + i * pix->r;
-      m_sumsIX_g[i] = m_sumsIX_g[i_1] + i * pix->g;
-      m_sumsIX_b[i] = m_sumsIX_b[i_1] + i * pix->b;
-      m_sumsIX_m[i] = m_sumsIX_m[i_1] + i * pix->m;
+      m_sumsIX_r[i] = m_sumsIX_r[i_1] + (TUINT64)i * pix->r;
+      m_sumsIX_g[i] = m_sumsIX_g[i_1] + (TUINT64)i * pix->g;
+      m_sumsIX_b[i] = m_sumsIX_b[i_1] + (TUINT64)i * pix->b;
+      m_sumsIX_m[i] = m_sumsIX_m[i_1] + (TUINT64)i * pix->m;
 
       m_sumsX_r[i] = m_sumsX_r[i_1] + pix->r;
       m_sumsX_g[i] = m_sumsX_g[i_1] + pix->g;

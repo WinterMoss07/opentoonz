@@ -91,10 +91,10 @@ inline void blur_code(T *row1, T *row2, int length, double coeff, double coeffq,
     sigma2.b += pix2->b;
     sigma2.m += pix2->m;
 
-    sigma3.r += i * (pix1->r + pix2->r);
-    sigma3.g += i * (pix1->g + pix2->g);
-    sigma3.b += i * (pix1->b + pix2->b);
-    sigma3.m += i * (pix1->m + pix2->m);
+    sigma3.r += (double)i * (pix1->r + pix2->r);
+    sigma3.g += (double)i * (pix1->g + pix2->g);
+    sigma3.b += (double)i * (pix1->b + pix2->b);
+    sigma3.m += (double)i * (pix1->m + pix2->m);
 
     pix1++;
     pix2--;
@@ -199,10 +199,10 @@ inline void blur_code<TPixelF>(TPixelF *row1, TPixelF *row2, int length,
     sigma2.b += pix2->b;
     sigma2.m += pix2->m;
 
-    sigma3.r += i * (pix1->r + pix2->r);
-    sigma3.g += i * (pix1->g + pix2->g);
-    sigma3.b += i * (pix1->b + pix2->b);
-    sigma3.m += i * (pix1->m + pix2->m);
+    sigma3.r += (double)i * (pix1->r + pix2->r);
+    sigma3.g += (double)i * (pix1->g + pix2->g);
+    sigma3.b += (double)i * (pix1->b + pix2->b);
+    sigma3.m += (double)i * (pix1->m + pix2->m);
 
     pix1++;
     pix2--;
@@ -292,10 +292,10 @@ void do_filtering(T *row1, T *row2, int length, double coeff, int brad,
     sigma1.b += row1[-i].b;
     sigma1.m += row1[-i].m;
 
-    sigma2.r += -i * row1[-i].r;
-    sigma2.g += -i * row1[-i].g;
-    sigma2.b += -i * row1[-i].b;
-    sigma2.m += -i * row1[-i].m;
+    sigma2.r += -(double)i * row1[-i].r;
+    sigma2.g += -(double)i * row1[-i].g;
+    sigma2.b += -(double)i * row1[-i].b;
+    sigma2.m += -(double)i * row1[-i].m;
   }
 
   for (i = 0; i < length; i++) /* for the ith point the previous computing is
@@ -351,10 +351,10 @@ void do_filtering<TPixelF>(TPixelF *row1, TPixelF *row2, int length,
     sigma1.b += row1[-i].b;
     sigma1.m += row1[-i].m;
 
-    sigma2.r += -i * row1[-i].r;
-    sigma2.g += -i * row1[-i].g;
-    sigma2.b += -i * row1[-i].b;
-    sigma2.m += -i * row1[-i].m;
+    sigma2.r += -(double)i * row1[-i].r;
+    sigma2.g += -(double)i * row1[-i].g;
+    sigma2.b += -(double)i * row1[-i].b;
+    sigma2.m += -(double)i * row1[-i].m;
   }
 
   for (i = 0; i < length; i++) /* for the ith point the previous computing is
