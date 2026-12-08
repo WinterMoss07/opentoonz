@@ -30,7 +30,6 @@
 
 class TPropertyGroup;
 class TCamera;
-class ShortcutZoomer;
 
 namespace DVGui {
 class CheckBox;

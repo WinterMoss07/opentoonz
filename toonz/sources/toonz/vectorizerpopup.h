@@ -29,7 +29,6 @@ class QLabel;
 class QSlider;
 class QShowEvent;
 class QHideEvent;
-class ProgressDialog;
 class TXshSimpleLevel;
 class Vectorizer;
 class TSceneHandle;
@@ -40,6 +39,7 @@ namespace DVGui {
 class IntField;
 class MeasuredDoubleLineEdit;
 class ColorField;
+class ProgressDialog;
 class CheckBox;
 }  // namespace DVGui
 
