@@ -466,10 +466,10 @@ void RasterPainter::flushRasterImages() {
   if (!threadBuffers.hasLocalData())
     threadBuffers.setLocalData(new std::vector<char>());
 
-  int size = dim.lx * dim.ly * sizeof(TPixel32);
+  size_t size = (size_t)dim.lx * dim.ly * sizeof(TPixel32);
 
   std::vector<char> *vbuff = (std::vector<char> *)threadBuffers.localData();
-  if (size > (int)vbuff->size()) vbuff->resize(size);
+  if (size > vbuff->size()) vbuff->resize(size);
 
   TRaster32P ras(dim.lx, dim.ly, dim.lx, (TPixel32 *)&(*vbuff)[0]);
   TRaster32P ras2;

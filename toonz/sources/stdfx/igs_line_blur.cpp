@@ -4789,7 +4789,7 @@ int thinnest_ui16_image::mem_alloc(void) {
   }
 
   this->memory_free_this_ = this->_ui16p_channel[0] =
-      (uint16_t *)calloc((this->_i32_xs * this->_i32_xd + 2) *
+      (uint16_t *)calloc(static_cast<size_t>(this->_i32_xs * this->_i32_xd + 2) *
                              (this->_i32_ys * this->_i32_yd + 2) * 2,
                          sizeof(uint16_t));
   if (this->_i_pv_sw) {
@@ -4803,7 +4803,8 @@ int thinnest_ui16_image::mem_alloc(void) {
 
   this->_ui16p_channel[1] =
       this->_ui16p_channel[0] +
-      (this->_i32_xs * this->_i32_xd + 2) * (this->_i32_ys * this->_i32_yd + 2);
+      static_cast<size_t>(this->_i32_xs * this->_i32_xd + 2) *
+          (this->_i32_ys * this->_i32_yd + 2);
 
   return OK;
 }

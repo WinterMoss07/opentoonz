@@ -265,7 +265,7 @@ void ino::float_arr_to_ras(const unsigned char* in_arr, const int channels,
 void ino::ras_to_vec(const TRasterP in_ras, const int channels,
                      std::vector<unsigned char>& out_vec) {
   out_vec.resize(
-      in_ras->getLy() * in_ras->getLx() * channels *
+      static_cast<size_t>(in_ras->getLy()) * in_ras->getLx() * channels *
       (((TRaster64P)in_ras) ? sizeof(unsigned short) : sizeof(unsigned char)));
   ino::ras_to_arr(in_ras, channels, &out_vec.at(0));
 }

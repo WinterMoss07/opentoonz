@@ -730,7 +730,7 @@ void CanvasSizePopup::onOkBtn() {
       TRasterP newRas = ras->create(newDim.lx, newDim.ly);
       if (newRas->getPixelSize() < 4)
         memset(newRas->getRawData(), 255,
-               newRas->getPixelSize() * newRas->getWrap() * newRas->getLy());
+               (size_t)newRas->getPixelSize() * newRas->getWrap() * newRas->getLy());
       // TRop::addBackground(newRas,TPixel32::White);
       else
         newRas->clear();

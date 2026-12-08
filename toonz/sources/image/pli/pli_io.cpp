@@ -1606,7 +1606,7 @@ PliTag *ParsedPliImp::readBitmapTag() {
 
   r.create(lx, ly);
   r->lock();
-  memcpy(r->getRawData(), m_buf.get() + bufOffs, lx * ly * 4);
+  memcpy(r->getRawData(), m_buf.get() + bufOffs, (size_t)lx * ly * 4);
   r->unlock();
   BitmapTag *tag = new BitmapTag(r);
 

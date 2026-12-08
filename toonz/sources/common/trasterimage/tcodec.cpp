@@ -200,7 +200,8 @@ UINT TRasterCodecLz4::doCompress(const TRasterP &inRas, int allocUnit,
 
   assert(inRas->getLx() == inRas->getWrap());
 
-  size_t inDataSize = inRas->getLx() * inRas->getLy() * inRas->getPixelSize();
+  size_t inDataSize =
+      (size_t)inRas->getLx() * inRas->getLy() * inRas->getPixelSize();
   size_t maxReqSize = LZ4F_compressFrameBound(inDataSize, NULL);
 
   if (m_useCache) {

@@ -518,7 +518,7 @@ void convert_template_(const T *in, T *image_out, const int hh, const int ww,
                        const bool alpha_rend_sw) {
   /* 効果なしならimageをcopyして終る */
   if (ra.size() <= 0) {
-    memmove(image_out, in, hh * ww * cc * sizeof(T));
+    memmove(image_out, in, static_cast<size_t>(hh) * ww * cc * sizeof(T));
     return;
   }
 
