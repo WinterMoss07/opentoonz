@@ -166,11 +166,9 @@ void fillRow(const TRasterCM32P &r, const TPoint &p, int &xa, int &xb,
     for (; pix <= limit; pix++) {
       if (pix->getPaint() == paint) break;
       if (pix->getTone() != 0) break;
-      if (prevailing) {
-        preVailingInk = pix->getInk();
-        if (oldPrevailingInk > 0 && preVailingInk != oldPrevailingInk) break;
-        oldPrevailingInk = preVailingInk;
-      }
+      preVailingInk = pix->getInk();
+      if (oldPrevailingInk > 0 && preVailingInk != oldPrevailingInk) break;
+      oldPrevailingInk = preVailingInk;
     }
   }
   xb = p.x + pix - pix0 - 1;
@@ -218,11 +216,9 @@ void fillRow(const TRasterCM32P &r, const TPoint &p, int &xa, int &xb,
     for (; pix >= limit; pix--) {
       if (pix->getPaint() == paint) break;
       if (pix->getTone() != 0) break;
-      if (prevailing) {
-        preVailingInk = pix->getInk();
-        if (oldPrevailingInk > 0 && preVailingInk != oldPrevailingInk) break;
-        oldPrevailingInk = preVailingInk;
-      }
+      preVailingInk = pix->getInk();
+      if (oldPrevailingInk > 0 && preVailingInk != oldPrevailingInk) break;
+      oldPrevailingInk = preVailingInk;
     }
   }
   xa = p.x + pix - pix0 + 1;
