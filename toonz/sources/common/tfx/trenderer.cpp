@@ -452,8 +452,10 @@ TRenderer::TRenderer(const TRenderer &r) : m_imp(r.m_imp) {
 //---------------------------------------------------------
 
 void TRenderer::operator=(const TRenderer &r) {
-  m_imp = r.m_imp;
+  TRendererImp *old = m_imp;
+  m_imp             = r.m_imp;
   if (m_imp) m_imp->addRef();
+  if (old) old->release();
 }
 
 //---------------------------------------------------------
