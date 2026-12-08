@@ -398,9 +398,7 @@ static void convertFromCM(
         }
       }
     } catch (...) {
-      // QString msg=QObject::tr("Frame %1 : conversion
-      // failed!").arg(QString::number(i+1));
-      //      DVGui::info(msg);
+      frameNotifier->notifyError();
     }
     /*--
      * これはプログレスバーを進めるものなので、動画番号ではなく、完了したフレームの枚数を投げる
@@ -481,9 +479,7 @@ ConvertPopup での指定に合わせて、[レベル名].[フレーム番号].[
         }
       }
     } catch (...) {
-      // QString msg=QObject::tr("Frame %1 : conversion
-      // failed!").arg(QString::number(i+1));
-      // DVGui::info(msg);
+      frameNotifier->notifyError();
     }
     /*--
      * これはプログレスバーを進めるものなので、動画番号ではなく、完了したフレームの枚数を投げる
@@ -528,9 +524,7 @@ static void convertFromVector(const TLevelReaderP &lr, const TLevelWriterP &lw,
         iw->save(img);
       }
     } catch (...) {
-      // QString msg=QObject::tr("Frame %1 : conversion
-      // failed!").arg(QString::number(i+1));
-      // DVGui::info(msg);
+      frameNotifier->notifyError();
     }
     frameNotifier->notifyFrameCompleted(100 * (i + 1) / frames.size());
   }
@@ -709,6 +703,7 @@ void convertNaa2Tlv(const TFilePath &source, const TFilePath &dest,
         frameNotifier->notifyError();
       }
     } catch (...) {
+      frameNotifier->notifyError();
     }
 
     frameNotifier->notifyFrameCompleted(100 * (f + 1) / frames.size());
