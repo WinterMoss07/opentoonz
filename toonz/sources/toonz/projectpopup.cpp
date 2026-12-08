@@ -623,6 +623,7 @@ void ProjectSettingsPopup::onChooseProjectChanged(int index) {
     } catch (TSystemException se) {
       DVGui::warning(QString::fromStdWString(se.getMessage()));
     } catch (...) {
+      DVGui::warning(tr("It is not possible to save the project."));
     }
   }
 
