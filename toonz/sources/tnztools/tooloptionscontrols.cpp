@@ -1493,7 +1493,7 @@ void ThickChangeField::onChange(TMeasuredValue *fld, bool addToUndo) {
   // the above change..() instruction...   >_<
   if (addToUndo) {
     m_changeThickTool->addUndo();
-    m_changeThickTool.release();
+    m_changeThickTool.reset();
   }
   m_tool->computeBBox();
   m_tool->invalidate();
