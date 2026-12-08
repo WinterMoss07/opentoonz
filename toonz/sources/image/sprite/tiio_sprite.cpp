@@ -97,8 +97,8 @@ TLevelWriterSprite::~TLevelWriterSprite() {
   int horizPadding      = m_leftPadding + m_rightPadding;
   int totalVertPadding  = 0;
   int totalHorizPadding = 0;
-  int spriteSheetWidth;
-  int spriteSheetHeight;
+  int spriteSheetWidth  = 0;
+  int spriteSheetHeight = 0;
   if (m_format == "Grid") {
     // Calculate Grid Size
     while (horizDim * horizDim < m_imagesResized.size()) horizDim++;

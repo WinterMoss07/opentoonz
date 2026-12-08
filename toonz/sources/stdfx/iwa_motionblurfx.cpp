@@ -857,7 +857,7 @@ void Iwa_MotionBlurCompFx::doCompute_CPU(
   filter_ras->lock();
   filter_p = (float *)filter_ras->getRawData();
 
-  bool sourceIsPremultiplied;
+  bool sourceIsPremultiplied = false;
   /* normalize the source image to 0 - 1 and read it into memory */
   TRaster32P ras32 = (TRaster32P)enlarge_tile.getRaster();
   TRaster64P ras64 = (TRaster64P)enlarge_tile.getRaster();

@@ -1252,7 +1252,7 @@ bool SelectionScaleField::applyChange(bool addToUndo) {
   TPointD p1M       = points.getPoint(5);
   TPointD pM1       = points.getPoint(6);
   TPointD pM0       = points.getPoint(4);
-  int pointIndex;
+  int pointIndex = 0;
   TPointD sign(1, 1);
   TPointD scaleFactor = m_tool->m_deformValues.m_scaleValue;
   TPointD newPos;

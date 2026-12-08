@@ -3111,7 +3111,7 @@ void ColumnArea::contextMenuEvent(QContextMenuEvent *event) {
 //-----------------------------------------------------------------------------
 
 void ColumnArea::onSubSampling(QAction *action) {
-  int subsampling;
+  int subsampling = 1;
   if (action == m_subsampling1)
     subsampling = 1;
   else if (action == m_subsampling2)

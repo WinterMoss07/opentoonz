@@ -808,7 +808,7 @@ TStroke getIntersectedStroke(TStroke &stroke, const TRectD &bbox) {
   else
     outPoints.push_back(precPoint);
   int i;
-  int precSegmentIndex, currentSegmentIndex, startSegmentIndex,
+  int precSegmentIndex = 0, currentSegmentIndex = 0, startSegmentIndex = 0,
       precChunkIndex = -1;
   for (i = 1; i < stroke.getControlPointCount(); i++) {
     TThickPoint point    = stroke.getControlPoint(i);

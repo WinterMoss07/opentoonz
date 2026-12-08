@@ -391,7 +391,7 @@ void modifyColor(const T &modifier) {
     TStyleSelection tmpSelection;
     tmpSelection.setPaletteHandle(paletteHandle);
     int currentIndex = paletteHandle->getStyleIndex();
-    int pageIndex, styleIndexInPage;
+    int pageIndex = 0, styleIndexInPage = 0;
     TPalette::Page *page = palette->getStylePage(currentIndex);
     for (int p = 0; p < palette->getPageCount(); p++) {
       if (palette->getPage(p) == page) {

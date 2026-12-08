@@ -1966,7 +1966,7 @@ double TStroke::getW(int chunkIndex, double t) const {
 //-----------------------------------------------------------------------------
 
 double TStroke::getW(const TPointD &p) const {
-  int chunkIndex;
+  int chunkIndex = 0;
 
   double tOfchunk, distance2 = (numeric_limits<double>::max)();
 

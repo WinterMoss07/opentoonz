@@ -1281,8 +1281,8 @@ name and current frame.
 */
 void PaletteViewer::changeWindowTitle() {
   QString name = tr("Palette");
-  QWidget *titleOwner;
-  TPalette *palette = getPalette();
+  QWidget *titleOwner = parentWidget();
+  TPalette *palette   = getPalette();
   if (m_viewType == LEVEL_PALETTE) {
     name = tr("Level Palette: ");
     if (palette) {

@@ -207,7 +207,7 @@ void Convert2Tlv::buildInks(TRasterCM32P &rout, const TRaster32P &rin) {
   std::map<TPixel, int>::const_iterator it;
   TPixel curColor = TPixel::Transparent;
   int i, j;
-  int curIndex;
+  int curIndex = 0;
 
   // prima passata: identifico i colori di inchiostro e metto in rout i pixel di
   // inchiostro puro
@@ -311,7 +311,7 @@ void Convert2Tlv::buildInksForNAAImage(TRasterCM32P &rout,
   std::map<TPixel, int>::iterator it;
   TPixel curColor = TPixel::Transparent;
   int i, j;
-  int curIndex;
+  int curIndex = 0;
 
   // prima passata: identifico i colori di inchiostro e metto in rout i pixel di
   // inchiostro puro

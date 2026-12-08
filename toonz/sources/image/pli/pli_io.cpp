@@ -1133,7 +1133,7 @@ PliTag *ParsedPliImp::readThickQuadraticChainTag(bool isLoop) {
   TThickPoint p;
   TUINT32 bufOffs = 0;
   double dx1, dy1, dx2, dy2;
-  TINT32 d;
+  TINT32 d = 0;
   TUINT32 numQuadratics = 0;
   double scale;
 
@@ -1394,7 +1394,7 @@ PliTag *ParsedPliImp::readStyleTag() {
 
 PliTag *ParsedPliImp::readOutlineOptionsTag() {
   TUINT32 bufOffs = 0;
-  TINT32 d;
+  TINT32 d = 0;
 
   const double scale = 0.001;
 
@@ -1419,7 +1419,7 @@ PliTag *ParsedPliImp::readOutlineOptionsTag() {
 PliTag *ParsedPliImp::readPrecisionScaleTag() {
   TUINT32 bufOffs = 0;
 
-  TINT32 d;
+  TINT32 d = 0;
   readDynamicData(d, bufOffs);
   m_precisionScale = d;
 
@@ -1431,7 +1431,7 @@ PliTag *ParsedPliImp::readPrecisionScaleTag() {
 PliTag *ParsedPliImp::readAutoCloseToleranceTag() {
   TUINT32 bufOffs = 0;
 
-  TINT32 d;
+  TINT32 d = 0;
   readDynamicData(d, bufOffs);
 
   return new AutoCloseToleranceTag(d);
