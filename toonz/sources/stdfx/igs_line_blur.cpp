@@ -1685,8 +1685,7 @@ void pixel_line_node::link_line(pixel_point_node *clp_crnt,
 
   ++(this->_i32_point_count);
 
-  clp_tmp1 = clp_tmp2 = this->get_clp_link_one();
-  d_xv = d_yv = 0.0;
+  clp_tmp1 = this->get_clp_link_one();
 
   for (ii = 0; (NULL != clp_next) && (ii < i32_count); ++ii) {
     /* 次の点が線分としてリンク済みのとき */
@@ -4888,7 +4887,6 @@ int32_t thinnest_ui16_image::_one_side_thinner_scanline(uint16_t *ui16p_src_y1,
     ui16p_src_x3b = ui16p_src_y3;
   }
   ui16_src_x2c_before = 0;
-  ui16_src_x2b_before = 0;
 
   /* 画像を横にループ */
   i32_delete_count = 0;
@@ -4955,7 +4953,7 @@ int32_t thinnest_ui16_image::_one_side_thinner_pixel(
   i32_delete_count = 0;
   l_off_count      = 0L;
   l_white_count    = 0L;
-  i_sw = i_sw2 = false;
+  i_sw2            = false;
 
   /* 時計回り(右回り)に見ていく */
   /* 始め */
@@ -5012,7 +5010,6 @@ int32_t thinnest_ui16_image::_one_side_thinner_pixel(
   if (NULL != (ui16p_src_x1a)) {
     i_sw = 0 < (*ui16p_src_x1a);
     if (!i_sw && i_sw2) ++l_off_count;
-    i_sw2 = i_sw;
   }
 
   /* 回りが全部黒だったら独立点なので消す */
@@ -5408,13 +5405,11 @@ void igs_line_blur_brush_smudge_line_(
     const int in_wrap, const int out_wrap, const int channels, const int bits,
     void *out,  // no_margin
     pixel_line_node *clp_line) {
-  pixel_point_node *clp_one_expand, *clp_another_expand, *clp_crnt;
+  pixel_point_node *clp_crnt;
   int32_t ii;
   double d_x1, d_y1, d_x2, d_y2;
 
   /* 両端点と中点を得る */
-  clp_one_expand     = clp_line->get_clp_link_one_expand();
-  clp_another_expand = clp_line->get_clp_link_another_expand();
 
   /* ブラシマスクを円形にセット */
   cl_brush_smudge_circle.set_brush_circle();

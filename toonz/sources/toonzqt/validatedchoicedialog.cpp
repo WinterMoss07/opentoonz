@@ -19,7 +19,7 @@ DVGui::ValidatedChoiceDialog::ValidatedChoiceDialog(QWidget *parent,
   m_buttonGroup = new QButtonGroup(this);
   m_buttonGroup->setExclusive(true);
 
-  bool ret = true;
+  [[maybe_unused]] bool ret = true;
 
   QPushButton *okBtn = new QPushButton(QString(tr("Apply")), this);
   ret                = ret && connect(okBtn, SIGNAL(clicked()), SLOT(accept()));

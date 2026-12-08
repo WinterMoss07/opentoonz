@@ -38,7 +38,7 @@ Tifstream::Tifstream(const TFilePath &fp) : std::ifstream(m_file = fopen(fp, "rb
 
 Tifstream::~Tifstream() {
   if (m_file) {
-    int ret = fclose(m_file);
+    [[maybe_unused]] int ret = fclose(m_file);
     assert(ret == 0);
   }
 }
@@ -59,7 +59,7 @@ Tofstream::Tofstream(const TFilePath &fp, bool append_existing)
 Tofstream::~Tofstream() {
   if (m_file) {
     flush();
-    int ret = fclose(m_file);
+    [[maybe_unused]] int ret = fclose(m_file);
     assert(ret == 0);
   }
 }

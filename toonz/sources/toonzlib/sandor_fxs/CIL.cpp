@@ -113,7 +113,7 @@ void CCIL::set(const char *s, const int maxIndex) {
   if (tmpCil.m_nb > 0) {
     m_ci[0] = tmpCil.m_ci[0];
     m_nb    = 1;
-    for (i = j = 1; i < tmpCil.m_nb; i++)
+    for (i = 1; i < tmpCil.m_nb; i++)
       if (tmpCil.m_ci[i] != tmpCil.m_ci[i - 1]) m_ci[m_nb++] = tmpCil.m_ci[i];
   } else
     m_nb = 0;

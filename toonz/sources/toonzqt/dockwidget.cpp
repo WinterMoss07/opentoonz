@@ -480,7 +480,6 @@ inline void DockPlaceholder::buildGeometry() {
   else {
     QRect parentRect   = parentGeometry();
     DockLayout *layout = m_owner->parentLayout();
-    QRect mainRect     = layout->contentsRect();
     int sepWidth       = layout->spacing();
     int margin = 6;  // layout->margin();   //Purtroppo questa info e' assegnata
                      // prima delle Room...

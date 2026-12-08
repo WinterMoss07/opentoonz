@@ -67,8 +67,8 @@ DoubleValuePairField::DoubleValuePairField(QWidget *parent,
   setLayout(m_mainLayout);
 
   //---- signal-slot connections
-  bool ret = connect(m_leftLineEdit, SIGNAL(editingFinished()),
-                     SLOT(onLeftEditingFinished()));
+  [[maybe_unused]] bool ret = connect(m_leftLineEdit, SIGNAL(editingFinished()),
+                                      SLOT(onLeftEditingFinished()));
   ret      = ret && connect(m_rightLineEdit, SIGNAL(editingFinished()),
                             SLOT(onRightEditingFinished()));
   assert(ret);
@@ -138,7 +138,6 @@ void DoubleValuePairField::paintEvent(QPaintEvent *) {
 
   p.setPen(Qt::black);
 
-  int y1 = height() - 1;
   int x;
   x                = value2pos(m_values.first);
   QRect sliderRect = QRect(x0, -5, x1 - x0 + 1, 10);

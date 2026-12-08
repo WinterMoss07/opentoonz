@@ -63,7 +63,6 @@ int TTcpIpServerImp::readData(int sock, QString &data) {
 
 #ifdef _WIN32
   if ((cnt = recv(sock, buff, sizeof(buff) - 1, 0)) < 0) {
-    int err = WSAGetLastError();
     // GESTIRE L'ERRORE SPECIFICO
     return -1;
   }
@@ -101,7 +100,6 @@ int TTcpIpServerImp::readData(int sock, QString &data) {
 
 #ifdef _WIN32
     if ((cnt = recv(sock, buff, sizeof(buff) - 1, 0)) < 0) {
-      int err = WSAGetLastError();
       // GESTIRE L'ERRORE SPECIFICO
       return -1;
     }

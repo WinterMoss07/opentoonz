@@ -147,7 +147,7 @@ DoubleValueField::DoubleValueField(QWidget *parent,
   setLayout(layout);
 
   //---- signal/slot connections
-  bool ret = true;
+  [[maybe_unused]] bool ret = true;
   ret      = ret && connect(m_lineEdit, SIGNAL(valueChanged()),
                             SLOT(onLineEditValueChanged()));
   ret      = ret && connect(m_roller, SIGNAL(valueChanged(bool)),
@@ -403,7 +403,8 @@ DoubleLineEdit::DoubleLineEdit(QWidget *parent, double value)
 
   setValue(value);
 
-  bool ret = connect(this, SIGNAL(editingFinished()), SIGNAL(valueChanged()));
+  [[maybe_unused]] bool ret =
+      connect(this, SIGNAL(editingFinished()), SIGNAL(valueChanged()));
   assert(ret);
 }
 
@@ -494,7 +495,7 @@ MeasuredDoubleLineEdit::MeasuredDoubleLineEdit(QWidget *parent)
   setMaxLength(9);
   m_value = new TMeasuredValue("length");
   valueToText();
-  bool ret =
+  [[maybe_unused]] bool ret =
       connect(this, SIGNAL(editingFinished()), this, SLOT(onEditingFinished()));
   ret = ret && connect(this, SIGNAL(textChanged(const QString &)), this,
                        SLOT(onTextChanged(const QString &)));
@@ -578,12 +579,6 @@ void MeasuredDoubleLineEdit::onEditingFinished() {
 
   int err = -10;
   m_value->setValue(text().toStdWString(), &err);
-
-  bool outOfRange = false;
-  if (!err) {
-    double v   = getValue();
-    outOfRange = m_minValue > v || m_maxValue < v;
-  }
 
   if (err) {
     m_errorHighlighting = 1;

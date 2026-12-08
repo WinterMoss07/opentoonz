@@ -207,7 +207,6 @@ void WavehdrQueue::put(TSoundTrackP &subTrack) {
 
     MMRESULT ret;
     TSoundTrackP riseTrack, decayTrack;
-    int sampleSize = subTrack->getSampleSize();
 
     // cresce
     riseTrack = TSop::fadeIn(subTrack, 0.9);
@@ -519,10 +518,8 @@ bool TSoundOutputDeviceImp::doOpenDevice(const TSoundTrackFormat &format) {
                                 0, &m_notifyThreadId);
   if (!m_notifyThread) return false;
 
-  MMRESULT ret;
-  if ((ret = waveOutOpen(&m_wout, WAVE_MAPPER, &wf, (DWORD_PTR)m_notifyThreadId,
-                         (DWORD_PTR)this, CALLBACK_THREAD)) !=
-      MMSYSERR_NOERROR) {
+  if (waveOutOpen(&m_wout, WAVE_MAPPER, &wf, (DWORD_PTR)m_notifyThreadId,
+                  (DWORD_PTR)this, CALLBACK_THREAD) != MMSYSERR_NOERROR) {
     m_wout = 0;
     // the thread may not have its message queue yet
     for (int i = 0;

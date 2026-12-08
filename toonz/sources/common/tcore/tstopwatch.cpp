@@ -75,9 +75,8 @@ TStopWatch::~TStopWatch() { m_active = false; }
 void TStopWatch::setStartToCurrentTime() {
 #ifdef _WIN32
   FILETIME creationTime, exitTime;
-  BOOL ret =
-      GetProcessTimes(GetCurrentProcess(),  // specifies the process of interest
-                      &creationTime, &exitTime, &m_startSystem, &m_startUser);
+  GetProcessTimes(GetCurrentProcess(),  // specifies the process of interest
+                  &creationTime, &exitTime, &m_startSystem, &m_startUser);
 
   if (timerToUse == TTUTickCount) {
     m_start = GetTickCount();
@@ -139,9 +138,8 @@ static void checkTime(START start, START_USER startUser,
 
   DWORD tm_stop;
   FILETIME creationTime, exitTime, stopSystem, stopUser;
-  BOOL ret =
-      GetProcessTimes(GetCurrentProcess(),  // specifies the process of interest
-                      &creationTime, &exitTime, &stopSystem, &stopUser);
+  GetProcessTimes(GetCurrentProcess(),  // specifies the process of interest
+                  &creationTime, &exitTime, &stopSystem, &stopUser);
   tm_stop = GetTickCount();
   assert(tm_stop >= start);
   tm += tm_stop - start;  // total elapsed time
@@ -182,9 +180,8 @@ void hrCheckTime(LARGE_INTEGER start, START_USER startUser,
 
   LARGE_INTEGER hrTm_stop;
   FILETIME creationTime, exitTime, stopSystem, stopUser;
-  BOOL ret =
-      GetProcessTimes(GetCurrentProcess(),  // specifies the process of interest
-                      &creationTime, &exitTime, &stopSystem, &stopUser);
+  GetProcessTimes(GetCurrentProcess(),  // specifies the process of interest
+                  &creationTime, &exitTime, &stopSystem, &stopUser);
 
   QueryPerformanceCounter(&hrTm_stop);
   assert(hrTm_stop.HighPart > start.HighPart ||
@@ -192,7 +189,6 @@ void hrCheckTime(LARGE_INTEGER start, START_USER startUser,
              hrTm_stop.LowPart >= start.LowPart);
 
   LARGE_INTEGER Freq = perfFreq;
-  int Oht            = overheadTicks;
 
   LARGE_INTEGER dtime;
   // faccio "a mano" la differenza dtime = m_tStop - m_tStart

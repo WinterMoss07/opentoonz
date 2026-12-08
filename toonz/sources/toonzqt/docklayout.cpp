@@ -591,7 +591,6 @@ void DockLayout::calculateDockPlaceholders(DockWidget *item) {
 
   // First check parentRegion=0 (under a new Root - External cases)
   if (isPossibleInsertion(item, 0, 0)) {
-    QRect contRect = contentsRect();
     if (m_regions.front()->getOrientation() == Region::horizontal) {
       item->m_placeholders.push_back(item->m_decoAllocator->newPlaceBuilt(
           item, 0, 0, DockPlaceholder::top));

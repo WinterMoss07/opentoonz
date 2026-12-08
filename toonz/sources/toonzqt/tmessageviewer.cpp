@@ -84,7 +84,7 @@ TMessageRepository *TMessageRepository::instance() {
   static TMessageRepository *theObject = 0;
   if (theObject == 0) {
     theObject = new TMessageRepository();
-    bool ret =
+    [[maybe_unused]] bool ret =
         connect(TMsgCore::instance(), SIGNAL(sendMessage(int, const QString &)),
                 theObject, SLOT(messageReceived(int, const QString &)));
     assert(ret);
@@ -134,7 +134,7 @@ bool TMessageViewer::isTMsgVisible() {
 TMessageViewer::TMessageViewer(QWidget *parent) : QFrame(parent) {
   m_tmsgViewers.push_back(this);
 
-  bool ret = true;
+  [[maybe_unused]] bool ret = true;
   setFrameStyle(QFrame::StyledPanel);
   setObjectName("OnePixelMarginFrame");
   QVBoxLayout *vLayout = new QVBoxLayout();

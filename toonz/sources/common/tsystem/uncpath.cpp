@@ -37,7 +37,6 @@ TFilePath TSystem::toUNC(const TFilePath &fp) {
 
       DWORD cbBuff = _MAX_PATH;  // Size of buffer
       char szBuff[_MAX_PATH];    // Buffer to receive information
-      REMOTE_NAME_INFO *prni = (REMOTE_NAME_INFO *)&szBuff;
 
       // Pointers to head of buffer
       UNIVERSAL_NAME_INFO *puni = (UNIVERSAL_NAME_INFO *)&szBuff;

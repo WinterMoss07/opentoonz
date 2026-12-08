@@ -27,7 +27,7 @@ TTcpIpClient::TTcpIpClient() {
 #ifdef _WIN32
   WSADATA wsaData;
   WORD wVersionRequested = MAKEWORD(1, 1);
-  int irc                = WSAStartup(wVersionRequested, &wsaData);
+  WSAStartup(wVersionRequested, &wsaData);
 #endif
 }
 
@@ -51,10 +51,6 @@ int TTcpIpClient::connect(const QString &hostName, const QString &addrStr,
   */
   struct hostent *he = gethostbyname(hostName.toUtf8());
   if (!he) {
-#ifdef _WIN32
-    int err = WSAGetLastError();
-#else
-#endif
     return HOST_UNKNOWN;
   }
 
@@ -179,11 +175,7 @@ int TTcpIpClient::send(int sock, const QString &data) {
 #endif
 
     if (ret == SOCKET_ERROR) {
-// Error
-#ifdef _WIN32
-      int err = WSAGetLastError();
-#else
-#endif
+      // Error
       return SEND_FAILED;
     }
     nLeft -= ret;
@@ -203,7 +195,6 @@ static int readData(int sock, QString &data) {
 
 #ifdef _WIN32
   if ((cnt = recv(sock, buff, sizeof(buff), 0)) < 0) {
-    int err = WSAGetLastError();
     // GESTIRE L'ERRORE SPECIFICO
     return -1;
   }
@@ -236,7 +227,6 @@ static int readData(int sock, QString &data) {
 
 #ifdef _WIN32
     if ((cnt = recv(sock, buff, sizeof(buff), 0)) < 0) {
-      int err = WSAGetLastError();
       // GESTIRE L'ERRORE SPECIFICO
       return -1;
     }
