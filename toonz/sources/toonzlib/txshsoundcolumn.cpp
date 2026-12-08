@@ -1028,6 +1028,7 @@ TSoundTrackP TXshSoundColumn::getOverallSoundTrack(int fromFrame, int toFrame,
   try {
     overallSoundTrack = TSoundTrack::create(format, lsamp);
   } catch (TSoundDeviceException &) {
+    return TSoundTrackP();
   }
 
   // Blank the whole track
@@ -1107,6 +1108,7 @@ TSoundTrackP TXshSoundColumn::mixingTogether(
     c                     = vect[j];
     if (j == 0) {
       mix = c->getOverallSoundTrack(fromFrame, toFrame, fps, format);
+      if (!mix) return TSoundTrackP();
       TSoundTrackP mixedTrack =
           TSoundTrack::create(mix->getFormat(), mix->getSampleCount());
       mix = TSop::mix(mixedTrack, mix, 1.0, c->getVolume());
@@ -1117,9 +1119,9 @@ TSoundTrackP TXshSoundColumn::mixingTogether(
       c = oldC;
       continue;
     }
-    mix =
-        TSop::mix(mix, c->getOverallSoundTrack(fromFrame, toFrame, fps, format),
-                  1.0, c->getVolume());
+    TSoundTrackP track =
+        c->getOverallSoundTrack(fromFrame, toFrame, fps, format);
+    if (track) mix = TSop::mix(mix, track, 1.0, c->getVolume());
   }
 
   // Per ora perche mov vuole solo 16 bit
