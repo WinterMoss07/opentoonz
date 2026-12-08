@@ -90,12 +90,12 @@ public:
 template class DVAPI TKeyStateT<TKey>;
 template class DVAPI TSmartPointerT< TKeyStateT<TKey> >;
 template class DVAPI TKeyHistoryT<TKey>;
-template class DVAPI TKeyHistoryT<TKey>::Holder;
+template class TKeyHistoryT<TKey>::Holder;
 
 template class DVAPI TKeyStateT<Qt::MouseButton>;
 template class DVAPI TSmartPointerT< TKeyStateT<Qt::MouseButton> >;
 template class DVAPI TKeyHistoryT<Qt::MouseButton>;
-template class DVAPI TKeyHistoryT<Qt::MouseButton>::Holder;
+template class TKeyHistoryT<Qt::MouseButton>::Holder;
 #endif
 
 
