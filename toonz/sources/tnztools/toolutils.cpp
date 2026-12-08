@@ -478,9 +478,9 @@ TStroke *ToolUtils::merge(const ArrayOfStroke &a) {
   int controlPoints = 0;
 
   for (UINT i = 0; i < a.size(); ++i) {
+    assert(a[i]);
+    if (!a[i]) continue;
     ref = a[i];
-    assert(ref);
-    if (!ref) continue;
 
     controlPoints = ref->getControlPointCount() - 1;
 
