@@ -332,6 +332,7 @@ static int get_param(toonz_node_handle_t node, const char *name,
       return TOONZ_ERROR_NOT_FOUND;
     }
   } catch (const std::exception &) {
+    return TOONZ_ERROR_UNKNOWN;
   }
   return TOONZ_OK;
 }
