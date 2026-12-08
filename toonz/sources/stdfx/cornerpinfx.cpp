@@ -530,7 +530,7 @@ void CornerPinFx::doCompute(TTile &tile, double frame,
                                    p01_b - inTile.m_pos, p11_b - inTile.m_pos,
                                    p00_a, p10_a, p01_a, p11_a);
 
-    TDistorter *distorter;
+    TDistorter *distorter = &perpDistorter;
     if (m_distortType->getValue() == PERSPECTIVE)
       distorter = &perpDistorter;
     else if (m_distortType->getValue() == BILINEAR)
