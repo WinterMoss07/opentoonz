@@ -236,7 +236,7 @@ bool Parser::Imp::parseExpression(bool checkOnly) {
 //-------------------------------------------------------------------
 
 Calculator *Parser::parse(std::string text) {
-  m_imp->m_tokenizer.setBuffer(std::move(text));
+  m_imp->m_tokenizer.setBuffer(text);
   clearPointerContainer(m_imp->m_nodeStack);
   m_imp->m_errorString  = "";
   m_imp->m_isValid      = false;
@@ -301,7 +301,7 @@ Parser::SyntaxStatus Parser::checkSyntax(std::vector<SyntaxToken> &tokens,
 void Parser::getSuggestions(Grammar::Suggestions &suggestions,
                             std::string text) {
   std::vector<SyntaxToken> tokens;
-  Parser::SyntaxStatus status = checkSyntax(tokens, std::move(text));
+  Parser::SyntaxStatus status = checkSyntax(tokens, text);
   suggestions.clear();
   if (status == Correct || status == Incomplete || status == ExtraIgnored)
     m_imp->m_grammar->getSuggestions(suggestions, m_imp->m_position);

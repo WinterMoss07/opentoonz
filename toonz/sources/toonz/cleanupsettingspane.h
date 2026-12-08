@@ -36,7 +36,7 @@ class CleanupSaveInField final : public DVGui::FileField {
   Q_OBJECT
 public:
   CleanupSaveInField(QWidget *parent = 0, QString path = 0)
-      : DVGui::FileField(parent, std::move(path)) {}
+      : DVGui::FileField(parent, path) {}
 
 protected slots:
   void browseDirectory() override;

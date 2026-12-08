@@ -1822,7 +1822,7 @@ void TImageCache::dump(std::ostream &os) const {
 //------------------------------------------------------------------------------
 
 void TImageCache::outputMap(UINT chunkRequested, std::string filename) {
-  m_imp->outputMap(chunkRequested, std::move(filename));
+  m_imp->outputMap(chunkRequested, filename);
 }
 
 //------------------------------------------------------------------------------

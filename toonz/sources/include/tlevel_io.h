@@ -90,7 +90,7 @@ public:
                      TLevelReaderCreateProc *proc);
 
   static inline void define(QString extension, TLevelReaderCreateProc *proc) {
-    define(std::move(extension), 0, proc);
+    define(extension, 0, proc);
   }
 
   //! TLevelReader keeps the ownership of TContentHistory. Don't delete it

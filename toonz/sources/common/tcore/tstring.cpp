@@ -114,8 +114,8 @@ bool isDouble(std::string s) {
   return true;
 }
 
-bool isInt(std::wstring s) { return isInt(::to_string(std::move(s))); }
-bool isDouble(std::wstring s) { return isDouble(::to_string(std::move(s))); }
+bool isInt(std::wstring s) { return isInt(::to_string(s)); }
+bool isDouble(std::wstring s) { return isDouble(::to_string(s)); }
 
 std::string toUpper(const std::string& a) {
 #ifdef _WIN32

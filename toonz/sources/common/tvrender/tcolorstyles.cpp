@@ -612,7 +612,7 @@ TColorStyle *TColorStyle::create(int tagId) {
 //-------------------------------------------------------------------
 
 TColorStyle *TColorStyle::create(std::string brushIdName) {
-  return ColorStyleList::instance()->create(std::move(brushIdName));
+  return ColorStyleList::instance()->create(brushIdName);
 }
 
 //-------------------------------------------------------------------

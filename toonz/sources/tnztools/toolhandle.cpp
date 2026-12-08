@@ -99,7 +99,7 @@ bool ToolHandle::isViewerNavigationToolSelected() {
 
 void ToolHandle::setPseudoTool(QString name) {
   QString oldToolName = m_oldToolName;
-  setTool(std::move(name));
+  setTool(name);
   m_oldToolName = oldToolName;
 }
 

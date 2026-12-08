@@ -1032,8 +1032,8 @@ TXshLevel *loadResource(
   return (type == TFileType::PALETTE_LEVEL)
              ? loadPalette(scene, actualRd.m_path, castFolder, row0, col0)
              : loadLevel(scene, actualRd, castFolder, row0, col0, row1, col1,
-                         expose, fIds, xFrom, xTo, std::move(levelName), step,
-                         inc, frameCount, doesFileActuallyExist);
+                         expose, fIds, xFrom, xTo, levelName, step, inc,
+                         frameCount, doesFileActuallyExist);
 }
 
 //===========================================================================

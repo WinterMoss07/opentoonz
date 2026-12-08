@@ -204,7 +204,7 @@ CleanupParameters::CleanupParameters()
 //---------------------------------------------------------
 
 bool CleanupParameters::setFdgByName(std::string name) {
-  const FDG_INFO *info = FdgManager::instance()->getFdg(std::move(name));
+  const FDG_INFO *info = FdgManager::instance()->getFdg(name);
   if (info) {
     m_fdgInfo = *info;
     return true;

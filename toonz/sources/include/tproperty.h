@@ -178,7 +178,7 @@ public:
 
   TDoublePairProperty(std::string name, double minValue, double maxValue,
                       double v0, double v1, bool isMaxRangeLimited = true)
-      : TProperty(std::move(name))
+      : TProperty(name)
       , m_range(Range(minValue, maxValue))
       , m_isMaxRangeLimited(isMaxRangeLimited)
       , m_isLinearSlider(true) {
@@ -224,7 +224,7 @@ public:
 
   TIntPairProperty(std::string name, int minValue, int maxValue, int v0, int v1,
                    bool isMaxRangeLimited = true)
-      : TProperty(std::move(name))
+      : TProperty(name)
       , m_range(minValue, maxValue)
       , m_isMaxRangeLimited(isMaxRangeLimited)
       , m_isLinearSlider(true) {
@@ -266,7 +266,7 @@ private:
 class DVAPI TBoolProperty final : public TProperty {
 public:
   TBoolProperty(std::string name, bool value)
-      : TProperty(std::move(name)), m_value(value) {}
+      : TProperty(name), m_value(value) {}
 
   TProperty *clone() const override { return new TBoolProperty(*this); }
 
@@ -284,7 +284,7 @@ private:
 class DVAPI TStringProperty final : public TProperty {
 public:
   TStringProperty(std::string name, std::wstring value)
-      : TProperty(std::move(name)), m_value(std::move(value)) {}
+      : TProperty(name), m_value(std::move(value)) {}
 
   TProperty *clone() const override { return new TStringProperty(*this); }
 
@@ -302,7 +302,7 @@ private:
 class DVAPI TStyleIndexProperty final : public TProperty {
 public:
   TStyleIndexProperty(std::string name, std::wstring value)
-      : TProperty(std::move(name)), m_value(std::move(value)) {}
+      : TProperty(name), m_value(std::move(value)) {}
 
   TProperty *clone() const override { return new TStyleIndexProperty(*this); }
 
@@ -322,7 +322,7 @@ private:
 class DVAPI TPointerProperty final : public TProperty {
 public:
   TPointerProperty(std::string name, void *value)
-      : TProperty(std::move(name)), m_value(value) {}
+      : TProperty(name), m_value(value) {}
 
   TProperty *clone() const override { return new TPointerProperty(*this); }
 

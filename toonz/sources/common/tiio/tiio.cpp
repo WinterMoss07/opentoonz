@@ -122,7 +122,7 @@ public:
 void TiioTable::initialize() {}
 
 Tiio::Reader *Tiio::makeReader(std::string ext) {
-  Tiio::ReaderMaker *reader = TiioTable::instance()->findReader(std::move(ext));
+  Tiio::ReaderMaker *reader = TiioTable::instance()->findReader(ext);
   if (!reader)
     return 0;
   else
@@ -130,7 +130,7 @@ Tiio::Reader *Tiio::makeReader(std::string ext) {
 }
 
 Tiio::Writer *Tiio::makeWriter(std::string ext) {
-  Tiio::WriterMaker *writer = TiioTable::instance()->findWriter(std::move(ext));
+  Tiio::WriterMaker *writer = TiioTable::instance()->findWriter(ext);
   if (!writer)
     return 0;
   else
@@ -139,7 +139,7 @@ Tiio::Writer *Tiio::makeWriter(std::string ext) {
 
 Tiio::VectorReader *Tiio::makeVectorReader(std::string ext) {
   Tiio::VectorReaderMaker *reader =
-      TiioTable::instance()->findVectorReader(std::move(ext));
+      TiioTable::instance()->findVectorReader(ext);
   if (!reader)
     return 0;
   else
@@ -148,7 +148,7 @@ Tiio::VectorReader *Tiio::makeVectorReader(std::string ext) {
 
 Tiio::VectorWriter *Tiio::makeVectorWriter(std::string ext) {
   Tiio::VectorWriterMaker *writer =
-      TiioTable::instance()->findVectorWriter(std::move(ext));
+      TiioTable::instance()->findVectorWriter(ext);
   if (!writer)
     return 0;
   else
@@ -156,8 +156,7 @@ Tiio::VectorWriter *Tiio::makeVectorWriter(std::string ext) {
 }
 
 TPropertyGroup *Tiio::makeWriterProperties(std::string ext) {
-  TPropertyGroup *prop =
-      TiioTable::instance()->findWriterProperties(std::move(ext));
+  TPropertyGroup *prop = TiioTable::instance()->findWriterProperties(ext);
   if (!prop) return new TPropertyGroup();
   return prop->clone();
 }

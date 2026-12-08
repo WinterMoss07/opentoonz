@@ -531,7 +531,7 @@ public:
       xsh->clearCells(m_row, m_col);
     else {
       xsh->setCell(m_row, m_col, cell);
-      m_level->setFrameText(cell.getFrameId().getNumber() - 1, std::move(text));
+      m_level->setFrameText(cell.getFrameId().getNumber() - 1, text);
     }
     app->getCurrentXsheet()->notifyXsheetChanged();
   }

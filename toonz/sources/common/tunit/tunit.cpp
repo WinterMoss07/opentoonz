@@ -452,7 +452,7 @@ void TMeasuredValue::setMeasure(const TMeasure *measure) {
 //-------------------------------------------------------------------
 
 void TMeasuredValue::setMeasure(std::string measureName) {
-  setMeasure(TMeasureManager::instance()->get(std::move(measureName)));
+  setMeasure(TMeasureManager::instance()->get(measureName));
 }
 
 //-------------------------------------------------------------------

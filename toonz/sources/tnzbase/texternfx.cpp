@@ -28,7 +28,7 @@ void TExternFx::getNames(std::vector<std::string> &names) {}
 //=========================================================
 
 TExternFx *TExternFx::create(std::string name) {
-  TExternalProgramFx *fx = new TExternalProgramFx(std::move(name));
+  TExternalProgramFx *fx = new TExternalProgramFx(name);
   return fx;
 }
 

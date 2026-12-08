@@ -343,7 +343,7 @@ void PreviewFxInstance::addRenderData(std::vector<TRenderer::RenderData> &datas,
 PreviewFxInstance::PreviewFxInstance(TFxP fx, TXsheet *xsh)
     : m_renderer(TSystem::getProcessorCount())
     , m_renderPort(this)
-    , m_fx(std::move(fx))
+    , m_fx(fx)
     , m_cameraRes(0, 0)
     , m_start(0)
     , m_end(-1)

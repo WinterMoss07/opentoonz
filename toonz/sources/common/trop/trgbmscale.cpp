@@ -385,7 +385,7 @@ void TRop::rgbmScale(TRasterP rout, TRasterP rin, double kr, double kg,
   out0[0] = out0[1] = out0[2] = out0[3] = 0;
   out1[0] = out1[1] = out1[2] = out1[3] = 255;
 
-  rgbmScale(std::move(rout), std::move(rin), k, a, out0, out1);
+  rgbmScale(rout, rin, k, a, out0, out1);
 }
 
 //-----------------------------------------------------------------------------

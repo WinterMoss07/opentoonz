@@ -356,7 +356,7 @@ TOStream &TOStream::operator<<(const QString &_v) {
 //---------------------------------------------------------------
 
 TOStream &TOStream::operator<<(std::wstring v) {
-  return operator<<(::to_string(std::move(v)));
+  return operator<<(::to_string(v));
   /*
 std::ostream &os = *(m_imp->m_os);
 int len = v.length();
@@ -1172,7 +1172,7 @@ bool TIStream::getTagParam(const std::string &paramName, std::string &value) {
 
 bool TIStream::getTagParam(std::string paramName, int &value) {
   std::string svalue;
-  if (!getTagParam(std::move(paramName), svalue)) return false;
+  if (!getTagParam(paramName, svalue)) return false;
   std::istringstream is(svalue);
   value = 0;
   is >> value;

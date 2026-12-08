@@ -509,7 +509,7 @@ class ModeChangerParamField : public ParamField {
 public:
   ModeChangerParamField(QWidget *parent, QString paramName,
                         const TParamP &param, bool addEmptyLabel = true)
-      : ParamField(parent, std::move(paramName), param, addEmptyLabel) {}
+      : ParamField(parent, paramName, param, addEmptyLabel) {}
 signals:
   void modeChanged(int);
 };

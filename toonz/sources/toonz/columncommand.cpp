@@ -1558,8 +1558,7 @@ ColumnsStatusCommand
 // pasting the newly created vector column.
 class ConvertToVectorUndo final : public PasteColumnsUndo {
 public:
-  ConvertToVectorUndo(std::set<int> indices)
-      : PasteColumnsUndo(std::move(indices)){};
+  ConvertToVectorUndo(std::set<int> indices) : PasteColumnsUndo(indices){};
 
   QString getHistoryString() override {
     return QObject::tr("Convert to Vectors");

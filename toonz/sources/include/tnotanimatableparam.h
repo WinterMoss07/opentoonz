@@ -284,8 +284,7 @@ class DVAPI TStringParam final : public TNotAnimatableParam<std::wstring> {
   bool m_multiLine = false;
 
 public:
-  TStringParam(std::wstring v = L"")
-      : TNotAnimatableParam<std::wstring>(std::move(v)) {}
+  TStringParam(std::wstring v = L"") : TNotAnimatableParam<std::wstring>(v) {}
   TStringParam(const TStringParam &src)
       : TNotAnimatableParam<std::wstring>(src) {}
   TParam *clone() const override { return new TStringParam(*this); }
@@ -417,7 +416,7 @@ class DVAPI TFontParam final : public TNotAnimatableParam<std::wstring> {
 
 public:
   TFontParam(std::wstring v = QFont().toString().toStdWString())
-      : TNotAnimatableParam<std::wstring>(std::move(v)) {}
+      : TNotAnimatableParam<std::wstring>(v) {}
   TFontParam(const TFontParam &src) : TNotAnimatableParam<std::wstring>(src) {}
   TParam *clone() const override { return new TFontParam(*this); }
   void loadData(TIStream &is) override;

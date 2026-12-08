@@ -1379,7 +1379,7 @@ TPixel32 pickColor(const TRasterImageP &ri, const TPoint &rasterPoint) {
 
 void PaletteCmd::pickColorByUsingPickedPosition(TPaletteHandle *paletteHandle,
                                                 TImageP img, int frame) {
-  TRasterImageP ri = std::move(img);
+  TRasterImageP ri = img;
   if (!ri) return;
 
   TPalette *currentPalette = paletteHandle->getPalette();

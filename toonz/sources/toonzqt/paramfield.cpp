@@ -1506,7 +1506,7 @@ void BoolParamField::update(int frame) {
 
 IntParamField::IntParamField(QWidget *parent, QString name,
                              const TIntParamP &param)
-    : ParamField(parent, std::move(name), param) {
+    : ParamField(parent, name, param) {
   QString str;
   m_paramName = str.fromStdString(param->getName());
   m_intField  = new IntField(this, false);
@@ -1685,7 +1685,7 @@ void StringParamField::update(int frame) {
 
 FontParamField::FontParamField(QWidget *parent, QString name,
                                const TFontParamP &param)
-    : ParamField(parent, std::move(name), param) {
+    : ParamField(parent, name, param) {
   m_paramName = QString::fromStdString(param->getName());
 
   m_fontCombo  = new QFontComboBox(this);
@@ -2040,7 +2040,7 @@ namespace component {
 //
 LineEdit_double::LineEdit_double(QWidget *parent, QString name,
                                  TDoubleParamP const &param)
-    : ParamField(parent, std::move(name), param), frame_(0) {
+    : ParamField(parent, name, param), frame_(0) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QLineEdit(this);
@@ -2092,7 +2092,7 @@ void LineEdit_double::update_value(QString const &text) {
 //
 Slider_double::Slider_double(QWidget *parent, QString name,
                              TDoubleParamP const &param)
-    : ParamField(parent, std::move(name), param) {
+    : ParamField(parent, name, param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QSlider(Qt::Horizontal, this);
@@ -2150,7 +2150,7 @@ void Slider_double::update_value(int slider_value) {
 //
 SpinBox_double::SpinBox_double(QWidget *parent, QString name,
                                TDoubleParamP const &param)
-    : ParamField(parent, std::move(name), param) {
+    : ParamField(parent, name, param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QDoubleSpinBox(this);
@@ -2209,7 +2209,7 @@ namespace component {
 //
 LineEdit_int::LineEdit_int(QWidget *parent, QString name,
                            TIntParamP const &param)
-    : ParamField(parent, std::move(name), param) {
+    : ParamField(parent, name, param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QLineEdit(this);
@@ -2260,7 +2260,7 @@ void LineEdit_int::update_value(QString const &text) {
 // Slider_int
 //
 Slider_int::Slider_int(QWidget *parent, QString name, TIntParamP const &param)
-    : ParamField(parent, std::move(name), param) {
+    : ParamField(parent, name, param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QSlider(Qt::Horizontal, this);
@@ -2316,7 +2316,7 @@ void Slider_int::update_value(int value) {
 // SpinBox_int
 //
 SpinBox_int::SpinBox_int(QWidget *parent, QString name, TIntParamP const &param)
-    : ParamField(parent, std::move(name), param) {
+    : ParamField(parent, name, param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QSpinBox(this);
@@ -2374,7 +2374,7 @@ namespace component {
 //
 CheckBox_bool::CheckBox_bool(QWidget *parent, QString name,
                              TBoolParamP const &param)
-    : ParamField(parent, std::move(name), param) {
+    : ParamField(parent, name, param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QCheckBox(this);
@@ -2426,7 +2426,7 @@ namespace component {
 //
 RadioButton_enum::RadioButton_enum(QWidget *parent, QString name,
                                    TIntEnumParamP const &param)
-    : ParamField(parent, std::move(name), param) {
+    : ParamField(parent, name, param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QButtonGroup(this);
@@ -2482,7 +2482,7 @@ void RadioButton_enum::update_value(int value) {
 //
 ComboBox_enum::ComboBox_enum(QWidget *parent, QString name,
                              TIntEnumParamP const &param)
-    : ParamField(parent, std::move(name), param) {
+    : ParamField(parent, name, param) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QComboBox(this);
@@ -2540,7 +2540,7 @@ namespace component {
 //
 LineEdit_string::LineEdit_string(QWidget *parent, QString name,
                                  TStringParamP const &param)
-    : ParamField(parent, std::move(name), param), frame_(0) {
+    : ParamField(parent, name, param), frame_(0) {
   m_paramName = QString::fromStdString(param->getName());
 
   value_ = new QLineEdit(this);

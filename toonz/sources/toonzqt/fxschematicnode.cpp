@@ -3404,7 +3404,7 @@ void FxSchematicColumnNode::renameObject(const TStageObjectId &id,
                                          std::string name) {
   FxSchematicScene *fxScene = dynamic_cast<FxSchematicScene *>(scene());
   if (!fxScene) return;
-  TStageObjectCmd::rename(id, std::move(name), fxScene->getXsheetHandle());
+  TStageObjectCmd::rename(id, name, fxScene->getXsheetHandle());
 }
 
 //*****************************************************
@@ -3591,7 +3591,7 @@ void FxSchematicPaletteNode::renameObject(const TStageObjectId &id,
                                           std::string name) {
   FxSchematicScene *fxScene = dynamic_cast<FxSchematicScene *>(scene());
   if (!fxScene) return;
-  TStageObjectCmd::rename(id, std::move(name), fxScene->getXsheetHandle());
+  TStageObjectCmd::rename(id, name, fxScene->getXsheetHandle());
 }
 
 //*****************************************************

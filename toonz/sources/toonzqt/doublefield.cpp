@@ -697,7 +697,7 @@ void MeasuredDoubleField::setMeasure(std::string measureName) {
   MeasuredDoubleLineEdit *lineEdit =
       qobject_cast<MeasuredDoubleLineEdit *>(m_lineEdit);
   assert(lineEdit);
-  lineEdit->setMeasure(std::move(measureName));
+  lineEdit->setMeasure(measureName);
 }
 
 //-----------------------------------------------------------------------------

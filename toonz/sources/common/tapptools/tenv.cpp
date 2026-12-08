@@ -113,8 +113,7 @@ public:
   std::string getSystemVarValue(std::string varName) {
     if (getIsPortable()) return "";
 #ifdef _WIN32
-    return TSystem::getSystemValue(getSystemVarPath(std::move(varName)))
-        .toStdString();
+    return TSystem::getSystemValue(getSystemVarPath(varName)).toStdString();
 #else
     TFilePath systemVarPath = getSystemVarPath(varName);
     if (systemVarPath.isEmpty()) {
@@ -509,12 +508,12 @@ void VariableSet::save() {
 //=========================================================
 
 Variable::Variable(std::string name)
-    : m_imp(VariableSet::instance()->getImp(std::move(name))) {}
+    : m_imp(VariableSet::instance()->getImp(name)) {}
 
 //-------------------------------------------------------------------
 
 Variable::Variable(std::string name, std::string defaultValue)
-    : m_imp(VariableSet::instance()->getImp(std::move(name))) {
+    : m_imp(VariableSet::instance()->getImp(name)) {
   // assert(!m_imp->m_defaultDefined);
   m_imp->m_defaultDefined = true;
   if (!m_imp->m_loaded) m_imp->m_value = std::move(defaultValue);
@@ -591,7 +590,7 @@ std::string TEnv::getModuleName() {
 }
 
 void TEnv::setRootVarName(std::string varName) {
-  EnvGlobals::instance()->setRootVarName(std::move(varName));
+  EnvGlobals::instance()->setRootVarName(varName);
 }
 
 std::string TEnv::getRootVarName() {
@@ -604,7 +603,7 @@ TFilePath TEnv::getRootVarPath() {
 
 
 TFilePath TEnv::getSystemVarPathValue(std::string varName) {
-  return EnvGlobals::instance()->getSystemVarPathValue(std::move(varName));
+  return EnvGlobals::instance()->getSystemVarPathValue(varName);
 }
 
 TFilePathSet TEnv::getSystemVarPathSetValue(const std::string &varName) {
@@ -628,7 +627,7 @@ TFilePathSet TEnv::getSystemVarPathSetValue(const std::string &varName) {
 }
 
 void TEnv::setSystemVarPrefix(std::string varName) {
-  EnvGlobals::instance()->setSystemVarPrefix(std::move(varName));
+  EnvGlobals::instance()->setSystemVarPrefix(varName);
 }
 
 std::string TEnv::getSystemVarPrefix() {

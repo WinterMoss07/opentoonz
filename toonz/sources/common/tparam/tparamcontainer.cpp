@@ -66,7 +66,7 @@ const TParamVar *TParamContainer::getParamVar(int index) const {
 }
 
 TParam *TParamContainer::getParam(std::string name) const {
-  TParamVar *var = getParamVar(std::move(name));
+  TParamVar *var = getParamVar(name);
   return (var) ? var->getParam() : 0;
 }
 

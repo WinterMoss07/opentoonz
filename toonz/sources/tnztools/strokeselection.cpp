@@ -94,7 +94,7 @@ void vectorizeToonzImageData(const TVectorImageP &image,
 void copyStrokesWithoutUndo(TVectorImageP image, std::set<int> &indexes) {
   QClipboard *clipboard = QApplication::clipboard();
   StrokesData *data     = new StrokesData();
-  data->setImage(std::move(image), indexes);
+  data->setImage(image, indexes);
   clipboard->setMimeData(data, QClipboard::Clipboard);
 }
 

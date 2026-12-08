@@ -166,7 +166,7 @@ SchematicScenePanel::SchematicScenePanel(QWidget *parent) : TPanel(parent) {
 //-----------------------------------------------------------------------------
 
 void SchematicScenePanel::onShowPreview(TFxP fx) {
-  PreviewFxManager::instance()->showNewPreview(std::move(fx));
+  PreviewFxManager::instance()->showNewPreview(fx);
 }
 
 //-----------------------------------------------------------------------------

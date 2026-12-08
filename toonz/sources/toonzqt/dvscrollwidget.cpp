@@ -218,7 +218,7 @@ Qt::Orientation DvScrollWidget::getOrientation() const {
 void DvScrollWidget::scroll(int dx, int duration, QEasingCurve ease) {
   if (m_content)
     scrollTo(m_horizontal ? m_content->x() + dx : m_content->y() + dx, duration,
-             std::move(ease));
+             ease);
 }
 
 //------------------------------------------------------------------------------

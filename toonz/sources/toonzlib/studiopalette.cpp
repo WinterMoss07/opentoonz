@@ -497,7 +497,7 @@ TFilePath StudioPalette::getPalettePath(const std::wstring &paletteId) {
 //-------------------------------------------------------------------
 
 TPalette *StudioPalette::getPalette(std::wstring paletteId) {
-  TFilePath palettePath = getPalettePath(std::move(paletteId));
+  TFilePath palettePath = getPalettePath(paletteId);
   if (palettePath != TFilePath())
     return getPalette(palettePath);
   else

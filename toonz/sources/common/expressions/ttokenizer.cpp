@@ -21,7 +21,7 @@ Tokenizer::Tokenizer() : m_buffer(), m_index(0) {}
 //-------------------------------------------------------------------
 
 Tokenizer::Tokenizer(std::string buffer) : m_buffer(), m_index(0) {
-  setBuffer(std::move(buffer));
+  setBuffer(buffer);
 }
 
 //===================================================================

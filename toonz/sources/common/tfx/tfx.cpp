@@ -1014,7 +1014,7 @@ void TFx::disconnectAll() {
 //--------------------------------------------------
 
 TFx *TFx::create(std::string name) {
-  return TFxFactory::instance()->create(std::move(name));
+  return TFxFactory::instance()->create(name);
 }
 
 //--------------------------------------------------

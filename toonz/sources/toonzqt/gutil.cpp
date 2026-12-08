@@ -1147,7 +1147,7 @@ QPixmap SvgIconEngine::loadPixmap(const QString &iconName, QIcon::Mode mode,
   qreal opacity = getOpacityForModeState(mode, state);
 
   QImage img(svgToImage(path, physicalSize));
-  img = adjustImageOpacity(colorizeBlackPixels(img, std::move(color)), opacity);
+  img = adjustImageOpacity(colorizeBlackPixels(img, color), opacity);
   return QPixmap::fromImage(img);
 }
 

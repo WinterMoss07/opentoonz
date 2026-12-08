@@ -1051,7 +1051,7 @@ void ImageViewer::pickColor(QMouseEvent *event, bool putValueToStyleEditor) {
  */
 void ImageViewer::rectPickColor(bool putValueToStyleEditor) {
   auto isRas32 = [this](TImageP img) -> bool {
-    TRasterImageP ri = std::move(img);
+    TRasterImageP ri = img;
     if (!ri) return false;
     TRaster32P ras32 = ri->getRaster();
     if (!ras32) return false;

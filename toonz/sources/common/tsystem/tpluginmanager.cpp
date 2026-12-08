@@ -92,7 +92,7 @@ TPluginManager *TPluginManager::instance() {
 //-----------------------------------------------------------------------------
 
 bool TPluginManager::isIgnored(std::string name) const {
-  return m_ignoreList.count(toLower(std::move(name))) > 0;
+  return m_ignoreList.count(toLower(name)) > 0;
 }
 
 //-----------------------------------------------------------------------------

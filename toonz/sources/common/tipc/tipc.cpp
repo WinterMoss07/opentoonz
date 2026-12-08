@@ -329,8 +329,7 @@ DVAPI void tipc::terminateCurrentBackgroundProcess() {
 */
 bool tipc::startSlaveServer(const QString& srvName, QString cmdlineProgram,
                             QStringList cmdlineArguments) {
-  if (!tipc::startBackgroundProcess(std::move(cmdlineProgram),
-                                    std::move(cmdlineArguments)))
+  if (!tipc::startBackgroundProcess(cmdlineProgram, cmdlineArguments))
     return false;
 
   QString mainSrvName(srvName + "_main");

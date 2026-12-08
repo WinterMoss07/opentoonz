@@ -891,7 +891,7 @@ PegbarChannelField::PegbarChannelField(TTool *tool,
                                        TObjectHandle *objHandle,
                                        TXsheetHandle *xshHandle,
                                        QWidget *parent)
-    : MeasuredValueField(parent, std::move(name))
+    : MeasuredValueField(parent, name)
     , ToolOptionControl(tool, "")
     , m_actionId(actionId)
     , m_frameHandle(frameHandle)
@@ -1042,7 +1042,7 @@ void PegbarChannelField::onScaleTypeChanged(int type) {
 PegbarCenterField::PegbarCenterField(TTool *tool, int index, QString name,
                                      TObjectHandle *objHandle,
                                      TXsheetHandle *xshHandle, QWidget *parent)
-    : MeasuredValueField(parent, std::move(name))
+    : MeasuredValueField(parent, name)
     , ToolOptionControl(tool, "")
     , m_index(index)
     , m_objHandle(objHandle)
@@ -1104,7 +1104,7 @@ void PegbarCenterField::updateStatus() {
 //=============================================================================
 
 NoScaleField::NoScaleField(TTool *tool, QString name)
-    : MeasuredValueField(0, std::move(name)), ToolOptionControl(tool, "") {
+    : MeasuredValueField(0, name), ToolOptionControl(tool, "") {
   TStageObjectId objId = m_tool->getObjectId();
   setMeasure("zdepth");
   connect(this, SIGNAL(measuredValueChanged(TMeasuredValue *, bool)),
@@ -1227,7 +1227,7 @@ int getMaximumWidthForSelectionToolField(QWidget *widget) {
 // id == 0 Scale Y
 SelectionScaleField::SelectionScaleField(SelectionTool *tool, int id,
                                          QString name)
-    : MeasuredValueField(0, std::move(name)), m_tool(tool), m_id(id) {
+    : MeasuredValueField(0, name), m_tool(tool), m_id(id) {
   bool ret = connect(this, SIGNAL(measuredValueChanged(TMeasuredValue *, bool)),
                      SLOT(onChange(TMeasuredValue *, bool)));
   assert(ret);
@@ -1315,7 +1315,7 @@ void SelectionScaleField::updateStatus() {
 
 SelectionRotationField::SelectionRotationField(SelectionTool *tool,
                                                QString name)
-    : MeasuredValueField(0, std::move(name)), m_tool(tool) {
+    : MeasuredValueField(0, name), m_tool(tool) {
   bool ret = connect(this, SIGNAL(measuredValueChanged(TMeasuredValue *, bool)),
                      SLOT(onChange(TMeasuredValue *, bool)));
   assert(ret);
@@ -1376,7 +1376,7 @@ void SelectionRotationField::updateStatus() {
 // id == 0 Move Y
 SelectionMoveField::SelectionMoveField(SelectionTool *tool, int id,
                                        QString name)
-    : MeasuredValueField(0, std::move(name)), m_tool(tool), m_id(id) {
+    : MeasuredValueField(0, name), m_tool(tool), m_id(id) {
   bool ret = connect(this, SIGNAL(measuredValueChanged(TMeasuredValue *, bool)),
                      SLOT(onChange(TMeasuredValue *, bool)));
   assert(ret);
@@ -1454,7 +1454,7 @@ double vectorThicknessScale() {
 }  // namespace
 
 ThickChangeField::ThickChangeField(SelectionTool *tool, QString name)
-    : MeasuredValueField(0, std::move(name)), m_tool(tool) {
+    : MeasuredValueField(0, name), m_tool(tool) {
   bool ret = connect(this, SIGNAL(measuredValueChanged(TMeasuredValue *, bool)),
                      SLOT(onChange(TMeasuredValue *, bool)));
   assert(ret);

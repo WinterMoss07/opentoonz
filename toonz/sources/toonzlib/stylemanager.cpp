@@ -475,7 +475,7 @@ CustomStyleManager::ChipData CustomStyleManager::createPattern(
 
   // Generate preview
   try {
-    data.image = makeIcon(path, getChipSize(), std::move(offsurf));
+    data.image = makeIcon(path, getChipSize(), offsurf);
   } catch (...) {
   }
 

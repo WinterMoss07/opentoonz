@@ -41,7 +41,7 @@ using namespace DVGui;
 
 HistogramPopup::HistogramPopup(QString title)
     : QDialog(TApp::instance()->getMainWindow()) {
-  setTitle(std::move(title));
+  setTitle(title);
 
   m_histogram = new ComboHistogram(this);
 

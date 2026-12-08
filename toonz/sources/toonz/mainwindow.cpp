@@ -1739,8 +1739,7 @@ QAction *MainWindow::createFillAction(const char *id, const char *name,
 QAction *MainWindow::createMenuAction(const char *id, const char *name,
                                       QList<QString> list,
                                       bool isForRecentFiles) {
-  QMenu *menu =
-      new DVMenuAction(tr(name), this, std::move(list), isForRecentFiles);
+  QMenu *menu     = new DVMenuAction(tr(name), this, list, isForRecentFiles);
   QAction *action = menu->menuAction();
   CommandManager::instance()->define(id, MenuCommandType, "", action);
   return action;

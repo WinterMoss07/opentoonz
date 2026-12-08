@@ -421,7 +421,7 @@ void IntField::enableSpinner(bool enable) {
 //-----------------------------------------------------------------------------
 
 void IntField::setLineEditBackgroundColor(QColor color) {
-  m_lineEdit->setLineEditBackgroundColor(std::move(color));
+  m_lineEdit->setLineEditBackgroundColor(color);
 }
 
 //-----------------------------------------------------------------------------
