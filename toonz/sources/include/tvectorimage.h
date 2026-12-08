@@ -395,9 +395,7 @@ public:
   TVectorImageP() {}
   TVectorImageP(TVectorImage *image) : DerivedSmartPointer(image) {}
   TVectorImageP(const TImageP &image) : DerivedSmartPointer(image) {}
-#if !defined(_WIN32)
   TVectorImageP(TImage *image) : DerivedSmartPointer(TImageP(image)) {}
-#endif
   operator TImageP() { return TImageP(m_pointer); }
 };
 
