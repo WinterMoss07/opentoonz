@@ -272,6 +272,7 @@ void CommandManager::setShortcut(QAction *action,
   std::map<QAction *, Node *>::iterator it = m_qactionTable.find(action);
   Node *node = it != m_qactionTable.end() ? it->second : 0;
   assert(node);
+  if (!node) return;
   assert(node->m_qaction == action);
 
   QKeySequence ks(shortcut);
