@@ -370,11 +370,11 @@ void RasterFxPluginHost::notify() {
   createParamsByDesc();
   createPortsByDesc();
 
-  if (pi_ && pi_->handler_->create) pi_->handler_->create(this);
+  if (pi_ && pi_->handler_ && pi_->handler_->create) pi_->handler_->create(this);
 }
 
 RasterFxPluginHost::~RasterFxPluginHost() {
-  if (pi_ && pi_->handler_->destroy) {
+  if (pi_ && pi_->handler_ && pi_->handler_->destroy) {
     pi_->handler_->destroy(this);
     pi_->release();
   }
@@ -452,7 +452,7 @@ bool RasterFxPluginHost::doGetBBox(double frame, TRectD &bbox,
                                    const TRenderSettings &info) {
   using namespace plugin::utils;
   bool ret = true; /* negative logic */
-  if (pi_ && pi_->handler_->do_get_bbox) {
+  if (pi_ && pi_->handler_ && pi_->handler_->do_get_bbox) {
     rendering_setting_t info_;
     copy_rendering_setting(&info_, info);
 
@@ -467,7 +467,7 @@ bool RasterFxPluginHost::doGetBBox(double frame, TRectD &bbox,
 
 void RasterFxPluginHost::doCompute(TTile &tile, double frame,
                                    const TRenderSettings &info) {
-  if (pi_ && pi_->handler_->do_compute) {
+  if (pi_ && pi_->handler_ && pi_->handler_->do_compute) {
     rendering_setting_t info_;
     copy_rendering_setting(&info_, info);
     pi_->handler_->do_compute(this, &info_, frame, &tile);
@@ -477,7 +477,7 @@ void RasterFxPluginHost::doCompute(TTile &tile, double frame,
 int RasterFxPluginHost::getMemoryRequirement(const TRectD &rect, double frame,
                                              const TRenderSettings &info) {
   using namespace plugin::utils;
-  if (pi_ && pi_->handler_->get_memory_requirement) {
+  if (pi_ && pi_->handler_ && pi_->handler_->get_memory_requirement) {
     rendering_setting_t rs;
     copy_rendering_setting(&rs, info);
 
@@ -491,7 +491,7 @@ int RasterFxPluginHost::getMemoryRequirement(const TRectD &rect, double frame,
 }
 
 bool RasterFxPluginHost::canHandle(const TRenderSettings &info, double frame) {
-  if (pi_ && pi_->handler_->can_handle) {
+  if (pi_ && pi_->handler_ && pi_->handler_->can_handle) {
     rendering_setting_t rs;
     copy_rendering_setting(&rs, info);
     return pi_->handler_->can_handle(this, &rs, frame);
