@@ -85,14 +85,14 @@ int tile_interface_create_from(toonz_tile_handle_t handle,
   if (!handle || !newhandle) return -1;  // inval
   TTile *tile    = reinterpret_cast<TTile *>(handle);
   TTile *newtile = new TTile(tile->getRaster());
-  *newhandle     = reinterpret_cast<toonz_tile_handle_t *>(newtile);
+  *newhandle     = reinterpret_cast<toonz_tile_handle_t>(newtile);
 
   return 0;
 }
 
 int tile_interface_create(toonz_tile_handle_t *newhandle) {
   if (!newhandle) return -1;  // inval
-  *newhandle = reinterpret_cast<toonz_tile_handle_t *>(new TTile());
+  *newhandle = reinterpret_cast<toonz_tile_handle_t>(new TTile());
 
   return 0;
 }
