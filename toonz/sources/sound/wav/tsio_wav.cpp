@@ -282,13 +282,13 @@ TSoundTrackP TSoundTrackReaderWav::load() {
         default:
           memcpy((void *)track->getRawData(),
                  (void *)(dataChunk->m_samples.get()),
-                 sampleCount * fmtChunk->m_bytesPerSample);
+                 (size_t)sampleCount * fmtChunk->m_bytesPerSample);
           break;
         }
       } else {
         memcpy((void *)track->getRawData(),
                (void *)(dataChunk->m_samples.get()),
-               sampleCount * fmtChunk->m_bytesPerSample);
+               (size_t)sampleCount * fmtChunk->m_bytesPerSample);
       }
     }
   }

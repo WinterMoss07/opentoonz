@@ -276,7 +276,7 @@ void WavehdrQueue::put(TSoundTrackP &subTrack) {
       if (offset) {
         TSoundTrackP st = TSop::crossFade(m_lastTrack, subTrack, 0.3);
         memcpy(whdr->lpData, st->getRawData(),
-               st->getSampleCount() * sampleSize);
+               (size_t)st->getSampleCount() * sampleSize);
       }
     } else  // e' zero ma ne metto uno che cresce faccio il fadeIn
     {
@@ -362,7 +362,7 @@ void WavehdrQueue::put(TSoundTrackP &subTrack) {
         TSoundTrackP st =
             TSop::crossFade(m_lastTrack, m_items.front().second, 0.3);
         memcpy(item->lpData, st->getRawData(),
-               st->getSampleCount() * sampleSize);
+               (size_t)st->getSampleCount() * sampleSize);
       }
     }
   }

@@ -377,7 +377,7 @@ TSoundTrackP TSoundTrackReaderAiff::load() {
 
       memcpy((void *)track->getRawData(),
              (void *)(ssndChunk->m_waveData.get() + ssndChunk->m_offset),
-             commChunk->m_frames * commChunk->m_chans);
+             (size_t)commChunk->m_frames * commChunk->m_chans);
       break;
 
     case 16:
@@ -391,7 +391,7 @@ TSoundTrackP TSoundTrackReaderAiff::load() {
       if (!TNZ_LITTLE_ENDIAN)
         memcpy((void *)track->getRawData(),
                (void *)(ssndChunk->m_waveData.get() + ssndChunk->m_offset),
-               commChunk->m_frames * track->getSampleSize());
+               (size_t)commChunk->m_frames * track->getSampleSize());
       else
         swapAndCopy16Bits(
             (short *)(ssndChunk->m_waveData.get() + ssndChunk->m_offset),
@@ -410,7 +410,7 @@ TSoundTrackP TSoundTrackReaderAiff::load() {
        if (!TNZ_LITTLE_ENDIAN)
         memcpy((void *)track->getRawData(),
                (void *)(ssndChunk->m_waveData.get() + ssndChunk->m_offset),
-               commChunk->m_frames * track->getSampleSize());
+               (size_t)commChunk->m_frames * track->getSampleSize());
       else
          swapAndCopy24Bits(
              (void *)(ssndChunk->m_waveData.get() + ssndChunk->m_offset),
@@ -428,7 +428,7 @@ TSoundTrackP TSoundTrackReaderAiff::load() {
        if (!TNZ_LITTLE_ENDIAN)
         memcpy((void *)track->getRawData(),
                (void *)(ssndChunk->m_waveData.get() + ssndChunk->m_offset),
-               commChunk->m_frames * track->getSampleSize());
+               (size_t)commChunk->m_frames * track->getSampleSize());
       else
          swapAndCopy32Bits(
              (TINT32 *)(ssndChunk->m_waveData.get() + ssndChunk->m_offset),

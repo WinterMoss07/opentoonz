@@ -1205,7 +1205,7 @@ TSoundTrackP TSop::insertBlank(TSoundTrackP src, TINT32 s0, TINT32 len) {
   UCHAR *dstRawData = (UCHAR *)dst->getRawData();
   UCHAR *srcRawData = (UCHAR *)src->getRawData();
 
-  int bytePerSample = dst->getSampleSize();
+  size_t bytePerSample = dst->getSampleSize();
   memcpy(dstRawData, srcRawData, ss0 * bytePerSample);
   if (format.m_sampleType != TSound::UINT)
     memset(dstRawData + ss0 * bytePerSample, 0, len * bytePerSample);
@@ -1245,14 +1245,14 @@ TSoundTrackP TSop::remove(TSoundTrackP src, TINT32 s0, TINT32 s1,
   TSoundTrackP dst =
       TSoundTrack::create(format, (src->getSampleCount() - (ss1 - ss0 + 1)));
 
-  TINT32 dstSampleSize = dst->getSampleSize();
+  size_t dstSampleSize = dst->getSampleSize();
   UCHAR *newRowData    = (UCHAR *)dst->getRawData();
   UCHAR *srcRowData    = (UCHAR *)src->getRawData();
 
   memcpy(newRowData, srcRowData, ss0 * dstSampleSize);
   memcpy(newRowData + (ss0 * dstSampleSize),
          srcRowData + (ss1 + 1) * dstSampleSize,
-         (src->getSampleCount() - ss1 - 1) * dst->getSampleSize());
+         (src->getSampleCount() - ss1 - 1) * dstSampleSize);
 
   return dst;
 }

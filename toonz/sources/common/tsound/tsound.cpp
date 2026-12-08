@@ -39,14 +39,14 @@ TSoundTrack::TSoundTrack(TUINT32 sampleRate, int bitPerSample, int channelCount,
     , m_parent(0)
     , m_bufferOwner(true)
     , m_sampleType(sampleType) {
-  m_buffer = (UCHAR *)malloc(sampleCount * m_sampleSize);
+  m_buffer = (UCHAR *)malloc((size_t)sampleCount * m_sampleSize);
   if (!m_buffer) return;
 
   // m_buffer = new UCHAR[sampleCount*m_sampleSize];
   if (sampleType != TSound::UINT)
-    memset(m_buffer, 0, sampleCount * sampleSize);
+    memset(m_buffer, 0, (size_t)sampleCount * sampleSize);
   else
-    memset(m_buffer, 127, sampleCount * sampleSize);
+    memset(m_buffer, 127, (size_t)sampleCount * sampleSize);
 }
 
 //------------------------------------------------------------------------------
