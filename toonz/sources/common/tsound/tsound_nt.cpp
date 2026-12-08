@@ -23,7 +23,7 @@ class TSoundInputDeviceImp;
 
 namespace {
 void CALLBACK recordCB(HWAVEIN hwi, UINT uMsg, DWORD_PTR dwInstance,
-                       DWORD_PTR dwParam1, DWORD dwParam2);
+                       DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 
 bool setRecordLine(TSoundInputDevice::Source typeInput);
 
@@ -1183,12 +1183,9 @@ bool TSoundInputDeviceImp::verifyRate() {
 //====================================================================
 namespace {
 void CALLBACK recordCB(HWAVEIN hwi, UINT uMsg, DWORD_PTR dwInstance,
-                       DWORD_PTR dwParam1, DWORD dwParam2) {
-  WAVEHDR *whdr     = (WAVEHDR *)dwParam1;
-  HANDLE *blockDone = (HANDLE *)dwInstance;
-
+                       DWORD_PTR dwParam1, DWORD_PTR dwParam2) {
   if (uMsg != MM_WIM_DATA) return;
-  SetEvent(blockDone);
+  SetEvent((HANDLE)dwInstance);
 }
 }  // namespace
 
