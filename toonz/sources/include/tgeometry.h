@@ -667,61 +667,6 @@ TRectI  is empty if x0>x1 || y0>y1 */
 typedef TRectT<int> TRect, TRectI;
 typedef TRectT<double> TRectD;
 
-#ifdef _WIN32
-template class DVAPI TRectT<int>;
-template class DVAPI TRectT<double>;
-#endif
-
-//=============================================================================
-
-// check this, not final version
-/*!
-\relates TRectT
-Convert a TRectD into a TRect
-*/
-
-inline TRect convert(const TRectD &r) {
-  return TRect((int)(r.x0 + 0.5), (int)(r.y0 + 0.5), (int)(r.x1 + 0.5),
-               (int)(r.y1 + 0.5));
-}
-/*!
-\relates TRectT
-Convert a TRect into a TRectD
-*/
-inline TRectD convert(const TRect &r) { return TRectD(r.x0, r.y0, r.x1, r.y1); }
-
-// template?
-/*!
-\relates TRectT
-\relates TPointT
-*/
-inline TRectD boundingBox(const TPointD &p0, const TPointD &p1) {
-  return TRectD(std::min(p0.x, p1.x), std::min(p0.y, p1.y),  // bottom left
-                std::max(p0.x, p1.x), std::max(p0.y, p1.y));  // top right
-}
-/*!
-\relates TRectT
-\relates TPointT
-*/
-inline TRectD boundingBox(const TPointD &p0, const TPointD &p1,
-                          const TPointD &p2) {
-  return TRectD(std::min({p0.x, p1.x, p2.x}), std::min({p0.y, p1.y, p2.y}),
-                std::max({p0.x, p1.x, p2.x}), std::max({p0.y, p1.y, p2.y}));
-}
-
-/*!
-\relates TRectT
-\relates TPointT
-*/
-inline TRectD boundingBox(const TPointD &p0, const TPointD &p1,
-                          const TPointD &p2, const TPointD &p3) {
-  return TRectD(
-      std::min({p0.x, p1.x, p2.x, p3.x}), std::min({p0.y, p1.y, p2.y, p3.y}),
-      std::max({p0.x, p1.x, p2.x, p3.x}), std::max({p0.y, p1.y, p2.y, p3.y}));
-}
-
-//-----------------------------------------------------------------------------
-
 // TRectT is a rectangle that uses thick points
 template <>
 inline TRectT<int>::TRectT() : x0(0), y0(0), x1(-1), y1(-1) {}
@@ -783,6 +728,62 @@ template <>
 inline double TRectT<double>::getLy() const {
   return y1 >= y0 ? y1 - y0 : 0;
 }
+
+#ifdef _WIN32
+template class DVAPI TRectT<int>;
+template class DVAPI TRectT<double>;
+#endif
+
+//=============================================================================
+
+// check this, not final version
+/*!
+\relates TRectT
+Convert a TRectD into a TRect
+*/
+
+inline TRect convert(const TRectD &r) {
+  return TRect((int)(r.x0 + 0.5), (int)(r.y0 + 0.5), (int)(r.x1 + 0.5),
+               (int)(r.y1 + 0.5));
+}
+/*!
+\relates TRectT
+Convert a TRect into a TRectD
+*/
+inline TRectD convert(const TRect &r) { return TRectD(r.x0, r.y0, r.x1, r.y1); }
+
+// template?
+/*!
+\relates TRectT
+\relates TPointT
+*/
+inline TRectD boundingBox(const TPointD &p0, const TPointD &p1) {
+  return TRectD(std::min(p0.x, p1.x), std::min(p0.y, p1.y),  // bottom left
+                std::max(p0.x, p1.x), std::max(p0.y, p1.y));  // top right
+}
+/*!
+\relates TRectT
+\relates TPointT
+*/
+inline TRectD boundingBox(const TPointD &p0, const TPointD &p1,
+                          const TPointD &p2) {
+  return TRectD(std::min({p0.x, p1.x, p2.x}), std::min({p0.y, p1.y, p2.y}),
+                std::max({p0.x, p1.x, p2.x}), std::max({p0.y, p1.y, p2.y}));
+}
+
+/*!
+\relates TRectT
+\relates TPointT
+*/
+inline TRectD boundingBox(const TPointD &p0, const TPointD &p1,
+                          const TPointD &p2, const TPointD &p3) {
+  return TRectD(
+      std::min({p0.x, p1.x, p2.x, p3.x}), std::min({p0.y, p1.y, p2.y, p3.y}),
+      std::max({p0.x, p1.x, p2.x, p3.x}), std::max({p0.y, p1.y, p2.y, p3.y}));
+}
+
+//-----------------------------------------------------------------------------
+
 
 //-----------------------------------------------------------------------------
 
