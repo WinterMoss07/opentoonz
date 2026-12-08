@@ -1091,7 +1091,6 @@ is >> m_imp->m_defaultValue;
       // vecchio formato
       if (oldType != 1) continue;
       string text    = is.getTagAttribute("text");
-      string enabled = is.getTagAttribute("enabled");
       TDoubleKeyframe kk1, kk2;
       kk1.m_frame          = -1000;
       kk2.m_frame          = 1000;

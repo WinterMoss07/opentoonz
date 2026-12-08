@@ -350,7 +350,6 @@ void Room::load(const TFilePath &fp, RoomLoadParams &params) {
     if (name.canConvert(QVariant::String)) {
       // Allocate panel
       paneObjectName          = name.toString();
-      std::string paneStrName = paneObjectName.toStdString();
       pane = TPanelFactory::createPanel(this, paneObjectName);
       if (SaveLoadQSettings *persistent =
               dynamic_cast<SaveLoadQSettings *>(pane->widget()))

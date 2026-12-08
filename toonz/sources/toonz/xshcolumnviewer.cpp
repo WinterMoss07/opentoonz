@@ -1747,7 +1747,7 @@ void ColumnArea::drawSoundTextColumnHead(QPainter &p, int col) {  // AREA
   TXsheet *xsh = m_viewer->getXsheet();
 
   TStageObjectId columnId = m_viewer->getObjectId(col);
-  std::string name        = xsh->getStageObject(columnId)->getName();
+  xsh->getStageObject(columnId);
 
   bool isEditingSpline = app->getCurrentObject()->isSpline();
 

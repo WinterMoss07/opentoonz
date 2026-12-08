@@ -83,7 +83,6 @@ namespace {
 //--------------------------------------------------------------------
 void getFrameIds(int from, int to, const TLevelP& level,
                  std::vector<TFrameId>& frames) {
-  std::string msg;
   int r0, r1;
   TLevel::Iterator begin = level->begin();
   TLevel::Iterator end   = level->end();
@@ -1060,7 +1059,6 @@ void SeparateColorsPopup::doSeparate(const TFilePath& source, int from, int to,
   TLevelP level = lr->loadInfo();
 
   TDimension res(0, 0);
-  std::string srcExt = source.getType();
 
   std::vector<TFrameId> frames;
   getFrameIds(from, to, level, frames);

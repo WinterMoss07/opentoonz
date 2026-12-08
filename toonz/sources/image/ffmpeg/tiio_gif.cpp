@@ -165,7 +165,6 @@ TLevelWriterGif::~TLevelWriterGif() {
     postIArgs << "-1";
   }
 
-  std::string outPath = m_path.getQString().toStdString();
 
   ffmpegWriter->runFfmpeg(preIArgs, postIArgs, false, false, true);
   ffmpegWriter->cleanUpFiles();

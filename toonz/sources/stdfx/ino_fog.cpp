@@ -208,25 +208,12 @@ void ino_fog::doCompute(TTile &tile, double frame,
   /* ------ error処理 --------------------------------------- */
   catch (std::bad_alloc &e) {
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("std::bad_alloc <");
-      str += e.what();
-      str += '>';
-    }
     throw;
   } catch (std::exception &e) {
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("exception <");
-      str += e.what();
-      str += '>';
-    }
     throw;
   } catch (...) {
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("other exception");
-    }
     throw;
   }
 }

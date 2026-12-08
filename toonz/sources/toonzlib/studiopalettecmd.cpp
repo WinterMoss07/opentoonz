@@ -661,7 +661,6 @@ void StudioPaletteCmd::updateAllLinkedStyles(TPaletteHandle *paletteHandle,
         std::vector<TFrameId>::iterator it;
         for (it = fids.begin(); it != fids.end(); ++it) {
           const TFrameId &fid = *it;
-          std::string id = sl->getImageId(fid);
         }
       }
     }

@@ -803,10 +803,9 @@ void BatchesController::doLoad(const TFilePath &fp) {
 
     if (tagName == "tnzbatches") {
       std::string rootTagName = tagName;
-      std::string v           = is.getTagAttribute("version");
       while (is.matchTag(tagName)) {
         if (tagName == "generator") {
-          std::string program = is.getString();
+          is.getString();
         } else if (tagName == "batch") {
           while (!is.eos()) {
             TPersist *p = 0;

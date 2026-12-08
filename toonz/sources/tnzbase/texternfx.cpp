@@ -269,7 +269,6 @@ void TExternalProgramFx::doCompute(TTile &tile, double frame,
   // chiamare "m_executablePath args"
   // e leggere l'immagine scritta in outputTmpFile
   // poi cancellare tutto
-  std::string expandedargs;
   char buffer[1024];
 #ifdef _WIN32
   ExpandEnvironmentStrings(args.c_str(), buffer, 1024);

@@ -888,7 +888,6 @@ void Iwa_Particles_Engine::do_render(
 
   TRasterP tileRas(tile->getRaster());
 
-  std::string levelid;
   double aim_angle = 0;
   if (values.pathaim_val) {
     float arctan = atan2f(part->vy, part->vx);

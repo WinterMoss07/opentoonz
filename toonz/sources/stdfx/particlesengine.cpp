@@ -726,7 +726,6 @@ void Particles_Engine::do_render(
 
   TRasterP tileRas(tile->getRaster());
 
-  std::string levelid;
   double aim_angle = 0;
   if (values.pathaim_val) {
     double arctan = atan2(part->vy, part->vx);

@@ -203,8 +203,7 @@ catch( Outline::infinityCurvature& ) {
   } catch (TMathException &) {
     return new TQuadratic((upOrDown) ? p0aux : p2aux, (p0aux + p2aux) * 0.5,
                           (upOrDown) ? p2aux : p0aux);
-  } catch (std::exception &e) {
-    std::string s(e.what());
+  } catch (std::exception &) {
     abort();
   } catch (...) {
     abort();

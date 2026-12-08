@@ -993,7 +993,6 @@ void FunctionSheetCellViewer::mousePressEvent(QMouseEvent *e) {
 
 void FunctionSheetCellViewer::mouseReleaseEvent(QMouseEvent *e) {
   if (m_lineEdit->getMouseDragEditing()) {
-    std::string textValue = m_lineEdit->text().toStdString();
     onCellEditorEditingFinished();
     m_lineEdit->setMouseDragEditing(false);
   } else

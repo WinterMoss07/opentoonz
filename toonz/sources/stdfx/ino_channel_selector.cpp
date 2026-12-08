@@ -301,11 +301,6 @@ void ino_channel_selector::doCompute(TTile &tile, double frame,
       ras_a[ii]->unlock();
     }
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("std::bad_alloc <");
-      str += e.what();
-      str += '>';
-    }
     // delete [] ras_a;
     throw;
   } catch (std::exception &e) {
@@ -313,11 +308,6 @@ void ino_channel_selector::doCompute(TTile &tile, double frame,
       ras_a[ii]->unlock();
     }
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("exception <");
-      str += e.what();
-      str += '>';
-    }
     // delete [] ras_a;
     throw;
   } catch (...) {
@@ -325,9 +315,6 @@ void ino_channel_selector::doCompute(TTile &tile, double frame,
       ras_a[ii]->unlock();
     }
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("other exception");
-    }
     // delete [] ras_a;
     throw;
   }

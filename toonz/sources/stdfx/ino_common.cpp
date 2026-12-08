@@ -580,11 +580,6 @@ void TBlendForeBackRasterFx::doCompute(TTile& tile, double frame,
     if (dn_ras) {
       dn_ras->unlock();
     }
-    if (log_sw) {
-      std::string str("exception <");
-      str += e.what();
-      str += '>';
-    }
     throw;
   } catch (...) {
     if (up_ras) {
@@ -592,9 +587,6 @@ void TBlendForeBackRasterFx::doCompute(TTile& tile, double frame,
     }
     if (dn_ras) {
       dn_ras->unlock();
-    }
-    if (log_sw) {
-      std::string str("other exception");
     }
     throw;
   }

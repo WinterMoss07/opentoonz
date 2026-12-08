@@ -933,7 +933,6 @@ void TXshSimpleLevel::load() {
   m_isSubsequence = loadingLevelRange.isEnabled();
 
   TFilePath checkpath = getScene()->decodeFilePath(m_path);
-  std::string type    = checkpath.getType();
 
   if (m_scannedPath != TFilePath()) {
     getProperties()->setDirtyFlag(false);

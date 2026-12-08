@@ -274,31 +274,18 @@ void ino_hls_noise::doCompute(TTile &tile, double frame,
       refer_tile.getRaster()->unlock();
     }
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("std::bad_alloc <");
-      str += e.what();
-      str += '>';
-    }
     throw;
   } catch (std::exception &e) {
     if (refer_tile.getRaster() != nullptr) {
       refer_tile.getRaster()->unlock();
     }
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("exception <");
-      str += e.what();
-      str += '>';
-    }
     throw;
   } catch (...) {
     if (refer_tile.getRaster() != nullptr) {
       refer_tile.getRaster()->unlock();
     }
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("other exception");
-    }
     throw;
   }
 }

@@ -428,7 +428,6 @@ void TStageObjectTree::loadData(TIStream &is, TXsheet *xsh) {
         m_imp->m_groupIdCount = pegbar->getGroupId();
       is.matchEndTag();
 
-      std::string name = pegbar->getName();
     } else if (tagName == "grid_dimension") {
       is >> m_imp->m_dagGridDimension;
       is.matchEndTag();

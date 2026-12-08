@@ -351,11 +351,6 @@ void ino_warp_hv::doCompute(TTile &tile, double frame,
       hori_tile.getRaster()->unlock();
     }
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("std::bad_alloc <");
-      str += e.what();
-      str += '>';
-    }
     throw;
   } catch (std::exception &e) {
     if (vert_cn_is) {
@@ -365,11 +360,6 @@ void ino_warp_hv::doCompute(TTile &tile, double frame,
       hori_tile.getRaster()->unlock();
     }
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("exception <");
-      str += e.what();
-      str += '>';
-    }
     throw;
   } catch (...) {
     if (vert_cn_is) {
@@ -379,9 +369,6 @@ void ino_warp_hv::doCompute(TTile &tile, double frame,
       hori_tile.getRaster()->unlock();
     }
     tile.getRaster()->unlock();
-    if (log_sw) {
-      std::string str("other exception");
-    }
     throw;
   }
 }

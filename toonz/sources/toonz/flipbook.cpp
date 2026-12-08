@@ -1469,7 +1469,6 @@ void FlipBook::playAudioFrame(int frame) {
     try {
       m_player->play(m_snd, firstSample, lastSample, false, false);
     } catch (TSoundDeviceException &e) {
-      std::string msg;
       if (e.getType() == TSoundDeviceException::UnsupportedFormat) {
         try {
           TSoundTrackFormat fmt =

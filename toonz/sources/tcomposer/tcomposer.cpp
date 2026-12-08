@@ -438,7 +438,6 @@ static std::pair<int, int> generateMovie(ToonzScene *scene, const TFilePath &fp,
 
   if (r0 < 0) r0 = 0;
   if (r1 < 0 || r1 >= scene->getFrameCount()) r1 = scene->getFrameCount() - 1;
-  string msg;
   assert(r1 >= r0);
   TSceneProperties *sprop          = scene->getProperties();
   TOutputProperties outputSettings = *sprop->getOutputProperties();

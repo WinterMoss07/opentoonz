@@ -71,7 +71,6 @@ TFilePath TSystem::toUNC(const TFilePath &fp) {
 
       int iBestMatch = 0;
 
-      std::string csTemp, csTempDrive, csBestMatch;
 
       do {
         res = NetShareEnum(NULL, 502, (LPBYTE *)&BufPtr, MAX_PREFERRED_LENGTH,

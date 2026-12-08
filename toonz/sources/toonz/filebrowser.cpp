@@ -1151,7 +1151,6 @@ QMenu *FileBrowser::getContextMenu(QWidget *parent, int index) {
         files[i].getType() != "tpl")
       break;
   if (i == (int)files.size()) {
-    std::string type = files[0].getType();
     int j;
     menu->addAction(cm->getAction(MI_ViewFile));
 

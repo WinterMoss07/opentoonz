@@ -56,7 +56,7 @@ public:
 
 void skipChild(TIStream &is) {
   while (!is.eos()) {
-    std::string dummy = is.getString();
+    is.getString();
     std::string tagName;
     while (is.openChild(tagName)) {
       skipChild(is);

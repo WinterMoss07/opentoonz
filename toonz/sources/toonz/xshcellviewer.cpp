@@ -158,7 +158,6 @@ bool selectionContainLevelImage(TCellSelection *selection, TXsheet *xsheet) {
           cell.isEmpty() ? (TXshSimpleLevel *)0 : cell.getSimpleLevel();
       if (!level) continue;
 
-      std::string ext = level->getPath().getType();
       int type        = level->getType();
       if (type == TZP_XSHLEVEL || type == PLI_XSHLEVEL || type == OVL_XSHLEVEL)
         return true;

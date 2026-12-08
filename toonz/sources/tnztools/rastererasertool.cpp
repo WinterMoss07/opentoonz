@@ -816,7 +816,6 @@ void EraserTool::multiUpdate(const TXshSimpleLevelP &level, TFrameId firstFid,
   int m = fids.size();
   assert(m > 0);
 
-  std::wstring levelName = level->getName();
 
   /*-- For each frame in the FrameRange --*/
   TUndoManager::manager()->beginBlock();
