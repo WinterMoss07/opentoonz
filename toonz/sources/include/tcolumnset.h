@@ -127,7 +127,7 @@ public:
     m_columns.insert(m_columns.begin() + index, column);
     update(index);
 
-    return column;
+    return m_columns[index];
   }
 
   //---------------------------------------------------------
